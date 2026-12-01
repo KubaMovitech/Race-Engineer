@@ -7,11 +7,12 @@
 // Whoever follows the race as engineer opens this link in any browser: no program to install. The team code stays
 // after the «#», which browsers never send to the server; the data arrive encrypted from the team server.
 const WEB_URL='https://kubamovitech.github.io/Race-Engineer/';
-function engineerUrl(){const c=LS.get('live:team','');return c?WEB_URL+'#muretto&t='+encodeURIComponent(c):'';}
+function engineerUrl(){const c=LS.get('live:team','');return c?WEB_URL+'Muretto.html#muretto&t='+encodeURIComponent(c):'';}
 function teamInviteUrl(){const c=LS.get('live:team','');return c?'http://localhost:8790/#join&t='+encodeURIComponent(c):'';}
 function teamInvite(){inviteFriend();}
 // opening an invite link
-(function(){const m=/^#(join|muretto)&t=(.+)$/.exec(location.hash);if(!m)return;let code='';try{code=decodeURIComponent(m[2]).trim();}catch(e){}history.replaceState(null,'',location.pathname);const eng=m[1]==='muretto';
+(function(){const m=/^#(join|muretto)&t=(.+)$/.exec(location.hash);if(!m)return;let code='';try{code=decodeURIComponent(m[2]).trim();}catch(e){}if(m[1]==='muretto'&&!window.MURETTO_PAGE&&!isBridgeHost()&&/^https?:$/.test(location.protocol)){location.replace('Muretto.html'+location.hash);return;}
+  history.replaceState(null,'',location.pathname);const eng=m[1]==='muretto';
   if(!teamParse(code)){setTimeout(()=>toast(tr('Link della squadra non valido')),900);return;}
   LS.set('live:team',code);LS.set('tab','live');
   // engineer link: only this page joins (a bridge on this PC, if any, is left as it is), engineer profile, Muretto on

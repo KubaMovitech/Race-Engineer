@@ -3,8 +3,8 @@
 <title>Data Engineer</title>
 <style>body{background:#0B0B0D;color:#C9CDD3;font:16px system-ui,sans-serif;display:grid;place-items:center;height:100vh;margin:0}a{color:#C9A54C}</style>
 </head><body>
-<!-- Web address of Data Engineer (GitHub Pages from the repository root): opens the published app and keeps the part
-     after «#» (e.g. #muretto&t=…, the engineer link), which never reaches the server. -->
-<script>location.replace('Data_Engineer.html'+location.hash);</script>
+<!-- Web address of Data Engineer (GitHub Pages from the repository root): opens the published app, or the Muretto page for
+     an engineer link (#muretto&t=…), and keeps the part after «#», which never reaches the server. -->
+<script>location.replace((/^#muretto&/.test(location.hash)?'Muretto.html':'Data_Engineer.html')+location.hash);</script>
 <p><a href="Data_Engineer.html">Apri Data Engineer</a></p>
 </body></html>

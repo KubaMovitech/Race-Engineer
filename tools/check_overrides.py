@@ -103,8 +103,26 @@ def render_map(order, by):
     return '\n'.join(out) + '\n'
 
 
+def muretto_errors(order):
+    """The engineer's page (muretto.html) is built from MURETTO in build.sh: a subset of the app's files that must keep
+    their order (later files wrap earlier ones), plus muretto.js at the end."""
+    m = re.search(r'MURETTO="([^"]*)"', open(os.path.join(APP, 'build.sh'), encoding='utf-8').read())
+    if not m:
+        return []
+    files, errs = m.group(1).split(), []
+    if not files or files[-1] != 'muretto.js':
+        errs.append('MURETTO in build.sh deve finire con muretto.js')
+    pos = [order.index(f) if f in order else -1 for f in files if f != 'muretto.js']
+    if -1 in pos:
+        errs.append('MURETTO in build.sh contiene file che non sono nell\'app: ' + ', '.join(f for f in files if f != 'muretto.js' and f not in order))
+    elif pos != sorted(pos):
+        errs.append('MURETTO in build.sh non segue l\'ordine di caricamento dell\'app')
+    return errs
+
+
 def main():
     order, by, errors = scan()
+    errors += muretto_errors(order)
     cur = render_map(order, by)
     if '--update' in sys.argv:
         open(MAP, 'w', encoding='utf-8').write(cur)
