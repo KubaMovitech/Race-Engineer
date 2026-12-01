@@ -7,6 +7,8 @@ app.version
 # generati da app/build.sh e release.sh
 app/pitwall.html
 app/test.html
+app/muretto.html
+app/muretto-test.html
 bridge/app.html
 release/
 node_modules/

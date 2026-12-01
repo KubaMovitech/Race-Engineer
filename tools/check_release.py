@@ -39,10 +39,21 @@ built = open(p("app/test.html"), encoding="utf-8").read().replace("<html>", '<ht
 # With --allow-unreleased (used by the automatic check on every push) it is reported apart and does not fail;
 # release.sh and a manual run stay strict.
 unreleased = built != open(p("Data_Engineer.html"), encoding="utf-8").read()
+# the engineer's page (Muretto.html, published with the app since 2.26): same version, built from the same sources
+mur = p("Muretto.html")
+if os.path.exists(mur):
+    mtxt = open(mur, encoding="utf-8").read()
+    if f"const APP_VERSION='{v}'" not in mtxt:
+        err.append(f"Muretto.html non è la versione {v}")
+    mbuilt = open(p("app/muretto-test.html"), encoding="utf-8").read().replace("<html>", '<html lang="it">', 1)
+    unreleased = unreleased or mbuilt != mtxt
+else:
+    # before the first release with the Muretto page the root has only the app: expected between two versions
+    unreleased = True
 
 allow = "--allow-unreleased" in sys.argv
 if unreleased and not allow:
-    err.append("Data_Engineer.html è diverso dall'app costruita da app/: rifai la versione con release.sh")
+    err.append("Data_Engineer.html o Muretto.html sono diversi dalle pagine costruite da app/: rifai la versione con release.sh")
 for e in err:
     print("ERRORE:", e)
 if unreleased and allow:

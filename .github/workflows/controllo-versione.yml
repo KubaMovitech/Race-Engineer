@@ -29,7 +29,7 @@ jobs:
           node-version: 20
       - name: Analisi della telemetria su segnali sintetici
         run: node tools/test_analysis.js
-      - name: Test di tutte le schermate (bridge demo + telemetria finta)
+      - name: Test di tutte le schermate (bridge demo + telemetria finta) e della pagina Muretto
         run: |
           # the app built from the sources, not the published one
           sh app/build.sh && sed 's/<html>/<html lang="it">/' app/test.html > bridge/app.html
@@ -41,3 +41,5 @@ jobs:
           sleep 3
           node tools/smoke.js http://localhost:8790/ /tmp/fixture.ld
           node tools/smoke_desktop.js http://localhost:8790/ /tmp/fixture.ld
+          # the engineer's page (Muretto.html): only the Muretto, on the same demo data
+          node tools/smoke_muretto.js http://localhost:8790/ app/muretto-test.html
