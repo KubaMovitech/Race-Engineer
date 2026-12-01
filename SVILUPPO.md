@@ -134,3 +134,22 @@ pezzo di comportamento che dipende dall'ordine.
   i cambi nella stessa direzione si sommano finché il segno è visibile. Niente animazione al primo disegno, dopo un cambio
   di filtro (`key`) o se si riordina più di metà tabella; con «riduci movimento» resta solo il segno.
 - Classi `.lvmv.gain` / `.lvmv.lose`: non `.up` / `.dn`, che in pro.css vogliono dire tempo peggiore / migliore.
+
+## Pagina Muretto per chi fa l'ingegnere (dalla 2.26)
+- `Muretto.html` (nella radice, quindi anche sulla pagina web accanto a `Data_Engineer.html`) contiene **solo il Muretto**.
+  La costruisce `app/build.sh` (`app/muretto.html` e `app/muretto-test.html`) dall'elenco `MURETTO`: un sottoinsieme dei
+  file dell'app **nello stesso ordine** (i file successivi avvolgono funzioni dei precedenti) più `app/muretto.js` per
+  ultimo. `tools/check_overrides.py` controlla ordine e appartenenza. Font senza Chakra Petch e senza peso 700.
+- `muretto.js`: `html[data-app="muretto"]`, profilo Ingegnere se non scelto, `showView` resta sempre sul Muretto,
+  scritta «Muretto» accanto al nome; una versione nuova si carica ricaricando la pagina (niente file da scaricare).
+  La sezione «MURETTO PAGE» in fondo a `grafite.css` nasconde sessioni, file, menu, stato del bridge e versione.
+  `muretto.js` avvolge `showView` solo in questa pagina: non è nella mappa `tools/overrides.txt` (che riguarda l'app).
+- Link: «Per chi fa l'ingegnere» apre `Muretto.html#muretto&t=<codice>`. I link vecchi `#muretto&t=` vengono portati lì
+  da `index.html` e dall'app aperta sul web (`ui37.js`); con il bridge (localhost) l'app resta quella completa.
+- Chi guida usa sempre l'app completa dal bridge, Muretto compreso (anche su un secondo schermo).
+- Pubblicazione: `release.sh` mette `Muretto.html` in `release/<versione>/` e nella radice; non è in `version.json`
+  (il bridge non la usa). `tools/check_release.py` controlla che sia della stessa versione e costruita dagli stessi sorgenti.
+- Prova: `node tools/smoke_muretto.js <url-bridge> app/muretto-test.html` (anche nel controllo automatico): la pagina è
+  servita dal test all'indirizzo del bridge in modalità demo, così legge gli stessi dati live; 1600 e 390 px.
+- Per togliere o aggiungere file a `MURETTO`: dopo la modifica servono `smoke_muretto.js` senza errori e la pagina che
+  mostra tutte le schede. Un file che un altro usa già al caricamento (es. `charts.js` per la mappa live) va tenuto.
