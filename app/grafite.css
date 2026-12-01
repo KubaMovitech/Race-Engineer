@@ -296,7 +296,8 @@ html[data-pal="grafite"] i.tchip{background:color-mix(in srgb,var(--c) 18%,trans
 /* ================= MURETTO PAGE (muretto.html, 2.26) =================
    The engineer's page: only the Muretto. The app chrome (sessions, files, menu, bridge state, version) is hidden;
    the brand reads «Data Engineer | Muretto». The Muretto itself (tabs, race control bar, race mode) is unchanged. */
-html[data-app="muretto"] :is(#gSess,#btnFiles,#btnSync,#btnLoad,#verChip,.top>.tabs,#proNav,#hero,.psync,.pstrip){display:none!important}
+html[data-app="muretto"] :is(#gSess,#btnFiles,#btnSync,#btnLoad,#verChip,.top>.tabs,#proNav,#hero,.psync,.pstrip,.top .psel){display:none!important}
+html[data-app="muretto"] .hdr-tools{margin-left:auto}
 html[data-app="muretto"] label.chk:has(#liveOn){display:none}
 html[data-app="muretto"] .mubadge{align-self:center;margin-left:4px;padding-left:14px;border-left:1px solid var(--edge2);font:400 1.12rem/1 var(--f-body);color:var(--muted);white-space:nowrap}
 html[data-app="muretto"] main{padding-top:16px}

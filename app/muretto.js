@@ -20,5 +20,7 @@ document.documentElement.dataset.app='muretto';
       if(v&&v.version&&typeof newerV==='function'&&newerV(v.version,APP_VERSION)&&!$('#muNew')){const b=document.createElement('button');b.type='button';b.id='muNew';b.className='btn';
         b.textContent=tr('Nuova versione')+' '+v.version+' · '+tr('ricarica');b.onclick=()=>location.reload();$('.hdr-tools')?.prepend(b);}}).catch(()=>{});
     setTimeout(check,4000);setInterval(check,15*60*1000);}
+  // files dropped on the page: the Muretto does not open telemetry or setups (that is the app), so they are ignored
+  for(const ev of ['dragover','drop'])window.addEventListener(ev,e=>{e.preventDefault();e.stopImmediatePropagation();},true);
   setTimeout(()=>{try{showView('live');}catch(e){console.error(e);}},0);
 })();

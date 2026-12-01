@@ -1882,6 +1882,16 @@ html[data-look="pro"][data-pal="grafite"] .pai-h.ok{color:var(--good)}
 html[data-look="pro"][data-pal="grafite"] .tstep strong{font-family:var(--f-body);font-weight:400;font-variant-numeric:tabular-nums;color:var(--ink)}
 /* tyre temperature chips: tinted, coloured number, the full colour as a 2 px bar */
 html[data-pal="grafite"] i.tchip{background:color-mix(in srgb,var(--c) 18%,transparent)!important;color:var(--c)!important;box-shadow:inset 0 -2px 0 var(--c);border-radius:2px;font-style:normal}
+
+/* ================= MURETTO PAGE (muretto.html, 2.26) =================
+   The engineer's page: only the Muretto. The app chrome (sessions, files, menu, bridge state, version) is hidden;
+   the brand reads «Data Engineer | Muretto». The Muretto itself (tabs, race control bar, race mode) is unchanged. */
+html[data-app="muretto"] :is(#gSess,#btnFiles,#btnSync,#btnLoad,#verChip,.top>.tabs,#proNav,#hero,.psync,.pstrip,.top .psel){display:none!important}
+html[data-app="muretto"] .hdr-tools{margin-left:auto}
+html[data-app="muretto"] label.chk:has(#liveOn){display:none}
+html[data-app="muretto"] .mubadge{align-self:center;margin-left:4px;padding-left:14px;border-left:1px solid var(--edge2);font:400 1.12rem/1 var(--f-body);color:var(--muted);white-space:nowrap}
+html[data-app="muretto"] main{padding-top:16px}
+html[data-app="muretto"] #muNew{border-color:var(--pacc);color:var(--pacc2)}
 </style>
 <header class="top">
   <div class="top-in">
@@ -5266,9 +5276,10 @@ const tr=s=>s;
 document.documentElement.lang='it';
 const AI_LANG=()=>'';
 // ================= VERSIONE, NOVITÀ E AGGIORNAMENTI =================
-const APP_VERSION='2.25.1';
+const APP_VERSION='2.26.0';
 const DEFAULT_UPD='https://raw.githubusercontent.com/KubaMovitech/Race-Engineer/main/';   // update channel (folder with version.json), set when the team repository exists
 const CHANGELOG=[
+{v:'2.26.0',d:'01/12/2026',items:['Pagina Muretto separata per chi fa l\'ingegnere: il link «Per chi fa l\'ingegnere» apre Muretto.html, con solo i dati della squadra (panoramica, classifica, auto, strategia, rivali, meteo, eventi, modalità gara), senza sessioni, file e menu dell\'app. Pesa più di un terzo in meno e si apre prima anche dal telefono.','I link per l\'ingegnere mandati prima di questa versione portano alla nuova pagina. Chi guida continua a usare l\'app completa con il bridge, Muretto compreso.']},
 {v:'2.25.1',d:'23/11/2026',items:['Muretto: nei sorpassi le righe della classifica e di «Intorno a noi» scorrono dalla vecchia posizione alla nuova, e accanto al nome compare per qualche secondo ▲ o ▼ con le posizioni guadagnate o perse. Con «riduci movimento» resta solo il segno.']},
 {v:'2.25.0',d:'23/11/2026',items:['Analisi tecnica › Piattaforma e aero: l\'auto in 3D appoggiata alle altezze delle quattro ruote misurate in ogni fase del giro (rettilineo, frenata, inserimento, appoggio, uscita), con rake, rollio, sospensioni e temperature interno/centro/esterno sulle gomme. Movimenti ingranditi ×5 disattivabili: i numeri sono sempre quelli misurati. Si ruota trascinando.','La sagoma è quella semplificata di una hypercar a ruote coperte, uguale per tutte le auto, senza livrea.','Temperature delle gomme in tasselli tinti invece che pieni, valori mancanti come un trattino, etichette sopra i titoli in grigio, niente più icona ⚙ su «Analisi automatica».']},
 {v:'2.24.0',d:'23/11/2026',items:['Nuova grafica «Fiamma»: neri carbonio, un solo arancione fiamma per ciò che è attivo, blu ghiaccio per il giro di riferimento. Trama di carbonio solo sulla barra in alto e sulla striscia della sessione; grafici e tabelle restano su fondo pieno.','Tempi, distacchi e settori grandi in caratteri da cronometraggio, con le cifre che non si spostano quando cambiano. Sul PC la striscia della sessione è una barra dei tempi: prima la sessione, poi passo, distacco e problema principale.','Etichette in maiuscolo/minuscolo normale, logo piatto, icone del meteo disegnate al posto delle emoji, colori meno accesi per verdi e rossi.','Meno movimento: il cambio pagina è istantaneo; il puntino della diretta, il settore in corso in classifica e la barra «Direzione gara» non lampeggiano né scorrono più. Restano gli avvisi veri (BOX, allarmi).','«Invita un amico» diventa «Invita un compagno».']},
@@ -5391,7 +5402,7 @@ function openNews(tab){let m=$('#mNews');if(!m){m=document.createElement('div');
 
 (function(){const tools=$('.hdr-tools');if(tools&&!$('#verChip')){const b=document.createElement('button');b.type='button';b.id='verChip';b.className='verchip';b.textContent='v'+APP_VERSION;b.onclick=()=>openNews();tools.insertBefore(b,$('#btnSettings'));}
   // after an update (or on first run of a new version) show what changed
-  const seen=LS.get('seenVer','');if(seen!==APP_VERSION&&!document.documentElement.classList.contains('ovmode')&&!/^#(ov|tv)/.test(location.hash)){setTimeout(()=>openNews(),800);}LS.set('seenVer',APP_VERSION);
+  const seen=LS.get('seenVer','');if(seen!==APP_VERSION&&!window.MURETTO_PAGE&&!document.documentElement.classList.contains('ovmode')&&!/^#(ov|tv)/.test(location.hash)){setTimeout(()=>openNews(),800);}LS.set('seenVer',APP_VERSION);
   // arrived from the HTML file to update: check and update straight away
   if(isBridgeHost()&&location.hash==='#upd'){history.replaceState(null,'',location.pathname);updCheck().then(()=>{if(UPD.state==='available')updApply();else openNews();});}
   else if(!isHosted()&&(UPD.base||isBridgeHost()))setTimeout(updCheck,3000);
@@ -7623,11 +7634,12 @@ window.addEventListener('resize',()=>{if(curView()==='stint'&&$('#dashMap')){con
 // Whoever follows the race as engineer opens this link in any browser: no program to install. The team code stays
 // after the «#», which browsers never send to the server; the data arrive encrypted from the team server.
 const WEB_URL='https://kubamovitech.github.io/Race-Engineer/';
-function engineerUrl(){const c=LS.get('live:team','');return c?WEB_URL+'#muretto&t='+encodeURIComponent(c):'';}
+function engineerUrl(){const c=LS.get('live:team','');return c?WEB_URL+'Muretto.html#muretto&t='+encodeURIComponent(c):'';}
 function teamInviteUrl(){const c=LS.get('live:team','');return c?'http://localhost:8790/#join&t='+encodeURIComponent(c):'';}
 function teamInvite(){inviteFriend();}
 // opening an invite link
-(function(){const m=/^#(join|muretto)&t=(.+)$/.exec(location.hash);if(!m)return;let code='';try{code=decodeURIComponent(m[2]).trim();}catch(e){}history.replaceState(null,'',location.pathname);const eng=m[1]==='muretto';
+(function(){const m=/^#(join|muretto)&t=(.+)$/.exec(location.hash);if(!m)return;let code='';try{code=decodeURIComponent(m[2]).trim();}catch(e){}if(m[1]==='muretto'&&!window.MURETTO_PAGE&&!isBridgeHost()&&/^https?:$/.test(location.protocol)){location.replace('Muretto.html'+location.hash);return;}
+  history.replaceState(null,'',location.pathname);const eng=m[1]==='muretto';
   if(!teamParse(code)){setTimeout(()=>toast(tr('Link della squadra non valido')),900);return;}
   LS.set('live:team',code);LS.set('tab','live');
   // engineer link: only this page joins (a bridge on this PC, if any, is left as it is), engineer profile, Muretto on

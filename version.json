@@ -1,15 +1,16 @@
 {
- "version": "2.25.1",
- "date": "2026-11-23",
+ "version": "2.26.0",
+ "date": "2026-12-01",
  "notes": [
-  "Muretto: le righe della classifica scorrono nei sorpassi, con le posizioni guadagnate o perse"
+  "Pagina Muretto separata e più leggera per chi fa l'ingegnere",
+  "I link per l'ingegnere aprono la nuova pagina"
  ],
  "bridge": {
   "file": "DataEngineerBridge.exe",
-  "sha256": "f417bbacb53dda9a86a4578d6b263474aec8d3922c62db87788b73a0f6ab723f"
+  "sha256": "53d0c5080ecbcf09493b824106f9bb18081305a37d97894e7a03665f2c748ee8"
  },
  "app": {
   "file": "Data_Engineer.html",
-  "sha256": "7e88d65f1bd4bf64edc73ac47d624d47e32cb8b26c9c92f2eabc7d846091c3e6"
+  "sha256": "2f25de2213ce236c0f1089f470aedfd4796225829de3e889bc309f84473be60d"
  }
 }
