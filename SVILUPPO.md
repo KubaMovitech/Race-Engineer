@@ -153,3 +153,12 @@ pezzo di comportamento che dipende dall'ordine.
   servita dal test all'indirizzo del bridge in modalità demo, così legge gli stessi dati live; 1600 e 390 px.
 - Per togliere o aggiungere file a `MURETTO`: dopo la modifica servono `smoke_muretto.js` senza errori e la pagina che
   mostra tutte le schede. Un file che un altro usa già al caricamento (es. `charts.js` per la mappa live) va tenuto.
+
+## Animazione di apertura (dopo la 2.26)
+- `app/intro.js` (dopo ui47.js nell'app, dopo ui41.js nel Muretto): la prima apertura del giorno il tracciato dell'ultima
+  sessione si disegna in arancione sul carbonio, sotto compaiono logo e nome («Muretto» sulla pagina Muretto), poi
+  l'intro sfuma con una leggera sfocatura e si vede l'app, già pronta sotto. Circa 1,2 s; clic, tasto o rotella la saltano.
+- Non compare con «riduci movimento», nelle pagine overlay (#ov, #tv), in una scheda aperta in secondo piano, o una
+  seconda volta nello stesso giorno (`intro:day`). Il tracciato è salvato in `intro:trk` quando ui47 ne disegna uno di
+  una sessione vera; altrimenti un circuito di esempio (sempre sulla pagina Muretto, che ha un altro indirizzo).
+- Movimento: tratto della linea 900 ms `cubic-bezier(0.77,0,0.175,1)`, nome e uscita con `cubic-bezier(0.23,1,0.32,1)`.
