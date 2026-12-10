@@ -1,16 +1,15 @@
 {
- "version": "2.26.0",
- "date": "2026-12-01",
+ "version": "2.26.1",
+ "date": "2026-12-10",
  "notes": [
-  "Pagina Muretto separata e più leggera per chi fa l'ingegnere",
-  "I link per l'ingegnere aprono la nuova pagina"
+  "Animazione di apertura: il tracciato si disegna una volta al giorno"
  ],
  "bridge": {
   "file": "DataEngineerBridge.exe",
-  "sha256": "53d0c5080ecbcf09493b824106f9bb18081305a37d97894e7a03665f2c748ee8"
+  "sha256": "7caf6113e81951847b51ed19496c44799219fb3032c0160b1013a695ade612a8"
  },
  "app": {
   "file": "Data_Engineer.html",
-  "sha256": "2f25de2213ce236c0f1089f470aedfd4796225829de3e889bc309f84473be60d"
+  "sha256": "b74fa4ffc823b598aa4931ad7734be55f19ce82a024b9936ea4161b359032e90"
  }
 }

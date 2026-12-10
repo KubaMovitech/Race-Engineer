@@ -88,6 +88,7 @@ renderHero
     ui27.js    wrap
     ui41.js    wrap
     ui47.js    wrap
+    intro.js   wrap
 renderLib
     ui40.js    wrap
 renderLive
