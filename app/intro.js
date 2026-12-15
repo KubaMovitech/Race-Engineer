@@ -2,8 +2,10 @@
 // The first time the app (or the Muretto page) is opened in a day, the track of your last session draws itself in
 // flame orange on carbon, the name rises under it, and the app — already loaded underneath — shows through.
 // About 1.2 s; a click, a key or a touch skips it at once. Not shown with reduced motion, in the overlay pages
-// (#ov, #tv), in a tab opened in the background, or a second time in the same day. It never waits for anything:
-// the app is ready under it from the start.
+// (#ov, #tv), in a tab opened in the background, or a second time in the same day.
+// The reading of the saved sessions (ui2.js boot) waits for it to leave (INTRO_GONE): that reading blocks the page,
+// and the drawing of the line is done by the page, so in parallel the opening would stop half drawn. After it, the
+// start screen (body.html, wait.js) shows the sessions being reopened on the same track.
 // The track is the one ui47 draws on the welcome page, kept in LS (intro:trk) when it comes from a real session.
 // Motion (Emil Kowalski's rules): a rare moment, so the delight budget; transform/opacity and the stroke of one
 // path only; on-screen drawing with the strong ease-in-out, entrances and the exit with the strong ease-out.
@@ -23,8 +25,8 @@
     <div class="in-name"><svg class="in-mark" viewBox="0 0 48 48"><rect x="3" y="3" width="42" height="42" rx="8" fill="#FF5A1F"/><path d="M9 31 L15 31 L18 21 L22 35 L26 15 L30 29 L33 25 L39 25" fill="none" stroke="#0C0D0F" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Data Engineer</b></div>
     ${cap?`<div class="in-cap">${cap}</div>`:''}`;
   document.body.appendChild(el);
-  let gone=false;
-  const leave=fast=>{if(gone)return;gone=true;el.classList.add(fast?'in-skip':'in-out');setTimeout(()=>el.remove(),fast?180:320);
+  let gone=false,done;window.INTRO_GONE=new Promise(r=>done=r);
+  const leave=fast=>{if(gone)return;gone=true;el.classList.add(fast?'in-skip':'in-out');setTimeout(()=>el.remove(),fast?180:320);done();
     ['pointerdown','keydown','wheel'].forEach(t=>removeEventListener(t,skip,true));};
   const skip=()=>leave(true);
   ['pointerdown','keydown','wheel'].forEach(t=>addEventListener(t,skip,true));

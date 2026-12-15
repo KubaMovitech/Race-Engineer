@@ -1,0 +1,50 @@
+/* ================= WAITS: start screen, spinner, busy controls (code in wait.js) =================
+   What makes us wait is often the reading of a .ld, which keeps the page busy: everything that moves here is an
+   animation of transform or opacity, which the browser keeps running by itself while the page works, so a spinner
+   never freezes. Nothing appears for waits under 100 ms (the start screen shows only the track and the name for
+   the first 400 ms). With reduced motion the spinner only fades in and out. */
+
+/* ---------- spinner: a ring with one flame quarter; same period everywhere (SPIN_MS in wait.js) ---------- */
+.spin{display:inline-block;flex:none;width:12px;height:12px;border-radius:50%;box-sizing:border-box;
+  border:2px solid var(--line,#25272B);border-top-color:var(--accent,#FF5A1F);animation:wtSpin 800ms linear infinite}
+@keyframes wtSpin{to{transform:rotate(1turn)}}
+
+/* ---------- a button that started a wait: after 100 ms the label gives way to the spinner, same size ---------- */
+.is-busy{position:relative;pointer-events:none;cursor:progress}
+/* the label is wrapped to fade it: the wrapper lays out its parts like the button did (icon, text, count with the same
+   gap), so the button keeps its exact width */
+.is-busy .bz-l{display:inline-flex;align-items:center;gap:inherit;animation:wtOut 120ms cubic-bezier(.23,1,.32,1) 100ms forwards}
+.is-busy .bz-s{position:absolute;inset:0;display:grid;place-items:center;opacity:0;animation:wtIn 150ms cubic-bezier(.23,1,.32,1) 100ms forwards}
+/* in a button the arc takes the colour of the label: dark on the flame button, light on the others */
+.bz-s .spin{border-color:rgba(127,127,127,.32);border-top-color:currentColor}
+/* a line that says what is being waited for, next to the control that started it (same 100 ms) */
+.waitline{display:inline-flex;align-items:center;gap:8px;color:var(--muted,#A6A8AD);font-size:.85rem;opacity:0;animation:wtIn 150ms cubic-bezier(.23,1,.32,1) 100ms forwards}
+/* inside text that is redrawn every second (Muretto, header chip): no fade, or it would blink at every redraw */
+.waitnow{display:inline-flex;align-items:center;gap:7px}
+@keyframes wtIn{to{opacity:1}}
+@keyframes wtOut{to{opacity:0}}
+
+/* ---------- start screen (#boot in body.html): the daily opening's track, filled as the sessions reopen ---------- */
+#boot{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  background:var(--carbon,none) 0 0/16px 16px,#0C0D0F;color:#F2F2F0;cursor:progress}
+#boot .bt-trk{width:min(560px,82vw);height:auto;overflow:visible}
+#boot .bt-bed{fill:none;stroke:#1C1E22;stroke-width:12;stroke-linejoin:round}
+/* no transition: the stroke is drawn by the page itself, so a transition would stop half way while the next file is read
+   and show less than what is done; the line moves by one session at a time */
+#boot .bt-line{fill:none;stroke:#FF5A1F;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1000;stroke-dashoffset:1000}
+#boot .bt-name{display:flex;align-items:center;gap:12px}
+#boot .bt-mark{width:32px;height:32px}
+#boot .bt-name b{font:600 1.5rem/1 var(--f-body,system-ui);color:#F2F2F0}
+/* what is being opened: only if the start lasts more than 400 ms */
+#boot .bt-msg{display:flex;align-items:center;gap:10px;min-height:22px;margin:0;font:400 .95rem var(--f-body,system-ui);color:#A6A8AD;
+  font-variant-numeric:tabular-nums;opacity:0;animation:wtIn 200ms cubic-bezier(.23,1,.32,1) 400ms forwards}
+#boot .bt-msg b{font-weight:600;color:#F2F2F0}
+#boot.bt-out{animation:wtGone 180ms cubic-bezier(.23,1,.32,1) forwards;pointer-events:none}
+@keyframes wtGone{to{opacity:0;visibility:hidden}}
+html.ovmode #boot{display:none}
+
+@media (prefers-reduced-motion:reduce){
+  .spin{border-color:var(--accent,#FF5A1F);animation:wtPulse 1.6s ease-in-out infinite}
+  .bz-s .spin{border-color:currentColor}
+  @keyframes wtPulse{50%{opacity:.35}}
+}

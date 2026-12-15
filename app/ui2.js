@@ -201,14 +201,22 @@ async function boot(){
   new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   initAI();
   await IDB.open();
+  // the daily opening (intro.js) first: what follows blocks the page and would stop its drawing half way
+  if(window.INTRO_GONE){await window.INTRO_GONE;await nextPaint();}
   const SAMPLES=[['samples/imola_p1.ld.gz.b64.txt','Imola P1 (telemetria).ld.gz'],['samples/imola_p1.xml.txt','Imola P1 (risultati).xml'],['samples/fuji_q.ld.gz.b64.txt','GO V1.4.2 Cadillac Fuji Q.ld.gz'],['samples/fuji_r.svm','GO V1.4.2 Cadillac Fuji R.svm']];
   const saved=await IDB.all();
   await Promise.all(SAMPLES.map(async([u,n])=>{try{const r=await fetch(u);if(!r.ok)throw 0;let buf;if(u.endsWith('.b64.txt')){const s=atob((await r.text()).trim());const a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);buf=a.buffer;}else buf=await r.arrayBuffer();await addFile(n,buf,{sample:true});}catch(e){console.warn('sample',u,e);}}));
-  for(const s of saved){try{await addFile(s.name,s.buf);}catch(e){console.warn(e);}}
+  // the saved sessions, counted on the start screen (wait.js). Each .ld blocks the page while it is read, so the screen is
+  // drawn again before the next file, but only after one that took a while (a frame costs ~16 ms, a background tab none)
+  const own=saved.filter(s=>s.buf);bootStep(0,own.length);await nextPaint();let drawn=performance.now();
+  for(let k=0;k<own.length;k++){bootStep(k,own.length);if(performance.now()-drawn>50){await nextPaint();drawn=performance.now();}
+    try{await addFile(own[k].name,own[k].buf);}catch(e){console.warn(e);}}
+  bootStep(own.length,own.length);
   store.items.sort((a,b)=>(a.sample?1:0)-(b.sample?1:0));
   relink();learnPitLoss();renderLib();fillSelects();
   const want=LS.get('sess',null);if(want&&[...$('#gSess').options].some(o=>o.value===want))$('#gSess').value=want;
   let tab=LS.get('tab','stint');if(location.hash&&RENDER[location.hash.slice(1)])tab=location.hash.slice(1);
   showView(tab);
 }
-boot();
+// the start screen goes when the app is on screen, also if the start failed (the error stays in the console)
+boot().finally(()=>bootEnd());

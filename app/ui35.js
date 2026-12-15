@@ -244,7 +244,8 @@ function twSummaryHTML(D){const a=twSummary(D.gA),b=D.gB?twSummary(D.gB):null;co
   return `<div class="twsum">${rows.map(([l,k,d,u,good])=>{const va=a[k],vb=b?b[k]:NaN;const dd=vb-va;return `<div><span>${tr(l)}</span><b class="a">${k==='time'?fmtLap(va):twFmt(va,d)}<small>${u}</small></b>${b?`<b class="b">${k==='time'?fmtLap(vb):twFmt(vb,d)}</b><em class="${good===0||!Number.isFinite(dd)?'':dd*good>0?'up':'dn'}">${Number.isFinite(dd)?(dd>0?'+':'')+dd.toFixed(d):''}</em>`:''}</div>`;}).join('')}</div>`;}
 
 // ---------- G-G diagram of the zoomed range ----------
-function twGG(cv,D,range){const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+function twGG(cv,D,range){const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(Math.min(W,H)<30)return;  // not on screen (OBS overlay page): nothing to draw
+  cv.width=W*dpr;cv.height=H*dpr;const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
   const cx=W/2,cy=H/2,r=Math.min(W,H)/2-14,G=4;c.strokeStyle='rgba(255,255,255,.12)';for(let g=1;g<=G;g++){c.beginPath();c.arc(cx,cy,r*g/G,0,7);c.stroke();}c.beginPath();c.moveTo(cx-r,cy);c.lineTo(cx+r,cy);c.moveTo(cx,cy-r);c.lineTo(cx,cy+r);c.stroke();
   c.fillStyle='#69737F';c.font='10px "JetBrains Mono"';for(let g=1;g<=G;g++)c.fillText(g+'g',cx+r*g/G-14,cy-3);
   const i0=range?Math.round(range[0]/D.step):0,i1=range?Math.round(range[1]/D.step):D.n-1;

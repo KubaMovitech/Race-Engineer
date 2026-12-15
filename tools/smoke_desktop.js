@@ -72,6 +72,20 @@ try{for(const lang of ['it'])for(const [width,height] of [[1366,768],[1920,1080]
   await p.locator('#twSide button[data-v="rp"]').click();
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);checks++;
   if(screens)await p.screenshot({path:path.join(screens,`${lang}-${width}-replay.png`)});
+  // waits (wait.js): the start screen is gone; a busy button keeps its size, shows the spinner, ignores a second press
+  // and comes back as it was; a connection being made reads «in corso», not «non risponde»
+  assert.equal(await p.evaluate(()=>!!document.getElementById('boot')),false);checks++;
+  const bz=await p.evaluate(async()=>{const b=document.querySelector('#btnFiles');const html=b.innerHTML,w=b.getBoundingClientRect().width;let mid;
+    await withBusy(b,()=>new Promise(r=>setTimeout(()=>{mid={aria:b.getAttribute('aria-busy'),spin:!!b.querySelector('.spin'),w:b.getBoundingClientRect().width,again:withBusy(b,()=>1)};r();},300)));
+    return {aria:mid.aria,spin:mid.spin,dw:Math.abs(mid.w-w),again:await mid.again,same:b.innerHTML===html,busy:b.classList.contains('is-busy')};});
+  assert.deepEqual(bz,{aria:'true',spin:true,dw:0,again:undefined,same:true,busy:false});checks++;
+  const cn=await p.evaluate(()=>{const was=LIVE.status.local;LIVE.status.local='connecting';const k=muSteps()[0].k;proSyncChip();const chip=document.querySelector('#proSync').className;
+    LIVE.status.local=was;proSyncChip();return {k,chip};});
+  assert.equal(cn.k,'wait');assert.match(cn.chip,/\bwait\b/);checks++;
+  // the OBS overlay never gets the start screen and is transparent from the first frame
+  if(width===1366){const o=await ctx.newPage();o.on('pageerror',e=>errors.push('#ov: '+e.message));
+    await o.addInitScript(()=>document.addEventListener('DOMContentLoaded',()=>{window.__dcl={boot:!!document.getElementById('boot'),ov:document.documentElement.classList.contains('ovmode')};}));
+    await o.goto(url+'#ov');await o.waitForFunction(()=>window.__dcl);assert.deepEqual(await o.evaluate(()=>window.__dcl),{boot:false,ov:true});checks++;await o.close();}
   await p.evaluate(n=>proGo(n),'live');await p.waitForSelector('#lvInviteLink');
   await p.locator('#lvInviteLink').click();await p.waitForSelector('#mInvite:not([hidden])');
   assert.equal(await p.locator('#inviteUrl').count(),0);checks++;

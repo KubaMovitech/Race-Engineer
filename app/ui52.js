@@ -13,7 +13,10 @@ function muSteps(){const S=LIVE.status||{},team=teamParse(LS.get('live:team','')
   // 1. the program
   // on the web page (engineer) no program is needed: only who drives runs it
   if(!local)R.push({k:'good',t:tr('Pagina web del Muretto'),d:tr('per seguire la squadra non serve installare niente: il programma serve solo a chi guida')});
-  else R.push({k:S.local==='on'?'good':'bad',t:tr('Programma avviato su questo PC'),d:S.local==='on'?tr('il bridge risponde'):tr('il bridge non risponde: chiudi e riapri DataEngineerBridge.exe')});
+  // while the page is still connecting to the bridge it says so, instead of calling it broken
+  else R.push(S.local==='on'?{k:'good',t:tr('Programma avviato su questo PC'),d:tr('il bridge risponde')}
+    :S.local==='connecting'?{k:'wait',t:tr('Collego il programma su questo PC…'),d:tr('aspetto la risposta del bridge')}
+    :{k:'bad',t:tr('Programma avviato su questo PC'),d:tr('il bridge non risponde: chiudi e riapri DataEngineerBridge.exe')});
 
   // 2. the game
   const myFresh=me&&me.carAt&&Date.now()-me.carAt<8000;
@@ -24,7 +27,7 @@ function muSteps(){const S=LIVE.status||{},team=teamParse(LS.get('live:team','')
     R.push(st==='on'?{k:'good',t:`${tr('Squadra')} «${team.n||tr('senza nome')}»`,d:`${tr('collegata a')} ${host}`}
       :st==='refused'?{k:'bad',t:tr('Il server rifiuta l\'accesso'),d:`${host}: ${tr('utente o password del server sbagliati. Chiedi un nuovo invito a chi ha creato la squadra.')}`}
       :st==='blocked'?{k:'bad',t:tr('Server non raggiungibile'),d:`${host}: ${tr('la rete o il firewall bloccano il collegamento. Prova un\'altra rete; riprovo da solo ogni pochi secondi.')}`}
-      :{k:'warn',t:tr('Collegamento alla squadra…'),d:tr('riprovo da solo: se resta così per più di un minuto controlla la connessione a internet')});}
+      :{k:'wait',t:tr('Collegamento alla squadra…'),d:tr('riprovo da solo: se resta così per più di un minuto controlla la connessione a internet')});}
   // 4. the link between PCs: proven only when another driver's data arrives
   if(team){const others=Object.values(LIVE.drivers||{}).filter(D=>D.id&&D.id!==LIVE.myId&&D.id!=='local'&&Date.now()-(D.seen||0)<60000);
     R.push(others.length?{k:'good',t:`${others.length} ${others.length===1?tr('compagno collegato'):tr('compagni collegati')}`,d:others.map(D=>(D.hi?.name||D.id).split(' ')[0]).join(', ')}
@@ -33,8 +36,8 @@ function muSteps(){const S=LIVE.status||{},team=teamParse(LS.get('live:team','')
   if(age!=null)R.push(age<8?{k:'good',t:tr('Dati aggiornati'),d:`${tr('ultimo dato')} ${fx(age,0)} s ${tr('fa')}`}:age<60?{k:'warn',t:tr('Dati in ritardo'),d:`${tr('ultimo dato')} ${fx(age,0)} s ${tr('fa')}: ${tr('riconnessione automatica')}`}:{k:'bad',t:tr('Dati vecchi'),d:`${tr('ultimo dato')} ${fx(age/60,0)} min ${tr('fa')}: ${tr('quelli sotto non sono in diretta')}`});
   return R;}
 function muGuideHTML(){if(LIVE.rec)return '';const R=muSteps();const ok=R.every(r=>r.k==='good');const prof=LS.get('mu:prof','');const open=LS.get('mu:open',null);const isOpen=open==null?R.some(r=>r.k==='bad'):open;  // open by itself only when something blocks
-  return `<details class="muguide"${isOpen?' open':''}><summary><b>${tr('Stato del Muretto')}</b>${R.map(r=>`<i class="mud ${r.k}" title="${esc(r.t)}"></i>`).join('')}<span class="muted small">${ok?tr('tutto collegato'):tr('apri per vedere cosa manca')}</span></summary>
-    <ol class="musteps">${R.map(r=>`<li class="${r.k}"><b>${esc(r.t)}</b><span>${esc(r.d)}</span>${r.act==='team'?`<span class="mubt"><button type="button" class="btn" data-mu="join">${tr('Entra con codice')}</button><button type="button" class="btn" data-mu="new">${tr('Crea squadra')}</button></span>`:''}</li>`).join('')}</ol>
+  return `<details class="muguide"${isOpen?' open':''}><summary><b>${tr('Stato del Muretto')}</b>${R.map(r=>`<i class="mud ${r.k}" title="${esc(r.t)}">${r.k==='wait'?spinHTML():''}</i>`).join('')}<span class="muted small">${ok?tr('tutto collegato'):R.some(r=>r.k==='wait')&&!R.some(r=>r.k==='bad')?tr('collegamento in corso…'):tr('apri per vedere cosa manca')}</span></summary>
+    <ol class="musteps">${R.map(r=>`<li class="${r.k}"><b>${r.k==='wait'?`<span class="waitnow">${spinHTML()}${esc(r.t)}</span>`:esc(r.t)}</b><span>${esc(r.d)}</span>${r.act==='team'?`<span class="mubt"><button type="button" class="btn" data-mu="join">${tr('Entra con codice')}</button><button type="button" class="btn" data-mu="new">${tr('Crea squadra')}</button></span>`:''}</li>`).join('')}</ol>
     <div class="muprof"><span>${tr('Profilo')}</span>${Object.entries(MU_PROF).map(([k,p])=>`<label class="chk"><input type="radio" name="muprof" value="${k}"${prof===k?' checked':''}> <b>${tr(p.l)}</b> <small class="muted">${tr(p.d)}</small></label>`).join('')}
       <small class="muted">${tr('Il profilo sceglie solo schermate e avvisi iniziali: non è un controllo degli accessi. Chi ha il link o il codice vede tutti i dati della squadra.')}</small></div></details>`;}
 function muBind(){const h=$('#lvHelp');if(!h||h.dataset.mu)return;h.dataset.mu=1;
@@ -85,7 +88,7 @@ setTimeout(()=>{const m=$('#mLive');if(!m||$('#lvProbe'))return;const sel=$('#lv
 
 (function(){const st=document.createElement('style');st.textContent=`
 .muguide{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0}.muguide summary{cursor:pointer;display:flex;gap:8px;align-items:center;list-style:none}.muguide summary::-webkit-details-marker{display:none}
-.mud{width:10px;height:10px;border-radius:50%;background:var(--muted)}.mud.good{background:var(--good)}.mud.warn{background:var(--warn)}.mud.bad{background:var(--bad)}.mud.muted{background:#555}
+.mud{width:10px;height:10px;border-radius:50%;background:var(--muted)}.mud.good{background:var(--good)}.mud.warn{background:var(--warn)}.mud.bad{background:var(--bad)}.mud.muted{background:#555}.mud.wait{background:none;display:inline-grid;place-items:center}.mud.wait .spin{width:10px;height:10px}.musteps li.wait::marker{color:var(--accent)}
 .musteps{margin:10px 0 6px;padding-left:22px;display:grid;gap:6px}.musteps li{padding-left:4px}.musteps li b{display:block;font-weight:600}.musteps li span{color:var(--psil,#C9CDD3);font-size:.88rem}
 .musteps li.good::marker{color:var(--good)}.musteps li.warn::marker{color:var(--warn)}.musteps li.bad::marker{color:var(--bad)}.musteps li.bad b{color:var(--bad)}.musteps li.warn b{color:var(--warn)}
 .mubt{display:flex!important;gap:6px;margin-top:4px}.mubt .btn{height:30px}

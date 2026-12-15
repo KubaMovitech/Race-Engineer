@@ -90,7 +90,7 @@ async function updApply(){const R=UPD.remote;if(!R)return;UPD.state='working';up
     if(isBridgeHost()&&UPD.oldBridge){const a=document.createElement('a');a.href=updChannel()+(R.bridge?.file||'DataEngineerBridge.exe');a.download='DataEngineerBridge.exe';document.body.appendChild(a);a.click();a.remove();
       UPD.state='available';updRender();toast(tr('Nuovo bridge scaricato: chiudi il bridge, sostituisci DataEngineerBridge.exe e riaprilo.'));return;}
     if(isBridgeHost()){const r=await (await fetch('/update?apply=1',{method:'POST'})).json();if(!r.ok)throw new Error(r.error);
-      UPD.state='done';updRender();LS.set('updJust',R.version);
+      UPD.state='restart';updRender();LS.set('updJust',R.version);
       // the bridge restarts if it updated itself: wait for it, then reload the new app
       const t0=Date.now();const wait=async()=>{try{const v=await (await fetch('/version',{cache:'no-store'})).json();if(!newerV(R.version,v.app))return location.reload();}catch(e){}if(Date.now()-t0<60000)setTimeout(wait,1500);else location.reload();};setTimeout(wait,r.restart?2500:300);return;}
     // the HTML file opened by hand: if Data Engineer (the bridge) runs on this PC it does the whole update, no file to pick
@@ -100,7 +100,7 @@ async function updApply(){const R=UPD.remote;if(!R)return;UPD.state='working';up
     if(window.showSaveFilePicker){let h=await updIdb.get();
       if(h){const p=await h.requestPermission({mode:'readwrite'});if(p!=='granted')h=null;}
       if(!h){toast(tr('Scegli il file Data_Engineer.html che stai usando: verrà sostituito con la nuova versione.'));h=await window.showSaveFilePicker({suggestedName:'Data_Engineer.html',types:[{description:'Data Engineer',accept:{'text/html':['.html']}}]});updIdb.set(h);}
-      const w=await h.createWritable();await w.write(buf);await w.close();LS.set('updJust',R.version);UPD.state='done';updRender();
+      const w=await h.createWritable();await w.write(buf);await w.close();LS.set('updJust',R.version);UPD.state='restart';updRender();
       toast(tr('Aggiornato: riapro l\'app…'));setTimeout(()=>location.reload(),1200);}
     else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'text/html'}));a.download='Data_Engineer.html';document.body.appendChild(a);a.click();a.remove();UPD.state='done';updRender();toast(tr('Nuova versione scaricata: sostituisci il vecchio file'));}}
   catch(e){if(e.name==='AbortError'){UPD.state='available';}else{UPD.state='error';UPD.err=e.message||String(e);}updRender();}}
@@ -110,9 +110,10 @@ function updRender(){const chip=$('#verChip');if(chip){const av=UPD.state==='ava
   let h='';if(isHosted()){h=`<p class="muted small">${tr('Questa pagina su claude.ai si aggiorna da sola: è sempre l\'ultima versione.')}</p>`;box.innerHTML=h;return;}
   h+=`<div class="lvrow"><span>${tr('Versione dell\'app')}</span><b>v${APP_VERSION}</b></div>`;
   h+=`<label class="f" style="margin-top:8px">${tr('Canale degli aggiornamenti')}<input type="text" id="updBase" value="${esc(UPD.base)}" placeholder="https://raw.githubusercontent.com/…/main/"></label>`;
-  h+=`<div class="row" style="margin-top:8px"><button class="btn" type="button" id="updCheck"${UPD.state==='checking'||UPD.state==='working'?' disabled':''}>${tr('Controlla aggiornamenti')}</button>`;
+  h+=`<div class="row" style="margin-top:8px"><button class="btn" type="button" id="updCheck"${UPD.state==='checking'||UPD.state==='working'||UPD.state==='restart'?' disabled':''}>${tr('Controlla aggiornamenti')}</button>`;
   if(UPD.state==='available')h+=`<button class="btn primary" type="button" id="updGo">${UPD.oldBridge?tr('Scarica il nuovo bridge'):tr('Aggiorna alla')+' v'+esc(R.version)}</button>`;h+='</div>';
-  const msg={checking:tr('Controllo…'),working:tr('Aggiornamento in corso…'),latest:tr('Hai già l\'ultima versione.'),done:tr('Aggiornato'),error:tr('Non riesco ad aggiornare')+': '+esc(UPD.err)}[UPD.state];if(msg)h+=`<p class="small ${UPD.state==='error'?'neg':'muted'}">${msg}</p>`;
+  const wt=t=>`<span class="waitnow">${spinHTML()}${t}</span>`;
+  const msg={checking:wt(tr('Controllo…')),working:wt(tr('Aggiornamento in corso…')),restart:wt(tr('Riapro l\'app con la nuova versione…')),latest:tr('Hai già l\'ultima versione.'),done:tr('Aggiornato'),error:tr('Non riesco ad aggiornare')+': '+esc(UPD.err)}[UPD.state];if(msg)h+=`<p class="small ${UPD.state==='error'?'neg':'muted'}">${msg}</p>`;
   if(UPD.state==='available'&&R?.notes?.length)h+=`<div class="newsnew"><b>${tr('Novità della')} v${esc(R.version)}</b><ul>${R.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`;
   if(isBridgeHost()&&UPD.oldBridge)h+=`<p class="small neg">${tr('Questo bridge è di una versione vecchia e non sa aggiornarsi da solo: scarica il nuovo DataEngineerBridge.exe e sostituisci quello vecchio (basta una volta).')}</p>`;
   else h+=`<p class="muted small">${isBridgeHost()?tr('Il bridge scarica la nuova versione sua e dell\'app e si riavvia da solo. Controlla gli aggiornamenti anche a ogni avvio.'):tr('Il file si sostituisce con un clic (Chrome o Edge); la prima volta scegli il file Data_Engineer.html che usi.')}</p>`;

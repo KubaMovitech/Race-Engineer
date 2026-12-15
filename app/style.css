@@ -183,9 +183,7 @@ body.has-expanded{overflow:hidden}
 .note{font-size:.83rem;color:var(--muted);border:1px dashed var(--line);border-radius:var(--r);padding:9px 11px}
 .empty{padding:32px 12px;text-align:center;color:var(--muted)}
 .warnbar{background:color-mix(in srgb,var(--warn) 12%,var(--panel));border:1px solid color-mix(in srgb,var(--warn) 45%,var(--line));border-radius:var(--r);padding:9px 12px;font-size:.88rem}
-.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite}
-@keyframes sp{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+/* .spin (the spinner) is in wait.css */
 .toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:9px 15px;border-radius:var(--r);font-size:.88rem;z-index:80;max-width:calc(100% - 32px)}
 details.set summary{cursor:pointer;font-weight:600;font-size:.88rem;color:var(--muted)}
 .setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:10px}

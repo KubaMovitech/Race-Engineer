@@ -38,14 +38,17 @@ setTimeout(()=>{ldSync();setInterval(ldSync,30000);},4000);
     <p class="muted small">${LDSYNC.err?esc(LDSYNC.err):tr('Dalla cartella Telemetry di LMU: le sessioni nuove si aprono da sole appena il gioco finisce di scriverle.')}</p><div class="lblist">${own.map(row).join('')||`<div class="muted small">${tr('Nessun file')}</div>`}</div>
     <div class="lbh" style="margin-top:12px"><b>★ ${tr('Riferimenti')}</b><span class="mono">${refs.length}</span></div><p class="muted small">${tr('Metti nella sottocartella «Riferimenti» le telemetrie dei piloti veloci (per esempio quelle dei pacchetti setup): le trovi come giro B in Telemetria e come riferimento nel Coach.')}</p>
     <div class="lblist">${refs.map(row).join('')||`<div class="muted small">${tr('Nessun riferimento')}</div>`}</div>${LDSYNC.dir?`<p class="small" style="color:var(--faint)"><span class="mono">${esc(LDSYNC.dir)}</span></p>`:''}</div>`);
-  el.querySelectorAll('[data-ldp]').forEach(b=>b.onclick=()=>ldOpen(b.dataset.ldp,{ref:!!b.dataset.ref}).then(()=>renderLib()));};})();
+  el.querySelectorAll('[data-ldp]').forEach(b=>b.onclick=()=>withBusy(b,()=>ldOpen(b.dataset.ldp,{ref:!!b.dataset.ref})).then(()=>renderLib()));};})();
 
 // ---------- 2. Telemetria: the references on the PC are in the «Confronta con» list ----------
 (function(){const rt=RENDER.tele;if(!rt)return;RENDER.tele=()=>{rt();const sel=$('#twSB');if(!sel||!isBridgeHost())return;
   const refs=LDSYNC.files.filter(f=>ldIsRef(f.p)&&!store.items.some(x=>x.id==='ld:'+ldName(f.p)));if(!refs.length)return;
   sel.insertAdjacentHTML('beforeend',`<optgroup label="★ ${esc(tr('Riferimenti nel PC'))}">${refs.map(f=>`<option value="pcref:${esc(f.p)}">${esc(ldName(f.p).replace(/\.ld(\.gz)?$/i,''))}</option>`).join('')}</optgroup>`);
-  const on=sel.onchange;sel.onchange=async e=>{const v=e.target.value;if(!v.startsWith('pcref:'))return on(e);const S=await ldOpen(v.slice(6),{ref:true,select:false});
-    if(!S)return;if(S.meta?.venue!==TW.SA?.meta?.venue)toast(tr('Il riferimento è di un\'altra pista')+': '+(S.meta?.venue||''));TW.SB=S;TW.b=(S.best||S.laps.find(l=>l.complete))?.i;TW.auto=false;RENDER.tele();};};})();
+  // while the reference is read, the place of its laps says so (a .ld can take a few seconds and blocks the page)
+  const on=sel.onchange;sel.onchange=async e=>{const v=e.target.value;if(!v.startsWith('pcref:'))return on(e);
+    const row=sel.closest('.twlaps')?.querySelector('.twlaprow'),was=row?.innerHTML;sel.disabled=true;if(row)row.innerHTML=waitLine(tr('Apro il riferimento…'));await nextPaint();
+    const S=await ldOpen(v.slice(6),{ref:true,select:false});
+    if(!S){sel.disabled=false;sel.value=TW.SB?.id||'';if(row)row.innerHTML=was;return;}if(S.meta?.venue!==TW.SA?.meta?.venue)toast(tr('Il riferimento è di un\'altra pista')+': '+(S.meta?.venue||''));TW.SB=S;TW.b=(S.best||S.laps.find(l=>l.complete))?.i;TW.auto=false;RENDER.tele();};};})();
 
 // ---------- 3. «Il cambio ha funzionato?»: every run is compared with the previous one on the same track and car ----------
 function engMetrics(D,S,laps){const SL=D.raw?.SL||{};const T=D.raw?.T||{};const W=['FL','FR','RL','RR'];const B=D.raw?.B||{};

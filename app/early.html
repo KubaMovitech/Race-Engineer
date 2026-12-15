@@ -1,0 +1,4 @@
+<!-- first thing on the page (build.sh), before the big style with the fonts: the page is dark from the first frame
+     instead of white, and the OBS overlays (#ov, #tv) are transparent from the first frame (ui18/ui20 add the same class later) -->
+<script>if(/^#(ov|tv)(&|$)/.test(location.hash))document.documentElement.classList.add('ovmode')</script>
+<style>html:not(.ovmode){background:#0C0D0F}</style>
