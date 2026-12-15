@@ -1,7 +1,8 @@
 // ================= VERSIONE, NOVITÀ E AGGIORNAMENTI =================
-const APP_VERSION='2.27.0';
+const APP_VERSION='2.27.1';
 const DEFAULT_UPD='https://raw.githubusercontent.com/KubaMovitech/Race-Engineer/main/';   // update channel (folder with version.json), set when the team repository exists
 const CHANGELOG=[
+{v:'2.27.1',d:'15/12/2026',items:['Avvio senza lampo bianco: una schermata scura con la linea arancione sul tracciato che avanza a ogni sessione salvata letta («Apro le sessioni salvate · 2 di 4»), poi l\'app. Prima per qualche istante compariva «File 0» come se non ci fosse niente.','Attese più chiare: «Apri» sui file del PC e «Apri l\'ultima» mostrano una rotellina senza cambiare misura e non si possono premere due volte; scegliendo un riferimento dal PC in Telemetria compare «Apro il riferimento…» dove arriveranno i giri.','Collegamenti: mentre il bridge o la squadra si collegano, Muretto e barra in alto dicono «Collego…» con la rotellina invece di dare subito errore; «Bridge non risponde» in rosso solo quando è davvero spento. Dopo un aggiornamento compare «Riapro l\'app con la nuova versione…».','Corretti: l\'animazione d\'apertura del giorno non si ferma più a metà mentre l\'app legge le sessioni salvate, e l\'overlay per OBS non dà più errore sul cerchio G-G se l\'ultima scheda aperta era Telemetria.']},
 {v:'2.27.0',d:'15/12/2026',items:['Telemetria › replay: una barra sopra la mappa con inizio giro, play e pausa (anche con la barra spaziatrice), il cursore del giro con i settori, la velocità da 0,5× a 8× e lo schermo intero. A fine giro si ferma.','Accanto alla mappa il pannello «Replay» mostra i due giri affiancati: velocità, giri motore, marcia, gas, freno, volante, gomme (temperatura, pressione, battistrada), carburante e batteria. In alto il distacco A − B nel punto in cui sei, quello nel settore e quanti metri B è davanti o dietro.','I settori S1, S2, S3 e il giro con il distacco, con evidenziato quello in cui sei. Puoi confrontare B nello stesso punto della pista o nello stesso istante del giro, anche sulla mappa. La vista di prima è nella scheda «Dettagli al cursore».']},
 {v:'2.26.1',d:'10/12/2026',items:['Apertura: la prima volta del giorno il tracciato dell\'ultima sessione si disegna in arancione sul carbonio, poi compare l\'app (circa un secondo). Si salta con un clic o un tasto e non compare se il sistema chiede di ridurre il movimento.']},
 {v:'2.26.0',d:'01/12/2026',items:['Pagina Muretto separata per chi fa l\'ingegnere: il link «Per chi fa l\'ingegnere» apre Muretto.html, con solo i dati della squadra (panoramica, classifica, auto, strategia, rivali, meteo, eventi, modalità gara), senza sessioni, file e menu dell\'app. Pesa più di un terzo in meno e si apre prima anche dal telefono.','I link per l\'ingegnere mandati prima di questa versione portano alla nuova pagina. Chi guida continua a usare l\'app completa con il bridge, Muretto compreso.']},
@@ -90,7 +91,7 @@ async function updApply(){const R=UPD.remote;if(!R)return;UPD.state='working';up
     if(isBridgeHost()&&UPD.oldBridge){const a=document.createElement('a');a.href=updChannel()+(R.bridge?.file||'DataEngineerBridge.exe');a.download='DataEngineerBridge.exe';document.body.appendChild(a);a.click();a.remove();
       UPD.state='available';updRender();toast(tr('Nuovo bridge scaricato: chiudi il bridge, sostituisci DataEngineerBridge.exe e riaprilo.'));return;}
     if(isBridgeHost()){const r=await (await fetch('/update?apply=1',{method:'POST'})).json();if(!r.ok)throw new Error(r.error);
-      UPD.state='done';updRender();LS.set('updJust',R.version);
+      UPD.state='restart';updRender();LS.set('updJust',R.version);
       // the bridge restarts if it updated itself: wait for it, then reload the new app
       const t0=Date.now();const wait=async()=>{try{const v=await (await fetch('/version',{cache:'no-store'})).json();if(!newerV(R.version,v.app))return location.reload();}catch(e){}if(Date.now()-t0<60000)setTimeout(wait,1500);else location.reload();};setTimeout(wait,r.restart?2500:300);return;}
     // the HTML file opened by hand: if Data Engineer (the bridge) runs on this PC it does the whole update, no file to pick
@@ -100,7 +101,7 @@ async function updApply(){const R=UPD.remote;if(!R)return;UPD.state='working';up
     if(window.showSaveFilePicker){let h=await updIdb.get();
       if(h){const p=await h.requestPermission({mode:'readwrite'});if(p!=='granted')h=null;}
       if(!h){toast(tr('Scegli il file Data_Engineer.html che stai usando: verrà sostituito con la nuova versione.'));h=await window.showSaveFilePicker({suggestedName:'Data_Engineer.html',types:[{description:'Data Engineer',accept:{'text/html':['.html']}}]});updIdb.set(h);}
-      const w=await h.createWritable();await w.write(buf);await w.close();LS.set('updJust',R.version);UPD.state='done';updRender();
+      const w=await h.createWritable();await w.write(buf);await w.close();LS.set('updJust',R.version);UPD.state='restart';updRender();
       toast(tr('Aggiornato: riapro l\'app…'));setTimeout(()=>location.reload(),1200);}
     else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'text/html'}));a.download='Data_Engineer.html';document.body.appendChild(a);a.click();a.remove();UPD.state='done';updRender();toast(tr('Nuova versione scaricata: sostituisci il vecchio file'));}}
   catch(e){if(e.name==='AbortError'){UPD.state='available';}else{UPD.state='error';UPD.err=e.message||String(e);}updRender();}}
@@ -110,9 +111,10 @@ function updRender(){const chip=$('#verChip');if(chip){const av=UPD.state==='ava
   let h='';if(isHosted()){h=`<p class="muted small">${tr('Questa pagina su claude.ai si aggiorna da sola: è sempre l\'ultima versione.')}</p>`;box.innerHTML=h;return;}
   h+=`<div class="lvrow"><span>${tr('Versione dell\'app')}</span><b>v${APP_VERSION}</b></div>`;
   h+=`<label class="f" style="margin-top:8px">${tr('Canale degli aggiornamenti')}<input type="text" id="updBase" value="${esc(UPD.base)}" placeholder="https://raw.githubusercontent.com/…/main/"></label>`;
-  h+=`<div class="row" style="margin-top:8px"><button class="btn" type="button" id="updCheck"${UPD.state==='checking'||UPD.state==='working'?' disabled':''}>${tr('Controlla aggiornamenti')}</button>`;
+  h+=`<div class="row" style="margin-top:8px"><button class="btn" type="button" id="updCheck"${UPD.state==='checking'||UPD.state==='working'||UPD.state==='restart'?' disabled':''}>${tr('Controlla aggiornamenti')}</button>`;
   if(UPD.state==='available')h+=`<button class="btn primary" type="button" id="updGo">${UPD.oldBridge?tr('Scarica il nuovo bridge'):tr('Aggiorna alla')+' v'+esc(R.version)}</button>`;h+='</div>';
-  const msg={checking:tr('Controllo…'),working:tr('Aggiornamento in corso…'),latest:tr('Hai già l\'ultima versione.'),done:tr('Aggiornato'),error:tr('Non riesco ad aggiornare')+': '+esc(UPD.err)}[UPD.state];if(msg)h+=`<p class="small ${UPD.state==='error'?'neg':'muted'}">${msg}</p>`;
+  const wt=t=>`<span class="waitnow">${spinHTML()}${t}</span>`;
+  const msg={checking:wt(tr('Controllo…')),working:wt(tr('Aggiornamento in corso…')),restart:wt(tr('Riapro l\'app con la nuova versione…')),latest:tr('Hai già l\'ultima versione.'),done:tr('Aggiornato'),error:tr('Non riesco ad aggiornare')+': '+esc(UPD.err)}[UPD.state];if(msg)h+=`<p class="small ${UPD.state==='error'?'neg':'muted'}">${msg}</p>`;
   if(UPD.state==='available'&&R?.notes?.length)h+=`<div class="newsnew"><b>${tr('Novità della')} v${esc(R.version)}</b><ul>${R.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`;
   if(isBridgeHost()&&UPD.oldBridge)h+=`<p class="small neg">${tr('Questo bridge è di una versione vecchia e non sa aggiornarsi da solo: scarica il nuovo DataEngineerBridge.exe e sostituisci quello vecchio (basta una volta).')}</p>`;
   else h+=`<p class="muted small">${isBridgeHost()?tr('Il bridge scarica la nuova versione sua e dell\'app e si riavvia da solo. Controlla gli aggiornamenti anche a ogni avvio.'):tr('Il file si sostituisce con un clic (Chrome o Edge); la prima volta scegli il file Data_Engineer.html che usi.')}</p>`;

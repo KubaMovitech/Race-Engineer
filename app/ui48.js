@@ -97,12 +97,13 @@ function libHTML(){if(LIBV.err==='nobridge')return `<div class="panel lempty"><h
 async function libOpenSetup(p){const r=await fetch('/svmlib/file?p='+encodeURIComponent(p),{cache:'no-store'});if(!r.ok)throw new Error(await r.text());
   const name=p.split('/').pop();const it=await addFile(name,await r.arrayBuffer(),{persist:true});relink();refreshAll();const s=$('#suFile');if(s&&it?.id){s.value=it.id;}return it;}
 // one command: the telemetry, and the setup when one is chosen (kept as «abbinamento suggerito» until confirmed)
-async function libGo(p){const sel=p?{ld:p,svm:''}:libSel();if(!sel.ld)return;const f=(LIBV.ld||[]).find(x=>x.p===sel.ld);if(f?.w){toast(tr('Il gioco sta ancora scrivendo questo file: riprova tra qualche secondo'));return;}
-  const b=$('#libGo');if(b){b.disabled=true;b.setAttribute('aria-busy','true');b.textContent=tr('Apro…');}
+async function libGo(p,btn){const sel=p?{ld:p,svm:''}:libSel();if(!sel.ld)return;const f=(LIBV.ld||[]).find(x=>x.p===sel.ld);if(f?.w){toast(tr('Il gioco sta ancora scrivendo questo file: riprova tra qualche secondo'));return;}
+  // the spinner goes on the button that was pressed («Apri analisi» or «Apri l'ultima»)
+  const b=btn||$('#libGo');if(b?.classList.contains('is-busy'))return;const done=busyOn(b);await nextPaint();
   try{const S=await ldOpen(sel.ld,{select:true});if(!S)return;const imp=new Set(LS.get('lib:imp',[]));imp.add(sel.ld);LS.set('lib:imp',[...imp].slice(-300));
     if(sel.svm){const su=await libOpenSetup(sel.svm);try{sesSetupSuggest(S,su);}catch(e){}LS.set('su:tab','eng');$('#proNav .pn[data-n="eng"]')?.click();toast(tr('Aperti telemetria e setup'));}
     else showView('stint');}
-  catch(e){toast(tr('Non riesco ad aprire il file')+': '+e.message);}finally{RENDER.lib&&curView()==='lib'&&RENDER.lib();}}
+  catch(e){toast(tr('Non riesco ad aprire il file')+': '+e.message);}finally{done();RENDER.lib&&curView()==='lib'&&RENDER.lib();}}
 async function libSetDir(){const v=$('#libDir')?.value||'';try{const r=await fetch('/libdir',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dir:v})});const j=await r.json();
   if(!j.ok){toast(tr('Cartella non valida')+': '+(j.error||''));return;}toast(tr('Cartella salvata: la uso anche alle prossime aperture'));await libLoad(true);RENDER.lib();}catch(e){toast(tr('Non riesco a impostare la cartella')+': '+e.message);}}
 // new or changed files show up by themselves while the Libreria is open
@@ -116,7 +117,7 @@ RENDER.lib=async()=>{const el=$('#libBody');if(!el)return;if(!LIBV.ld&&LIBV.err!
   $('#libRe')?.addEventListener('click',async()=>{await libLoad(true);RENDER.lib();});
   el.querySelectorAll('input[name="libld"]').forEach(i=>i.onchange=()=>{libSetSel({ld:i.value});RENDER.lib();});
   el.querySelectorAll('input[name="libsvm"]').forEach(i=>i.onchange=()=>{libSetSel({svm:i.value});RENDER.lib();});
-  $('#libGo')?.addEventListener('click',()=>libGo());$('#libLast')?.addEventListener('click',()=>{const last=(LIBV.ld||[]).filter(f=>!/^riferimenti\//i.test(f.p)&&!f.w).sort((a,b)=>b.t-a.t)[0];if(last)libGo(last.p);});
+  $('#libGo')?.addEventListener('click',()=>libGo());$('#libLast')?.addEventListener('click',()=>{const last=(LIBV.ld||[]).filter(f=>!/^riferimenti\//i.test(f.p)&&!f.w).sort((a,b)=>b.t-a.t)[0];if(last)libGo(last.p,$('#libLast'));});
   $('#libDirGo')?.addEventListener('click',libSetDir);
   $('#libHand')?.addEventListener('click',()=>$('#fileIn').click());
   // what was new is not new any more once seen

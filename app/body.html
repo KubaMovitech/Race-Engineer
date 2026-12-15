@@ -1,3 +1,19 @@
+<!-- START SCREEN: covers the page while the script builds the interface and reopens the saved sessions (ui2.js boot),
+     so the half-built page never shows. Same place and track as the daily opening (intro.js); the line fills as the
+     sessions open (bootStep, wait.js) and the screen fades when the app is ready (bootEnd). Styles in wait.css. -->
+<div id="boot" aria-busy="true">
+  <svg class="bt-trk" viewBox="0 0 600 260" aria-hidden="true"><path class="bt-bed"/><path class="bt-line" pathLength="1000"/></svg>
+  <div class="bt-name"><svg class="bt-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="8" fill="#FF5A1F"/><path d="M9 31 L15 31 L18 21 L22 35 L26 15 L30 29 L33 25 L39 25" fill="none" stroke="#0C0D0F" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Data Engineer</b></div>
+  <p class="bt-msg" role="status"><i class="spin" aria-hidden="true"></i><span>Avvio</span></p>
+</div>
+<script>/* the track of the last session (kept by intro.js), else a made-up circuit; none in the OBS overlays. If the app
+  script never ran (a broken file), the screen goes 3 s after the page has loaded, so the page is never stuck on it. */
+(function(){var b=document.getElementById('boot');if(document.documentElement.classList.contains('ovmode')){b.remove();return;}
+  var P=null;try{var s=JSON.parse(localStorage.getItem('pitwall:intro:trk')||'null');if(s&&s.p&&s.p.length>20)P=s.p;}catch(e){}
+  if(!P){P=[];for(var i=0;i<=240;i++){var t=i/240*Math.PI*2;P.push([300+230*Math.cos(t)+40*Math.cos(3*t)-18*Math.sin(2*t),130+92*Math.sin(t)-26*Math.sin(2*t)+10*Math.cos(5*t)]);}}
+  var d='M'+P.map(function(p){return (+p[0]).toFixed(1)+' '+(+p[1]).toFixed(1);}).join('L')+'Z';window.BOOT_TRK=d;
+  b.querySelectorAll('.bt-trk path').forEach(function(p){p.setAttribute('d',d);});
+  addEventListener('load',function(){setTimeout(function(){if(typeof bootEnd==='undefined'&&b.isConnected)b.remove();},3000);});})();</script>
 <header class="top">
   <div class="top-in">
     <div class="brand" aria-label="Data Engineer">

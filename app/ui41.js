@@ -80,10 +80,13 @@ function proFilter(pick){const g=$('#gSess'),c=$('#proCar'),t=$('#proTrack');if(
   const ok=o=>{if(o.value.startsWith('xml:')||!o.value)return !c.value&&!t.value;const S=byId(o.value);return !S||(!c.value||proCarOf(S)===c.value)&&(!t.value||proTrackOf(S)===t.value);};
   [...g.options].forEach(o=>o.hidden=!ok(o));
   if(pick&&g.selectedOptions[0]?.hidden){const f=[...g.options].find(o=>!o.hidden);if(f){g.value=f.value;g.onchange&&g.onchange();}}}
-function proSyncChip(){const el=$('#proSync');if(!el)return;const br=isBridgeHost();const on=br&&typeof LIVE!=='undefined'&&LIVE.status?.local==='on';
-  const last=typeof LDSYNC!=='undefined'&&LDSYNC.last?new Date(LDSYNC.last):null;
-  el.className='psync '+(on?'on':br?'off':'file');const old=last&&Date.now()-last>120e3;
-  el.innerHTML=`<b><i></i>${tr(on?'Bridge collegato':br?'Bridge in attesa del gioco':'Solo file')}</b><small${old?' class="dold"':''}>${last?tr('Ultimo controllo')+' '+last.toTimeString().slice(0,5):tr(br?'Telemetria dalla cartella di LMU':'Carica i file a mano')}</small>`;}
+// the link to the bridge: collegato, being made (spinner) or lost. Checked every second, redrawn only when it changes,
+// so the spinner keeps turning
+function proSyncChip(){const el=$('#proSync');if(!el)return;const br=isBridgeHost();const st=br&&typeof LIVE!=='undefined'?LIVE.status?.local:'';const on=st==='on',wait=st==='connecting';
+  const last=typeof LDSYNC!=='undefined'&&LDSYNC.last?new Date(LDSYNC.last):null;const old=last&&Date.now()-last>120e3;
+  const cls='psync '+(on?'on':wait?'wait':br?'off':'file');const t=tr(on?'Bridge collegato':wait?'Collego il bridge…':br?'Bridge non risponde':'Solo file');
+  const sm=`<small${old?' class="dold"':''}>${last?tr('Ultimo controllo')+' '+last.toTimeString().slice(0,5):tr(br?'Telemetria dalla cartella di LMU':'Carica i file a mano')}</small>`;
+  if(el.dataset.k===cls+t+sm)return;el.dataset.k=cls+t+sm;el.className=cls;el.innerHTML=`<b>${wait?spinHTML():'<i></i>'}${t}</b>${sm}`;}
 
 // ---------- session strip: pace, distance from the reference, main problem; the rest in one compact line ----------
 // how much the numbers can be trusted, said in words with the reasons (no made-up percentage)
@@ -134,7 +137,7 @@ function proApply(){document.documentElement.dataset.look='pro';document.documen
   const n=$('#proNav');if(n)n.hidden=false;
   // Grafite: the pages of the section sit in the same row as the four sections (one row of menu, more room for the page)
   const st=$('#proSecTabs');if(st&&n){if(st.parentNode!==n)n.querySelector('nav').after(st);}const sub=$('.tabs.subtabs');if(sub&&!$('main').contains(sub))$('main').prepend(sub);}
-setTimeout(()=>{proApply();renderHero();setInterval(proSyncChip,5000);},0);
+setTimeout(()=>{proApply();renderHero();setInterval(proSyncChip,1000);},0);
 
 // ---------- Personalizza: the row where later files add their switches (live on/off, invite) ----------
 setTimeout(()=>{const h=$('#mSettings .mbox>.panel-h');if(h&&!$('#mSettings .lookrow'))h.insertAdjacentHTML('afterend','<div class="lookrow"></div>');},0);

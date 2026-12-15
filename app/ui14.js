@@ -159,8 +159,9 @@ function renderLive(force){
   if(curView()!=='live'||(!force&&document.hidden))return;liveSkeleton();const now=Date.now();if(!force&&(now-LIVE.lastRender<700||(!LIVE.dirty&&now-LIVE.lastRender<1000)))return;LIVE.dirty=false;LIVE.lastRender=now;LIVE.memo=new Map();
   const sub=LS.get('live:sub','ov');const team=teamParse(LS.get('live:team',''));const S=LIVE.status;const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   liveSrcSel();const rec=LIVE.rec;$('#v-live').classList.toggle('rec',!!rec);
-  const st=[];if(local)st.push(`<span class="pill ${S.local==='on'?'on':''}">${S.local==='on'?'● Bridge di questo PC':'○ Bridge non attivo'}</span>`);
-  if(team)st.push(`<span class="pill ${S.team==='on'?'on':S.team==='blocked'||S.team==='refused'?'bad':''}">${S.team==='on'?'● Squadra online':S.team==='refused'?'Server: accesso rifiutato':S.team==='blocked'?'Server non raggiungibile':'○ Connessione al server…'}${team.n?' · '+esc(team.n):''}</span>`);
+  // while a connection is being made the pill turns a spinner (wait.js) instead of saying «non attivo»
+  const st=[];if(local)st.push(`<span class="pill ${S.local==='on'?'on':''}">${S.local==='on'?'● Bridge di questo PC':S.local==='connecting'?`<span class="waitnow">${spinHTML()}Collego il bridge…</span>`:'○ Bridge non attivo'}</span>`);
+  if(team)st.push(`<span class="pill ${S.team==='on'?'on':S.team==='blocked'||S.team==='refused'?'bad':''}">${S.team==='on'?'● Squadra online':S.team==='refused'?'Server: accesso rifiutato':S.team==='blocked'?'Server non raggiungibile':`<span class="waitnow">${spinHTML()}Connessione al server…</span>`}${team.n?' · '+esc(team.n):''}</span>`);
   if(!team&&!local)st.push(`<span class="pill">Nessuna squadra</span>`);st.push(liveBridgeChips());$('#lvStat').innerHTML=st.join(' ');
   let help='';const hosted=!local&&location.protocol!=='file:';
   if(!team&&!local&&!rec)help=`<p class="muted small" style="margin:6px 0 0">Il Muretto mostra in diretta telemetria, gomme, danni, meteo e classifica. Ogni pilota avvia <b>Data Engineer Bridge</b> sul PC con cui corre; l'ingegnere crea la squadra (menu «Squadra») e manda il codice ai piloti.</p>`;

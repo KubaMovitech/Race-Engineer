@@ -182,3 +182,33 @@ pezzo di comportamento che dipende dall'ordine.
 - Volante: `Steering Wheel Position` in gradi se c'è, altrimenti `Steering` (% della sterzata, disegnato su 540°).
 - Prova: la parte «replay» di `tools/smoke_desktop.js` (play, pausa, fine giro, sincronia, settore corrente, spazio,
   schede) a 1366 e 1920 px; `smoke.js` controlla il telefono senza scorrimento orizzontale.
+
+## Attese e caricamento (dopo la 2.27.0)
+- Regola: feedback solo per le attese vere e solo se durano (niente sotto 100 ms), sul comando che le ha avviate; mai una
+  rotellina a tutta pagina sopra i contenuti. Leggere un .ld blocca la pagina: quello che si muove è solo `transform` o
+  `opacity` (il browser lo anima da solo anche con la pagina occupata) e il feedback va a schermo prima del lavoro pesante.
+- `app/early.html` (prima dello stile grande con i font): pagina scura dal primo fotogramma, niente lampo bianco; le
+  pagine overlay di OBS (#ov, #tv) prendono subito la classe `ovmode`, quindi sono trasparenti dal primo fotogramma.
+- Schermata di avvio `#boot` (in cima a body.html, stili in `app/wait.css`): copre la pagina mentre lo script costruisce
+  l'interfaccia e `boot()` (ui2.js) riapre le sessioni salvate, così non si vedono più la vecchia interfaccia a metà né
+  la pagina iniziale con «File 0». Stessa pista e stessa posizione dell'apertura del giorno (`intro:trk`). Il testo
+  «Apro le sessioni salvate · 2 di 4» compare solo dopo 400 ms; la linea arancione avanza di una sessione alla volta
+  (`bootStep`, senza transizione: si fermerebbe a metà durante la lettura). Sparisce con `bootEnd` anche se l'avvio
+  fallisce; se lo script non parte va via 3 s dopo il caricamento, se un passo non arriva dopo 15 s. Mai sugli overlay.
+  Tra un file e l'altro la pagina si ridisegna (`nextPaint`, solo dopo un file lungo; in una scheda nascosta mai).
+  `--carbon` ora è su `:root` (grafite.css) perché la schermata lo usa prima che la palette sia impostata.
+- L'apertura del giorno va prima: la lettura delle sessioni aspetta `INTRO_GONE` (intro.js, al massimo ~1,3 s una volta
+  al giorno, si salta con clic o tasto). In parallelo il disegno della linea si fermava a metà finché non finiva la lettura.
+- `app/wait.js` (subito dopo core.js, in entrambe le pagine): `spinHTML()` (la rotellina, con la fase presa dall'orologio:
+  ridisegnata ogni secondo continua a girare), `busyOn` / `withBusy` (dopo 100 ms la rotellina prende il posto
+  dell'etichetta, il pulsante tiene la stessa larghezza, un secondo clic non fa niente), `waitLine` (testo d'attesa
+  accanto al comando), `nextPaint`. `.spin` è uno solo, in wait.css; con «riduci movimento» pulsa invece di girare.
+- Dove: «Apri» in Telemetrie nel PC; «Apri analisi» e «Apri l'ultima» in Libreria; riferimento dal PC come giro B in
+  Telemetria («Apro il riferimento…» al posto dei giri B); pill e «Stato del Muretto» mentre si collega (tipo `wait`,
+  «Collego…» invece di «il bridge non risponde» in rosso); etichetta del bridge in alto (collegato / collego / non
+  risponde, controllata ogni secondo, ridisegnata solo quando cambia); aggiornamento («Riapro l'app con la nuova
+  versione…» mentre il bridge si riavvia, prima diceva già «Aggiornato»).
+- G-G in Telemetria: se la tela non ha misura (overlay OBS aperto con l'ultima scheda su Telemetria) non disegna più
+  (prima un errore per raggio negativo).
+- Prova: `tools/smoke_desktop.js` (schermata sparita, pulsante occupato con stessa larghezza, stato «collego»,
+  overlay #ov senza schermata e con `ovmode` dal primo istante).

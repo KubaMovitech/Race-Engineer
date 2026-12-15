@@ -33,7 +33,7 @@ html[data-look="pro"] .psync{display:flex;flex-direction:column;line-height:1.15
 html[data-look="pro"] .psync b{font:600 .78rem var(--f-body);display:flex;align-items:center;gap:6px;color:var(--psil);white-space:nowrap}
 html[data-look="pro"] .psync b i{width:8px;height:8px;border-radius:50%;background:var(--faint)}
 html[data-look="pro"] .psync.on b{color:#4CC38A}html[data-look="pro"] .psync.on b i{background:#4CC38A;box-shadow:0 0 8px #4CC38A}
-html[data-look="pro"] .psync.off b i{background:#F5B83D}
+html[data-look="pro"] .psync.off b i{background:var(--bad,#E5484D)}
 @media (max-width:1500px){html[data-look="pro"] .psync small{display:none}html[data-look="pro"] .psync{min-width:0}}
 html[data-look="pro"] .psync small{font-size:.7rem;color:var(--muted);white-space:nowrap}
 
