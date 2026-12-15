@@ -162,3 +162,23 @@ pezzo di comportamento che dipende dall'ordine.
   seconda volta nello stesso giorno (`intro:day`). Il tracciato è salvato in `intro:trk` quando ui47 ne disegna uno di
   una sessione vera; altrimenti un circuito di esempio (sempre sulla pagina Muretto, che ha un altro indirizzo).
 - Movimento: tratto della linea 900 ms `cubic-bezier(0.77,0,0.175,1)`, nome e uscita con `cubic-bezier(0.23,1,0.32,1)`.
+
+## Replay in Telemetria (dopo la 2.26.1)
+- `app/replay.js` (subito dopo ui35.js): barra del replay sopra la mappa, pannello «Replay» con A e B affiancati, settori.
+  ui35.js costruisce la pagina e chiama `twBarHTML`, `twBarBind`, `twCockpitHTML`, `twCockpitBind`; `twCursor` aggiorna
+  mappa, grafici, barra e pannello. Il pannello è costruito una volta e poi aggiornato (testi, `scaleY`, `rotate`), così
+  regge i 60 fotogrammi al secondo del replay.
+- Barra: inizio giro, play/pausa (anche la barra spaziatrice, pure con il focus su un comando del replay), tempo di A,
+  cursore con i segni dei settori, velocità 0,5–8× (`tw:spd`), ruota, tutta la pista, schermo intero (su `.twmain`,
+  mappa e pannello; dove il browser non lo permette usa la classe `.twfs`, Esc per uscire). A fine giro si ferma.
+  La mappa lascia libera in basso l'altezza della barra (`TW_BARH`); la scala è in alto a sinistra.
+- Pannello di destra: schede «Replay» e «Dettagli al cursore» (`tw:side`; i dettagli sono le gomme e la tabella di prima).
+  Replay: Δ A − B al cursore e nel settore, distacco in pista in metri (dove era B nello stesso istante), settori S1–S3 e
+  giro (tempi del gioco quando ci sono, come sui pulsanti dei giri, altrimenti dalla griglia di 1 m), il settore corrente
+  evidenziato. Per A e B: velocità, giri, marcia, gas e freno, volante, gomme (centro °C, pressione kPa, battistrada %),
+  carburante e batteria.
+- «Stesso punto / Stesso istante» (`tw:sync`): B letto nello stesso punto della pista o dove era nello stesso istante del
+  giro; vale per il pannello e per il segno di B sulla mappa (con l'anello). La tabella dei dettagli resta allo stesso punto.
+- Volante: `Steering Wheel Position` in gradi se c'è, altrimenti `Steering` (% della sterzata, disegnato su 540°).
+- Prova: la parte «replay» di `tools/smoke_desktop.js` (play, pausa, fine giro, sincronia, settore corrente, spazio,
+  schede) a 1366 e 1920 px; `smoke.js` controlla il telefono senza scorrimento orizzontale.
