@@ -1,15 +1,17 @@
 {
- "version": "2.27.0",
+ "version": "2.27.1",
  "date": "2026-12-15",
  "notes": [
-  "Telemetria: barra del replay, pannello A/B e settori"
+  "Avvio senza lampo bianco: schermata scura con le sessioni salvate contate, poi l'app",
+  "Pulsanti con rotellina durante le attese, collegamenti che dicono «Collego…» invece di dare subito errore",
+  "Corretti l'animazione d'apertura che si fermava e l'errore G-G dell'overlay OBS"
  ],
  "bridge": {
   "file": "DataEngineerBridge.exe",
-  "sha256": "1e68958cca7b63f926e69cda20f02cad4ed5b952f0ed330be2d9c61febad14d6"
+  "sha256": "493c8f82606eda9ee72fa13f43a3f807d7b29c44ee2e6fec3010147f623fde79"
  },
  "app": {
   "file": "Data_Engineer.html",
-  "sha256": "4e3f482e626ee7e04a54dd7785c8fa91944b3ddf873376058e64baafe26bd023"
+  "sha256": "e0f805424c988137ea6a086536bcc8b7a730faeefc965ff1a7f9173e0a7c179e"
  }
 }
