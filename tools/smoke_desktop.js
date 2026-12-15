@@ -51,6 +51,27 @@ try{for(const lang of ['it'])for(const [width,height] of [[1366,768],[1920,1080]
   assert.equal(await p.evaluate(()=>document.querySelector('#twMap').getBoundingClientRect().top<innerHeight),true);checks++;
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);checks++;
   if(screens)await p.screenshot({path:path.join(screens,`${lang}-${width}-telemetry.png`)});
+  // replay: bar over the map, A/B panel with sectors, sync, details tab, keyboard
+  await p.evaluate(()=>LS.set('tw:side','rp'));await p.evaluate(()=>RENDER.tele());await p.waitForSelector('#twCk .ck[data-s="A"]');
+  assert.equal(await p.locator('#twCk .ck').count(),2);checks++;
+  assert.equal(await p.locator('#twCk .cks tbody tr').count(),4);checks++;
+  await p.locator('#twHome').click();assert.equal(await p.evaluate(()=>TW.cur),0);checks++;
+  await p.selectOption('#twSpd','8');await p.locator('#twPlay').click();await p.waitForTimeout(700);
+  const run=await p.evaluate(()=>({cur:TW.cur,play:!!TW.play,scrub:+document.querySelector('#twScrub').value,label:document.querySelector('#twPlay').getAttribute('aria-label')}));
+  assert(run.play&&run.cur>50&&Math.abs(run.scrub-run.cur)<=40&&run.label==='Ferma il replay',JSON.stringify(run));checks++;
+  await p.locator('#twPlay').click();assert.equal(await p.evaluate(()=>!!TW.play),false);checks++;
+  await p.locator('#twSync button[data-s="t"]').click();assert.notEqual(await p.evaluate(()=>TW.map.ghost),null);checks++;
+  await p.locator('#twSync button[data-s="d"]').click();assert.equal(await p.evaluate(()=>TW.map.ghost),null);checks++;
+  await p.evaluate(()=>{const s=document.querySelector('#twScrub');s.value=Math.round(TW.D.n*0.8);s.dispatchEvent(new Event('input',{bubbles:true}));});
+  assert.equal(await p.evaluate(()=>document.querySelector('.cks tbody tr.on td.l')?.textContent),'S3');checks++;
+  // space plays and pauses even when a replay control has the focus, without pressing that control again
+  await p.locator('#twSync button[data-s="d"]').focus();await p.keyboard.press('Space');assert.deepEqual(await p.evaluate(()=>[!!TW.play,TW.sync]),[true,'d']);
+  await p.keyboard.press('Space');assert.equal(await p.evaluate(()=>!!TW.play),false);checks++;
+  await p.locator('#twPlay').focus();await p.keyboard.press('Space');await p.waitForTimeout(100);assert.equal(await p.evaluate(()=>!!TW.play),true);await p.keyboard.press('Space');assert.equal(await p.evaluate(()=>!!TW.play),false);checks++;
+  await p.locator('#twSide button[data-v="det"]').click();assert((await p.locator('#twIns').innerHTML()).length>200);assert.equal(await p.locator('#twCk').isHidden(),true);checks++;
+  await p.locator('#twSide button[data-v="rp"]').click();
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);checks++;
+  if(screens)await p.screenshot({path:path.join(screens,`${lang}-${width}-replay.png`)});
   await p.evaluate(n=>proGo(n),'live');await p.waitForSelector('#lvInviteLink');
   await p.locator('#lvInviteLink').click();await p.waitForSelector('#mInvite:not([hidden])');
   assert.equal(await p.locator('#inviteUrl').count(),0);checks++;

@@ -5,6 +5,7 @@
 // A = the lap you study (cyan), B = the reference (orange). Everything is on A's distance grid (1 m).
 
 const TW={};   // selected laps, prepared data, map, traces, cursor
+const TW_BARH=56;   // the replay bar covers the bottom of the map: the track is fitted above it
 
 // ---------- channel catalogue: label, unit, decimals, conversion ----------
 const R2D=180/Math.PI;
@@ -79,15 +80,15 @@ class TWMap{
     cv.addEventListener('dblclick',()=>this.reset());new ResizeObserver(()=>this.draw()).observe(cv);}
   set(D,mode){this.D=D;this.mode=mode;if(!this.bb||this.bbKey!==D.gA.lap.i+'|'+D.n){const xs=[...(D.L?.x||D.A.x),...(D.R?.x||[])],ys=[...(D.L?.y||D.A.y),...(D.R?.y||[])];
       this.bb=[Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)];this.bbKey=D.gA.lap.i+'|'+D.n;if(this.rotUser==null){this.vz={k:1,cx:0,cy:0};this.rot=0;const s0=this.s();this.rot=Math.PI/2;const s1=this.s();this.rot=s1>s0*1.08?Math.PI/2:0;}this.vz={k:1,cx:(this.bb[0]+this.bb[1])/2,cy:(this.bb[2]+this.bb[3])/2};}this.draw();}
-  s(){const w=this.cv.clientWidth,h=this.cv.clientHeight,[x0,x1,y0,y1]=this.bb;const c=Math.cos(this.rot),sn=Math.sin(this.rot);const W=Math.abs((x1-x0)*c)+Math.abs((y1-y0)*sn),H=Math.abs((x1-x0)*sn)+Math.abs((y1-y0)*c);return Math.min((w-40)/W,(h-40)/H)*this.vz.k;}
-  P(x,y){const s=this.s(),c=Math.cos(this.rot),sn=Math.sin(this.rot);const dx=x-this.vz.cx,dy=y-this.vz.cy;return [this.cv.clientWidth/2+(dx*c-dy*sn)*s,this.cv.clientHeight/2-(dx*sn+dy*c)*s];}
-  unP(px,py){const s=this.s(),c=Math.cos(this.rot),sn=Math.sin(this.rot);const a=(px-this.cv.clientWidth/2)/s,b=-(py-this.cv.clientHeight/2)/s;return [this.vz.cx+a*c+b*sn,this.vz.cy-a*sn+b*c];}
+  s(){const w=this.cv.clientWidth,h=this.cv.clientHeight,[x0,x1,y0,y1]=this.bb;const c=Math.cos(this.rot),sn=Math.sin(this.rot);const W=Math.abs((x1-x0)*c)+Math.abs((y1-y0)*sn),H=Math.abs((x1-x0)*sn)+Math.abs((y1-y0)*c);return Math.min((w-40)/W,(h-40-TW_BARH)/H)*this.vz.k;}
+  P(x,y){const s=this.s(),c=Math.cos(this.rot),sn=Math.sin(this.rot);const dx=x-this.vz.cx,dy=y-this.vz.cy;return [this.cv.clientWidth/2+(dx*c-dy*sn)*s,(this.cv.clientHeight-TW_BARH)/2-(dx*sn+dy*c)*s];}
+  unP(px,py){const s=this.s(),c=Math.cos(this.rot),sn=Math.sin(this.rot);const a=(px-this.cv.clientWidth/2)/s,b=-(py-(this.cv.clientHeight-TW_BARH)/2)/s;return [this.vz.cx+a*c+b*sn,this.vz.cy-a*sn+b*c];}
   zoomAt(px,py,f){const [wx,wy]=this.unP(px,py);const k=Math.max(1,Math.min(80,this.vz.k*f));if(k===1){this.reset();return;}this.vz.k=k;const [nx,ny]=this.unP(px,py);this.vz.cx+=wx-nx;this.vz.cy+=wy-ny;this.draw();}
   reset(){this.vz={k:1,cx:(this.bb[0]+this.bb[1])/2,cy:(this.bb[2]+this.bb[3])/2};this.draw();}
   rotate(){this.rot=(this.rot+Math.PI/2)%(2*Math.PI);this.rotUser=this.rot;this.draw();}
   fitRange(i0,i1){const D=this.D;if(!D)return;i0=Math.max(0,i0);i1=Math.min(D.n-1,i1);let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;const src=[D.A,D.L,D.R].filter(Boolean);
     for(const s of src)for(let i=i0;i<=i1;i+=2){x0=Math.min(x0,s.x[i]);x1=Math.max(x1,s.x[i]);y0=Math.min(y0,s.y[i]);y1=Math.max(y1,s.y[i]);}
-    this.vz={k:1,cx:(x0+x1)/2,cy:(y0+y1)/2};const s1=this.s();const w=this.cv.clientWidth,h=this.cv.clientHeight;const span=Math.max(x1-x0,y1-y0,60);this.vz.k=Math.max(1,Math.min(80,Math.min(w,h)*0.85/(span*s1)));this.draw();}
+    this.vz={k:1,cx:(x0+x1)/2,cy:(y0+y1)/2};const s1=this.s();const w=this.cv.clientWidth,h=this.cv.clientHeight-TW_BARH;const span=Math.max(x1-x0,y1-y0,60);this.vz.k=Math.max(1,Math.min(80,Math.min(w,h)*0.85/(span*s1)));this.draw();}
   nearest(px,py){const D=this.D;if(!D)return null;let best=null,bd=900;for(let i=0;i<D.n;i+=2){const [x,y]=this.P(D.A.x[i],D.A.y[i]);const d=(x-px)**2+(y-py)**2;if(d<bd){bd=d;best=i;}}return best;}
   hitCorner(px,py){return (this.lbl||[]).find(l=>Math.hypot(l.x-px,l.y-py)<13)?.c||null;}
   line(c,S,i0,i1,col,w,dash){c.beginPath();for(let i=i0;i<=i1;i++){const [x,y]=this.P(S.x[i],S.y[i]);i===i0?c.moveTo(x,y):c.lineTo(x,y);}c.strokeStyle=col;c.lineWidth=w;c.setLineDash(dash||[]);c.stroke();c.setLineDash([]);}
@@ -128,12 +129,12 @@ class TWMap{
       c.fillStyle='#fff';c.font='700 11px "Barlow Condensed",sans-serif';c.textAlign='center';c.fillText('T'+cn.k,x,y+4);c.textAlign='left';this.lbl.push({x,y,c:cn});});
     // cursor: A at the cursor, B where it is at the same distance and the ghost (B at A's time)
     const i=this.cursor;if(i!=null&&i<n){const [ax,ay]=this.P(D.A.x[i],D.A.y[i]);
-      if(D.B){const [bx,by]=this.P(D.B.x[i],D.B.y[i]);c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=1;c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.stroke();
+      if(D.B){const jb=this.ghost!=null?Math.max(0,Math.min(n-1,this.ghost)):i;const [bx,by]=this.P(D.B.x[jb],D.B.y[jb]);c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=1;c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.stroke();
         c.fillStyle=tB;c.beginPath();c.arc(bx,by,5.5,0,7);c.fill();
-        if(this.ghost!=null){const [gx,gy]=this.P(D.B.x[this.ghost],D.B.y[this.ghost]);c.strokeStyle=tB;c.lineWidth=2;c.beginPath();c.arc(gx,gy,8,0,7);c.stroke();c.fillStyle=tB;c.font='700 10px "Barlow Condensed"';c.fillText('B',gx+10,gy-8);}}
+        if(this.ghost!=null){c.strokeStyle=tB;c.lineWidth=2;c.beginPath();c.arc(bx,by,9,0,7);c.stroke();c.font='700 11px "Barlow Condensed",sans-serif';c.fillText('B',bx+12,by-9);}}
       c.fillStyle=tA;c.shadowColor=tA;c.shadowBlur=12;c.beginPath();c.arc(ax,ay,6.5,0,7);c.fill();c.shadowBlur=0;c.strokeStyle='#05070A';c.lineWidth=2;c.stroke();}
     // scale bar
-    c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=2;c.beginPath();c.moveTo(14,h-14);c.lineTo(14+gs*s,h-14);c.stroke();c.fillStyle='rgba(255,255,255,.7)';c.font='10px "JetBrains Mono",monospace';c.fillText(gs+' m',14,h-20);}
+    c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=2;c.beginPath();c.moveTo(14,26);c.lineTo(14+gs*s,26);c.stroke();c.fillStyle='rgba(255,255,255,.7)';c.font='10px "JetBrains Mono",monospace';c.fillText(gs+' m',14,20);}
 }
 const TWSPD=['#3B4CC0','#4F6FD6','#64A6E8','#5CC8C0','#59D98B','#A6E05A','#E8D84A','#F5A63B','#F26B38','#E0303A'];
 const TWGEAR=['#888','#E0303A','#F26B38','#F5A63B','#E8D84A','#59D98B','#5CC8C0','#64A6E8','#B06BFF'];
@@ -255,7 +256,7 @@ function twGG(cv,D,range){const dpr=window.devicePixelRatio||1,W=cv.clientWidth,
 function twLapBtns(S,which){const best=S.best;const secs=S.laps.filter(l=>l.complete).map(l=>twLapSectors(S,l)).filter(Boolean);const bs=[0,1,2].map(k=>Math.min(...secs.map(s=>s[k])));
   return S.laps.filter(l=>l.complete).map(l=>{const s=twLapSectors(S,l);const on=which==='A'?(TW.SA===S&&TW.a===l.i):(TW.SB===S&&TW.b===l.i);
     return `<button type="button" class="twlap ${on?'on':''} ${l.invalid?'inv':''}" data-s="${esc(S.id)}" data-l="${l.i}" data-w="${which}"><span class="n">${tr('G')}${l.num}${l===best?' ★':''}</span><b>${fmtLap(l.time)}</b>${s?`<span class="ss">${s.map((x,k)=>`<i class="${Math.abs(x-bs[k])<0.0005?'p':''}">${x.toFixed(2)}</i>`).join('')}</span>`:''}</button>`;}).join('');}
-RENDER.tele=()=>{const el=$('#twBody');const SS=twSessions();
+RENDER.tele=()=>{const el=$('#twBody');const SS=twSessions();if(TW.play)twPlay(false);$('.twmain.twfs')?.classList.remove('twfs');
   if(!SS.length){el.innerHTML=`<div class="panel"><div class="empty">${tr('Carica una telemetria MoTeC (.ld) con almeno un giro completo')}</div></div>`;return;}
   const act=active()?.S;if(!TW.SA||!SS.includes(TW.SA)){TW.SA=SS.includes(act)?act:SS[SS.length-1];TW.a=TW.SA.best?.i??TW.SA.laps.find(l=>l.complete).i;TW.SB=null;TW.b=null;}
   if(TW.SB===undefined||(TW.SB&&!SS.includes(TW.SB))){TW.SB=null;}
@@ -269,10 +270,10 @@ RENDER.tele=()=>{const el=$('#twBody');const SS=twSessions();
      <div class="twlaps"><div class="tag a">A</div><label class="f">${tr('Sessione')}<select id="twSA">${SS.map(S=>`<option value="${esc(S.id)}"${S===TW.SA?' selected':''}>${esc(S.label)}</option>`).join('')}</select></label><div class="twlaprow">${twLapBtns(TW.SA,'A')}</div></div>
      <div class="twlaps"><div class="tag b">B</div><label class="f">${tr('Confronta con')}<select id="twSB"><option value="">${tr('— nessun confronto —')}</option>${sameVenue.map(S=>`<option value="${esc(S.id)}"${S===TW.SB?' selected':''}>${esc(S.label)}</option>`).join('')}</select></label><div class="twlaprow">${TW.SB?twLapBtns(TW.SB,'B'):''}</div></div></div>
    <div class="twmain"><div class="panel twmapp"><div class="twbar"><span class="seg" id="twMode">${[['line','Traiettoria'],['inputs','Comandi'],['delta','Delta'],['speed','Velocità'],['gear','Marce']].map(([k,l])=>`<button type="button" data-m="${k}" aria-pressed="${k===mode}">${tr(l)}</button>`).join('')}</span><span class="sp"></span>
-       <button class="btn icon" type="button" id="twPlay" title="${esc(tr('Replay: A e il fantasma di B nello stesso istante'))}">▶</button><select id="twSpd" title="${esc(tr('Velocità del replay'))}"><option value="1">×1</option><option value="2">×2</option><option value="4" selected>×4</option><option value="8">×8</option></select>
-       <button class="btn icon" type="button" id="twRot" title="${esc(tr('Ruota'))}">⟳</button><button class="btn icon" type="button" id="twFit" title="${esc(tr('Tutta la pista'))}">⛶</button><label class="chk small"><input type="checkbox" id="twFollow"${LS.get('tw:follow',true)?' checked':''}> ${tr('segui lo zoom')}</label></div>
-     <div class="twmapw"><canvas id="twMap"></canvas></div><div class="twfoot"><div id="twHud" class="twhud"></div><div class="twleg" id="twLeg"></div></div></div>
-     <div class="panel twins"><div class="panel-h"><h3>${tr('Al cursore')}</h3><span class="seg" id="twWh"><button type="button" data-w="A" aria-pressed="true">A</button>${TW.SB?'<button type="button" data-w="B" aria-pressed="false">B</button>':''}</span></div><div id="twWheels"></div><div id="twIns"></div></div></div>
+       <label class="chk small"><input type="checkbox" id="twFollow"${LS.get('tw:follow',true)?' checked':''}> ${tr('segui lo zoom')}</label></div>
+     <div class="twmapw"><canvas id="twMap"></canvas>${twBarHTML()}</div><div class="twfoot"><div class="twleg" id="twLeg"></div></div></div>
+     <div class="panel twins"><div class="panel-h"><span class="seg" id="twSide"><button type="button" data-v="rp" aria-pressed="${twSide()==='rp'}">${tr('Replay')}</button><button type="button" data-v="det" aria-pressed="${twSide()==='det'}">${tr('Dettagli al cursore')}</button></span><span class="sp"></span><span class="seg" id="twWh"${twSide()==='det'?'':' hidden'}><button type="button" data-w="A" aria-pressed="${!TW.whB}">A</button>${TW.SB?`<button type="button" data-w="B" aria-pressed="${!!TW.whB}">B</button>`:''}</span></div>
+       <div id="twCk"${twSide()==='rp'?'':' hidden'}></div><div id="twDet"${twSide()==='det'?'':' hidden'}><div id="twWheels"></div><div id="twIns"></div></div></div></div>
    <div class="panel twtr"><div class="twbar"><span class="seg" id="twPre">${Object.entries(TW_PREL).map(([k,l])=>`<button type="button" data-p="${k}" aria-pressed="${k===pre&&!LS.get('tw:list',null)}">${tr(l)}</button>`).join('')}</span>
        <details class="menu twadd"><summary class="btn">＋ ${tr('Canali')}</summary><div class="menu-list"><input type="text" id="twQ" placeholder="${esc(tr('Cerca tra i canali…'))}"><div id="twChList"></div></div></details><span class="sp"></span>
        <span class="muted small">${tr('trascina = zoom · rotellina · doppio clic = tutto il giro')}</span><button class="btn icon" type="button" id="twZin">＋</button><button class="btn icon" type="button" id="twZout">－</button></div>
@@ -282,8 +283,9 @@ RENDER.tele=()=>{const el=$('#twBody');const SS=twSessions();
   const D=twPrep();TW.D=D;
   const map=new TWMap($('#twMap'),{onCursor:i=>twCursor(i,'map')});map.onCorner=c=>twZoomCorner(c);TW.map=map;
   const trc=new TWTraces($('#twTr'),$('#twOv'),{onCursor:i=>twCursor(i,'tr'),onRange:r=>{TW.range=r;if($('#twFollow').checked){if(r)map.fitRange(Math.round(r[0]/D.step),Math.round(r[1]/D.step));else map.reset();}twGG($('#twGG'),D,r);$('#twGGt').textContent=r?`${Math.round(r[0])}–${Math.round(r[1])} m`:tr('tutto il giro');}});TW.tr=trc;
-  if(!D.A){$('.twmapp').innerHTML=`<div class="empty">${tr('Questa telemetria non ha la posizione GPS: la mappa non è disponibile')}</div>`;}else map.set(D,mode);
+  if(!D.A){$('#twMap').remove();$('.twmapw').insertAdjacentHTML('afterbegin',`<div class="empty">${tr('Questa telemetria non ha la posizione GPS: la mappa non è disponibile')}</div>`);}else map.set(D,mode);
   trc.set(D,twPanels(D,list));$('#twCor').innerHTML=twCornersHTML(D);$('#twSum').innerHTML=twSummaryHTML(D);twGG($('#twGG'),D,null);$('#twGGt').textContent=tr('tutto il giro');
+  $('#twCk').innerHTML=twCockpitHTML(D);twCockpitBind(D);twBarBind(D);
   $('#twLeg').innerHTML=twLegend(mode,!!D.gB);twCursor(TW.cur!=null&&TW.cur<D.n?TW.cur:D.corners[0]?.apex??0,'init');
   // wiring
   $$('.twlap').forEach(b=>b.onclick=()=>{const S=SS.find(x=>x.id===b.dataset.s);if(b.dataset.w==='A'){TW.SA=S;TW.a=+b.dataset.l;}else{TW.SB=S;TW.b=+b.dataset.l;}TW.auto=false;RENDER.tele();});
@@ -292,13 +294,11 @@ RENDER.tele=()=>{const el=$('#twBody');const SS=twSessions();
   $$('#twMode button').forEach(b=>b.onclick=()=>{LS.set('tw:mode',b.dataset.m);$$('#twMode button').forEach(x=>x.setAttribute('aria-pressed',x===b));map.mode=b.dataset.m;map.draw();$('#twLeg').innerHTML=twLegend(b.dataset.m,!!D.gB);});
   $$('#twPre button').forEach(b=>b.onclick=()=>{LS.set('tw:pre',b.dataset.p);LS.set('tw:list',null);$$('#twPre button').forEach(x=>x.setAttribute('aria-pressed',x===b));trc.set(D,twPanels(D,TW_PRE[b.dataset.p]),true);});
   $$('#twWh button').forEach(b=>b.onclick=()=>{TW.whB=b.dataset.w==='B';$$('#twWh button').forEach(x=>x.setAttribute('aria-pressed',x===b));twCursor(TW.cur,'wh');});
+  $$('#twSide button').forEach(b=>b.onclick=()=>{const v=b.dataset.v;LS.set('tw:side',v);$$('#twSide button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#twCk').hidden=v!=='rp';$('#twDet').hidden=v!=='det';$('#twWh').hidden=v!=='det';twCursor(TW.cur,'side');});
   $('#twRot').onclick=()=>map.rotate();$('#twFit').onclick=()=>map.reset();$('#twFollow').onchange=e=>LS.set('tw:follow',e.target.checked);
   $('#twZin').onclick=()=>{const [lo,hi]=trc.lohi();const c=TW.cur!=null?D.gA.d[TW.cur]:(lo+hi)/2;trc.setRange(c-(c-lo)*0.6,c+(hi-c)*0.6,true);};$('#twZout').onclick=()=>{const [lo,hi]=trc.lohi();const c=(lo+hi)/2;trc.setRange(c-(c-lo)*1.6,c+(hi-c)*1.6,true);};
   $$('#twCor tr[data-c]').forEach(r=>r.onclick=()=>twZoomCorner(D.corners.find(c=>c.k===+r.dataset.c)));
   twChannelPicker(D,list);
-  let play=null;$('#twPlay').onclick=()=>{if(play){cancelAnimationFrame(play);play=null;$('#twPlay').textContent='▶';map.ghost=null;map.draw();return;}$('#twPlay').textContent='⏸';
-    let t=D.gA.t[TW.cur||0],last=performance.now();const tick=now=>{t+=(now-last)/1000*+$('#twSpd').value;last=now;let i=TW.cur||0;while(i<D.n-1&&D.gA.t[i]<t)i++;if(i>=D.n-1){t=0;i=0;}
-      if(D.gB){let j=0;const tb=D.gB.t;let lo=0,hi=D.n-1;while(hi-lo>1){const m=(lo+hi)>>1;if(tb[m]<t)lo=m;else hi=m;}j=lo;map.ghost=j;}twCursor(i,'play');play=requestAnimationFrame(tick);};play=requestAnimationFrame(tick);};
 };
 function twLegend(m,hasB){const A=`<span><i style="background:var(--lapA)"></i>A</span>`,B=hasB?`<span><i style="background:${typeof bDash==='function'&&bDash()?'repeating-linear-gradient(90deg,var(--lapB) 0 5px,transparent 5px 8px)':'var(--lapB)'}"></i>B</span>`:'';
   const pts=`<span>● ${tr('frenata')}</span><span>▲ ${tr('gas pieno')}</span>`;
@@ -308,13 +308,11 @@ function twLegend(m,hasB){const A=`<span><i style="background:var(--lapA)"></i>A
   if(m==='gear')return TWGEAR.slice(1,8).map((c,i)=>`<span><i style="background:${c}"></i>${i+1}ª</span>`).join('');
   return A+B+pts;}
 function twZoomCorner(c){if(!c)return;const D=TW.D;const st=Math.min(c.brake??c.dApex-150,c.B?.brake??Infinity,c.dApex-120);const a=Math.max(0,st-60),b=Math.min(D.gA.d[D.n-1],Math.max(c.fullThr??0,c.dApex+120)+90);TW.tr.setRange(a,b,true);TW.map.fitRange(Math.round(a/D.step),Math.round(b/D.step));twCursor(c.apex,'corner');}
-function twCursor(i,src){const D=TW.D;if(!D||i==null)return;TW.cur=i;if(src!=='map'||true)TW.map.cursor=i;if(src!=='play')TW.map.ghost=null;TW.map.draw();if(src!=='tr')TW.tr.setCursor(i,false);
-  $('#twIns').innerHTML=twInspect(D,i);$('#twWheels').innerHTML=twWheels(D,i,TW.whB);
-  const g=D.gA,v=n=>g.get(n)?.[i];const vb=n=>D.gB?.get(n)?.[i];const bar=(x,col)=>`<div class="hb"><i style="width:${Math.max(0,Math.min(100,x||0))}%;background:${col}"></i></div>`;
-  $('#twHud').innerHTML=`<div class="r"><b>${Math.round(g.d[i])} m</b>${D.delta?`<b class="${D.delta[i]>0?'up':'dn'}">${D.delta[i]>0?'+':''}${D.delta[i].toFixed(3)}</b>`:''}</div>
-    <div class="r a"><span>A</span><b>${twFmt(v('Ground Speed'),0)}</b><small>km/h</small><b>${twFmt(v('Gear'),0)}ª</b>${bar(v('Throttle Pos'),'#22E58B')}${bar(v('Brake Pos'),'#FF2D55')}</div>
-    ${D.gB?`<div class="r b"><span>B</span><b>${twFmt(vb('Ground Speed'),0)}</b><small>km/h</small><b>${twFmt(vb('Gear'),0)}ª</b>${bar(vb('Throttle Pos'),'#22E58B')}${bar(vb('Brake Pos'),'#FF2D55')}</div>`:''}
-    ${D.gap?`<div class="r"><span>${tr('linea B')}</span><b>${Math.abs(D.gap[i]).toFixed(1)} m ${D.gap[i]>0?'◀':'▶'}</b></div>`:''}`;}
+// the cursor drives everything: map markers, traces, the replay panel (A and B, see replay.js) or the details, the bar
+function twCursor(i,src){const D=TW.D;if(!D||i==null)return;i=Math.max(0,Math.min(D.n-1,i));TW.cur=i;const j=twBIdx(D,i);
+  TW.map.cursor=i;TW.map.ghost=D.gB&&TW.sync==='t'?j:null;TW.map.draw();if(src!=='tr')TW.tr.setCursor(i,false);
+  if(twSide()==='det'){$('#twIns').innerHTML=twInspect(D,i);$('#twWheels').innerHTML=twWheels(D,i,TW.whB);}else twCockpit(D,i,j);
+  twBarSync(D,i);}
 function twChannelPicker(D,list){const all=Object.keys(D.gA.S.ch).filter(n=>!/Dent|Detached|Flag|Light|Impact|Headlights|Ignition|Anti Stall|Finish|Driver Type|Server|Game Phase|Place|Behind|Num |Best |Last |Cur Sector|Marker|Beacon|GPS|Session Elapsed|Lap Start/.test(n));
   const derived=['@power','@gsum','@speedD'];const box=$('#twChList');const draw=q=>{const qq=(q||'').toLowerCase();const items=[...derived,...all].filter(n=>!qq||n.toLowerCase().includes(qq)||tr(twMeta(n)[0]).toLowerCase().includes(qq)).slice(0,80);
     box.innerHTML=items.map(n=>`<label class="chk"><input type="checkbox" data-ch="${esc(n)}"${list.includes(n)?' checked':''}> ${esc(tr(twMeta(n)[0]))} <span class="muted small">${esc(n.startsWith('@')?tr('calcolato'):n)}</span></label>`).join('');
@@ -322,8 +320,13 @@ function twChannelPicker(D,list){const all=Object.keys(D.gA.S.ch).filter(n=>!/De
   draw('');$('#twQ').oninput=e=>draw(e.target.value);}
 // a new file loaded: start again from its best lap
 (function(){const r=window.refreshAll;if(typeof r==='function')window.refreshAll=refreshAll=function(){TW.SA=null;TW.auto=true;r();};})();
-// arrows move the cursor (shift = 50 m)
-document.addEventListener('keydown',e=>{const D=TW.D;if(!D||curView()!=='tele'||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();twCursor(Math.max(0,Math.min(D.n-1,(TW.cur||0)+(e.key==='ArrowRight'?1:-1)*(e.shiftKey?50:5))),'key');}});
+// arrows move the cursor (shift = 50 m), space plays and pauses the replay, Esc leaves the in-page full screen
+document.addEventListener('keydown',e=>{const D=TW.D;if(!D||curView()!=='tele'||e.target.isContentEditable)return;const tag=e.target.tagName;const rp=!!e.target.closest?.('#twRp,#twCk,#twSide');
+  // space: play / pause, also when a control of the replay has the focus (it does not press that control again)
+  if(e.key===' '&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(rp&&tag!=='SELECT'||!/^(INPUT|SELECT|TEXTAREA|BUTTON|SUMMARY|A|LABEL)$/.test(tag))){e.preventDefault();twPlay();return;}
+  if(e.key==='Escape'&&$('.twmain.twfs')){$('.twmain').classList.remove('twfs');twFsBtn();return;}
+  if(/^(INPUT|SELECT|TEXTAREA)$/.test(tag))return;
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();twCursor(Math.max(0,Math.min(D.n-1,(TW.cur||0)+(e.key==='ArrowRight'?1:-1)*(e.shiftKey?50:5))),'key');}});
 
 (function(){const st=document.createElement('style');st.textContent=`
 .tw2{display:flex;flex-direction:column;gap:12px}
@@ -340,9 +343,7 @@ document.addEventListener('keydown',e=>{const D=TW.D;if(!D||curView()!=='tele'||
 .twmapw{position:relative;flex:1;min-height:600px;background:radial-gradient(800px 500px at 50% 40%,rgba(0,200,255,.05),transparent 70%),#0A0D12}
 #twMap{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
 .twfoot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:8px 12px;border-top:1px solid var(--line);background:rgba(6,8,12,.6)}
-.twhud{display:flex;flex-wrap:wrap;gap:4px 18px;font:12px var(--f-mono);flex:1;min-width:0}
-.twhud .r{display:flex;align-items:center;gap:8px;margin:0}.twhud .r span{font:600 .78rem var(--f-display);min-width:16px;white-space:nowrap}.twhud .r.a span{color:var(--lapA)}.twhud .r.b span{color:var(--lapB)}.twhud b{font-weight:600}.twhud small{color:var(--muted);margin-left:-4px}
-.twhud .hb{width:42px;height:6px;background:rgba(255,255,255,.08)}.twhud .hb i{display:block;height:100%}.twhud .up,.twih .up,.twit .up,.twsum .up{color:var(--bad)}.twhud .dn,.twih .dn,.twit .dn,.twsum .dn{color:var(--good)}
+.twih .up,.twit .up,.twsum .up{color:var(--bad)}.twih .dn,.twit .dn,.twsum .dn{color:var(--good)}
 .twleg{display:flex;flex-wrap:wrap;gap:10px;font:.72rem var(--f-mono);color:#C9D1DA}.twleg i{display:inline-block;width:14px;height:4px;margin-right:5px;vertical-align:middle}
 .twins{max-height:680px;overflow:auto}.twih{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}.twih div{background:var(--panel2);padding:6px 8px;border:1px solid var(--line)}.twih span{display:block;font:600 .64rem var(--f-display);letter-spacing:.14em;color:var(--muted);text-transform:uppercase}.twih b{font:600 1rem var(--f-mono)}
 table.twit{width:100%;margin-bottom:8px;font:12px var(--f-mono)}table.twit th{font-size:.64rem;text-align:right;padding:4px 6px}table.twit th:first-child{text-align:left}table.twit td{padding:3px 6px;text-align:right;white-space:nowrap}table.twit td:first-child{text-align:left;font-family:var(--f-ui,inherit);color:#C9D1DA;white-space:normal}
@@ -360,4 +361,4 @@ table.twct small{margin-left:4px;font-size:.7rem}table.twct small.up,table.twct 
 .twsum{display:grid;grid-template-columns:1fr;gap:0}.twsum div{display:grid;grid-template-columns:1fr auto auto 64px;gap:10px;align-items:baseline;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04);font:12px var(--f-mono)}.twsum span{font-family:inherit;color:#C9D1DA}
 .twsum b.a{color:var(--lapA);font-weight:600}.twsum b.b{color:var(--lapB);font-weight:600}.twsum small{color:var(--muted);margin-left:3px;font-size:.66rem}.twsum em{font-style:normal;text-align:right}
 @media (max-width:1100px){.twmain,.twlow{grid-template-columns:1fr}.twins{max-height:none}}
-@media (max-width:760px){.twmapp{min-height:420px}.twmapw{min-height:380px}.twhud{font-size:11px}.twlaps .f{min-width:0;max-width:none;width:100%}.twtitle h2{font-size:1.3rem}.twbest{margin-left:0;text-align:left}}`;document.head.appendChild(st);})();
+@media (max-width:760px){.twmapp{min-height:420px}.twmapw{min-height:380px}.twlaps .f{min-width:0;max-width:none;width:100%}.twtitle h2{font-size:1.3rem}.twbest{margin-left:0;text-align:left}}`;document.head.appendChild(st);})();
