@@ -1,15 +1,15 @@
 {
- "version": "2.26.1",
- "date": "2026-12-10",
+ "version": "2.27.0",
+ "date": "2026-12-15",
  "notes": [
-  "Animazione di apertura: il tracciato si disegna una volta al giorno"
+  "Telemetria: barra del replay, pannello A/B e settori"
  ],
  "bridge": {
   "file": "DataEngineerBridge.exe",
-  "sha256": "7caf6113e81951847b51ed19496c44799219fb3032c0160b1013a695ade612a8"
+  "sha256": "1e68958cca7b63f926e69cda20f02cad4ed5b952f0ed330be2d9c61febad14d6"
  },
  "app": {
   "file": "Data_Engineer.html",
-  "sha256": "b74fa4ffc823b598aa4931ad7734be55f19ce82a024b9936ea4161b359032e90"
+  "sha256": "4e3f482e626ee7e04a54dd7785c8fa91944b3ddf873376058e64baafe26bd023"
  }
 }
