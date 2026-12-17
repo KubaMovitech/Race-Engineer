@@ -178,3 +178,56 @@ Non fatto:
 - la mappa della Postazione disegna la pista dai passaggi delle auto (come prima): finché non ha un giro completo è a puntini;
 - in Telemetria a 1366 px le schede dei giri A/B scorrono in orizzontale (come prima);
 - «Pianifica prova» prepara la copia del setup come prima: non c'è ancora un piano di prove salvato.
+
+## Intelligenza dell'app · dopo la 2.29.0 (sorgenti, non ancora pubblicati)
+
+Grafica congelata: questa tornata tocca solo calcoli, diagnosi e strategia.
+
+Errori di calcolo segnalati sulla 2.29.0 (riprodotti nei test, sezione 25 di `tools/test_analysis.js`):
+- **Fine gara**: i giri da fare contano la parte del giro in corso già percorsa; con l'autonomia sufficiente niente più «box»
+  (al massimo «arrivi alla bandiera al limite»). Anche l'avviso «Rientra ai box» del Muretto tace.
+- **Energia virtuale allo 0%**: è un'autonomia di 0 giri, non un valore mancante.
+- **Multiclasse**: l'auto in arrivo si misura dalla distanza in pista dietro di te (0,4 giri, non 19,6); le auto ai box non contano.
+- **Safety Car / FCY**: in neutralizzazione il consumo ridotto entra nel conto delle soste; «box sotto SC» solo se la sosta
+  serve davvero e non ne aggiunge un'altra. Durante una SC/FCY la strategia mette da sola 2 giri a consumo ridotto
+  (impostabile), con la pioggia considera bagnati i giri da adesso.
+- **Diagnosi setup**: «setup» solo con almeno 5 giri confrontabili, sintomo nell'80% dei giri, comandi del pilota stabili o
+  slegati dal sintomo, sintomo forte o ripetuto in una curva gemella. Altrimenti «da confermare» con il motivo scritto.
+- **Giri invalidati**: mai tra i giri confrontati (niente più «3 giri su 2»).
+- **Piano bloccato**: se l'autonomia finisce prima della sosta del piano, il Muretto dice «box entro il giro N» come decisione.
+
+Problemi dell'interfaccia:
+- «Apri diagnosi» apre la curva scelta: il Race Engineer mostra un riquadro «Da Telemetria · curva N» con la diagnosi di quella
+  curva, oppure perché non c'è (da confermare, o nessun sotto/sovrasterzo: la perdita viene dalla guida).
+- «Pianifica prova» salva una prova vera nel **Programma prove** (stessa auto e pista): alla sessione dopo, con almeno 3 giri,
+  il sintomo si rimisura da solo e la prova diventa migliorata / peggiorata / inconcludente, con l'avviso se la modifica non
+  risulta applicata nel setup caricato.
+- 1366×768 con un piano lungo bloccato: riga del piano su una sola riga, gomme compatte, tutte e quattro visibili.
+- Mappa della Postazione: la pista si impara dalla distanza sul giro di tutte le auto (linea continua dal primo giro, salvata
+  per pista), disegnata dai soli punti misurati con mediana e media mobile: niente punte; «pista appresa al N%» finché manca.
+
+Nuove funzioni:
+- **Undercut e overcut** (Muretto › Strategia): simulazione giro per giro con degrado gomme e giro di uscita a gomme fredde;
+  per l'auto davanti quanti giri deve restare fuori perché l'undercut riesca, o se conviene l'overcut; per l'auto dietro se
+  rischi l'undercut. Il degrado viene dai tuoi stint (corretto per la benzina), o dalle impostazioni, o dalle soste della classe.
+- **Piano sosta per sosta** (Muretto › Strategia): per il piano bloccato o il più veloce, ogni sosta con servizi, durata e
+  **posizione di classe al rientro** con chi hai davanti e dietro (le soste dei rivali mai viste sono stimate e segnate con *).
+- **Soste scelte a mano**: si scrivono i giri, il piano viene controllato (dice dove l'autonomia non basta) e si può bloccare.
+- **Tempi di guida**: con un minimo o massimo impostato, quanto guida ogni pilota a fine gara con il piano, e chi lo supera.
+- **Passo corretto** (Muretto › Piloti, colonna «Corretto»): a serbatoio vuoto e gomme nuove; benzina 0,03 s/L (impostabile),
+  degrado misurato sugli stint.
+- **Debrief**: le modifiche di setup seguono gli stessi verdetti del Race Engineer; con meno di 5 giri nessuna modifica, i sintomi
+  sono «da confermare». Il calo a giro dello stint è dato anche al netto della benzina.
+- **Mappa per bilanciamento** (Telemetria, modalità «Bilanciamento»): ogni fase di curva colorata per sottosterzo/sovrasterzo
+  con le soglie del Race Engineer. La mappa per tempo perso c'era già (modalità «Delta»).
+
+Non fatto (richiesto):
+- pannelli ridimensionabili con disposizioni salvate (grafica congelata);
+- analisi nuove di cordoli, fondo, terzo elemento e ammortizzatori: restano quelle già presenti in Analisi tecnica;
+- generazione `.svm` con modifiche motivate: resta «Prepara il setup» com'era (una modifica alla volta, verificata sul file);
+- confronto A/B del setup: c'è il Programma prove sul sintomo, non un confronto completo di tutte le misure tra due setup;
+- strategia automatica con SC/FCY/pioggia: entra nei calcoli del piano, ma il Muretto non sceglie da solo un piano nuovo.
+
+Da validare con dati reali: effetto benzina (0,03 s/L è un valore tipico, non misurato), degrado dagli stint quando le gomme
+non si cambiano a ogni sosta (il conto riparte a ogni sosta), stima delle soste dei rivali mai visti, colori del bilanciamento
+su piste vere (la pista di prova ha fasi di curva di pochi metri).

@@ -51,6 +51,15 @@ try{for(const lang of ['it'])for(const [width,height] of [[1366,768],[1920,1080]
   assert.equal(await p.evaluate(()=>document.querySelector('#twMap').getBoundingClientRect().top<innerHeight),true);checks++;
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);checks++;
   if(screens)await p.screenshot({path:path.join(screens,`${lang}-${width}-telemetry.png`)});
+  // map coloured by balance (same thresholds as the Race Engineer): the mode exists and draws without errors
+  assert.equal(await p.evaluate(()=>{const b=document.querySelector('#twMode [data-m="bal"]');if(!b)return false;b.click();const ok=TW.map.mode==='bal';document.querySelector('#twMode [data-m="line"]').click();return ok;}),true);checks++;
+  // «Apri diagnosi» on the second corner of the list opens the Race Engineer on that corner (it opened the next one)
+  const fo=await p.evaluate(async()=>{LS.set('tw:side','loss');const L=TW.SA.laps.filter(l=>l.complete).sort((a,b)=>a.time-b.time);TW.SB=TW.SA;TW.a=L[L.length-1].i;TW.b=L[0].i;TW.auto=false;RENDER.tele();
+    await new Promise(r=>setTimeout(r,600));const it=document.querySelectorAll('#twLoss .twli');if(it.length<2)return {skip:true};it[1].click();await new Promise(r=>setTimeout(r,300));
+    const k=+document.querySelector('#twLoss .twli.on')?.dataset.k;document.querySelector('#twLoss .twlgo').click();await new Promise(r=>setTimeout(r,1500));
+    const f=document.querySelector('.engfocus .deeb')?.textContent||'';LS.set('eng:focus',null);return {k,f};});
+  if(!fo.skip){assert(new RegExp('\\b'+fo.k+'\\b').test(fo.f),`Apri diagnosi: curva ${fo.k} attesa, banner «${fo.f}»`);checks++;}
+  await p.evaluate(n=>proGo(n),'tel');await p.waitForSelector('#twMap');
   // replay: bar over the map, A/B panel with sectors, sync, details tab, keyboard
   await p.evaluate(()=>LS.set('tw:side','rp'));await p.evaluate(()=>RENDER.tele());await p.waitForSelector('#twCk .ck[data-s="A"]');
   assert.equal(await p.locator('#twCk .ck').count(),2);checks++;

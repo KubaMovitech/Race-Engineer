@@ -133,7 +133,30 @@ function liveIn_(id,kind,d,ret){
 function liveTrail(sc){const key=sc.i?.trk||'';if(key!==LIVE.trailKey){LIVE.trailKey=key;LIVE.trail=new Map((LS.get('live:trk:'+key,[])||[]).map(p=>[p[0]+','+p[1],p]));LIVE.trailSaved=Date.now();}
   if(!LIVE.L.trail.set)return;
   sc.v.forEach(r=>{if(r[15]||r[30])return;const x=Math.round(r[21]/4)*4,z=Math.round(r[22]/4)*4;if(!x&&!z)return;const k=x+','+z;if(!LIVE.trail.has(k)&&LIVE.trail.size<6000)LIVE.trail.set(k,[x,z]);});
-  if(Date.now()-LIVE.trailSaved>30000){LIVE.trailSaved=Date.now();LS.set('live:trk:'+key,[...LIVE.trail.values()]);}}
+  const Ld=sc.i?.lapDist;if(Ld>0&&!LIVE.rec){const nb=Math.ceil(Ld/LINE_STEP);
+    if(LIVE.lineKey!==key||!LIVE.line||LIVE.line.length!==nb){LIVE.lineKey=key;const sv=LS.get('live:line:'+key,null);LIVE.line=sv&&sv.length===nb?sv:new Array(nb).fill(null);}
+    // a real sample weighs 1; the bins between two samples of the same car (≤ 600 m apart) get an interpolated point of
+    // weight 0, replaced by the first real sample that falls there
+    const put=(ld,x,z,w)=>{const b=Math.floor((((ld%Ld)+Ld)%Ld)/LINE_STEP)%nb,p=LIVE.line[b];if(!p)LIVE.line[b]=[x,z,w];else if(w&&p[2]<30){p[0]+=(x-p[0])/(p[2]+1);p[1]+=(z-p[1])/(p[2]+1);p[2]++;}};
+    const last=LIVE.lineLast||(LIVE.lineLast=new Map());
+    sc.v.forEach(r=>{if(r[15]||r[30]||!(r[6]>=0)||!(r[21]||r[22])){last.delete(r[0]);return;}const ld=r[6],x=r[21],z=r[22],q=last.get(r[0]);last.set(r[0],[ld,x,z]);put(ld,x,z,1);
+      if(q){let d=ld-q[0];if(d<0)d+=Ld;if(d>LINE_STEP&&d<=600){const k=Math.floor(d/LINE_STEP);for(let j=1;j<k;j++){const f=j/k;put(q[0]+d*f,q[1]+(x-q[1])*f,q[2]+(z-q[2])*f,0);}}}});}
+  if(Date.now()-LIVE.trailSaved>30000){LIVE.trailSaved=Date.now();LS.set('live:trk:'+key,[...LIVE.trail.values()]);if(LIVE.line&&LIVE.lineKey===key)LS.set('live:line:'+key,LIVE.line);}}
+const LINE_STEP=10;
+// the learned line as runs of consecutive bins (a gap of more than 6 bins breaks it), with how much of the lap it covers
+function liveLine(){const L=LIVE.line;if(!L||!L.length)return null;const N=L.length;
+  // the drawn line uses the measured points only (weight ≥ 1): the interpolated ones are chords between two samples
+  // of a car and cut the corners; they fill in only where no measured point exists yet. A run breaks after 300 m
+  // without points. A median of 5 on x and z removes the single points off the line (cars side by side, kerbs), a mean of 5 the steps.
+  const real=L.filter(p=>p&&p[2]>=1).length,use=p=>p&&(p[2]>=1||real<N*0.3);let n=0;L.forEach(p=>{if(p)n++;});
+  const runs=[];let cur=null,miss=0;
+  for(let i=0;i<N;i++){const p=L[i];if(use(p)){if(!cur||miss>30){cur=[];runs.push(cur);}cur.push(p);miss=0;}else miss++;}
+  const lead=L.findIndex(use),closed=lead>=0&&lead+miss<=30;
+  if(runs.length>1&&closed){const last=runs.pop();runs[0]=last.concat(runs[0]);}
+  const med=(a,i,k,c)=>{const v=[];for(let j=-2;j<=2;j++){const q=c?a[(i+j+a.length)%a.length]:a[Math.min(a.length-1,Math.max(0,i+j))];v.push(q[k]);}return v.sort((x,y)=>x-y)[2];};
+  const avg=(a,c)=>a.map((p,i)=>{let x=0,z=0;for(let j=-2;j<=2;j++){const q=c?a[(i+j+a.length)%a.length]:a[Math.min(a.length-1,Math.max(0,i+j))];x+=q[0];z+=q[1];}return [x/5,z/5,p[2]];});
+  const sm=runs.map(r=>{if(r.length<7)return r;const c=runs.length===1&&closed;return avg(r.map((p,i)=>[med(r,i,0,c),med(r,i,1,c),p[2]]),c);});
+  return {runs:sm,cov:n/N,closed:runs.length===1&&closed,start:L[0]||null,next:L[1]||L[2]||null};}
 
 function liveStart(){
   LIVE.conns.forEach(c=>c.close());LIVE.conns=[];LIVE.status={local:'off',team:'off'};
@@ -172,11 +195,12 @@ function liveCarState(car){const Ds=liveCars()[car]||[];const now=Date.now();con
 function liveStrat(st,sc){const c=st.c;if(!c)return null;const g=st.laps.filter(l=>!l.pit&&l.n>1&&l.fuel>0&&l.t>0).slice(-5);
   const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN;const med=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[s.length>>1]:NaN;};
   const fpl=avg(g.map(l=>l.fuel)),vpl=avg(g.filter(l=>l.ve>0).map(l=>l.ve)),lt=med(g.filter(l=>!l.inv).map(l=>l.t))||c.estL||NaN;
-  const lf=c.fuel/fpl,lv=c.ve>0&&vpl>0?c.ve/vpl:NaN;const left=Math.min(lf,Number.isFinite(lv)?lv:Infinity);
+  const {lf,lv,left}=stRange({fuel:c.fuel,fpl,ve:c.ve,vpl});
   const I=sc?.i||{};let toGo=NaN;if(I.maxLaps>0&&I.maxLaps<99999)toGo=I.maxLaps-(c.lap-1);else if(I.rem>0&&lt>0)toGo=Math.ceil(I.rem/lt+(1-((c.til||0)/lt)))+0;
   const stint=Math.min(c.fuelCap>0&&fpl>0?c.fuelCap/fpl:Infinity,vpl>0?1/vpl:Infinity);
-  const stops=Number.isFinite(toGo)&&Number.isFinite(left)?(left>=toGo?0:Math.ceil((toGo-left)/stint)):NaN;
-  return {fpl,vpl,lt,lf,lv,left,lim:Number.isFinite(lv)&&lv<lf?'ve':'fuel',toGo,stint,stops,lastLap:Number.isFinite(left)?c.lap-1+Math.floor(left):NaN,need:Number.isFinite(toGo)&&fpl>0?Math.max(0,toGo*fpl-c.fuel):NaN,n:g.length};}
+  const needL=Number.isFinite(toGo)?Math.max(0,toGo-(lt>0?Math.min(0.99,(c.til||0)/lt):0)):NaN;
+  const stops=Number.isFinite(needL)&&Number.isFinite(left)?(left>=needL?0:Math.ceil((needL-left)/stint)):NaN;
+  return {fpl,vpl,lt,lf,lv,left,lim:Number.isFinite(lv)&&lv<lf?'ve':'fuel',toGo,needL,stint,stops,lastLap:Number.isFinite(left)?c.lap-1+Math.floor(left):NaN,need:Number.isFinite(toGo)&&fpl>0?Math.max(0,toGo*fpl-c.fuel):NaN,n:g.length};}
 function evText(e){const w=n=>tr(WN[n]||'');
   switch(e.k){case 'pit_in':return `Entra ai box · carburante ${fx(e.fuel,1)} L`;case 'pit_out':return `Esce dai box · ${e.add>0.5?'+'+fx(e.add,1)+' L':'senza rifornimento'}${e.tyres?' · '+e.tyres+' gomme'+(e.cf?' '+e.cf:''):''}`;
     case 'hit':return `Contatto / urto (forza ${fx(e.mag,0)})`;case 'dent':return `Danni: ${ZONES[e.z]||'carrozzeria'} (${e.lvl>=2?'gravi':'lievi'})`;case 'flat':return `Foratura: ${w(e.w)}`;
@@ -200,12 +224,18 @@ function liveTile(l,v,s,cls=''){return `<div class="kpi ${cls}"><div class="l">$
 function drawLiveMap(sc,ours){const pts=liveMapPaint($('#lvMap'),sc,ours);if(pts!=null)$('#lvMapNote').textContent=pts<200?tr('pista in costruzione…'):'';}
 // o.cls: only the cars of these classes are drawn (ours always); returns the number of track points, null without a canvas
 function liveMapPaint(cv,sc,ours,o={}){if(!cv)return null;const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(!r.width)return null;cv.width=r.width*dpr;cv.height=r.height*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);
-  const pts=[...LIVE.trail.values()];const cars=(sc?.v||[]).filter(v=>!v[30]&&(v[21]||v[22])&&(!o.cls||o.cls.includes(v[3])||ours.includes(v[2])));const all=pts.length>30?pts:cars.map(v=>[v[21],v[22]]);
-  if(!all.length){c.fillStyle=tok('muted');c.font='12px "Titillium Web",sans-serif';c.fillText(tr('La pista si disegna dai dati dopo qualche giro'),10,20);return 0;}
+  const pts=[...LIVE.trail.values()];const cars=(sc?.v||[]).filter(v=>!v[30]&&(v[21]||v[22])&&(!o.cls||o.cls.includes(v[3])||ours.includes(v[2])));const LN=liveLine();const lp=LN?LN.runs.flat():[];
+  const all=lp.length>20?lp.concat(pts.length>30?pts:[]):pts.length>30?pts:cars.map(v=>[v[21],v[22]]);
+  if(!all.length){c.fillStyle=tok('muted');c.font='12px "Titillium Web",sans-serif';c.fillText(tr('La pista si disegna appena le auto sono in pista'),10,20);return 0;}
   let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;all.forEach(([x,z])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);});
   const pad=16,s=Math.min((r.width-2*pad)/((x1-x0)||1),(r.height-2*pad)/((z1-z0)||1));const ox=(r.width-(x1-x0)*s)/2,oz=(r.height-(z1-z0)*s)/2;
   const T=(x,z)=>[ox+(x-x0)*s,r.height-(oz+(z-z0)*s)];
-  c.fillStyle=tok('trackbed');pts.forEach(([x,z])=>{const [a,b]=T(x,z);c.fillRect(a-1.5,b-1.5,3,3);});
+  // the track: a wide bed and a light centre line along the learned line; the scattered points only until it is learned
+  if(LN&&lp.length>20){c.lineJoin='round';c.lineCap='round';const path=()=>{c.beginPath();LN.runs.forEach(R=>{R.forEach(([x,z],j)=>{const [a,b]=T(x,z);j?c.lineTo(a,b):c.moveTo(a,b);});if(LN.closed)c.closePath();});};
+    path();c.strokeStyle='#26292F';c.lineWidth=11;c.stroke();path();c.strokeStyle='#3A3E46';c.lineWidth=7;c.stroke();path();c.strokeStyle='rgba(244,245,247,.55)';c.lineWidth=1.4;c.stroke();
+    if(LN.start&&LN.next){const [a,b]=T(LN.start[0],LN.start[1]),[e,f]=T(LN.next[0],LN.next[1]);const ang=Math.atan2(f-b,e-a)+Math.PI/2;c.beginPath();c.moveTo(a+Math.cos(ang)*8,b+Math.sin(ang)*8);c.lineTo(a-Math.cos(ang)*8,b-Math.sin(ang)*8);c.strokeStyle='#F4F5F7';c.lineWidth=2.5;c.stroke();}
+    if(LN.cov<0.97){c.fillStyle=tok('muted');c.font='11px "Titillium Web",sans-serif';c.fillText(`${tr('pista appresa al')} ${Math.round(LN.cov*100)}%`,8,r.height-8);}}
+  else{c.fillStyle='rgba(244,245,247,.22)';pts.forEach(([x,z])=>{const [a,b]=T(x,z);c.fillRect(a-1.5,b-1.5,3,3);});}
   const focus=LIVE.focus;cars.sort((a,b)=>(ours.includes(a[2])?1:0)-(ours.includes(b[2])?1:0));
   cars.forEach(v=>{const [a,b]=T(v[21],v[22]);const mine=ours.includes(v[2]);c.beginPath();c.arc(a,b,mine?7:4.5,0,7);c.fillStyle=LV_CLS(v[3]);c.fill();
     if(mine){c.lineWidth=2.5;c.strokeStyle=v[2]===focus?tok('accent')||'#fff':'#fff';c.stroke();c.fillStyle=tok('ink');c.font='600 11px "Titillium Web",sans-serif';c.fillText((v[1]||'').split(' ').pop()+' P'+v[4],a+10,b+4);}

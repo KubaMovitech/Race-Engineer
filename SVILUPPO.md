@@ -247,3 +247,26 @@ pezzo di comportamento che dipende dall'ordine.
 - **Race Engineer**: lista delle priorità a sinistra e scheda di dettaglio a destra (`engdiag.js`, scelta salvata in `eng:sel`),
   con «Vedi tracce» (apre la curva in Telemetria) e «Pianifica prova» (prepara una copia del setup, solo se il verdetto non è guida).
 - Test aggiornato: `tools/smoke_muretto.js` controlla Rivali/Eventi/Piloti anche quando sono in schede.
+
+## Intelligenza dell'app (dopo la 2.29, da pubblicare)
+- **Strategia** (`strat.js`, test sezioni 25–27 di `tools/test_analysis.js`):
+  - `stPlan(c,st,{n,s,k,at,fixed})`: consumo per giro `cfl(j)` (SC/FCY, bagnato, parte del giro in corso già fatta),
+    fattibilità sul consumo cumulato, stint distribuiti con controllo di copertura; `at` (sosta forzata) non si sposta mai;
+    `fixed` = soste scelte a mano (giri da adesso), con il messaggio di dove l'autonomia non basta.
+  - `stRange` (VE allo 0% = 0 giri), `stScBox` (box sotto SC solo se utile), `stPlanCheck` (piano che non serve più / in
+    ritardo), `stApproach` + `stLapsTxt` (auto in arrivo dalla distanza in pista), `stDecide` (bandiera raggiungibile).
+  - `stCorrPace(laps,{fk})`: passo corretto per benzina (impostazione `fuelK`) e degrado (pendenza dentro gli stint, valida
+    solo se ≥ 2 errori standard). Benzina e gomme si muovono insieme in uno stint: l'effetto benzina non è misurabile.
+  - `stUndercut`, `stPosAfter`, `stDriveCheck`. Nuove impostazioni `fuelK`, `warm`, `scAuto` in `ST_DEF`/`ST_SET_L`.
+- **Muretto** (`muops.js`): `opsAlts` (alternative condivise da Postazione e Strategia), `opsCorr` (giri puliti con benzina a
+  inizio giro e giri sulle gomme), `opsCfgLive` (SC/FCY e pioggia viste in diretta), `lvPlanPanel` (pannello «Piano sosta per
+  sosta» in Strategia, soste a mano in `st:man`, piano manuale con id `man`). `lvUndercut` (`ui18.js`) usa `stUndercut`.
+- **Mappa della Postazione** (`ui12.js`): `LIVE.line` a passi di 10 m di distanza sul giro (`live:line:<pista>`), punti
+  interpolati solo dove non c'è un punto misurato; `liveLine` disegna i soli punti misurati con mediana e media a 5.
+- **Race Engineer** (`engine.js`, `engdiag.js`): `enPickLaps` (solo giri validi), `enVerdict` (regola del verdetto «setup»,
+  `EN_SETUP_N`=5), `enTestNew/enTestFor/enTestCheck` (Programma prove in `eng:tests`), riquadro `eng:focus` da Telemetria.
+  `enHandLap` restituisce anche `tr.os`/`tr.us` campione per campione; la mappa della Telemetria (`ui35.js`, modalità `bal`)
+  colora ogni fase di curva con la mediana della fase.
+- **Debrief** (`ui23.js`): setup dai verdetti di `enHandling`, le voci del medico solo con ≥ 5 giri; `setupWeak` = da confermare.
+- Test: `test_analysis.js` 153 controlli; `smoke_desktop.js` controlla «Apri diagnosi» sulla seconda curva e la modalità
+  Bilanciamento; `smoke_muretto.js` il piano sosta per sosta e le soste a mano.

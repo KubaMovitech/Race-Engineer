@@ -16,7 +16,7 @@ const OPS_COLS=[['pos','Pos.'],['pic','Cl.'],['drv','Pilota'],['gap','Distacco']
   ['sec','Settori'],['p3','Passo 3'],['p5','Passo 5'],['p10','Passo 10'],['tyre','Gomme'],['stint','Stint'],['pits','Soste'],['box','Box'],['pen','Pen. / limiti']];
 const OPS_COLS_DEF=['pic','drv','gap','int','dint','last','best','sec','p5','tyre','pits','box','pen'];
 const OPS_PIT=['','sosta chiesta','entra ai box','ferma ai box','esce dai box'];
-const OPS_PLAN_S={min:'Standard',save:'Risparmio',plus:'Sosta in più',dbl:'Doppio stint',one:'Gomme nuove',tri:'Triplo stint'};
+const OPS_PLAN_S={min:'Standard',save:'Risparmio',plus:'Sosta in più',dbl:'Doppio stint',one:'Gomme nuove',tri:'Triplo stint',man:'Manuale'};
 // default columns by the width of the Postazione (the side menu of the app takes its part of the window)
 // default columns: the richest set that fits the standings block; columns go in this order as it narrows
 // (minimum table widths measured with the bundled fonts: all columns, then without each one in turn)
@@ -75,13 +75,17 @@ function opsData(x){const {sc,I,kind,stt,c,S2,rows,me,now,rec}=x;const lead=rows
   const G=r=>r.gapL+r.lapsL*(lt>0?lt:100);const cars=rows.filter(r=>!r.gar&&r.fin===0).map(r=>Object.assign(Object.create(r),{g:G(r),out:false,veh:r.veh,cls:r.cls,drv:r.drv}));
   const meC=me?cars.find(z=>z.veh===me.veh):null;const cs=me?carStats(me.veh,me):null;const fl=me&&kind==='race'?finishLaps(rows,me,sc):NaN;
   const loss=kind==='race'?liveLoss(stt):NaN;const paceOf=r=>{const s=carStats(r.veh,r);return s.pace5||r.estL;};
-  const enough=!!(S2&&S2.n>=3&&S2.fpl>0);
+  const enough=!!(S2&&S2.n>=3&&S2.fpl>0);const L=sc?.i?.lapDist;
+  // the part of the lap in progress already run: from the distance along the lap, else from the time into it
+  const lapDone=me&&L>0&&Number.isFinite(me.ld)?Math.max(0,Math.min(0.99,me.ld/L)):c&&S2?.lt>0&&c.til>0?Math.min(0.99,c.til/S2.lt):0;
+  const need=Number.isFinite(fl)?Math.max(0,fl-lapDone):NaN;
+  const stops=enough&&Number.isFinite(need)&&Number.isFinite(S2.left)?(S2.left>=need?0:Math.ceil((need-S2.left)/(S2.stint>0?S2.stint:Infinity))):NaN;
   const conn=rec?'on':(LIVE.status?.local==='on'||LIVE.status?.team==='on')?'on':'off';const age=rec||!sc?0:(now-(LIVE.scAt||now))/1000;
-  return {lead,lt,G,cars,meC,cs,fl,loss,paceOf,enough,conn,age};}
+  return {lead,lt,G,cars,meC,cs,fl,loss,paceOf,enough,conn,age,L,lapDone,need,stops};}
 
 // ---------- 1. the next decision ----------
-function opsDecision(x,D){const {c,S2,me,kind,stt}=x;const out={conn:D.conn,age:D.age,extra:[]};
-  if(kind==='race'&&me&&D.enough){out.left=S2.left;out.lim=S2.lim;
+function opsDecision(x,D){const {c,S2,me,kind,stt,I}=x;const out={conn:D.conn,age:D.age,extra:[]};const cfg=opsCfg();
+  if(kind==='race'&&me&&D.enough){out.left=S2.left;out.lim=S2.lim;out.need=D.need;out.margin=cfg.marginLaps;
     const alt=OPS.alt;const sv=alt?.alts?.find(a=>a.id==='save'&&a.ok);if(sv&&sv.s>0&&sv.risk!=='alto'){const lpl=(S2.lim==='ve'?`${(sv.s*S2.vpl*100).toFixed(2)}% VE/GIRO`:`${(sv.s*S2.fpl).toFixed(2)} L/GIRO`).replace('.',',');
       out.save={v:sv.s,txt:lpl,why:`${tr('una sosta in meno')}: ${sv.n} ${tr('invece di')} ${sv.n+1}, ${tr('rischio')} ${tr(sv.risk)}`};}
     const rj=D.meC&&D.loss>0?stRejoin(D.cars,D.meC,D.loss,2):null;if(rj&&Number.isFinite(S2.left)&&S2.left<=4)out.rejoin=rj;
@@ -89,18 +93,25 @@ function opsDecision(x,D){const {c,S2,me,kind,stt}=x;const out={conn:D.conn,age:
     const cl=D.cars.filter(z=>z.cls===me.cls).sort((a,b)=>a.g-b.g);const i=cl.findIndex(z=>z.veh===me.veh);const bh=cl[i+1];
     if(bh&&bh.g-D.meC.g<3){const rs=stRivalStop(fCar(bh.veh)?.pits||[],bh.laps);const ourIn=Number.isFinite(S2.left)?Math.floor(S2.left):NaN;
       if(rs.ok&&rs.conf!=='bassa'&&Number.isFinite(ourIn)&&rs.in>=0&&rs.in<ourIn)out.undercut=`${bh.drv} ${tr('dietro di')} ${(bh.g-D.meC.g).toFixed(1)} s, ${tr('sosta prevista tra')} ${rs.in} ${tr('giri')} (${tr('affidabilità')} ${tr(rs.conf)})`;}
-    const ap=D.meC?stApproach(D.cars,D.meC,D.paceOf,3)[0]:null;if(ap)out.approach={txt:tr('AUTO PIÙ VELOCE IN ARRIVO'),why:`${ap.r.cls} · ${ap.r.drv} ${tr('ti raggiunge tra')} ${Math.max(1,Math.round(ap.laps))} ${tr('giri')}`};}
+    const ap=D.meC?stApproach(D.cars,D.meC,D.paceOf,3,D.L)[0]:null;if(ap)out.approach={txt:tr('AUTO PIÙ VELOCE IN ARRIVO'),why:`${ap.r.cls} · ${ap.r.drv} ${tr('ti raggiunge tra')} ${tr(stLapsTxt(ap.laps))} (${fx(ap.gap,1)} s ${tr('dietro in pista')})`};
+    // SC/FCY: box now only if a stop is needed anyway and stopping now does not add one (the lane costs less under neutralisation)
+    const scb=opsScBox(x,D);if(scb)out.extra.push(scb);}
   const dIn=opsDriverIn(x);if(Number.isFinite(dIn.min)){out.driverIn=dIn.min;out.driverWhy=dIn.why;}
   if(c){(c.w||[]).forEach((w,i)=>{if(w.flat)out.extra.push({k:'dmg',txt:tr('FORATURA')+' '+tr(WN[i]).toUpperCase(),why:tr('rientra ai box'),lvl:'bad'});});
     if(c.pen>0)out.extra.push({k:'pen',txt:tr('PENALITÀ DA SCONTARE'),why:`${c.pen} ${tr('in sospeso')}`,lvl:'warn'});
     if(c.tl>0&&c.tlPen>0&&c.tl>=c.tlPen-1)out.extra.push({k:'pen',txt:tr('LIMITI DI PISTA AL LIMITE'),why:`${c.tl}/${c.tlPen}: ${tr('il prossimo è penalità')}`,lvl:'warn'});}
-  const L=stDecide(out);
   // nothing urgent: the next strategic step is the title of the band
   const plan=LS.get(opsPlanKey(),null);const nx=kind==='race'&&me&&D.enough&&Number.isFinite(S2.lastLap)?S2.lastLap:NaN;
-  const pc=plan&&kind==='race'&&me&&D.enough?stPlanCheck(plan,{lap:me.laps,nextPit:nx}):null;const lim=S2?.lim==='ve'?tr('limite: energia'):tr('limite: carburante');
+  const pc=plan&&kind==='race'&&me&&D.enough?stPlanCheck(plan,{lap:me.laps,nextPit:nx,left:S2.left,need:D.need}):null;const lim=S2?.lim==='ve'?tr('limite: energia'):tr('limite: carburante');
+  // a locked plan that the range no longer reaches is the decision, not a note under it
+  if(pc?.late)out.extra.push({k:'box',txt:`${tr('BOX ENTRO IL GIRO')} ${nx}`,why:`${tr('il piano')} ${tr(plan.label)} ${tr('diceva giro')} ${pc.next.lap}: ${tr(pc.txt)}`,lvl:nx-me.laps<=1?'bad':'warn'});
+  const L=stDecide(out);
+  const reach=kind==='race'&&me&&D.enough&&Number.isFinite(D.need)&&Number.isFinite(S2.left)&&S2.left>=D.need;
   const top=L[0];const rest=L.slice(1,4);const H={kpi:opsKpi(x,D,pc)};
   if(top){H.lvl=top.lvl;H.eb=`${tr(top.lvl==='bad'?'Decisione urgente':top.lvl==='warn'?'Attenzione':'Da valutare')}${rest.length?` · +${rest.length} ${tr(rest.length===1?'avviso':'avvisi')}`:''}`;
     H.t=esc(top.txt);H.sub=esc(top.why||'')+(rest.length?`<br>${rest.map(o=>`<b class="${o.lvl}">${esc(o.txt)}</b>`).join(' · ')}`:'');}
+  else if(reach){H.lvl='ok';H.eb=`${tr('Nessuna sosta necessaria')}${pc?.notNeeded?` · ${tr('piano')} ${esc(tr(plan.label))}`:''}`;H.t=tr('ARRIVI ALLA BANDIERA');
+    H.sub=`${tr('margine')} ${fx(S2.left-D.need,1).replace('.',',')} ${tr('giri')} · ${lim}${pc?.notNeeded?` · ${tr('la sosta del giro')} ${pc.next.lap} ${tr('non serve più')}`:''}`;}
   else if(pc?.next){H.lvl='ok';H.eb=`${tr('Piano')} ${esc(tr(plan.label))} · ${tr('tra')} ${pc.next.lap-me.laps} ${tr('giri')}`;H.t=`${tr('BOX AL GIRO')} ${pc.next.lap}`;H.sub=esc(tr(pc.txt||''));}
   else if(Number.isFinite(nx)){H.lvl='ok';H.eb=`${tr('Nessuna decisione urgente')} · ${tr('tra')} ${Math.max(0,nx-me.laps)} ${tr('giri')}`;H.t=`${tr('BOX ENTRO IL GIRO')} ${nx}`;H.sub=lim;}
   else{H.lvl='ok';H.eb=kind==='race'?tr('Nessuna decisione urgente'):`${tr('Muretto')} · ${esc(tr(SESN(x.I?.ses)))}`;H.t=kind==='race'&&me?tr('IN ATTESA DEI CONSUMI'):tr('NESSUNA DECISIONE URGENTE');
@@ -111,11 +122,12 @@ function opsKpi(x,D,pc){const {kind,me,S2,rows,I}=x;const fxc=(v,d)=>fx(v,d).rep
   const ncl=rows.filter(r=>r.cls===me.cls).length;const K=[{l:tr('Posizione'),v:`P${me.pic}`,u:`/ ${ncl}`,s:`P${me.pos} ${tr('assoluta')} · ${esc(me.cls)}`}];
   if(kind!=='race'){K.push({l:tr('Miglior giro'),v:fmtLap(me.best)},{l:tr('Ultimo'),v:fmtLap(me.last)},{l:tr('Tempo rimasto'),v:hms(I.rem)});return K;}
   const left=D.enough&&Number.isFinite(S2.left)?S2.left:NaN;const lim=S2?.lim==='ve'?tr('limite: energia'):tr('limite: carburante');
-  if(pc?.next&&Number.isFinite(left)){const m=left-(pc.next.lap-me.laps);K.push({l:tr('Margine al box'),v:fxc(m,2),u:tr('giri'),s:`${tr('sosta al giro')} ${pc.next.lap} · ${lim}`,cls:m<0?'bad':m<0.5?'warn':''});}
-  else K.push({l:tr('Autonomia'),v:Number.isFinite(left)?fxc(left,1):'—',u:Number.isFinite(left)?tr('giri'):'',s:Number.isFinite(left)?lim:tr('consumo non ancora misurato'),cls:left<2.2?'bad':''});
+  if(pc?.next&&!pc.notNeeded&&Number.isFinite(left)){const m=left-(pc.next.lap-me.laps);K.push({l:tr('Margine al box'),v:fxc(m,2),u:tr('giri'),s:`${tr('sosta al giro')} ${pc.next.lap} · ${lim}`,cls:m<0?'bad':m<0.5?'warn':''});}
+  else{const reach=Number.isFinite(left)&&Number.isFinite(D.need)&&left>=D.need;
+    K.push({l:tr('Autonomia'),v:Number.isFinite(left)?fxc(left,1):'—',u:Number.isFinite(left)?tr('giri'):'',s:Number.isFinite(left)?(reach?`${tr('ne servono')} ${fxc(D.need,1)} · ${lim}`:lim):tr('consumo non ancora misurato'),cls:reach?(left-D.need<0.3?'warn':''):left<2.2?'bad':''});}
   const rj=D.meC&&D.loss>0?stRejoin(D.cars,D.meC,D.loss,2):null;
   K.push({l:tr('Rientro stimato'),v:rj?`P${rj.pic}`:'—',u:rj?tr('di classe'):'',s:rj?(rj.ahead?`${tr('dietro a')} ${esc(rj.ahead.r.drv)} (${Math.abs(rj.ahead.dg).toFixed(1)} s)`:tr('in testa alla classe')):tr('sosta non ancora misurata'),title:tr('Posizione di classe se ti fermi ora, con la perdita ai box misurata')});
-  K.push({l:tr('Alla bandiera'),v:Number.isFinite(D.fl)?'≈ '+D.fl:'—',u:Number.isFinite(D.fl)?tr('giri'):'',s:S2&&Number.isFinite(S2.stops)?`${S2.stops} ${S2.stops===1?tr('sosta'):tr('soste')} ${tr('ancora')}`:''});
+  K.push({l:tr('Alla bandiera'),v:Number.isFinite(D.fl)?'≈ '+D.fl:'—',u:Number.isFinite(D.fl)?tr('giri'):'',s:Number.isFinite(D.stops)?(D.stops?`${D.stops} ${D.stops===1?tr('sosta'):tr('soste')} ${tr('ancora')}`:tr('nessuna sosta')):''});
   return K;}
 // minutes to the next driver change: the driving limits set in Impostazioni (per driver and per stint)
 function opsDriverIn(x){const cfg=opsDrvCfg();const st=x.stt;const c=x.c;if(!c||!st?.laps?.length||!(cfg.max>0||cfg.stint>0))return {min:NaN};
@@ -199,7 +211,7 @@ function opsCar(x,D){const {c,S2,me,kind,stt,rows,I}=x;const fxc=(v,d)=>fx(v,d).
   const row=(ic,l,v,laps,pct,lim,per)=>`<div class="opaut${lim?' lim':''}"><span class="opal">${ic}${tr(l)}</span><b>${v}</b><b class="opag">${Number.isFinite(laps)?fxc(laps,1)+' '+tr('giri'):'—'}</b>${bar(pct,lim?'lim':'')}</div>`;
   opsSet('opCar',row(OPS_FUEL,'Carburante',fuelV,lf,fuelPct,!limV&&Number.isFinite(lf),S2&&S2.fpl>0?`${fxc(S2.fpl,2)} L/${tr('giro')}`:tr('consumo non ancora misurato'))
     +row(OPS_BOLT,'Energia',veV,lv,vePct,limV&&Number.isFinite(lv),S2&&S2.vpl>0?`${fxc(S2.vpl*100,2)}%/${tr('giro')}`:'')
-    +`<div class="opflag"><span title="${esc(tr('Consumo per giro misurato'))}">${S2&&S2.fpl>0?`${fxc(S2.fpl,2)} L/${tr('g')}${S2.vpl>0?` · ${fxc(S2.vpl*100,2)}%/${tr('g')}`:''}`:tr('consumo non ancora misurato')}</span> · ${kind==='race'?`${tr('Alla bandiera')} <b>${Number.isFinite(D.fl)?'≈ '+D.fl+' '+tr('giri'):'—'}</b>${S2&&Number.isFinite(S2.stops)?` · ${S2.stops} ${S2.stops===1?tr('sosta'):tr('soste')} ${tr('ancora')}`:''}`:`${tr('Tempo rimasto')} <b>${hms(I.rem)}</b>`}</div>`);
+    +`<div class="opflag"><span title="${esc(tr('Consumo per giro misurato'))}">${S2&&S2.fpl>0?`${fxc(S2.fpl,2)} L/${tr('g')}${S2.vpl>0?` · ${fxc(S2.vpl*100,2)}%/${tr('g')}`:''}`:tr('consumo non ancora misurato')}</span> · ${kind==='race'?`${tr('Alla bandiera')} <b>${Number.isFinite(D.fl)?'≈ '+D.fl+' '+tr('giri'):'—'}</b>${Number.isFinite(D.stops)?` · ${D.stops?`${D.stops} ${D.stops===1?tr('sosta'):tr('soste')} ${tr('ancora')}`:tr('nessuna sosta')}`:''}`:`${tr('Tempo rimasto')} <b>${hms(I.rem)}</b>`}</div>`);
   // Gomme: the car seen from above with temperature (centre of the tread) and pressure at each corner
   opsSet('opTyT',`${esc([...new Set([me?.cf,me?.cr].filter(Boolean))].map(k=>tr(COMP_N[k]||k)).join(' / ')||'')}${cs?` · ${cs.stintLaps} ${tr('giri')}`:''}`);
   const W=c&&c.w&&c.w.length===4?c.w:null;
@@ -208,20 +220,26 @@ function opsCar(x,D){const {c,S2,me,kind,stt,rows,I}=x;const fxc=(v,d)=>fx(v,d).
     :`<div class="muted small">${compHTML(me?.comp,me?.cf,me?.cr)} ${tr('Temperature e pressioni arrivano dal bridge della nostra auto.')}</div>`);}
 
 // ---------- 5. strategy ----------
-function opsStInput(x,D){const {c,S2,me}=x;if(!c||!me||!D.enough||!Number.isFinite(D.fl))return null;
+function opsStInput(x,D){const {c,S2,me}=x;if(!c||!me||!D.enough||!Number.isFinite(D.fl))return null;const useV=S2.vpl>0&&c.ve>=0;
   const dr=stDrivers((x.stt.laps||[]).map(l=>({drv:l.drv,t:l.t,clean:!l.pit&&!l.inv,fuel:l.fuel,ve:l.ve})));
-  return {laps:D.fl,fuel:c.fuel,ve:c.ve>0?c.ve:-1,fpl:S2.fpl,vpl:S2.vpl>0?S2.vpl:0,pace:S2.lt>0?S2.lt:D.cs?.pace5,tank:c.fuelCap>0?c.fuelCap:NaN,tyreAge:D.cs?.stintLaps||0,
+  return {laps:D.fl,lapDone:D.lapDone,fuel:c.fuel,ve:useV?c.ve:-1,fpl:S2.fpl,vpl:useV?S2.vpl:0,pace:S2.lt>0?S2.lt:D.cs?.pace5,tank:c.fuelCap>0?c.fuelCap:NaN,tyreAge:D.cs?.stintLaps||0,
     drivers:dr.map(d=>({name:d.name,pace:d.pace,fpl:d.fpl,vpl:d.vpl})),order:LS.get('st:order',[]),cur:c.drv};}
+// the settings the plan uses now: a neutralisation or rain seen live counts even when the engineer has not set it
+function opsCfgLive(x){const c=opsCfg(),I=x.I||{};const o={...c},auto=[];
+  if(I.yel>0&&!(c.scLaps>0)){o.scLaps=c.scAuto>0?c.scAuto:2;auto.push(`${tr('neutralizzazione in corso')}: ${o.scLaps} ${tr('giri a consumo ridotto')}`);}
+  if((I.rain||0)>0.1&&!(c.wetFrom>=0)){o.wetFrom=1;auto.push(tr('pioggia in pista: giri da qui considerati bagnati'));}
+  return {cfg:o,auto};}
+// SC/FCY in progress: box now when a stop is needed anyway and stopping now keeps the same number of stops; the lane
+// costs about pitLane·(1 − 1/scPace) less than under green because the others are slow too
+function opsScBox(x,D){const I=x.I||{};if(!(I.yel>0)||!x.me||x.me.inPit)return null;const st=opsStInput(x,D);if(!st)return null;const {cfg}=opsCfgLive(x);
+  const b=stScBox(cfg,st);return b?{k:'box',txt:tr('BOX ORA: SOSTA SOTTO NEUTRALIZZAZIONE'),why:`${tr('le soste restano')} ${b.n0}; ${tr('corsia box più corta di circa')} ${b.gain.toFixed(0)} s ${tr('rispetto al verde')}`,lvl:'warn'}:null;}
 function opsStrategy(x,D){const {kind,me,S2,I}=x;
   if(kind!=='race'){opsSet('opStr',`<div class="muted small">${tr('La strategia si calcola in gara.')}</div>`);opsSet('opLoss','');return;}
-  const cfg=opsCfg();const st=opsStInput(x,D);
+  const {cfg,auto}=opsCfgLive(x);const st=opsStInput(x,D);
   if(!st){opsSet('opStr',`<div class="muted small">${!me?tr('Nessuna auto seguita.'):!D.enough?`${tr('Servono almeno 3 giri senza soste per misurare i consumi')} (${tr('ora')} ${S2?.n||0}).`:tr('Giri alla bandiera non ancora noti.')}</div>`);return;}
-  // recalculated when the inputs move (rounded), at most every 4 s
-  const k=JSON.stringify([st.laps,Math.round(st.fuel),Math.round(st.ve*200),Math.round(st.fpl*100),Math.round(st.vpl*1e4),Math.round(st.pace*10),cfg]);
-  if(k!==OPS.altK||Date.now()-OPS.altAt>4000){OPS.alt=stAlternatives(cfg,st);OPS.altK=k;OPS.altAt=Date.now();}
-  const A=OPS.alt;const plan=LS.get(opsPlanKey(),null);
+  const A=opsAlts(cfg,st);const plan=LS.get(opsPlanKey(),null);
   if(!A.ok){opsSet('opStr',`<div class="muted small">${esc((A.why||[]).map(w=>tr(w)).join(' · '))}</div>`);return;}
-  const notes=[];if(I.yel>0)notes.push(tr('FCY/SC in corso: inserisci i giri previsti in Impostazioni'));if((I.rain||0)>0.1)notes.push(tr('pioggia in pista: imposta il giro da cui è bagnato'));if(!(cfg.deg>0))notes.push(tr('degrado gomme non impostato: i doppi stint non costano tempo'));
+  const notes=[...auto];if(!(cfg.deg>0))notes.push(tr('degrado gomme non impostato: i doppi stint non costano tempo'));
   const unit=st.vpl>0&&S2.lim==='ve'?'ve':'fuel';const fxc=(v,d)=>fx(v,d).replace('.',',');
   // one card per plan: letter, name, first stop lap; stops and tyre sets, saving, risk; time against the fastest plan
   const card=(a,n)=>{const L=String.fromCharCode(65+n);const lk=plan&&plan.id===a.id;const st0=a.ok&&a.stops?.length?me.laps+a.stops[0].lap:NaN;
@@ -230,13 +248,66 @@ function opsStrategy(x,D){const {kind,me,S2,I}=x;
         <span class="opcl">${L}</span><b class="opcn">${esc(tr(OPS_PLAN_S[a.id]||a.label))}</b><i class="oprk r-${a.risk}" title="${esc(tr('rischio')+' '+tr(a.risk))}"></i>
         <span class="opc2"><small><b>${Number.isFinite(st0)?'G'+st0:tr('nessuna sosta')}</b> · ${a.n} ${a.n===1?tr('sosta'):tr('soste')}</small><b class="opct${a.best?' good':''}">${a.best?tr('Più veloce'):'+'+fxc(a.dt,1)+' s'}</b></span></button>`
       :`<div class="opcard off" title="${esc(tr(a.label))}"><span class="opcl">${L}</span><b class="opcn">${esc(tr(OPS_PLAN_S[a.id]||a.label))}</b><small>${esc((a.why||[]).map(w=>tr(w)).join(' · '))}</small></div>`;};
-  const pc=plan?stPlanCheck(plan,{lap:me.laps,nextPit:S2.lastLap}):null;
+  const pc=plan?stPlanCheck(plan,{lap:me.laps,nextPit:S2.lastLap,left:S2.left,need:D.need}):null;
   const note=`${tr('Bandiera')}: ${st.laps} ${tr('giri')} ${tr('(dal passo del leader)')} · ${tr('corsia box')} ${cfg.pitLane} s + ${tr('servizi')} · ${cfg.simult?tr('servizi in contemporanea'):tr('servizi in sequenza')}${notes.length?' · '+notes.join(' · '):''}`;
   opsSet('opLoss',`<span title="${esc(note)}">`+(Number.isFinite(D.loss)?`${tr('Perdita ai box stimata')} <b>${fxc(D.loss,1)} s</b>`:`${tr('Corsia box')} <b>${cfg.pitLane} s</b> + ${tr('servizi')}`)+(notes.length?' <b class="warnc">⚠</b>':'')+'</span>');
   opsSet('opStr',`<div class="opcards">${A.alts.map(card).join('')}</div>
-    ${plan?`<div class="opplan"><b>${tr('Piano bloccato')}: ${esc(tr(plan.label))}</b> · ${plan.stops.map(s=>`${tr('giro')} ${s.lap}${s.tyres?' 🛞':''}${s.addF>0?' +'+Math.round(s.addF)+' L':''}`).join(' · ')||tr('nessuna sosta')}
-      ${pc?`<small class="${pc.late?'neg':''}">${esc(tr(pc.txt||''))}</small>`:''}<button type="button" class="btn sm" id="opUnlock">${tr('Sblocca')}</button></div>`
+    ${plan?(()=>{const up=plan.stops.filter(s=>s.lap>=me.laps);const all=plan.stops.map(s=>`${tr('giro')} ${s.lap}${s.tyres?' '+tr('gomme'):''}${s.addF>0?' +'+Math.round(s.addF)+' L':''}`).join(' · ');
+      return `<div class="opplan" title="${esc(tr('Piano bloccato')+': '+tr(plan.label)+' · '+(all||tr('nessuna sosta')))}"><b>${tr('Piano')}: ${esc(tr(OPS_PLAN_S[plan.id]||plan.label))}</b><span class="oppl">${up.length?up.slice(0,3).map(s=>`G${s.lap}${s.tyres?' ●':''}`).join(' · ')+(up.length>3?` · +${up.length-3}`:''):tr('nessuna sosta da fare')}</span>
+      ${pc?`<small class="${pc.late?'neg':''}">${esc(tr(pc.txt||''))}</small>`:''}<button type="button" class="btn sm" id="opUnlock">${tr('Sblocca')}</button></div>`;})()
     :`<p class="opnote" title="${esc(tr('Clic su un piano per bloccarlo: il Muretto lo segue e avvisa se l\'autonomia non basta'))}">${tr('Bandiera')}: ${st.laps} ${tr('giri')} ${tr('(dal passo del leader)')} · ${tr('corsia box')} ${cfg.pitLane} s + ${tr('servizi')}${Number.isFinite(D.loss)?` (${tr('sosta misurata')} ≈ ${D.loss.toFixed(0)} s)`:''} · ${cfg.simult?tr('servizi in contemporanea'):tr('servizi in sequenza')}${notes.length?' · '+esc(notes.join(' · ')):''}</p>`}`);}
+// the alternatives, recalculated when the inputs move (rounded), at most every 4 s; Postazione and Strategia share them
+function opsAlts(cfg,st){const k=JSON.stringify([st.laps,Math.round(st.lapDone*10),Math.round(st.fuel),Math.round(st.ve*200),Math.round(st.fpl*100),Math.round(st.vpl*1e4),Math.round(st.pace*10),cfg]);
+  if(k!==OPS.altK||Date.now()-OPS.altAt>4000){OPS.alt=stAlternatives(cfg,st);OPS.altK=k;OPS.altAt=Date.now();}return OPS.alt;}
+// our clean laps (within 105% of the best, no pit, not invalid) with the fuel on board at the start of the lap and the
+// laps on the tyres (since the last stop: a stop without new tyres is not seen) → pace corrected for fuel and tyres
+function opsCorr(stt){const L=stt?.laps||[];const fk=opsCfg().fuelK;const key=L.length+'|'+fk;if(OPS.corrK===key)return OPS.corr;
+  const ok=L.filter(l=>!l.pit&&!l.inv&&l.t>0);const best=ok.length?Math.min(...ok.map(l=>l.t)):NaN;let st=0,age=0;const out=[];
+  L.forEach(l=>{age++;if(!l.pit&&!l.inv&&l.n>1&&l.t>0&&l.t<=best*1.05&&Number.isFinite(l.fuelEnd)&&l.fuel>=0)out.push({t:l.t,fuel:l.fuelEnd+l.fuel,age,st,drv:l.drv});if(l.pit){st++;age=0;}});
+  OPS.corrK=key;OPS.corr=stCorrPace(out,{fk});return OPS.corr;}
+const opsMM=s=>Number.isFinite(s)?`${s<0?'−':''}${Math.floor(Math.abs(s)/3600)?Math.floor(Math.abs(s)/3600)+':':''}${String(Math.floor(Math.abs(s)%3600/60)).padStart(Math.abs(s)>=3600?2:1,'0')}:${String(Math.round(Math.abs(s)%60)).padStart(2,'0')}`:'—';
+
+// ---------- Strategia: the plan stop by stop, the class position after each stop, manual stops, driving limits ----------
+function lvPlanPanel(x){const el=$('#lvPlan');if(!el)return;const {kind,me,c}=x;
+  if(kind!=='race'||!me){el.innerHTML=`<div class="muted small">${tr('In gara, con la nostra auto in pista: il piano sosta per sosta, la posizione prevista dopo ogni sosta e le soste scelte a mano.')}</div>`;return;}
+  if(!el.querySelector('#lvPlanT')){el.innerHTML=`<div id="lvPlanT"></div><div class="lvman"><label class="f">${tr('Soste scelte a mano: giri della gara, separati da virgola')}<input type="text" id="lvManIn" placeholder="${tr('es.')} 38, 75, 113" value="${esc(String(LS.get('st:man','')||''))}"></label><button type="button" class="btn" id="lvManGo">${tr('Calcola')}</button></div><div id="lvManR"></div>`;
+    OPS.h.lvPlanT=OPS.h.lvManR='';$('#lvManGo').onclick=()=>{LS.set('st:man',$('#lvManIn').value.trim());OPS.h.lvManR='';renderLive(true);};$('#lvManIn').onkeydown=e=>{if(e.key==='Enter')$('#lvManGo').click();};}
+  const D=opsData(x);const {cfg}=opsCfgLive(x);const st=opsStInput(x,D);
+  if(!st){opsSet('lvPlanT',`<div class="muted small">${!D.enough?tr('Servono almeno 3 giri senza soste per misurare i consumi.'):tr('Giri alla bandiera non ancora noti.')}</div>`);opsSet('lvManR','');return;}
+  const A=opsAlts(cfg,st);const lock=LS.get(opsPlanKey(),null);const best=A.ok?A.alts.filter(a=>a.ok).sort((a,b)=>a.time-b.time)[0]:null;
+  const P=lock?{name:tr(OPS_PLAN_S[lock.id]||lock.label),locked:true,stops:lock.stops.filter(s=>s.lap>=me.laps).map(s=>({...s,rel:s.lap-me.laps}))}
+    :best?{name:tr(OPS_PLAN_S[best.id]||best.label),locked:false,stops:best.stops.map(s=>({...s,rel:s.lap,lap:me.laps+s.lap}))}:null;
+  const tot=s=>Number.isFinite(s.total)?s.total:stStopTime(cfg,{fuel:s.addF||0,ve:s.addV||0,tyres:!!s.tyres,driver:!!s.driver}).total;
+  let h='';
+  if(!P)h=`<div class="muted small">${esc((A.why||[]).map(w=>tr(w)).join(' · ')||tr('Nessun piano possibile con questi dati.'))}</div>`;
+  else{const meG=D.meC?.g;const defLoss=Number.isFinite(D.loss)?D.loss:cfg.pitLane+20;
+    const cars=D.cars.filter(r=>r.cls===me.cls&&r.veh!==me.veh&&Number.isFinite(r.g)).map(r=>{const rs=stRivalStop(fCar(r.veh)?.pits||[],r.laps);
+      return {id:r.veh,name:r.drv||r.veh,rel:r.g-meG,pace:D.paceOf(r),nextIn:rs.ok?rs.in:NaN,len:rs.ok?rs.len:NaN,loss:carLoss(r.veh,defLoss)};});
+    const R=P.stops.length&&Number.isFinite(meG)?stPosAfter(P.stops.map(s=>({lap:s.rel,total:tot(s)})),{pace:st.pace},cars,{len:st.laps/(P.stops.length+1),loss:defLoss}):[];
+    const srv=s=>[s.addF>0?`+${Math.round(s.addF)} L`:'',s.addV>0?`+${Math.round(s.addV*100)}% VE`:'',s.tyres?tr('gomme'):'',s.driver?`${tr('pilota')} ${esc(s.driver)}`:''].filter(Boolean).join(' · ')||tr('solo carburante');
+    h=`<p class="lvpn">${tr('Piano')}: <b>${esc(P.name)}</b> ${P.locked?tr('(bloccato)'):tr('(il più veloce, non bloccato)')} · ${tr('posizione di classe al rientro con il passo attuale di ogni auto e le sue soste viste')}${R.some(r=>r.est)?' · '+tr('* soste del rivale stimate: mai viste in questa gara'):''}</p>`
+      +(P.stops.length?`<table class="optab"><thead><tr><th class="l">${tr('Sosta')}</th><th>${tr('Giro')}</th><th class="l">${tr('Servizi')}</th><th>${tr('Ferma')}</th><th>${tr('Rientro')}</th><th class="l">${tr('Davanti')}</th><th class="l">${tr('Dietro')}</th></tr></thead><tbody>
+        ${P.stops.slice(0,5).map((s,i)=>{const r=R[i];return `<tr><td class="l">${i+1}</td><td>G${s.lap}</td><td class="l">${srv(s)}</td><td>${fx(tot(s),0)} s</td><td><b>${r?'P'+r.pos+(r.est?'*':''):'—'}</b></td>
+          <td class="l">${r?.front?`${esc(r.front.name)} <small>${fx(-r.front.rel,1)} s</small>`:'—'}</td><td class="l">${r?.back?`${esc(r.back.name)} <small>${fx(r.back.rel,1)} s</small>`:'—'}</td></tr>`;}).join('')}</tbody></table>${P.stops.length>5?`<p class="muted small">+${P.stops.length-5} ${tr('soste dopo il giro')} ${P.stops[4].lap}</p>`:''}`
+        :`<p class="muted small">${tr('Nessuna sosta nel piano: arrivi alla bandiera.')}</p>`);
+    // driving time with this plan: the driver in the car to the first stop, then who takes over at each stop
+    const dc=opsDrvCfg();if(dc.min>0||dc.max>0){const Dr=stDrivers((x.stt?.laps||[]).map(l=>({drv:l.drv,t:l.t,clean:!l.pit&&!l.inv,fuel:l.fuel,ve:l.ve})));
+      let cur=c?.drv||'';const b=[0,...P.stops.map(s=>s.rel),st.laps];const stints=[];for(let i=0;i<b.length-1;i++){if(i>0&&P.stops[i-1].driver)cur=P.stops[i-1].driver;stints.push({driver:cur,laps:Math.max(0,b[i+1]-b[i])});}
+      const pace={_:st.pace};Dr.forEach(d=>{if(d.pace>0)pace[d.name]=d.pace;});const chk=stDriveCheck({stints},Object.fromEntries(Dr.map(d=>[d.name,d.time])),{min:dc.min*60,max:dc.max*60},pace);
+      h+=`<p class="lvpn">${tr('Tempi di guida a fine gara con questo piano')}: ${chk.map(d=>`<span class="${d.over?'neg':d.short?'warnc':''}">${esc(d.name)} ${opsMM(d.t)}${d.over?` (${tr('oltre il massimo di')} ${opsMM(-d.maxLeft)})`:d.short?` (${tr('sotto il minimo di')} ${opsMM(d.minLeft)})`:''}</span>`).join(' · ')}${chk.some(d=>d.over||d.short)?' — '+tr('cambia l\'ordine dei piloti nelle impostazioni della strategia o le soste a mano'):''}</p>`;}}
+  opsSet('lvPlanT',h);
+  // manual stops: race laps as typed; the laps already run are ignored and said so
+  const raw=String(LS.get('st:man','')||'');const nums=raw.split(/[,;\s]+/).map(Number).filter(v=>v>0);let m='';OPS.man=null;
+  if(raw){const past=nums.filter(v=>v<=me.laps);const M=stPlan(cfg,st,{fixed:nums.filter(v=>v>me.laps).map(v=>v-me.laps),k:cfg.tyreStints||1});
+    m=past.length?`<p class="warnc small">${tr('Giri già passati, ignorati')}: ${past.join(', ')}</p>`:'';
+    if(!M.ok)m+=`<p class="neg small">${tr('Piano a mano non possibile')}: ${esc(tr(M.why?.[0]||''))}</p>`;
+    else{OPS.man={M,laps:me.laps};const dt=best?M.time-best.time:NaN;
+      m+=`<div class="lvmanr"><span><b>${tr('Piano a mano')}</b> · ${M.n} ${M.n===1?tr('sosta'):tr('soste')}${M.stops.length?': '+M.stops.map(s=>`G${me.laps+s.lap}${s.tyres?' ●':''}`).join(' · '):''} · ${Number.isFinite(dt)?(dt<=0.05?tr('il più veloce'):'+'+fx(dt,1)+' s '+tr('sul piano più veloce')):''} · ${tr('rischio')} ${tr(M.risk)}</span>
+        <button type="button" class="btn sm primary" id="lvManLock">${tr('Blocca questo piano')}</button></div>`;}}
+  opsSet('lvManR',m);const lb=$('#lvManLock');if(lb)lb.onclick=()=>{const o=OPS.man;if(!o)return;
+    LS.set(opsPlanKey(),{id:'man',label:'Manuale',n:o.M.n,s:0,k:o.M.k,at:Date.now(),stops:o.M.stops.map(s=>({lap:o.laps+s.lap,addF:s.addF,addV:s.addV,tyres:s.tyres,driver:s.driver}))});
+    OPS.h={};renderLive(true);toast(tr('Piano bloccato'));};}
+
 function opsLock(id){const a=OPS.alt?.alts?.find(z=>z.id===id&&z.ok);const me=liveRows(LIVE.sc).find(r=>r.veh===LIVE.focus);if(!a||!me)return;const k=opsPlanKey();
   if(LS.get(k,null)?.id===id){LS.set(k,null);}else LS.set(k,{id,label:a.label,n:a.n,s:a.s,k:a.k,at:Date.now(),stops:a.stops.map(s=>({lap:me.laps+s.lap,addF:s.addF,addV:s.addV,tyres:s.tyres,driver:s.driver}))});
   OPS.h.opStr='';renderLive(true);toast(tr(LS.get(k,null)?'Piano bloccato':'Piano sbloccato'));}
@@ -259,9 +330,10 @@ function opsSettings(){let m=$('#mOpsSet');if(!m){m=document.createElement('div'
 // ---------- 6. drivers ----------
 function opsDrivers(x,D){const {stt,c}=x;const L=(stt?.laps||[]);if(!L.length){opsSet('opDrv',`<div class="muted small">${tr('Nessun giro della nostra auto ancora.')}</div>`);return;}
   const cfg=opsDrvCfg();const Dr=stDrivers(L.map(l=>({drv:l.drv,t:l.t,clean:!l.pit&&!l.inv,fuel:l.fuel,ve:l.ve})),{min:cfg.min*60,max:cfg.max*60});const cur=c?.drv;
-  const mm=s=>Number.isFinite(s)?`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`:'—';
-  opsSet('opDrv',`<table class="optab"><thead><tr><th class="l">${tr('Pilota')}</th><th>${tr('Giri')}</th><th>${tr('Guidato')}</th><th>${tr('Passo')}</th><th>${tr('Costanza')}</th><th>L/${tr('g')}</th><th>VE/${tr('g')}</th><th>${tr('Residuo')}</th></tr></thead><tbody>
-    ${Dr.map(d=>`<tr class="${d.name===cur?'ours':''}"><td class="l">${esc(d.name)}${d.name===cur?` <small class="muted">${tr('in auto')}</small>`:''}</td><td>${d.laps}</td><td>${mm(d.time)}</td><td>${fmtLap(d.pace)}</td><td>${Number.isFinite(d.sd)?'±'+d.sd.toFixed(2):'—'}</td>
+  const mm=s=>Number.isFinite(s)?`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`:'—';const CP=opsCorr(stt);
+  const cpT=CP.ok?`${tr('Passo corretto: a serbatoio vuoto e gomme nuove')} · ${tr('benzina')} ${CP.fk} s/L · ${CP.degOk?`${tr('degrado misurato')} ${fx(CP.deg,3)} s/${tr('giro')}`:tr(CP.why)} · ${CP.n} ${tr('giri puliti')}`:tr(CP.why||'');
+  opsSet('opDrv',`<table class="optab"><thead><tr><th class="l">${tr('Pilota')}</th><th>${tr('Giri')}</th><th>${tr('Guidato')}</th><th>${tr('Passo')}</th><th title="${esc(cpT)}">${tr('Corretto')}</th><th>${tr('Costanza')}</th><th>L/${tr('g')}</th><th>VE/${tr('g')}</th><th>${tr('Residuo')}</th></tr></thead><tbody>
+    ${Dr.map(d=>`<tr class="${d.name===cur?'ours':''}"><td class="l">${esc(d.name)}${d.name===cur?` <small class="muted">${tr('in auto')}</small>`:''}</td><td>${d.laps}</td><td>${mm(d.time)}</td><td>${fmtLap(d.pace)}</td><td title="${esc(cpT)}">${CP.ok&&CP.drivers[d.name]?fmtLap(CP.drivers[d.name].pace):'—'}</td><td>${Number.isFinite(d.sd)?'±'+d.sd.toFixed(2):'—'}</td>
       <td>${Number.isFinite(d.fpl)?d.fpl.toFixed(2):'—'}</td><td>${Number.isFinite(d.vpl)?(d.vpl*100).toFixed(2)+'%':'—'}</td>
       <td class="${d.over?'neg':''}">${cfg.max>0?mm(Math.max(0,d.maxLeft)):'—'}${cfg.min>0&&d.minLeft>0?`<small class="warnc"> ${tr('min')} ${mm(d.minLeft)}</small>`:''}</td></tr>`).join('')}</tbody></table>`);}
 
@@ -270,8 +342,8 @@ function opsRivals(x,D){const {me,kind,rows}=x;if(!me||kind!=='race'){opsSet('op
   const out=[];const rj=D.meC&&D.loss>0?stRejoin(D.cars,D.meC,D.loss,2):null;
   if(rj)out.push(`<div class="oprow"><span>${tr('Se ti fermi ora')}</span><b>P${rj.pic} ${tr('di classe')}${rj.ahead?` · ${tr('dietro a')} ${esc(rj.ahead.r.drv)} (${Math.abs(rj.ahead.dg).toFixed(1)} s)`:''}</b>
     <small>${rj.traffic.length?`${tr('traffico al rientro')}: ${rj.traffic.slice(0,3).map(o=>`${esc(o.r.drv)} ${o.r.cls} ${opsSg(o.dg,1)} s`).join(' · ')}`:tr('nessuna auto entro 2 s al rientro')}</small></div>`);
-  const ap=D.meC?stApproach(D.cars,D.meC,D.paceOf,5):[];
-  if(ap.length)out.push(`<div class="oprow"><span>${tr('Classi più veloci in arrivo')}</span><b>${ap.slice(0,3).map(a=>`${esc(a.r.drv)} ${a.r.cls} ${tr('tra')} ${Math.max(1,Math.round(a.laps))} ${tr('g')}`).join(' · ')}</b></div>`);
+  const ap=D.meC?stApproach(D.cars,D.meC,D.paceOf,5,D.L):[];
+  if(ap.length)out.push(`<div class="oprow"><span>${tr('Classi più veloci in arrivo')}</span><b>${ap.slice(0,3).map(a=>`${esc(a.r.drv)} ${a.r.cls} ${tr('tra')} ${tr(stLapsTxt(a.laps))}`).join(' · ')}</b></div>`);
   let R=liveRivals().filter(v=>v!==me.veh&&rows.some(r=>r.veh===v));
   if(!R.length){const cl=rows.filter(r=>r.cls===me.cls).sort((a,b)=>a.pos-b.pos);const i=cl.indexOf(me);R=[cl[i-1],cl[i+1]].filter(Boolean).map(r=>r.veh);}
   const mp=D.cs?.pace5;
@@ -315,12 +387,14 @@ table.optab tr.best td{color:var(--ink)}table.optab tr.best td:first-child b{col
 .clsdot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:middle}
 .opchips{display:flex;gap:4px;flex-wrap:nowrap;margin-left:auto;overflow:hidden;min-width:0}.opchip{flex:none}
 .opchip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border:1px solid var(--line);border-radius:3px;background:none;color:var(--muted);font-size:.72rem;cursor:pointer}
+.lvpn{margin:0 0 8px;font-size:.78rem;color:var(--muted)}.lvpn b{color:var(--ink)}
+.lvman{display:flex;align-items:flex-end;gap:8px;margin-top:10px}.lvman .f{flex:1}.lvmanr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font-size:.82rem}
 .opchip i{width:7px;height:7px;border-radius:50%}.opchip[aria-pressed="true"]{color:var(--ink);border-color:var(--edge2)}
 .optab .sx{min-width:40px;font-size:11px;padding:2px 3px}
 .oppen{font-size:.74rem;color:var(--bad);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 table.optab.ops td.l{white-space:normal;line-height:1.2}
 .oprow{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:5px 10px;border-bottom:1px solid var(--grid);font-size:.8rem}.oprow span{color:var(--muted)}.oprow small{grid-column:1/-1;color:var(--muted)}
-.opplan{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 10px;border-top:1px solid var(--line);font-size:.8rem}.opplan small{color:var(--muted)}.opplan .btn{margin-left:auto}
+
 .opwx{display:flex;flex-wrap:wrap;gap:2px 12px;padding:5px 10px;border-top:1px solid var(--line);font-size:.72rem;color:var(--muted)}.opwx b{font:600 .78rem var(--f-mono);color:var(--ink)}
 #opEv .lvevi,#opEv>div{font-size:.76rem}
 .opset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:10px 0 14px}
@@ -396,10 +470,11 @@ table.optab tr.ours .opn{background:var(--ruby);border-left-color:var(--ruby);co
 .oprk{width:8px;height:8px;border-radius:50%;background:currentColor}.opc2{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;min-width:0}.opc2 small{flex:1;min-width:0}.opcard small{font-size:.74rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opcard small b{font:700 .86rem var(--f-display,'Barlow Condensed');color:var(--ice)}.opct{font:600 .86rem var(--f-mono);white-space:nowrap;text-align:right}.opct.good{color:var(--good);font-family:var(--f-body)}
 .opcard.off small{grid-column:1/-1;white-space:normal;line-height:1.2}
 .opnote{margin:0;font-size:.72rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.opplan{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:2px 0 0;font-size:.8rem}.opplan small{color:var(--muted)}.opplan .btn{margin-left:auto}
+/* the locked plan: one line (next 3 stops), the whole plan in the tooltip; it never pushes the blocks above */
+.opplan{display:flex;align-items:center;gap:8px;min-width:0;flex:none;white-space:nowrap;overflow:hidden;padding:2px 0 0;font-size:.8rem}.opplan b,.opplan .btn{flex:none}.opplan .oppl{font-family:var(--f-mono);min-width:0;overflow:hidden;text-overflow:ellipsis}.opplan small{color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis}.opplan .btn{margin-left:auto}
 #opBox>*{font-size:.8rem}
 @media (max-height:820px){.op-dec .dhero{min-height:78px}.op-dec .dht{font-size:2rem}.op-dec .dhk>b{font-size:1.75rem}.op-dec .dhl{padding-top:8px;padding-bottom:8px}.opgx>b{font-size:1.35rem}.optc b{font-size:1.25rem}
-  .opb>header{min-height:38px;padding-top:5px;padding-bottom:5px}.opcard{padding:6px 10px}.opaut{padding:3px 0}.opnote{display:none}.opty{min-height:70px;padding:2px 8px}.optc small{font-size:.68rem}}
+  .opb>header{min-height:38px;padding-top:5px;padding-bottom:5px}.opcard{padding:6px 10px}.opaut{padding:3px 0}.opnote{display:none}.opty{min-height:56px;padding:2px 8px}.optc{flex-direction:row;align-items:baseline;gap:6px}.optc b{font-size:1.15rem}.optc small{font-size:.68rem}.opcarv{max-height:100%;min-height:0}.opty{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}}
 /* the Muretto header in two rows: title, state and actions; the views and the two choices (source, our car) */
 .lvtop.lvok{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;row-gap:0;padding:8px 14px 0!important}
 .lvtop.lvok>.lvhdr{display:contents}

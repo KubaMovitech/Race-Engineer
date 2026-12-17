@@ -64,7 +64,8 @@ function twLoss(D){const el=$('#twLoss');if(!el)return;
     <div class="twlc"><span class="deeb">${tr(p.ph)} · ${tr('giro')} ${lB?.num??''}</span><b>${esc(p.t)}</b><p>${esc(p.w)}</p>
       <button type="button" class="btn primary twlgo">${tr('Apri diagnosi')} ↗</button></div>`;
   el.querySelectorAll('.twli').forEach(b=>b.onclick=()=>{TW.lossSel=+b.dataset.i;const c=D.corners.find(z=>z.k===+b.dataset.k);twLoss(D);twZoomCorner(c);});
-  el.querySelector('.twlgo').onclick=()=>$('#proNav .pn[data-n="eng"]')?.click();}
+  // the Race Engineer opens on this corner (matched by distance), or says why it has no diagnosis for it
+  el.querySelector('.twlgo').onclick=()=>{const c=top[sel];LS.set('eng:focus',{d:Math.round(c.dApex),k:c.k,ph:p.ph,at:Date.now()});$('#proNav .pn[data-n="eng"]')?.click();};}
 
 (function(){const st=document.createElement('style');st.textContent=`
 .teng .panel-h{flex-wrap:wrap;gap:8px 14px}
