@@ -35,17 +35,24 @@ function engDiag(el,S,D,laps){const old=el.querySelector('#engPh');if(old)old.re
     return `<td class="${os?'os':us?'us':'nd'}">${us?`<b class="cus">${us} ${tr(us===1?'curva in sottosterzo':'curve in sottosterzo')}</b>`:''}${os?`<b class="cos">${os} ${tr(os===1?'curva in sovrasterzo':'curve in sovrasterzo')}</b>`:''}${nd?`<small>${nd} ${tr('da confermare')}</small>`:''}</td>`;};
   const mat=`<table class="engmat"><thead><tr><th></th>${['lenta','media','veloce'].map(c=>`<th>${tr('Curve')} ${tr(ENGD_CLP[c])}</th>`).join('')}</tr></thead><tbody>
     ${Object.keys(ENGD_PH).map(g=>`<tr><th>${tr(ENGD_PH[g][0])}<small>${tr(ENGD_PH[g][1])}</small></th>${['lenta','media','veloce'].map(c=>cell(g,c)).join('')}</tr>`).join('')}</tbody></table>`;
-  const real=items.filter(i=>i.verdict!=='dati').slice(0,8),weak=items.filter(i=>i.verdict==='dati');
+  const real=items.filter(i=>i.verdict!=='dati').slice(0,8),weak=items.filter(i=>i.verdict==='dati');const sel=Math.min(+LS.get('eng:sel',0)||0,Math.max(0,real.length-1));
   box.innerHTML=`<div class="panel-h"><h3>${tr('Bilanciamento per fase')}</h3><span class="muted small">${tr('sottosterzo da sterzo e G laterale, sovrasterzo da imbardata e G laterale')} · ${esc(engLapsText(laps))} · ${tr('affidabilità')} <span title="${esc(RL.why.join(' · '))}">${tr(RL.label)}</span></span></div>
     <div class="engsum">${Object.keys(ENGD_V).map(k=>`<span class="ev-${k}" title="${esc(tr(ENGD_V[k][1]))}"><b>${cnt[k]||0}</b>${tr(ENGD_V[k][0])}</span>`).join('')}</div>
     ${!H.yaw||!H.steer?`<p class="muted small">${!H.yaw?tr('Imbardata non disponibile o di verso incerto: il sovrasterzo non è misurabile in questa telemetria.'):tr('Sterzo non disponibile o di verso incerto: il sottosterzo non è misurabile in questa telemetria.')}</p>`:''}
     ${mat}
-    ${real.length?`<div class="engcards">${real.map(i=>engCard(i,S,laps,su,prof,H)).join('')}</div>`:`<p class="small">${items.length?tr('Nessun sintomo ripetuto abbastanza da dare un verdetto.'):tr('Nessun sotto o sovrasterzo oltre le soglie in questi giri.')}</p>`}
+    ${real.length?`<div class="engmd"><div class="engpri"><div class="engpri-h"><b>${tr('Priorità')}</b><span class="muted small">${esc(engLapsText(laps))}</span></div>
+        ${real.map((i,n)=>`<button type="button" class="engpi${n===sel?' on':''}" data-n="${n}"><span><b>${tr(ENGD_K[i.kind])} · ${tr(ENGD_PH[i.grp][0]).toLowerCase()}</b><small>${tr('curva')} ${i.k} · ${tr('curve')} ${tr(ENGD_CLP[i.cls]||i.cls)} · ${i.hit}/${i.n} ${tr('giri')}</small></span><em class="ev-${i.verdict}">${tr(ENGD_V[i.verdict][0])}</em></button>`).join('')}
+        <div class="engpp"><span class="deeb">${tr('Profilo pilota')}</span><p>${esc(engProfText(prof))}</p></div></div>
+      <div class="engcards">${real.map((i,n)=>engCard(i,S,laps,su,prof,H).replace('<div class="engc ','<div'+(n===sel?'':' hidden')+' data-n="'+n+'" class="engc ')).join('')}</div></div>`
+      :`<p class="small">${items.length?tr('Nessun sintomo ripetuto abbastanza da dare un verdetto.'):tr('Nessun sotto o sovrasterzo oltre le soglie in questi giri.')}</p>`}
     ${weak.length?`<details class="engweak"><summary>${weak.length} ${tr('sintomi da confermare (dati insufficienti)')}</summary>${weak.map(i=>`<div class="eokr"><b>${tr(ENGD_K[i.kind])} · ${tr(ENGD_PH[i.grp][0]).toLowerCase()} · ${tr('curva')} ${i.k}</b><span>${i.hit}/${i.n} ${tr('giri')} · ${engSize(i)}</span></div>`).join('')}</details>`:''}
     ${profHTML}`;
   at.after(box);engProfBind(box);
+  box.querySelectorAll('.engpi').forEach(b=>b.onclick=()=>{const n=b.dataset.n;LS.set('eng:sel',+n);box.querySelectorAll('.engpi').forEach(x=>x.classList.toggle('on',x===b));box.querySelectorAll('.engcards>[data-n]').forEach(c=>c.hidden=c.dataset.n!==n);});
   box.querySelectorAll('.etl').forEach(b=>b.onclick=()=>{const d=+b.dataset.d;showView('tele');setTimeout(()=>{const D2=TW.D;if(!D2)return;const c=D2.corners.reduce((m,x)=>!m||Math.abs(x.dApex-d)<Math.abs(m.dApex-d)?x:m,null);if(c)twZoomCorner(c);},500);});
   box.querySelectorAll('[data-gen]').forEach(b=>b.onclick=()=>{LS.set('su:tab','gen');$('#proNav .pn[data-n="setb"]')?.click();});}
+// the driver profile in one sentence (what the priorities are ordered by)
+function engProfText(prof){const L=Object.entries(EN_PROF_L).filter(([k])=>prof[k]===EN_PROF_DEF[k]).map(([k,[n,d]])=>(tr(n)+' '+tr(d)).toLowerCase());return L.length?L.join(', ').replace(/^./,c=>c.toUpperCase())+'.':tr('Nessuna preferenza: le modifiche sono in ordine di effetto.');}
 function engProfBind(box){box.querySelectorAll('[data-pf]').forEach(i=>i.onchange=()=>{const p=LS.get('eng:prof',{});p[i.dataset.pf]=i.checked?EN_PROF_DEF[i.dataset.pf]:'libero';LS.set('eng:prof',p);
   const op=box.querySelector('.engprof')?.open;renderEng();if(op)$('#engPh .engprof')?.setAttribute('open','');});}
 const engSize=i=>`${i.kind==='us'?tr('sterzo'):tr('imbardata')} ${i.size>=0?'+':'−'}${Math.round(Math.abs(i.size)*100)}%`;
@@ -73,8 +80,8 @@ function engCard(i,S,laps,su,prof,H){const ph=ENGD_PH[i.grp];const lim=i.kind===
   const alt=fx0?withV.slice(1,3).map(f=>`${tr(f.label)}: ${tr(f.dir)}${f.clash?' ⚠':''}`).join(' · '):'';
   const verify=`${tr('Una modifica alla volta, poi 3–5 giri puliti nelle stesse condizioni e ricarica la telemetria')}: ${tr('in curva')} ${i.k} (${tr(ph[0]).toLowerCase()}) ${tr('il valore deve scendere sotto')} ${Math.round(lim*100)}% ${tr('in almeno 4 giri su 5')}${fx0?`; ${tr('controlla anche')}: ${tr(fx0.cost)}`:''}.`;
   const row=(n,l,v)=>`<li><span>${n}. ${tr(l)}</span><div>${v}</div></li>`;
-  return `<div class="engc ev-${i.verdict}"><div class="engch"><b>${tr(ENGD_K[i.kind])} ${tr('in')} ${tr(ph[0]).toLowerCase()}</b><span class="engv" title="${esc(tr(ENGD_V[i.verdict][1]))}">${tr(ENGD_V[i.verdict][0])}</span>
-      <button class="btn icon etl" type="button" data-d="${Math.round(i.dApex)}" title="${esc(tr('Apri la curva in Telemetria'))}">⌖</button></div><ol>
+  const first={guida:'Prima prova · guida',setup:'Prima prova · setup',misto:'Prima prova · guida, poi setup',esterno:'Da verificare · condizioni esterne'}[i.verdict]||'Da verificare';
+  return `<div class="engc ev-${i.verdict}"><div class="engch"><span class="deeb">${tr(first)}</span><b>${tr(ENGD_K[i.kind])} ${tr('in')} ${tr(ph[0]).toLowerCase()} · ${tr('curva')} ${i.k}</b><span class="engv" title="${esc(tr(ENGD_V[i.verdict][1]))}">${tr(ENGD_V[i.verdict][0])}</span><span class="muted small">${i.hit} ${tr('giri su')} ${i.n}</span></div><ol>
     ${row(1,'Problema',`${tr(ENGD_K[i.kind])} ${tr('in')} ${tr(ph[0]).toLowerCase()} (${tr(ph[1])})`)}
     ${row(2,'Curva, fase e velocità',`${tr('curva')} ${i.k} ${tr('a')} ${Math.round(i.dApex)} m · ${tr(ph[0]).toLowerCase()} · ${tr('curva')} ${tr(i.cls)}, ${Number.isFinite(i.vMin)?Math.round(i.vMin)+' km/h '+tr('al minimo'):''}`)}
     ${row(3,'Evidenza',`${ev.map(esc).join(' · ')}<small class="muted"> · ${esc(src)}</small>`)}
@@ -84,7 +91,9 @@ function engCard(i,S,laps,su,prof,H){const ph=ENGD_PH[i.grp];const lim=i.kind===
     ${row(7,'Valore attuale',fx0?(now?`${esc(tr(fx0.label))}: <span class="mono">${esc(now)}</span>`:`<span class="muted">${su?tr('non regolabile o non presente nel setup caricato'):tr('carica il setup (.svm) della sessione per vederlo')}</span>`):'<span class="muted">—</span>')}
     ${row(8,'Modifica consigliata',change+(alt?`<small class="muted"><br>${tr('in alternativa')}: ${esc(alt)}</small>`:''))}
     ${row(9,'Benefici e compromessi',fx0?`<span class="good">+ ${esc(tr(fx0.gain))}</span><br><span class="bad">− ${esc(tr(fx0.cost))}</span>${fx0.clash?`<small class="warnc"><br>⚠ ${tr('in contrasto con il profilo pilota')}</small>`:''}`:'<span class="muted">—</span>')}
-    ${row(10,'Come verificare',esc(verify)+(fx0?` <button class="btn sm" type="button" data-gen="1">${tr('Prepara una copia del setup')} →</button>`:''))}</ol></div>`;}
+    ${row(10,'Come verificare',esc(verify))}</ol>
+    <div class="engcf"><button class="btn etl" type="button" data-d="${Math.round(i.dApex)}" title="${esc(tr('Apri la curva in Telemetria'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>${tr('Vedi tracce')}</button>
+      ${fx0&&i.verdict!=='guida'?`<button class="btn primary" type="button" data-gen="1" title="${esc(tr('Prepara una copia del setup con questa modifica'))}">${tr('Pianifica prova')}</button>`:''}</div></div>`;}
 
 (function(){const st=document.createElement('style');st.textContent=`
 .engph{margin-bottom:14px}.engph>.panel-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
@@ -102,4 +111,20 @@ table.engmat td b{display:block}table.engmat td small{color:var(--muted)}table.e
 .engweak,.engprof{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.engweak summary,.engprof summary{cursor:pointer;font-weight:600;font-size:.84rem}
 .engprofl{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:4px 14px}.engprofl label{font-size:.82rem}
 @media (max-width:1300px){.engc li{grid-template-columns:130px 1fr}}
+.engmd{display:grid;grid-template-columns:minmax(250px,1fr) minmax(0,2.1fr);gap:12px;align-items:start}
+.engpri{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:10px}
+.engpri-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:2px 4px 8px}.engpri-h b{font-size:1rem}
+.engpi{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:inherit;background:transparent;border:1px solid transparent;border-left:3px solid transparent;border-radius:6px;padding:8px 10px;cursor:pointer}
+.engpi:hover{background:rgba(255,255,255,.04)}.engpi.on{background:rgba(140,25,52,.32);border-color:rgba(189,57,87,.45);border-left-color:var(--ruby,#BD3957)}
+.engpi>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.engpi b{font-size:.9rem;font-weight:700}.engpi small{color:var(--muted);font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.engpi em{font-style:normal;font-size:.7rem;font-weight:700;padding:2px 7px;border:1px solid currentColor;border-radius:4px;flex:none}
+.engpi em.ev-setup{color:var(--ruby,#BD3957)}.engpi em.ev-guida{color:var(--silver,#BEC3CB)}.engpi em.ev-misto{color:var(--warn)}.engpi em.ev-esterno{color:#7FA7D9}
+.engpp{margin-top:8px;border-top:1px solid var(--line);padding:8px 4px 0}.engpp p{margin:4px 0 0;font-size:.8rem;line-height:1.4;color:var(--muted)}
+.engmd .engcards{grid-template-columns:1fr}.engmd .engc{border-radius:10px;padding:12px 16px}
+.engch{flex-wrap:wrap}.engch .deeb{flex:1 0 100%}.engch>.muted{margin-left:auto}
+.deeb{font:700 .7rem/1.2 var(--f-head,'Barlow Condensed'),sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ruby,#BD3957)}
+.engcf{display:flex;justify-content:flex-end;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.engcf .btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:6px}.engcf svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+.dhero.ehero{margin-bottom:14px}.ehero .eset>b{font-size:1.05rem;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+@media (max-width:1100px){.engmd{grid-template-columns:1fr}}
 `;document.head.appendChild(st);})();

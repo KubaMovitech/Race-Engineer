@@ -4,7 +4,8 @@
 // mode exactly as the full app does (/live on the same address). Checks, at 1366×768, 1920×1080, 2560×1440 and 3440×1440:
 //   no JavaScript error; only the Muretto (app chrome hidden, other views refused); every tab of the Muretto opens;
 //   the Postazione (the one-screen race view) fills the window without page scroll, with the decision bar, the standings,
-//   our car, the strategy and the drivers; race mode, invite and car detail open; no horizontal scroll at any width;
+//   our car, the strategy and the drivers (side by side on wide screens, behind the Classifica/Rivali/Eventi/Piloti tabs
+//   when the window is narrower); race mode, invite and car detail open; no horizontal scroll at any width;
 //   the engineer link points to Muretto.html.
 const {chromium}=require('playwright');const fs=require('fs');const assert=require('assert');
 const [base,file]=process.argv.slice(2);const html=fs.readFileSync(file,'utf8');
@@ -24,10 +25,15 @@ const [base,file]=process.argv.slice(2);const html=fs.readFileSync(file,'utf8');
     // the Postazione opens first and fits the window
     assert.equal(await p.evaluate(()=>LS.get('live:sub','ops')),'ops');checks++;
     const ops=await p.evaluate(()=>({sh:document.documentElement.scrollHeight,sw:document.documentElement.scrollWidth,
-      blocks:['#opDec','#opLb','#opMap','#opCar','#opStr','#opDrv','#opRiv','#opEv','#opWx'].filter(s=>{const e=document.querySelector(s);return !e||e.getBoundingClientRect().height<8;}),
+      blocks:['#opDec','#opLb','#opMap','#opCar','#opStr','#opWx'].filter(s=>{const e=document.querySelector(s);return !e||e.getBoundingClientRect().height<8;}),
       rows:document.querySelectorAll('#opLb tbody tr').length,dec:document.querySelector('#opDec')?.textContent.trim().length||0}));
     assert(ops.sh<=h+1,`${tag}: la Postazione scorre (${ops.sh} > ${h})`);assert(ops.sw<=w+1,`${tag}: scorrimento orizzontale`);
     assert.deepEqual(ops.blocks,[],`${tag}: blocchi mancanti o schiacciati`);assert(ops.rows>0,'classifica vuota');assert(ops.dec>0,'nessuna decisione');checks+=5;
+    // rivals, events and drivers: always shown on a wide window, one tab at a time on a narrow one (the page never scrolls)
+    for(const [t,s] of [['riv','#opRiv'],['ev','#opEv'],['drv','#opDrv'],['lb','#opLb']]){
+      const r=await p.evaluate(([t,s])=>{const host=document.querySelector('#lvOps');if(host.dataset.w==='n')host.querySelector(`[data-otab="${t}"]`).click();
+        const e=document.querySelector(s);return {h:e?e.getBoundingClientRect().height:0,sh:document.documentElement.scrollHeight};},[t,s]);
+      assert(r.h>=8,`${tag}: ${s} non visibile`);assert(r.sh<=h+1,`${tag}: la Postazione scorre con la scheda ${t}`);checks++;}
     for(const s of ['ov','lb','car','str','riv','wx','ev','ops']){await p.evaluate(s=>document.querySelector(`#v-live .lvtabs [data-sub="${s}"]`)?.click(),s);await p.waitForTimeout(900);
       assert.equal(await p.evaluate(s=>LS.get('live:sub',''),s),s);checks++;}
     await p.evaluate(()=>raceMode(true));await p.waitForTimeout(600);assert.equal(await p.evaluate(()=>!!document.querySelector('#raceMode')),true);checks++;

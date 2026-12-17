@@ -13,17 +13,17 @@ html[data-look="pro"][data-pal="grafite"]:not([data-app="muretto"]) #proNav{posi
   background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.4)),var(--carbon) 0 0/16px 16px,#0C0D0F;transition:width .18s var(--ease,ease)}
 html[data-look="pro"][data-pal="grafite"] #proNav nav{flex-direction:column;gap:2px;height:auto;width:100%}
 html[data-look="pro"][data-pal="grafite"] #proNav .psec{display:block}
-html[data-look="pro"][data-pal="grafite"] #proNav .pmain{width:100%;height:40px;padding:0 10px;gap:12px;border:0;border-left:3px solid transparent;border-radius:3px;justify-content:flex-start}
+html[data-look="pro"][data-pal="grafite"] #proNav .pmain{width:100%;height:40px;padding:0 10px;gap:12px;border:0;border-left:3px solid transparent;border-radius:6px;justify-content:flex-start}
 html[data-look="pro"][data-pal="grafite"] #proNav .pmain svg{display:block;width:20px;height:20px;opacity:.8}
 html[data-look="pro"][data-pal="grafite"] #proNav .pmain span{display:block;min-width:0}
 html[data-look="pro"][data-pal="grafite"] #proNav .pmain b{font:500 .95rem var(--f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html[data-look="pro"][data-pal="grafite"] #proNav .pmain:hover{background:rgba(244,245,247,.04)!important}
 html[data-look="pro"][data-pal="grafite"] #proNav .pmain[aria-current="true"]{border-bottom:0;border-left-color:var(--ruby);background:linear-gradient(90deg,rgba(140,25,52,.42),rgba(89,13,34,.12))!important}
 html[data-look="pro"][data-pal="grafite"] #proNav .pmain[aria-current="true"] svg{opacity:1;stroke:var(--ice)}
-html[data-look="pro"][data-pal="grafite"] #proNav .wsmini{display:flex;align-items:center;justify-content:flex-start;height:34px;margin:0 0 6px;padding:0 13px;border:0;border-radius:3px;background:none;color:var(--muted);cursor:pointer}
+html[data-look="pro"][data-pal="grafite"] #proNav .wsmini{display:flex;align-items:center;justify-content:flex-start;height:34px;margin:0 0 6px;padding:0 13px;border:0;border-radius:6px;background:none;color:var(--muted);cursor:pointer}
 html[data-look="pro"][data-pal="grafite"] #proNav .wsmini:hover{color:var(--ice);background:rgba(244,245,247,.04)}
 html[data-look="pro"][data-pal="grafite"] #proNav .wsmini svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-html[data-look="pro"][data-pal="grafite"] #proNav .pinv{margin:auto 0 0;padding:8px 10px;border:1px dashed var(--edge2);border-radius:3px;font-size:.85rem}
+html[data-look="pro"][data-pal="grafite"] #proNav .pinv{margin:auto 0 0;padding:8px 10px;border:1px dashed var(--edge2);border-radius:8px;font-size:.85rem}
 html[data-look="pro"][data-pal="grafite"].navmini #proNav .pmain,html[data-look="pro"][data-pal="grafite"] #proNav .pmain:only-child{justify-content:flex-start}
 html[data-look="pro"][data-pal="grafite"].navmini #proNav .pmain span,html[data-look="pro"][data-pal="grafite"].navmini #proNav .pinv span{display:none}
 html[data-look="pro"][data-pal="grafite"].navmini #proNav .pmain{padding:0 0 0 15px}
@@ -33,19 +33,26 @@ html[data-look="pro"][data-pal="grafite"].navmini #proNav .pinv{justify-content:
 html[data-look="pro"][data-pal="grafite"]:not([data-app="muretto"]) main{margin-left:var(--pnw);padding:14px 18px 48px;transition:margin-left .18s var(--ease,ease)}
 html[data-look="pro"][data-pal="grafite"]:not([data-app="muretto"]) .drawer{margin-left:var(--pnw)}
 html[data-look="pro"][data-pal="grafite"]:not([data-app="muretto"]) #rcBar{left:var(--pnw)}
-html[data-app="muretto"] #wsMini,html[data-app="muretto"] #wsCtx{display:none!important}
+html[data-app="muretto"] #wsMini{display:none!important}
 
 /* ---------- thin top bar ---------- */
 html[data-look="pro"][data-pal="grafite"] .brand{width:calc(var(--pnw) - 1px);flex:0 0 auto;min-width:56px;padding:0 14px;box-sizing:border-box}
 html[data-look="pro"][data-pal="grafite"].navmini .brand .bt{display:none}
 @media (max-width:1180px){html[data-look="pro"][data-pal="grafite"] .brand .bt{display:none}}
-html[data-look="pro"][data-pal="grafite"] .brand .logo{width:28px;height:28px}
-html[data-look="pro"][data-pal="grafite"] .brand b{font-size:1.02rem}
-html[data-look="pro"][data-pal="grafite"] .wsctx{display:flex;align-items:center;gap:0;min-width:0;flex:0 1 auto;overflow:hidden;font-size:.86rem;color:var(--muted);white-space:nowrap}
+html[data-look="pro"][data-pal="grafite"] .brand .logo{width:30px;height:30px;filter:none}
+html[data-look="pro"][data-pal="grafite"] .brand .bt small{display:none}
+html[data-app="muretto"][data-look="pro"][data-pal="grafite"] .brand{width:auto;padding:0 18px 0 16px;margin-right:14px;border-right:1px solid var(--hdr-line)}
+html[data-look="pro"][data-pal="grafite"] .wsctx{display:flex;align-items:center;gap:0;min-width:0;flex:1 1 auto;overflow:hidden;font-size:.92rem;color:var(--muted);white-space:nowrap}
 html[data-look="pro"][data-pal="grafite"] .wsctx span{overflow:hidden;text-overflow:ellipsis;padding:0 10px;border-left:1px solid var(--edge2)}
 html[data-look="pro"][data-pal="grafite"] .wsctx span:first-child{border-left:0;padding-left:0}
-html[data-look="pro"][data-pal="grafite"] .wsctx .w0{color:var(--ice);font-weight:600;max-width:240px}
-html[data-look="pro"][data-pal="grafite"] .wsctx .w1{max-width:220px}html[data-look="pro"][data-pal="grafite"] .wsctx .w2{max-width:180px}
+html[data-look="pro"][data-pal="grafite"] .wsctx .w0{color:var(--ice);font-weight:600;max-width:300px}html[data-look="pro"][data-pal="grafite"] .wsctx b{color:var(--ice);font-weight:700}html[data-look="pro"][data-pal="grafite"] .wsctx .w0 small{font:700 .74rem var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+html[data-look="pro"][data-pal="grafite"] .wsctx .wsp{flex:1 1 auto;border:0;padding:0}html[data-look="pro"][data-pal="grafite"] .wsctx .wsp+span{border-left:0}html[data-look="pro"][data-pal="grafite"] .wsctx svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;vertical-align:-3px;margin-right:6px}
+html[data-look="pro"][data-pal="grafite"] .wsctx .wtime b{font:700 1.02rem var(--f-mono);letter-spacing:.04em}html[data-look="pro"][data-pal="grafite"] .wsctx .wwx b{margin-right:8px}html[data-look="pro"][data-pal="grafite"] .wsctx .wwx b:last-child{margin-right:0}
+html[data-look="pro"][data-pal="grafite"] .wsdemo{flex:none;margin:0 14px 0 8px;font:600 .74rem var(--f-body);letter-spacing:.2em;text-transform:uppercase;color:var(--psil2);white-space:nowrap}
+@media (max-width:1500px){html[data-look="pro"][data-pal="grafite"] .wsctx .wwx{display:none}html[data-look="pro"][data-pal="grafite"]:not([data-app="muretto"]) .wsctx :is(.wcar,.wlap){display:none}
+  html[data-look="pro"][data-pal="grafite"] .wsdemo{letter-spacing:.1em;font-size:.68rem;margin:0 8px 0 4px}}
+html[data-look="pro"][data-pal="grafite"] .top .psel{flex:0 0 auto}
+html[data-look="pro"][data-pal="grafite"] .wsctx :is(.w1,.wcar){max-width:260px}html[data-look="pro"][data-pal="grafite"] .wsctx .w2{max-width:180px}
 @media (max-width:1500px){html[data-look="pro"][data-pal="grafite"] .wsctx .w2{display:none}}
 @media (max-width:1280px){html[data-look="pro"][data-pal="grafite"] .wsctx{display:none}}
 html[data-look="pro"][data-pal="grafite"] #wsFull[aria-pressed="true"]{border-color:var(--ruby);color:var(--ice)}
@@ -99,6 +106,13 @@ html[data-look="pro"][data-pal="grafite"] .twhead .twlap .ss{font-size:.6rem;gap
 html[data-look="pro"][data-pal="grafite"] .twhead .twref .twlap.on{border-color:var(--lapB);box-shadow:inset 0 0 0 1px var(--lapB)}
 html[data-look="pro"][data-pal="grafite"] .twhead .twme .twlap.on{border-color:var(--lapA);box-shadow:inset 0 0 0 1px var(--lapA)}
 html[data-look="pro"][data-pal="grafite"] .twhead .twmeta{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:2px 14px;min-height:22px;font-size:.8rem}
+/* 2.29: the header as a hero band: the lap delta B − A in the bordeaux block, the two laps (A, B) and the line of the pace on the right */
+html[data-look="pro"][data-pal="grafite"] .twhead.twhero{--cut:38px;--dhw:clamp(220px,20%,340px);position:relative;grid-template-columns:var(--dhw) minmax(0,1fr) minmax(0,1fr);grid-template-areas:"dh ref me" "dh meta meta";gap:6px 12px;padding:0 12px 0 0;overflow:hidden;border-radius:10px}
+html[data-look="pro"][data-pal="grafite"] .twhead.twhero>.dhl{grid-area:dh;padding:10px calc(var(--cut) + 12px) 10px 18px;gap:3px}html[data-look="pro"][data-pal="grafite"] .twhead.twhero .dht{font-size:2.3rem}
+html[data-look="pro"][data-pal="grafite"] .twhead.twhero>.dhx{left:calc(var(--dhw) - var(--cut))}html[data-look="pro"][data-pal="grafite"] .twhead.twhero .dhs{display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px;white-space:nowrap;-webkit-line-clamp:unset}
+html[data-look="pro"][data-pal="grafite"] .twhead.twhero>.twref{grid-area:ref;margin-top:8px}html[data-look="pro"][data-pal="grafite"] .twhead.twhero>.twme{grid-area:me;margin-top:8px}html[data-look="pro"][data-pal="grafite"] .twhead.twhero>.twmeta{grid-area:meta;padding-bottom:6px}
+.lgA,.lgB{display:inline-block;flex:none;width:18px;height:0;border-top:3px solid var(--lapA);vertical-align:middle}.lgB{border-top:3px dashed var(--lapB)}.dhl .lgA{border-top-color:#fff}
+@media (max-width:1500px){html[data-look="pro"][data-pal="grafite"] .twhead.twhero{--dhw:200px;--cut:30px}html[data-look="pro"][data-pal="grafite"] .twhead.twhero .dht{font-size:1.85rem}html[data-look="pro"][data-pal="grafite"] .twhead.twhero>.dhl{padding-left:14px}html[data-look="pro"][data-pal="grafite"] .twhead.twhero .dhe{letter-spacing:.12em;font-size:.7rem}}
 html[data-look="pro"][data-pal="grafite"] .twpace{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 14px;color:var(--muted)}
 html[data-look="pro"][data-pal="grafite"] .twpace small{display:none}
 html[data-look="pro"][data-pal="grafite"] .twpace b{font:600 .86rem var(--f-mono);color:var(--ice)}html[data-look="pro"][data-pal="grafite"] .twpace b.best{color:var(--best)}
@@ -118,6 +132,50 @@ html[data-look="pro"][data-pal="grafite"] .twmain:not(.twfs):not(:fullscreen) .t
 html[data-look="pro"][data-pal="grafite"] .twmapp .twbar{padding-top:6px;padding-bottom:6px}
 html[data-look="pro"][data-pal="grafite"] .tw2{gap:10px}
 
-html[data-look="pro"][data-pal="grafite"] .top .psel .pfbtn{width:34px;height:34px;padding:0;justify-content:center;align-items:center;border:1px solid #383B41;border-radius:3px;background:transparent;color:var(--muted)}
+html[data-look="pro"][data-pal="grafite"] .top .psel .pfbtn{width:34px;height:34px;padding:0;justify-content:center;align-items:center;border:1px solid #383B41;border-radius:6px;background:transparent;color:var(--muted)}
 html[data-look="pro"][data-pal="grafite"] .top .psel .pfbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
 html[data-look="pro"][data-pal="grafite"] .top .psel .pfbtn:hover,html[data-look="pro"][data-pal="grafite"] .top .psel .pfbtn[aria-expanded="true"]{color:var(--ice);border-color:var(--edge2)}
+
+/* ---------- the official logo (2.29): silver D, three ruby bars, carbon tile. Traced from the artwork; the same SVG
+   is the favicon (LOGO_SVG, ui15.js). Use <span class="delogo"></span> and give it a size. ---------- */
+.delogo{display:inline-block;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1254 1254%22%3E%3Cdefs%3E%3Cpattern id=%22deC%22 width=%2218%22 height=%2218%22 patternUnits=%22userSpaceOnUse%22 patternTransform=%22rotate(-30)%22%3E%3Crect width=%2218%22 height=%2218%22 fill=%22%23121416%22/%3E%3Crect width=%2218%22 height=%227%22 fill=%22%2316191B%22/%3E%3C/pattern%3E%3ClinearGradient id=%22deS%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23F3F4F6%22/%3E%3Cstop offset=%22.45%22 stop-color=%22%23C9CCD1%22/%3E%3Cstop offset=%22.7%22 stop-color=%22%23E6E8EB%22/%3E%3Cstop offset=%221%22 stop-color=%22%23A7ABB2%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22deR%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%22.35%22%3E%3Cstop offset=%220%22 stop-color=%22%238E1230%22/%3E%3Cstop offset=%22.42%22 stop-color=%22%23D9365A%22/%3E%3Cstop offset=%22.62%22 stop-color=%22%23A91A3B%22/%3E%3Cstop offset=%221%22 stop-color=%22%237A0E27%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x=%2221%22 y=%2237%22 width=%221206%22 height=%221194%22 rx=%22200%22 fill=%22url(%23deC)%22/%3E%3Cpath fill=%22url(%23deS)%22 fill-rule=%22evenodd%22 d=%22M506 433 L227 434 L161 626 L94 838 L488 838 L526 831 L556 819 L587 798 L614 769 L629 745 L641 719 L686 585 L691 561 L691 531 L685 506 L672 481 L652 460 L624 444 L601 437 L581 434 L532 433Z M314 535 L286 612 L247 733 L439 734 L448 734 L466 733 L490 727 L508 717 L525 701 L540 676 L561 611 L564 599 L564 577 L562 569 L556 558 L546 548 L538 543 L524 538 L500 535Z%22/%3E%3Cg fill=%22url(%23deR)%22%3E%3Cpath d=%22M741 433 L732 454 L712 512 L706 531 L706 535 L708 536 L1005 536 L1118 535 L1170 446 L1176 433Z%22/%3E%3Cpath d=%22M702 586 L672 676 L672 682 L1016 682 L1070 586Z%22/%3E%3Cpath d=%22M740 731 L651 732 L602 837 L603 839 L812 839 L1063 838 L1129 731Z%22/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+
+/* ---------- hero band (2.29): bordeaux block with a slanted cut, small spaced label, big italic title; the key
+   numbers on the right, split by thin lines. Built by deHero() (ui41.js) for the Muretto, Telemetria and Race Engineer. ---------- */
+.dhero{--cut:54px;--dhw:44%;position:relative;display:grid;grid-template-columns:minmax(0,var(--dhw)) minmax(0,1fr);min-height:94px;border:1px solid var(--line);border-radius:10px;overflow:hidden;
+  background:linear-gradient(90deg,#131417,#191A1E 55%,#141518)}
+.dhl{position:relative;display:flex;flex-direction:column;justify-content:center;gap:5px;min-width:0;padding:12px calc(var(--cut) + 14px) 12px 22px;border-left:4px solid var(--ruby);
+  background:repeating-linear-gradient(112deg,rgba(255,255,255,.03) 0 1px,transparent 1px 8px),linear-gradient(100deg,#A3243F 0%,#8C1934 40%,#6C1029 80%,#5A0D22 100%);
+  clip-path:polygon(0 0,100% 0,calc(100% - var(--cut)) 100%,0 100%)}
+.dhx{position:absolute;top:0;bottom:0;left:calc(var(--dhw) - var(--cut));width:calc(var(--cut) + 40px);pointer-events:none}
+.dhx::before,.dhx::after{content:"";position:absolute;inset:0}
+.dhx::before{background:#BD3957;clip-path:polygon(calc(var(--cut) + 9px) 0,calc(var(--cut) + 17px) 0,17px 100%,9px 100%)}
+.dhx::after{background:#6E1229;clip-path:polygon(calc(var(--cut) + 25px) 0,calc(var(--cut) + 31px) 0,31px 100%,25px 100%)}
+.dhe{font:600 .8rem/1.15 var(--f-body);letter-spacing:.2em;text-transform:uppercase;color:rgba(244,245,247,.88);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dht{font:italic 700 2.55rem/.98 'Barlow Condensed',var(--f-display);color:#fff;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:4px}
+.dhs{font-size:.84rem;line-height:1.25;color:rgba(244,245,247,.82);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.dhr{display:flex;align-items:center;min-width:0;padding:8px 10px 8px 46px}
+.dhk{flex:1 1 0;min-width:0;padding:2px 22px;border-left:1px solid var(--edge2)}.dhk:first-child{border-left:0}
+.dhk>span{display:flex;align-items:center;gap:8px;font:600 .76rem/1.2 var(--f-body);letter-spacing:.18em;text-transform:uppercase;color:var(--psil3,#A9AEB6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dhk>b{display:block;margin-top:2px;font:700 2.25rem/1.05 'Barlow Condensed',var(--f-display);color:var(--ice);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dhk>b small{margin-left:6px;font:400 1rem var(--f-body);color:var(--muted)}
+.dhk>em{display:block;font-style:normal;font-size:.76rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dhk.good>b{color:var(--good)}.dhk.bad>b{color:var(--bad)}.dhk.warn>b{color:var(--warn)}
+.dhero.bad .dhl{border-left-color:var(--alarm)}.dhero.bad .dhe{color:#FFC2BE}
+.dhero.warn .dhe{color:#F7D774}
+.dhero.sm{min-height:76px}.dhero.sm .dht{font-size:2.05rem}.dhero.sm .dhk>b{font-size:1.85rem}
+@media (max-width:1500px){.dhero{--dhw:46%}.dht{font-size:2.2rem}.dhk{padding:2px 14px}.dhk>b{font-size:1.95rem}.dhk>span{letter-spacing:.12em;font-size:.7rem}.dhr{padding-left:40px}}
+
+/* ---------- Telemetria › Dove perdi tempo (2.29): the corners where B loses most, then the measured difference of the chosen one ---------- */
+#twLoss{display:flex;flex-direction:column;min-height:0;overflow:auto}
+.twlp{padding:12px 14px;margin:0}
+.twlx{display:flex;flex-direction:column}
+.twli{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 14px;border:0;border-bottom:1px solid var(--line);border-left:3px solid transparent;background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.twli:hover{background:rgba(244,245,247,.03)}.twli.on{background:linear-gradient(90deg,rgba(140,25,52,.5),rgba(89,13,34,.2));border-left-color:var(--ruby)}
+.twli span{display:flex;align-items:baseline;gap:8px;min-width:0;white-space:nowrap;overflow:hidden}.twli b{font:700 1rem var(--f-body)}.twli small{font-size:.78rem;color:var(--muted)}
+.twli em{font:700 1.1rem var(--f-display,'Barlow Condensed');font-style:normal;color:var(--lapA);white-space:nowrap}
+.twlr{display:flex;justify-content:space-between;padding:6px 14px;border-bottom:1px solid var(--line);font-size:.82rem;color:var(--muted)}.twlr em{font:600 .82rem var(--f-mono);font-style:normal}
+.twlc{display:flex;flex-direction:column;gap:4px;padding:8px 14px 10px}
+.deeb{font:600 .74rem var(--f-body);letter-spacing:.18em;text-transform:uppercase;color:var(--psil3,#A9AEB6)}
+.twlc>b{font:700 1.3rem/1.1 var(--f-display,'Barlow Condensed');color:var(--ice)}.twlc p{margin:0;font-size:.82rem;line-height:1.35;color:var(--muted)}
+.twlc .btn{margin-top:4px;align-self:stretch;justify-content:center}

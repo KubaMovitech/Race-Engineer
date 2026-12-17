@@ -33,8 +33,8 @@
    and show less than what is done; the line moves by one session at a time */
 #boot .bt-line{fill:none;stroke:#BD3957;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1000;stroke-dashoffset:1000}
 #boot .bt-name{display:flex;align-items:center;gap:12px}
-#boot .bt-mark{width:32px;height:32px}
-#boot .bt-name b{font:600 1.5rem/1 var(--f-body,system-ui);color:#F2F2F0}
+#boot .bt-mark{width:46px;height:46px}
+#boot .bt-name b{font:italic 700 1.7rem/1 var(--f-body,system-ui);letter-spacing:-.01em;color:#F4F5F7}
 /* what is being opened: only if the start lasts more than 400 ms */
 #boot .bt-msg{display:flex;align-items:center;gap:10px;min-height:22px;margin:0;font:400 .95rem var(--f-body,system-ui);color:#A6A8AD;
   font-variant-numeric:tabular-nums;opacity:0;animation:wtIn 200ms cubic-bezier(.23,1,.32,1) 400ms forwards}

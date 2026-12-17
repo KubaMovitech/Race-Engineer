@@ -12,7 +12,7 @@ echo '<script>'; cat core.js wait.js chq.js vdyn.js engine.js strat.js charts.js
 # The engineer's page (Muretto.html): only the Muretto. MURETTO keeps the order of the list above (later files wrap
 # functions of earlier ones) and ends with muretto.js; tools/check_overrides.py checks it. Fonts without the
 # faces the Muretto does not use (Chakra Petch, weight 700: the browser uses 600).
-MURETTO="core.js wait.js strat.js charts.js ui1.js ui6.js ui3.js ui9.js ui10.js ui12.js ui13.js ui14.js ui15.js ui16.js ui11.js ui17.js ui18.js ui19.js ui20.js ui21.js ui25.js ui27.js ui30.js ui33.js bop_data.js ui34.js ui37.js ui41.js intro.js ui48.js ui49.js ui52.js muops.js ui2.js muretto.js"
+MURETTO="core.js wait.js strat.js charts.js ui1.js ui6.js ui3.js ui9.js ui10.js ui12.js ui13.js ui14.js ui15.js ui16.js ui11.js ui17.js ui18.js ui19.js ui20.js ui21.js ui25.js ui27.js ui30.js ui33.js bop_data.js ui34.js ui37.js ui41.js intro.js ui48.js ui49.js ui50.js ui52.js muops.js ui2.js muretto.js"
 {
 echo '<title>Muretto · Data Engineer</title>'
 cat early.html

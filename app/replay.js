@@ -3,7 +3,7 @@
 // or where B was at the same moment of the lap (time sync); the choice also moves B's marker on the map.
 // Everything here is built once per render and then only updated (text, widths, transforms) so it keeps up at 60 fps.
 
-const twSide=()=>LS.get('tw:side','rp')==='det'?'det':'rp';
+const twSide=()=>{const v=LS.get('tw:side','loss');return v==='det'||v==='loss'?v:'rp';};
 TW.sync=LS.get('tw:sync','d')==='t'?'t':'d';
 
 // index of B where B was at A's time at index i (B's time on A's distance grid is increasing)

@@ -3,7 +3,7 @@
      sessions open (bootStep, wait.js) and the screen fades when the app is ready (bootEnd). Styles in wait.css. -->
 <div id="boot" aria-busy="true">
   <svg class="bt-trk" viewBox="0 0 600 260" aria-hidden="true"><path class="bt-bed"/><path class="bt-line" pathLength="1000"/></svg>
-  <div class="bt-name"><svg class="bt-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="8" fill="#8C1934"/><path d="M9 31 L15 31 L18 21 L22 35 L26 15 L30 29 L33 25 L39 25" fill="none" stroke="#F4F5F7" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Data Engineer</b></div>
+  <div class="bt-name"><span class="bt-mark delogo" aria-hidden="true"></span><b>Data Engineer</b></div>
   <p class="bt-msg" role="status"><i class="spin" aria-hidden="true"></i><span>Avvio</span></p>
 </div>
 <script>/* the track of the last session (kept by intro.js), else a made-up circuit; none in the OBS overlays. If the app
@@ -17,10 +17,7 @@
 <header class="top">
   <div class="top-in">
     <div class="brand" aria-label="Data Engineer">
-      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
-        <rect x="3" y="3" width="42" height="42" rx="8" fill="var(--bord1,#8C1934)"/>
-        <path d="M9 31 L15 31 L18 21 L22 35 L26 15 L30 29 L33 25 L39 25" fill="none" stroke="var(--accent-ink,#0C0D0F)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-        <g fill="var(--accent-ink,#0C0D0F)"><rect x="31" y="8" width="3.5" height="3.5"/><rect x="34.5" y="11.5" width="3.5" height="3.5"/><rect x="38" y="8" width="3.5" height="3.5" opacity=".45"/><rect x="31" y="15" width="3.5" height="3.5" opacity=".45"/></g></svg>
+      <span class="logo delogo" aria-hidden="true"></span>
       <div class="bt" data-noi18n><b>Data <span>Engineer</span></b><small>race telemetry</small></div>
     </div>
     <div class="hdr-tools">

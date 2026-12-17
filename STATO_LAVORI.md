@@ -162,3 +162,19 @@ Non fatto in questa versione:
 
 Da validare con dati reali: soglie di sotto/sovrasterzo (`EN_OS`, `EN_US`) e verdetti su più auto; previsioni di sosta dei
 rivali e consumi in una gara vera multiclasse; Postazione con la squadra collegata fra due PC.
+
+## Nuova veste grafica e logo ufficiale · pubblicata nella 2.29.0 (17/12/2026)
+
+Fatto:
+- Logo ufficiale ovunque: barra in alto, schermata di avvio, apertura, icona della scheda, icone del programma.
+- Barra in alto con pista, sessione, auto, meteo, giro e tempo rimasto in diretta; «Dati simulati» con il bridge in demo.
+- Intestazioni a fascia bordeaux (Postazione, Telemetria, Race Engineer); pannelli arrotondati con titoli in grassetto.
+- Muretto › Postazione rifatta come le immagini: classifica con posizione in corsivo e numero di gara, mappa con davanti/dietro,
+  Autonomia e Gomme con l'auto vista dall'alto, piani di sosta a schede; senza scorrere da 1366×768 a 3440×1440.
+- Telemetria: «Dove perdi tempo» con le curve più costose e la fase misurata.
+- Race Engineer: priorità a sinistra, scheda di dettaglio a destra con «Vedi tracce» e «Pianifica prova».
+
+Non fatto:
+- la mappa della Postazione disegna la pista dai passaggi delle auto (come prima): finché non ha un giro completo è a puntini;
+- in Telemetria a 1366 px le schede dei giri A/B scorrono in orizzontale (come prima);
+- «Pianifica prova» prepara la copia del setup come prima: non c'è ancora un piano di prove salvato.

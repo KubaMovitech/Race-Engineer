@@ -1,19 +1,17 @@
 {
- "version": "2.28.0",
+ "version": "2.29.0",
  "date": "2026-12-17",
  "notes": [
-  "Nuova grafica Carbonio, Bordeaux e Argento con menu laterale in 8 sezioni, pensata per PC",
-  "Delta uguale in tutta l'app: A riferimento, B il tuo giro, Delta = B − A",
-  "Telemetria compatta con «Dove nasce il distacco»: curve in 9 fasi e rettilinei",
-  "Muretto › Postazione: una schermata con decisione, classifica, auto, strategia, piloti e rivali",
-  "Race Engineer › Bilanciamento per fase con schede in 10 punti e profilo pilota"
+  "Logo ufficiale e nuova veste grafica: barra in alto con i dati di gara, intestazioni a fascia, pannelli arrotondati.",
+  "Muretto › Postazione rifatta: classifica, mappa con davanti e dietro, Autonomia e Gomme con l'auto vista dall'alto, piani di sosta a schede.",
+  "Telemetria: «Dove perdi tempo». Race Engineer: priorità e scheda di dettaglio."
  ],
  "bridge": {
   "file": "DataEngineerBridge.exe",
-  "sha256": "1468732a03c6f2b2e5aa5d3171fe79b2dc7901e559651587bf98df1a7c691e38"
+  "sha256": "7e6edc96e93e141b4b076e290d2051af04b0aa172124d5c4255b7aee5a1ebd32"
  },
  "app": {
   "file": "Data_Engineer.html",
-  "sha256": "e6fc9e66d1f15baee273ace52c8dc4f6789b57bc35897e7781fb629325812f18"
+  "sha256": "67c3f6b9a2239675a2f7002d1d04b076c1605f2d3dd1576063efaf17a093e695"
  }
 }

@@ -113,8 +113,11 @@ function engHTML(D,S,su,laps,mismatch){const F=engFindings(D,S,su,laps);const P=
         return `<details class="eok"${L.some(f=>f.s>0)?'':' open'}><summary>✓ ${ok.length} ${ok.length===1?tr('controllo a posto'):tr('controlli a posto')}</summary>${ok.map(f=>`<div class="eokr"><b>${esc(f.t)}</b><span>${esc(f.ev.join(' · '))}</span>${f.why?`<small>${esc(f.why)}</small>`:''}</div>`).join('')}</details>`;})()}</div>`;}).join('');
   const T=D.raw?.T||{};const tyreMini=['FL','FR','RL','RR'].map(w=>{const t=T[w];if(!t)return '';const col=x=>!Number.isFinite(x)?'#333':x<70?'#5B8DEF':x<78?'#4FB3C8':x<92?'#4CC38A':x<102?'#F2C230':'#E5484D';const o=w.endsWith('L')?[t.O,t.C,t.I]:[t.I,t.C,t.O];
     return `<div class="etm"><b>${w}</b><div>${o.map(v=>`<i class="tchip" style="--c:${col(v)}">${fx(v,0)}</i>`).join('')}</div><small>${fx(t.p,1)} kPa · ${fx(t.carc,0)}°</small></div>`;}).join('');
-  return `<div class="panel ehead"><div class="eh1"><div><div class="ey">${tr('Ingegnere di pista')}</div><h2>${esc(S.meta?.venue||'')}</h2><p class="muted small">${esc(su?su.name:tr('nessun setup scelto: indicazioni senza i valori attuali'))} · ${tr('analizza')} ${esc(engLapsText(laps))} · ${tr('affidabilità')} ${conf}</p></div>
-     <div class="ecount"><span class="s2"><b>${nb}</b>${tr('importanti')}</span><span class="s1"><b>${nw}</b>${tr('da controllare')}</span></div></div>
+  const nAll=S.laps.filter(l=>l.complete&&!l.invalid).length;
+  return `${deHero({eb:`${tr('Race Engineer')} · ${esc(S.meta?.venue||'')}`,t:tr(laps.length>1?'Analisi stint':'Analisi giro'),sub:`${tr('analizza')} ${esc(engLapsText(laps))} · ${tr('affidabilità')} ${conf}`,cls:'ehero',
+    kpi:[{l:tr('Giri comparabili'),v:laps.length,u:`${tr('su')} ${nAll}`},{l:tr('Setup associato'),v:esc(su?su.name:'—'),cls:'eset',s:su?'':tr('indicazioni senza i valori attuali')},
+      {l:tr('Importanti'),v:nb,cls:nb?'bad':''},{l:tr('Da controllare'),v:nw,cls:nw?'warn':''}]})}
+   <div class="panel ehead">
      ${mismatch?`<div class="warnbar">${tr('Il setup scelto non sembra della stessa auto della telemetria: i valori attuali potrebbero non corrispondere.')}</div>`:''}
      <div class="etyres">${tyreMini}</div>
      <div class="eplan"><h4>${tr('Piano di lavoro')}</h4>${P.length?`<ol>${P.map(f=>`<li><b>${esc(f.t)}</b> → ${f.fx.filter(x=>!x.conflict).slice(0,1).map(x=>`<span class="ep">${esc(tr(x.label))}: ${esc(x.dir)}${x.now?` (${tr('ora')} <span class="mono">${esc(x.now)}</span>)`:''}</span>`).join('')}<div class="muted small">${esc(f.why||f.ev[0]||'')}</div></li>`).join('')}</ol>

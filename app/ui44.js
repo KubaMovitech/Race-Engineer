@@ -108,7 +108,7 @@ function proSetupPanel(){const old=$('#pSetCar');const su=analysisSetup();const 
 setTimeout(()=>{const base=RENDER.setup;RENDER.setup=()=>{base();try{proSetupPanel();}catch(e){console.error(e);}suTabsApply();};},0);
 
 (function(){const st=document.createElement('style');st.textContent=`
-html[data-look="pro"] .pehead .eplan{display:none}
+html[data-look="pro"] .pehead .eplan{display:none}html[data-look="pro"] .pehead:not(:has(.warnbar)){display:none}
 html[data-look="pro"] .ehead .ey{color:var(--pacc2);font:600 .72rem "Titillium Web",sans-serif;letter-spacing:.14em}html[data-look="pro"] .ehead h2{font:600 1.4rem "Titillium Web",sans-serif;color:#fff;text-transform:none}
 html[data-look="pro"] .ecount span{border-radius:10px;background:var(--panel2);border:1px solid var(--line)}
 .pre1,.pre2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;margin-bottom:16px}

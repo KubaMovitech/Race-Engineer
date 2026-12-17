@@ -39,6 +39,9 @@ var demoCars []*demoCar
 var demoStream []string
 
 var demoSpeed = 1.0
+
+// demoMode: the bridge runs on simulated data (-demo); /status says so and the app shows «Dati simulati»
+var demoMode bool
 var demoSes = 10
 
 func startDemo() []byte {
