@@ -19,7 +19,7 @@ import (
 	"time"
 )
 
-const VERSION = "2.31.0"
+const VERSION = "2.32.0"
 
 //go:embed app.html
 var appHTML []byte
@@ -117,6 +117,8 @@ func (h *Hub) serve(port int, id string) error {
 	mux.HandleFunc("/svmlib/file", handleSvmFile)
 	mux.HandleFunc("/ldlib", handleLdLib)
 	mux.HandleFunc("/ldlib/file", handleLdFile)
+	mux.HandleFunc("/reslib", handleResLib)
+	mux.HandleFunc("/reslib/file", handleResFile)
 	mux.HandleFunc("/libstatus", handleLibStatus)
 	mux.HandleFunc("/libdir", handleLibDir)
 	loadUserData()

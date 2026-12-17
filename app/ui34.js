@@ -7,7 +7,8 @@ const BOP_CLS={HY:'Hypercar',GT3:'LMGT3',GTE:'LMGTE',LMP2:'LMP2',LMP3:'LMP3'};
 const BOP_TRK=[[/mulsanne/i,'Le Mans Mulsanne'],[/sarthe|le ?mans/i,'Le Mans'],[/grande/i,'Monza Grande'],[/monza/i,'Monza'],[/ricard.*\b1a\b|\b1a\b.*ricard/i,'Paul Ricard 1A'],[/ricard/i,'Paul Ricard'],
   [/bahrain|sakhir/i,'Bahrain'],[/barcelona|catalunya/i,'Barcelona'],[/americas|\bcota\b|austin/i,'COTA'],[/daytona/i,'Daytona'],[/fuji/i,'Fuji'],[/imola|enzo e dino/i,'Imola'],
   [/interlagos|carlos pace|s[aã]o paulo|brazil|brasil/i,'Interlagos'],[/laguna/i,'Laguna Seca'],[/long ?beach/i,'Long Beach'],[/portim|algarve/i,'Portimao'],[/qatar|lusail|losail/i,'Qatar'],
-  [/atlanta/i,'Road Atlanta'],[/sebring/i,'Sebring'],[/silverstone/i,'Silverstone'],[/\bspa\b|francorchamps/i,'Spa']];
+  [/atlanta/i,'Road Atlanta'],[/sebring/i,'Sebring'],[/silverstone/i,'Silverstone'],[/\bspa\b|francorchamps/i,'Spa'],
+  [/indianapolis|\bindy\b/i,'Indianapolis'],[/watkins|\bglen\b/i,'Watkins Glen']];
 function bopTrack(name){if(!name)return null;const n=String(name).replace(/_/g,' ');const t=BOP_TRK.find(([r])=>r.test(n));return t?t[1]:null;}
 // [class, model, regex on the game's car name]; specific names first
 const BOP_KEYS=[['GT3','Vantage AMR LMGT3',/vantage.*gt3/i],['GTE','Vantage AMR',/vantage/i],['HY','Valkyrie',/valkyrie/i],['HY','A424',/a424|alpine/i],

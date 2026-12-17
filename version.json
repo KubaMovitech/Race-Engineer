@@ -1,18 +1,18 @@
 {
- "version": "2.31.0",
+ "version": "2.32.0",
  "date": "2026-12-17",
  "notes": [
-  "Telemetria nel formato di LMU (.duckdb): si apre come un .ld e diventa una sessione completa (Telemetria, Coach, Race Engineer, Confronto, Progressi).",
-  "Il lettore DuckDB si scarica da internet solo la prima volta, poi resta nel browser. Nei .duckdb manca l'imbardata: il sovrasterzo non si misura.",
-  "Muretto: obiettivi di consumo per 1 o 2 giri in più e controllo dell'ultimo giro pulito.",
-  "Il bridge elenca anche i .duckdb della cartella Telemetry."
+  "Libreria: tutte le cartelle del gioco in automatico (LOG MoTeC, Telemetry .duckdb, setup, risultati)",
+  "Risultati della sessione uniti da soli alla telemetria",
+  "Sincronizzazione: si aprono da soli solo i file delle ultime 12 ore",
+  "BOP 1.5.0.2 ufficiale con Indianapolis e Watkins Glen"
  ],
  "bridge": {
   "file": "DataEngineerBridge.exe",
-  "sha256": "adbb8afb6340a728af1b535d0cb8587503fa7cc3e342e5c5ae324f88e98fee3e"
+  "sha256": "87a9e67d2584a3d371a99d4d6073c266d33d9fc24ea0ab188cfcb1c5a743ba76"
  },
  "app": {
   "file": "Data_Engineer.html",
-  "sha256": "b23172f8388bb7338754e1b3313337efcec05dcc9dda582f38b97c477c327d33"
+  "sha256": "0273f2fd68382eeb44615c0eca9c0ed5f582f1a5e260a92509c71e4b16c89d7c"
  }
 }

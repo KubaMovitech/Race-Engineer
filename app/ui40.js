@@ -13,7 +13,24 @@ async function ldOpen(p,{ref=false,select=true}={}){toast(tr('Carico')+' '+ldNam
   if(!select){// a reference: load it without making it the session on screen
     await addFile(f.name,await f.arrayBuffer(),{persist:true});relink();const keep=[TW.SA,TW.a];refreshAll();if(keep[0]&&byId(keep[0].id)){TW.SA=keep[0];TW.a=keep[1];}}
   else await handleFiles([f]);const seen=LS.get('ld:seen',{});const e=LDSYNC.files.find(x=>x.p===p);if(e){seen[p]=e.t+':'+e.s;LS.set('ld:seen',seen);}
-  if(select&&byId(id)){$('#gSess').value=id;LS.set('sess',id);renderHero();RENDER[curView()]?.();}return byId(id);}catch(e){toast(ldName(p)+': '+e.message);return null;}}
+  if(select&&byId(id)){$('#gSess').value=id;LS.set('sess',id);renderHero();RENDER[curView()]?.();resAttach(byId(id),(e||LIBV.ld?.find(x=>x.p===p))?.t);}return byId(id);}catch(e){toast(ldName(p)+': '+e.message);return null;}}
+// ---------- the results of the same session (UserData\Log\Results) join the telemetry by themselves ----------
+// The game writes them when the session ends: the files of the same track from half an hour before the telemetry
+// to 12 hours after it are tried, nearest first; mergeResults keeps only the one with the same laps (track, driver,
+// session times). One that does not match is not kept. Each pair is tried once.
+const RESLIB={files:null,at:0,err:'',tried:new Set()};
+async function resList(force){if(!isBridgeHost())return [];if(!force&&RESLIB.files&&Date.now()-RESLIB.at<30000)return RESLIB.files;
+  try{const j=await (await fetch('/reslib',{cache:'no-store'})).json();RESLIB.files=j.ok?j.files||[]:[];RESLIB.err=j.ok?'':j.error||'';}
+  catch(e){RESLIB.files=RESLIB.files||[];RESLIB.err=e.message;}RESLIB.at=Date.now();return RESLIB.files;}
+async function resFetch(p){const r=await fetch('/reslib/file?p='+encodeURIComponent(p),{cache:'no-store'});if(!r.ok)throw new Error(await r.text());return r.arrayBuffer();}
+async function resAttach(S,t){if(!S||S.kind!=='ld'||S.merged||!Number.isFinite(t)||!isBridgeHost())return null;
+  const cand=(await resList()).filter(f=>f.t>=t-1800&&f.t<=t+12*3600&&(!f.venue||norm(f.venue)===norm(S.meta.venue))&&!byId('xml:'+ldName(f.p))&&!RESLIB.tried.has(S.id+'|'+f.p))
+    .sort((a,b)=>Math.abs(a.t-t)-Math.abs(b.t-t)).slice(0,4);
+  for(const f of cand){RESLIB.tried.add(S.id+'|'+f.p);
+    try{const name=ldName(f.p),buf=await resFetch(f.p);const it=await addFile(name,buf,{persist:false});relink();
+      if(S.merged?.R===it){IDB.put({name,buf,added:Date.now()});refreshAll();toast(tr('Risultati della sessione uniti alla telemetria'));return it;}
+      store.items=store.items.filter(x=>x!==it);relink();}catch(e){console.warn(f.p,e);}}
+  return null;}
 async function ldSync(){if(!isBridgeHost()||LDSYNC.busy)return;LDSYNC.busy=true;
   try{const j=await (await fetch('/ldlib',{cache:'no-store'})).json();if(!j.ok){LDSYNC.err=j.error||'';return;}LDSYNC.err='';LDSYNC.dir=j.dir||'';LDSYNC.files=j.files||[];LDSYNC.last=Date.now();
     const seen=LS.get('ld:seen',null);const own=LDSYNC.files.filter(f=>!ldIsRef(f.p));
@@ -21,10 +38,15 @@ async function ldSync(){if(!isBridgeHost()||LDSYNC.busy)return;LDSYNC.busy=true;
       const S={};LDSYNC.files.forEach(f=>S[f.p]=f.t+':'+f.s);const recent=own.filter(f=>Date.now()/1000-f.t<12*3600).sort((a,b)=>b.t-a.t)[0];
       if(recent){delete S[recent.p];LDSYNC.pend[recent.p]=recent.s;}LS.set('ld:seen',S);}
     const cur=LS.get('ld:seen',{});
+    // a file already there and older than 12 hours (a folder read for the first time, the .duckdb before the 2.31) is listed
+    // in the Libreria, never opened by itself
+    let old=0;for(const f of own){if(cur[f.p]!==f.t+':'+f.s&&Date.now()/1000-f.t>12*3600){cur[f.p]=f.t+':'+f.s;old++;}}if(old)LS.set('ld:seen',cur);
     for(const f of own){if(cur[f.p]===f.t+':'+f.s||store.items.some(x=>x.id==='ld:'+ldName(f.p)&&x.size===f.s))continue;
       // still being written? wait until two lists in a row give the same size
       if(LDSYNC.pend[f.p]!==f.s){LDSYNC.pend[f.p]=f.s;continue;}delete LDSYNC.pend[f.p];
       const it=await ldOpen(f.p,{select:true});if(it)toast(tr('Nuova telemetria dal gioco')+': '+it.label);}
+    // results written after the telemetry was opened (the session ended later): tried again for the recent sessions
+    for(const S of lds()){if(S.sample||S.merged)continue;const f=LDSYNC.files.find(x=>'ld:'+ldName(x.p)===S.id);if(f&&Date.now()/1000-f.t<12*3600)await resAttach(S,f.t);}
     if(curView()==='live')return;const lib=$('#lib');if(lib&&!lib.closest('[hidden]'))renderLib();}
   catch(e){LDSYNC.err=e.message;}finally{LDSYNC.busy=false;}}
 setTimeout(()=>{ldSync();setInterval(ldSync,30000);},4000);

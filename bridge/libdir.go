@@ -37,7 +37,8 @@ func dirState(p string) M {
 	return M{"dir": p, "ok": err == nil && st.IsDir()}
 }
 
-// GET /libstatus → {"ok":true,"userData":"…","source":"gioco","settings":{"dir","ok"},"telemetry":{"dir","ok"},"now":…}
+// GET /libstatus → {"ok":true,"userData":"…","source":"gioco","settings":{"dir","ok"},"telemetry":{"dir","ok"},
+// "log":{"dir","ok"} (<gioco>\LOG, MoTeC),"results":{"dir","ok"},"now":…}
 func handleLibStatus(w http.ResponseWriter, r *http.Request) {
 	if !localOnly(w, r) {
 		return
@@ -49,6 +50,8 @@ func handleLibStatus(w http.ResponseWriter, r *http.Request) {
 	if ud != "" {
 		m["settings"] = dirState(filepath.Join(ud, "player", "Settings"))
 		m["telemetry"] = dirState(filepath.Join(ud, "Telemetry"))
+		m["log"] = dirState(filepath.Join(filepath.Dir(ud), "LOG"))
+		m["results"] = dirState(filepath.Join(ud, "Log", "Results"))
 	}
 	json.NewEncoder(w).Encode(m)
 }

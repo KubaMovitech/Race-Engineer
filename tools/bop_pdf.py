@@ -90,6 +90,8 @@ def parse(txt):
                 prev = lines[i - 1] if i else ''
                 if ',' in prev or (prev.strip() and 'Date' in prev and not prev.strip().startswith('Date')):
                     lay = prev.split('Date')[0].strip()
+                    # a track added in this version is marked «NEW TRACK» before its layouts (1.5.0.2: Indianapolis, Watkins Glen)
+                    if re.match(r'NEW TRACK\b', lay): T['new'] = True; lay = re.sub(r'^NEW TRACK\b\s*', '', lay)
                     if lay and not T['layouts']: T['layouts'] = [x.strip() for x in lay.split(',') if x.strip()]
                 break
             if 'Date' in ln:
