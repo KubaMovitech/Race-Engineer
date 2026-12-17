@@ -113,7 +113,7 @@ function proRef(S){const v=S.meta?.venue,car=proCarOf(S);const O=lds().filter(x=
   const M=O.filter(x=>proCarOf(x)===car).sort((a,b)=>a.best.time-b.best.time)[0];if(M&&M.best.time<(S.best?.time??Infinity))return {t:M.best.time,k:'pb',name:M.label||M.id};
   return S.best?{t:S.best.time,k:'best'}:null;}
 function proStrip(){const h=$('#hero'),a=active();if(!proLook()||!h||!a?.S)return;const S=a.S,m=S.meta||{},c=S.cond||{};
-  const B=S.best;const ses=S.merged?.sess?.name||tr('Telemetria MoTeC');const live=Date.now()-(S.addedAt||0)<15*60e3;
+  const B=S.best;const ses=S.merged?.sess?.name||tr(S.meta?.fmt==='duckdb'?'Telemetria LMU':'Telemetria MoTeC');const live=Date.now()-(S.addedAt||0)<15*60e3;
   const Q=dataQuality(S);const P=proPace(S),R=proRef(S);const d=P&&R?P.t-R.t:null;
   const refTxt=!R?'':R.k==='ref'?`${tr('dal riferimento')} ${fmtLap(R.t)}`:R.k==='pb'?`${tr('dal tuo record qui')} ${fmtLap(R.t)}`:`${tr('dal tuo miglior giro')} ${fmtLap(R.t)}`;
   let F=null;try{const X=proFindings(S);F=X?[...X.F].filter(f=>f.s>0).sort((a,b)=>b.s-a.s||ENG_ORDER.indexOf(a.a)-ENG_ORDER.indexOf(b.a))[0]||'ok':null;}catch(e){}
@@ -174,7 +174,7 @@ function wsCtx(){const el=$('#wsCtx');if(!el)return;let h='';
     h=`<span class="w0"><b>${esc(I.trk||tr('Pista'))}</b> <small>${esc(SESN(I.ses))}</small></span>${car?`<span class="wcar"><b>${esc(car.num)}</b> ${esc(car.model)}</span>`:''}
       <span class="wsp"></span><span class="wwx">${WS_SUN}${tr('Aria')} <b>${fx(I.air,0)}°</b> ${tr('Asfalto')} <b>${fx(I.tt,0)}°</b></span>${me?`<span class="wlap">${tr('Giro')} <b>${me.laps+1}</b></span>`:''}<span class="wtime">${WS_CLK}<b>${hms(I.rem)}</b></span>`;}
   else{const S=typeof active==='function'?active()?.S:null;
-    h=S?[proCarOf(S),proTrackOf(S),S.merged?.sess?.name||tr('Telemetria MoTeC')].map((x,i)=>`<span class="w${i}">${esc(x)}</span>`).join(''):`<span class="dmiss">${tr('Nessuna sessione aperta')}</span>`;}
+    h=S?[proCarOf(S),proTrackOf(S),S.merged?.sess?.name||tr(S.meta?.fmt==='duckdb'?'Telemetria LMU':'Telemetria MoTeC')].map((x,i)=>`<span class="w${i}">${esc(x)}</span>`).join(''):`<span class="dmiss">${tr('Nessuna sessione aperta')}</span>`;}
   if(el.dataset.k!==h){el.dataset.k=h;el.innerHTML=h;}
   const dm=$('#wsDemo');if(dm)dm.hidden=!live;}
 // the bridge says whether it runs on simulated data

@@ -5,8 +5,11 @@ import (
 	"compress/gzip"
 	"io"
 	"os"
+	"path/filepath"
+	"regexp"
 	"strings"
 	"sync"
+	"time"
 	"unicode/utf8"
 )
 
@@ -53,7 +56,27 @@ func hdrStr(b []byte, off, n int) string {
 	return strings.TrimSpace(string(r))
 }
 
+// LMU's own telemetry (.duckdb): track and time (UTC) are in the file name,
+// «Autodromo_Nazionale_Monza_P_2026-12-15T22_16_45Z.duckdb»; the app reads the rest when it opens the file.
+var duckNameRe = regexp.MustCompile(`^(.+?)_([A-Za-z0-9]+)_(\d{4}-\d\d-\d\dT\d\d_\d\d_\d\dZ)\.duckdb$`)
+
+func duckMeta(full string) ldMeta {
+	m := duckNameRe.FindStringSubmatch(filepath.Base(full))
+	if m == nil {
+		return ldMeta{}
+	}
+	out := ldMeta{Venue: strings.TrimSpace(strings.ReplaceAll(m[1], "_", " "))}
+	if t, err := time.Parse("2006-01-02T15_04_05Z", m[3]); err == nil {
+		t = t.Local()
+		out.Date, out.Time = t.Format("02/01/2006"), t.Format("15:04:05")
+	}
+	return out
+}
+
 func readLdMeta(full string, s, t int64) ldMeta {
+	if isDuck(full) {
+		return duckMeta(full)
+	}
 	k := metaKey{full, s, t}
 	if v, ok := ldMetaCache.Load(k); ok {
 		return v.(ldMeta)

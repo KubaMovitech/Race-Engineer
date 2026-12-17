@@ -57,7 +57,7 @@ function learnPitLoss(){lds().forEach(S=>{if(S.meta.venue)savePitLoss(S.meta.ven
 // ================= SYNC FROM LMU FOLDER (File System Access, Chrome/Edge desktop) =================
 const FSH={async get(){if(!IDB.db)return null;return new Promise(r=>{try{const t=IDB.db.transaction('files','readonly').objectStore('files').get('__lmu_dir__');t.onsuccess=()=>r(t.result?.h||null);t.onerror=()=>r(null);}catch(e){r(null);}});},
   set(h){try{IDB.db.transaction('files','readwrite').objectStore('files').put({name:'__lmu_dir__',h});}catch(e){}}};
-async function* walk(dir,depth=0,path=''){for await(const [name,h] of dir.entries()){if(h.kind==='file'){if(/\.(ld|xml|svm)$|\.de\.json$/i.test(name))yield {h,path:path+name};}else if(depth<4&&!/^(Replays|Screenshots|Shaders|Cache|log_old)$/i.test(name))yield* walk(h,depth+1,path+name+'/');}}
+async function* walk(dir,depth=0,path=''){for await(const [name,h] of dir.entries()){if(h.kind==='file'){if(/\.(ld|duckdb|xml|svm)$|\.de\.json$/i.test(name))yield {h,path:path+name};}else if(depth<4&&!/^(Replays|Screenshots|Shaders|Cache|log_old)$/i.test(name))yield* walk(h,depth+1,path+name+'/');}}
 async function syncLMU(){
   if(!window.showDirectoryPicker){toast('Disponibile nel file per il PC aperto con Chrome o Edge');return;}
   let dir=await FSH.get();
@@ -70,7 +70,7 @@ async function syncLMU(){
   // (many of them slow the app down and Progressi keeps its history anyway)
   let older=0;
   try{const todo=[];for await(const {h,path} of walk(dir)){const f=await h.getFile();const key=path+'|'+f.lastModified;if(seen[key])continue;if(f.lastModified<since){skipped++;continue;}todo.push({f,key,path});}
-    const isLd=x=>/\.ld$/i.test(x.f.name);const lds_=todo.filter(isLd).sort((a,b)=>b.f.lastModified-a.f.lastModified);const keep=new Set(lds_.slice(0,10));older=lds_.length-keep.size;
+    const isLd=x=>/\.(ld|duckdb)$/i.test(x.f.name);const lds_=todo.filter(isLd).sort((a,b)=>b.f.lastModified-a.f.lastModified);const keep=new Set(lds_.slice(0,10));older=lds_.length-keep.size;
     for(const x of todo.filter(x=>!isLd(x)||keep.has(x)).sort((a,b)=>a.f.lastModified-b.f.lastModified)){
       try{$('#btnSync').textContent='Carico '+x.f.name.slice(0,24)+'…';await addFile(x.f.name,await x.f.arrayBuffer(),{persist:x.f.size<60e6});seen[x.key]=1;n++;}catch(e){console.warn(x.path,e);}}}
   finally{$('#btnSync').disabled=false;$('#btnSync').textContent='Aggiorna da LMU';}

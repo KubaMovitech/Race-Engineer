@@ -270,3 +270,15 @@ pezzo di comportamento che dipende dall'ordine.
 - **Debrief** (`ui23.js`): setup dai verdetti di `enHandling`, le voci del medico solo con ≥ 5 giri; `setupWeak` = da confermare.
 - Test: `test_analysis.js` 153 controlli; `smoke_desktop.js` controlla «Apri diagnosi» sulla seconda curva e la modalità
   Bilanciamento; `smoke_muretto.js` il piano sosta per sosta e le soste a mano.
+
+## Telemetria LMU .duckdb (dopo la 2.30)
+- `app/duck.js` viene subito dopo `chq.js`, solo nella build principale: il Muretto non apre telemetrie.
+- `parseDuck(buf)` è asincrona:
+  - carica duckdb-wasm (`duckDb()`, una volta sola) dal CDN jsDelivr;
+  - `window.DUCK_CDN` sostituisce l'indirizzo: i test servono gli stessi file in locale;
+  - legge `channelsList`, `eventsList`, `metadata` e tutte le tabelle;
+  - poi chiama `duckBuild()`.
+- `duckBuild({meta, chans, events})` è puro calcolo e restituisce `{meta, ch}` come `parseLD`, quindi `buildSession()` non
+  cambia. Usa `chqPrepare` per unità e conversioni, così «Qualità telemetria» mostra il nome originale come alias.
+- `addFile` (`ui1.js`) riconosce `.duckdb` e `.duckdb.gz`.
+- Bridge: `isLd()` comprende `.duckdb`; `duckMeta()` legge pista e ora dal nome del file.
