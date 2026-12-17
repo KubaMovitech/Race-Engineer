@@ -269,7 +269,7 @@ su piste vere (la pista di prova ha fasi di curva di pochi metri).
 - Il controllo automatico su GitHub prova `duckBuild()` su dati sintetici, non i file reali (che contengono nome
   e SteamID del pilota e non vanno nel repository).
 
-## Libreria: tutte le cartelle del gioco in automatico · da pubblicare (dopo la 2.31.0)
+## Libreria: tutte le cartelle del gioco in automatico · pubblicata nella 2.32.0 (17/12/2026)
 
 **Fatto e provato**
 - Il bridge legge da solo le quattro cartelle di Le Mans Ultimate:
