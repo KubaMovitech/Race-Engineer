@@ -22,7 +22,7 @@
   const cap=muretto?tr('Muretto'):saved&&saved.v?esc(saved.v):'';
   const el=document.createElement('div');el.id='intro';el.setAttribute('aria-hidden','true');
   el.innerHTML=`<svg class="in-trk" viewBox="0 0 600 260"><path class="in-bed" d="${d}"/><path class="in-line" d="${d}" pathLength="1000"/></svg>
-    <div class="in-name"><svg class="in-mark" viewBox="0 0 48 48"><rect x="3" y="3" width="42" height="42" rx="8" fill="#BD3957"/><path d="M9 31 L15 31 L18 21 L22 35 L26 15 L30 29 L33 25 L39 25" fill="none" stroke="#0C0D0F" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Data Engineer</b></div>
+    <div class="in-name"><span class="in-mark delogo"></span><b>Data Engineer</b></div>
     ${cap?`<div class="in-cap">${cap}</div>`:''}`;
   document.body.appendChild(el);
   let gone=false,done;window.INTRO_GONE=new Promise(r=>done=r);
@@ -44,8 +44,8 @@
 #intro .in-line{fill:none;stroke:#BD3957;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1000;stroke-dashoffset:1000;
   animation:inDraw 900ms cubic-bezier(0.77,0,0.175,1) forwards}
 #intro .in-name{position:relative;display:flex;align-items:center;gap:12px;opacity:0;transform:translateY(8px);animation:inRise 300ms cubic-bezier(0.23,1,0.32,1) 480ms forwards}
-#intro .in-mark{width:32px;height:32px}
-#intro .in-name b{font:600 1.5rem/1 var(--f-body,system-ui);color:#F2F2F0}
+#intro .in-mark{width:46px;height:46px}
+#intro .in-name b{font:italic 700 1.7rem/1 var(--f-body,system-ui);letter-spacing:-.01em;color:#F4F5F7}
 #intro .in-cap{position:relative;font:400 .95rem var(--f-body,system-ui);color:#A6A8AD;opacity:0;transform:translateY(8px);animation:inRise 300ms cubic-bezier(0.23,1,0.32,1) 540ms forwards}
 #intro.in-out{animation:inOut 300ms cubic-bezier(0.23,1,0.32,1) forwards}
 #intro.in-skip{animation:inOut 160ms cubic-bezier(0.23,1,0.32,1) forwards}

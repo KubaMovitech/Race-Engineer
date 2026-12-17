@@ -30,7 +30,7 @@ function compPanelHTML(){const SA=TW.SA,lA=SA?.laps.find(l=>l.i===TW.a);if(!lA)r
       :`<span class="pcok">✓ ${tr('A e B confrontabili')}</span>`):`<span class="muted small">${tr('Scegli un riferimento A')}</span>`}
     ${sug.length&&(!now||now.length)?`<span class="psug"><span class="muted small">${tr('Riferimenti più simili')}:</span>${sug.map(x=>`<button type="button" class="btn psb${SB===x.S&&TW.b===x.l.i?' on':''}" data-s="${esc(x.S.id)}" data-l="${x.l.i}" title="${esc(x.D.length?x.D.map(d=>d.t).join(' · '):tr('stesse condizioni'))}">${lapTxt(x.S,x.l)}</button>`).join('')}</span>`:''}</div>`;}
 (function(){const rt=RENDER.tele;RENDER.tele=()=>{rt();const head=$('#twBody .twhead .twmeta');if(!head||!TW.SA)return;
-  try{head.insertAdjacentHTML('beforeend',compPanelHTML());
+  try{head.insertAdjacentHTML('beforeend',compPanelHTML());const th=head.parentElement;th.classList.add('twhero');th.insertAdjacentHTML('afterbegin',twHeroHTML());
     $$('#twBody .psb').forEach(b=>b.onclick=()=>{const S=byId(b.dataset.s);if(!S)return;TW.SB=S;TW.b=+b.dataset.l;TW.auto=false;RENDER.tele();});}catch(e){console.error(e);}};})();
 
 // ---------- 2. guided setup test: hypothesis, one change, what to measure, result ----------

@@ -228,3 +228,22 @@ pezzo di comportamento che dipende dall'ordine.
   (Race Engineer › «Bilanciamento per fase», chiamato da `ui44.js`), `app/muops.js` (Muretto › «Postazione», chiamato da `renderLive`).
 - Test: `node tools/test_analysis.js` (115 controlli), `tools/smoke.js` (1366×768, 1920×1080, 2560×1440, 3440×1440, nessuno
   scorrimento orizzontale), `tools/smoke_desktop.js`, `tools/smoke_muretto.js` (la Postazione sta nella finestra senza scorrere).
+
+## Nuova veste grafica e logo ufficiale (dopo la 2.28.0, da pubblicare)
+- **Logo**: la «D» argento con tre barre rubino. Una sola immagine SVG nella classe `.delogo` (`app/workstation.css`), usata
+  nella barra in alto, nella schermata di avvio (`body.html`) e nell'apertura (`intro.js`); icona della scheda in `LOGO_SVG`
+  (`ui15.js`); icone del programma `bridge/app.ico`, `bridge/icon192.png`, `bridge/icon512.png` rigenerate dall'immagine ufficiale.
+- **Barra in alto** (`wsCtx` in `ui41.js`): in diretta mostra pista · sessione, auto, aria/asfalto, giro e tempo rimasto; con un
+  file mostra auto · pista · sessione. «Dati simulati» compare solo quando il bridge gira con `-demo` (`/status` → `demo`).
+- **Intestazione a fascia** (`deHero` in `ui41.js`, classi `.dhero` in `workstation.css`): blocco bordeaux con taglio obliquo,
+  titolo grande in corsivo e colonne di valori. Usata da Muretto › Postazione (decisione), Telemetria (delta B − A) e
+  Race Engineer (analisi stint). Pannelli con angoli 10 px e titoli in grassetto (`grafite.css`).
+- **Muretto › Postazione** (`muops.js`): classifica, mappa con davanti/dietro e andamento, Autonomia + Gomme (auto vista
+  dall'alto, `carTopSVG` di `ui50.js`, ora incluso anche nella pagina Muretto), piani di sosta a schede. Sotto i 1600 px
+  di larghezza Rivali, Eventi e Piloti stanno in schede accanto alla Classifica; sopra stanno tutti a vista. Le colonne
+  predefinite della classifica sono le più numerose che entrano nel blocco (`OPS_COLS_DROP`, `OPS_COLS_MINW`).
+- **Telemetria**: pannello laterale «Dove perdi tempo» (`twLoss` in `teleng.js`, preferenza `tw:side`), con le 3 curve che
+  costano di più, la fase misurata e il collegamento alla diagnosi del Race Engineer.
+- **Race Engineer**: lista delle priorità a sinistra e scheda di dettaglio a destra (`engdiag.js`, scelta salvata in `eng:sel`),
+  con «Vedi tracce» (apre la curva in Telemetria) e «Pianifica prova» (prepara una copia del setup, solo se il verdetto non è guida).
+- Test aggiornato: `tools/smoke_muretto.js` controlla Rivali/Eventi/Piloti anche quando sono in schede.

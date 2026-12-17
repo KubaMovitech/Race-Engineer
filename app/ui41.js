@@ -162,11 +162,28 @@ function wsChrome(){const nav=$('#proNav');
     b.onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}catch(e){}};
     const set=$('#btnSettings');set?set.before(b):tools.append(b);document.addEventListener('fullscreenchange',wsFullSync);}
   wsCtx();}
-// car · track · session of the open session, always in sight
-function wsCtx(){const el=$('#wsCtx');if(!el)return;const S=typeof active==='function'?active()?.S:null;
-  const h=S?[proCarOf(S),proTrackOf(S),S.merged?.sess?.name||tr('Telemetria MoTeC')].map((x,i)=>`<span class="w${i}">${esc(x)}</span>`).join(''):`<span class="dmiss">${tr('Nessuna sessione aperta')}</span>`;
-  if(el.dataset.k!==h){el.dataset.k=h;el.innerHTML=h;}}
-setTimeout(()=>{proApply();renderHero();setInterval(proSyncChip,1000);},0);
+// the context bar (2.29): in the Muretto, track · session, our car, air and track temperature, lap and time left of the
+// live race; elsewhere car · track · session of the open session. «Dati simulati» when the bridge runs in demo mode.
+const WS_SUN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const WS_CLK='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6M12 2v3"/></svg>';
+// «Cadillac V-Series.R #35 · Team» → number and model, as the context bar and the hero show them
+function deCar(v){const m=/#\s*(\d+)/.exec(v||'');return {num:m?'#'+m[1]:'',model:String(v||'').replace(/#\s*\d+/,'').split('·')[0].trim()};}
+function wsCtx(){const el=$('#wsCtx');if(!el)return;let h='';
+  const live=window.MURETTO_PAGE||(typeof curView==='function'&&curView()==='live');const sc=typeof LIVE!=='undefined'?LIVE.sc:null;
+  if(live&&sc&&sc.i){const I=sc.i;const me=typeof liveRows==='function'?liveRows(sc).find(r=>r.veh===LIVE.focus):null;const car=me?deCar(me.veh):null;
+    h=`<span class="w0"><b>${esc(I.trk||tr('Pista'))}</b> <small>${esc(SESN(I.ses))}</small></span>${car?`<span class="wcar"><b>${esc(car.num)}</b> ${esc(car.model)}</span>`:''}
+      <span class="wsp"></span><span class="wwx">${WS_SUN}${tr('Aria')} <b>${fx(I.air,0)}°</b> ${tr('Asfalto')} <b>${fx(I.tt,0)}°</b></span>${me?`<span class="wlap">${tr('Giro')} <b>${me.laps+1}</b></span>`:''}<span class="wtime">${WS_CLK}<b>${hms(I.rem)}</b></span>`;}
+  else{const S=typeof active==='function'?active()?.S:null;
+    h=S?[proCarOf(S),proTrackOf(S),S.merged?.sess?.name||tr('Telemetria MoTeC')].map((x,i)=>`<span class="w${i}">${esc(x)}</span>`).join(''):`<span class="dmiss">${tr('Nessuna sessione aperta')}</span>`;}
+  if(el.dataset.k!==h){el.dataset.k=h;el.innerHTML=h;}
+  const dm=$('#wsDemo');if(dm)dm.hidden=!live;}
+// the bridge says whether it runs on simulated data
+setTimeout(()=>{if(!/^https?:/.test(location.protocol))return;fetch('/status',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.demo)return;
+  document.documentElement.dataset.demo='1';const t=$('.top-in');if(t&&!$('#wsDemo')){const d=document.createElement('span');d.id='wsDemo';d.className='wsdemo';d.textContent=tr('Dati simulati');(t.querySelector('.hdr-tools')||t).before(d);}}).catch(()=>{});},0);
+// the hero band at the top of a page: bordeaux block (small label, big title) and the key numbers beside it
+function deHero(o){const k=(o.kpi||[]).filter(Boolean).map(x=>`<div class="dhk${x.cls?' '+x.cls:''}"${x.title?` title="${esc(x.title)}"`:''}><span>${x.l}</span><b>${x.v}${x.u?`<small>${x.u}</small>`:''}</b>${x.s?`<em>${x.s}</em>`:''}</div>`).join('');
+  return `<div class="dhero${o.lvl?' '+o.lvl:''}${o.cls?' '+o.cls:''}"><div class="dhl"><span class="dhe">${o.eb||''}</span><b class="dht">${o.t||''}</b>${o.sub?`<small class="dhs">${o.sub}</small>`:''}</div><i class="dhx" aria-hidden="true"></i><div class="dhr">${k}</div></div>`;}
+setTimeout(()=>{proApply();renderHero();setInterval(()=>{proSyncChip();wsCtx();},1000);},0);
 
 // ---------- Personalizza: the row where later files add their switches (live on/off, invite) ----------
 setTimeout(()=>{const h=$('#mSettings .mbox>.panel-h');if(h&&!$('#mSettings .lookrow'))h.insertAdjacentHTML('afterend','<div class="lookrow"></div>');},0);

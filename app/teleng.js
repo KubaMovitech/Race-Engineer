@@ -36,6 +36,36 @@ function twEngine(D){const host=$('#twBody .twtr');if(!host)return;$('#twEng')?.
   box.querySelectorAll('#teTab button').forEach(b=>b.onclick=()=>{LS.set('tw:eng',b.dataset.t);box.querySelectorAll('#teTab button').forEach(x=>x.setAttribute('aria-pressed',x===b));box.querySelectorAll('.tew').forEach(w=>w.hidden=w.dataset.t!==b.dataset.t);});
   box.querySelectorAll('tr[data-i0]').forEach(r=>r.onclick=()=>teZoom(D,+r.dataset.i0,+r.dataset.i1));}
 
+// ---------- 2.29: the hero band of the A/B header and «Dove perdi tempo» ----------
+// the lap delta B − A in big, the two laps under it (A = reference, B = your lap)
+function twHeroHTML(){const lB=TW.SA?.laps.find(l=>l.i===TW.a),lA=TW.SB?.laps.find(l=>l.i===TW.b);if(!lB)return '';const d=lA?lB.time-lA.time:NaN;
+  return `<div class="dhl"><span class="dhe">${lA?tr('Delta giro · B − A'):tr('Il tuo giro · B')}</span><b class="dht">${Number.isFinite(d)?(d>0?'+':d<0?'−':'±')+Math.abs(d).toFixed(3)+' s':fmtLap(lB.time)}</b>
+    <small class="dhs">${lA?`<span><i class="lgB"></i> A ${tr('G')}${lA.num} ${fmtLap(lA.time)}</span>`:''}<span><i class="lgA"></i> B ${tr('G')}${lB.num} ${fmtLap(lB.time)}</span></small></div><i class="dhx" aria-hidden="true"></i>`;}
+// where the time goes: the corners where B loses most, the phase the channels point to and the measured difference
+// (braking point, minimum speed, full throttle point, exit speed). The cause (driving or setup) is for the Race Engineer.
+function twLossPick(c){const r=c.B;if(!r)return null;const n=v=>Number.isFinite(v)?v:null;const S=[];
+  if(n(c.brake)!=null&&n(r.brake)!=null&&r.brake-c.brake>=4)S.push({ph:'Frenata',s:(r.brake-c.brake)/4,t:`${tr('Frena')} ${Math.round(r.brake-c.brake)} m ${tr('prima')}`,
+    w:`${tr('Il riferimento frena a')} ${Math.round(r.brake)} m, ${tr('tu a')} ${Math.round(c.brake)} m.${n(c.vMin)!=null&&n(r.vMin)!=null?` ${tr('Velocità minima')}: ${Math.round(r.vMin)} ${tr('contro')} ${Math.round(c.vMin)} km/h.`:''}`});
+  if(n(c.vMin)!=null&&n(r.vMin)!=null&&r.vMin-c.vMin>=2)S.push({ph:'Centro curva',s:(r.vMin-c.vMin)/2,t:`${Math.round(r.vMin-c.vMin)} km/h ${tr('in meno in centro curva')}`,
+    w:`${tr('Velocità minima: riferimento')} ${Math.round(r.vMin)} km/h, ${tr('tu')} ${Math.round(c.vMin)} km/h.`});
+  if(n(c.fullThr)!=null&&n(r.fullThr)!=null&&c.fullThr-r.fullThr>=5)S.push({ph:'Uscita',s:(c.fullThr-r.fullThr)/5,t:`${tr('Gas pieno')} ${Math.round(c.fullThr-r.fullThr)} m ${tr('più tardi')}`,
+    w:`${tr('Il giro di riferimento arriva al 100% a')} ${Math.round(r.fullThr)} m. ${tr('Tu lo raggiungi a')} ${Math.round(c.fullThr)} m.${n(c.vExit)!=null&&n(r.vExit)!=null&&r.vExit-c.vExit>=1?` ${tr('In uscita hai')} ${Math.round(r.vExit-c.vExit)} km/h ${tr('in meno')}.`:''}`});
+  if(n(c.vExit)!=null&&n(r.vExit)!=null&&r.vExit-c.vExit>=2)S.push({ph:'Uscita',s:(r.vExit-c.vExit)/2,t:`${Math.round(r.vExit-c.vExit)} km/h ${tr('in meno in uscita')}`,
+    w:`${tr('Velocità in uscita: riferimento')} ${Math.round(r.vExit)} km/h, ${tr('tu')} ${Math.round(c.vExit)} km/h.`});
+  S.sort((a,b)=>b.s-a.s);return S[0]&&S[0].s>=1?S[0]:{ph:'Tratto',t:tr('Nessuna differenza netta'),w:tr('Punti di frenata, velocità minima e gas pieno sono simili: il tempo si perde lungo tutta la curva, poco per volta.')};}
+function twLoss(D){const el=$('#twLoss');if(!el)return;
+  if(!D.gB){el.innerHTML=`<p class="muted small twlp">${tr('Scegli un riferimento A in alto: qui compaiono le curve dove B perde più tempo e il perché misurato.')}</p>`;return;}
+  const L=D.corners.filter(c=>c.B&&Number.isFinite(c.dt)).sort((a,b)=>b.dt-a.dt);const top=L.filter(c=>c.dt>0.005).slice(0,3);
+  const lB=TW.SA.laps.find(l=>l.i===TW.a),lA=TW.SB.laps.find(l=>l.i===TW.b);const tot=lB&&lA?lB.time-lA.time:NaN;const rest=tot-top.reduce((s,c)=>s+c.dt,0);
+  if(!top.length){el.innerHTML=`<p class="muted small twlp">${tr('B non perde tempo in nessuna curva rispetto ad A.')}</p>`;return;}
+  const sel=Math.min(TW.lossSel||0,top.length-1);const P=top.map(twLossPick);const p=P[sel];
+  el.innerHTML=`<div class="twlx">${top.map((c,i)=>`<button type="button" class="twli${i===sel?' on':''}" data-k="${c.k}" data-i="${i}"><span><b>T${c.k}</b><small>${tr(P[i].ph)} · ${Math.round(c.dApex)} m</small></span><em>+${c.dt.toFixed(3)} s</em></button>`).join('')}
+    ${Number.isFinite(rest)?`<div class="twlr"><span>${tr('Resto del giro')}</span><em>${fsign(rest,3)} s</em></div>`:''}</div>
+    <div class="twlc"><span class="deeb">${tr(p.ph)} · ${tr('giro')} ${lB?.num??''}</span><b>${esc(p.t)}</b><p>${esc(p.w)}</p>
+      <button type="button" class="btn primary twlgo">${tr('Apri diagnosi')} ↗</button></div>`;
+  el.querySelectorAll('.twli').forEach(b=>b.onclick=()=>{TW.lossSel=+b.dataset.i;const c=D.corners.find(z=>z.k===+b.dataset.k);twLoss(D);twZoomCorner(c);});
+  el.querySelector('.twlgo').onclick=()=>$('#proNav .pn[data-n="eng"]')?.click();}
+
 (function(){const st=document.createElement('style');st.textContent=`
 .teng .panel-h{flex-wrap:wrap;gap:8px 14px}
 .tew{overflow-x:auto}

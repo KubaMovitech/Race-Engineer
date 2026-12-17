@@ -34,7 +34,7 @@ var icon512 []byte
 var appICO []byte
 
 // installable app (Chrome / Edge: "Install Data Engineer") when opened from http://localhost
-const manifestJSON = `{"name":"Data Engineer","short_name":"Data Engineer","start_url":"/","display":"standalone","background_color":"#08090B","theme_color":"#E10600","icons":[{"src":"/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}`
+const manifestJSON = `{"name":"Data Engineer","short_name":"Data Engineer","start_url":"/","display":"standalone","background_color":"#0C0D0F","theme_color":"#590D22","icons":[{"src":"/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}`
 const swJS = `self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>self.clients.claim());self.addEventListener('fetch',()=>{});`
 
 type Config struct {
@@ -221,6 +221,7 @@ func (h *Hub) serve(port int, id string) error {
 		out["version"] = VERSION
 		out["log"] = logTail(40)
 		out["gui"] = !hasConsole()
+		out["demo"] = demoMode
 		json.NewEncoder(w).Encode(out)
 	})
 	mux.HandleFunc("/quit", func(w http.ResponseWriter, r *http.Request) {
@@ -587,6 +588,7 @@ func main() {
 	var shm []byte
 	var closeShm func()
 	if *demo {
+		demoMode = true
 		shm = startDemo()
 		fmt.Println("MODALITÀ DEMO: dati simulati.")
 	}

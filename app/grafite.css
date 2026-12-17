@@ -27,8 +27,8 @@ html[data-look="pro"][data-pal="grafite"] .top{background:var(--bg);backdrop-fil
 html[data-look="pro"][data-pal="grafite"] .brand{width:auto;flex:0 0 auto;padding:0 22px;border-right:1px solid var(--hdr-line)}
 html[data-look="pro"][data-pal="grafite"] .brand b{font-weight:700;font-size:1.2rem;letter-spacing:.06em}
 html[data-look="pro"][data-pal="grafite"] .brand .teamlogo{display:block}
-html[data-look="pro"][data-pal="grafite"] .pf{border-radius:3px;background:var(--panel)}
-html[data-look="pro"][data-pal="grafite"] .hdr-tools .btn{border-radius:3px;background:transparent;border-color:#383B41}
+html[data-look="pro"][data-pal="grafite"] .pf{border-radius:6px;background:var(--panel)}
+html[data-look="pro"][data-pal="grafite"] .hdr-tools .btn{border-radius:6px;background:transparent;border-color:#383B41}
 html[data-look="pro"][data-pal="grafite"] #btnLoad{background:var(--pacc);border-color:var(--pacc);color:var(--accent-ink);font-weight:600}
 html[data-look="pro"][data-pal="grafite"] #btnLoad svg{stroke:var(--accent-ink)}
 html[data-look="pro"][data-pal="grafite"] .psync.on b{color:var(--good)}html[data-look="pro"][data-pal="grafite"] .psync.on b i{background:var(--good);box-shadow:none}
@@ -67,13 +67,13 @@ html[data-look="pro"][data-pal="grafite"] #rcBar{left:0}
 
 /* ---------- flat panels, small corners, no glow ---------- */
 html[data-look="pro"][data-pal="grafite"] .panel,html[data-look="pro"][data-pal="grafite"] .wcard,html[data-look="pro"][data-pal="grafite"] .lbcard,html[data-look="pro"][data-pal="grafite"] .suscard,
-html[data-look="pro"][data-pal="grafite"] .kpi,html[data-look="pro"][data-pal="grafite"] .hero,html[data-look="pro"][data-pal="grafite"] .hero.pstrip,html[data-look="pro"][data-pal="grafite"] .modal .mbox{background:var(--panel);border-radius:3px;box-shadow:none}
+html[data-look="pro"][data-pal="grafite"] .kpi,html[data-look="pro"][data-pal="grafite"] .hero,html[data-look="pro"][data-pal="grafite"] .hero.pstrip,html[data-look="pro"][data-pal="grafite"] .modal .mbox{background:var(--panel);border-radius:10px;box-shadow:none}
 html[data-look="pro"][data-pal="grafite"] .hero.pstrip{border-left:1px solid var(--line)}
 html[data-look="pro"][data-pal="grafite"] .panel:hover{border-color:var(--line)}
-html[data-look="pro"][data-pal="grafite"] .panel>.panel-h:first-child,html[data-look="pro"][data-pal="grafite"] .panel>h3:first-child{border-radius:3px 3px 0 0}
+html[data-look="pro"][data-pal="grafite"] .panel>.panel-h:first-child,html[data-look="pro"][data-pal="grafite"] .panel>h3:first-child{border-radius:10px 10px 0 0}
 /* titles in plain case, labels small and grey */
-html[data-look="pro"][data-pal="grafite"] .panel-h h2,html[data-look="pro"][data-pal="grafite"] .panel-h h3,html[data-look="pro"][data-pal="grafite"] .panel>h3,html[data-look="pro"][data-pal="grafite"] .dt,html[data-look="pro"][data-pal="grafite"] .dash .dt{text-transform:none;letter-spacing:0;font-size:1.02rem;font-weight:600;color:#fff}
-html[data-look="pro"][data-pal="grafite"] .btn,html[data-look="pro"][data-pal="grafite"] .seg button,html[data-look="pro"][data-pal="grafite"] .tog,html[data-look="pro"][data-pal="grafite"] .sutabs button,html[data-look="pro"][data-pal="grafite"] .pstrip .pbtn .btn{border-radius:3px}
+html[data-look="pro"][data-pal="grafite"] .panel-h h2,html[data-look="pro"][data-pal="grafite"] .panel-h h3,html[data-look="pro"][data-pal="grafite"] .panel>h3,html[data-look="pro"][data-pal="grafite"] .dt,html[data-look="pro"][data-pal="grafite"] .dash .dt{text-transform:none;letter-spacing:0;font-size:1.05rem;font-weight:700;color:#fff}
+html[data-look="pro"][data-pal="grafite"] .btn,html[data-look="pro"][data-pal="grafite"] .seg button,html[data-look="pro"][data-pal="grafite"] .tog,html[data-look="pro"][data-pal="grafite"] .sutabs button,html[data-look="pro"][data-pal="grafite"] .pstrip .pbtn .btn{border-radius:6px}
 html[data-look="pro"][data-pal="grafite"] .btn{background:transparent;border-color:#383B41}
 html[data-look="pro"][data-pal="grafite"] .btn:hover{background:var(--panel2);border-color:#55585E}
 html[data-look="pro"][data-pal="grafite"] .btn.primary{background:var(--pacc);border-color:var(--pacc);color:var(--accent-ink)}
@@ -129,8 +129,8 @@ html[data-look="pro"][data-pal="grafite"] #raceMode .kpi{background:var(--panel)
 /* ---------- leftovers of the older looks, found page by page: corners, glows, gradients, blue selections ---------- */
 html[data-look="pro"][data-pal="grafite"] *{text-shadow:none!important}
 html[data-look="pro"][data-pal="grafite"] .vebar b{text-shadow:0 0 3px #000!important}
-html[data-look="pro"][data-pal="grafite"] :is(.dmiss,.menu-list,.muguide,.pwgo,.gwbox,.tstep,.tses,.pab,.invitesteps li,.toast,.lvtoast,.tdc,.pinfo>div,.lvwn,.lvt,.lvt-c,.lvlife>div,.pcard,.seg,.tbox,.pvr,.pfi,.pfr,.pcw,.twlaps,.invitenote,.bigst,.tevd,.plap b,.lstat,.cchip,.wcard,.lbcard,.suscard,.pinv,.advbar,.tag,.badge,td em.ok,td em,.pfr em){border-radius:3px!important}
-html[data-look="pro"][data-pal="grafite"] input,html[data-look="pro"][data-pal="grafite"] select,html[data-look="pro"][data-pal="grafite"] textarea{border-radius:3px!important}
+html[data-look="pro"][data-pal="grafite"] :is(.dmiss,.menu-list,.muguide,.pwgo,.gwbox,.tstep,.tses,.pab,.invitesteps li,.toast,.lvtoast,.tdc,.pinfo>div,.lvwn,.lvt,.lvt-c,.lvlife>div,.pcard,.seg,.tbox,.pvr,.pfi,.pfr,.pcw,.twlaps,.invitenote,.bigst,.tevd,.plap b,.lstat,.cchip,.wcard,.lbcard,.suscard,.pinv,.advbar,.tag,.badge,td em.ok,td em,.pfr em){border-radius:6px!important}
+html[data-look="pro"][data-pal="grafite"] input,html[data-look="pro"][data-pal="grafite"] select,html[data-look="pro"][data-pal="grafite"] textarea{border-radius:6px!important}
 html[data-look="pro"][data-pal="grafite"] .modal .mbox,html[data-look="pro"][data-pal="grafite"] #mInvite .mbox.invitebox{background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:4px!important;box-shadow:0 20px 60px rgba(0,0,0,.5)!important}
 html[data-look="pro"][data-pal="grafite"] .modal .mbox::before,html[data-look="pro"][data-pal="grafite"] .modal .mbox::after{display:none!important}
 html[data-look="pro"][data-pal="grafite"] .tstep{background:var(--panel2)}
@@ -185,16 +185,17 @@ html[data-look="pro"][data-pal="grafite"] .pstrip .pline{background:rgba(12,13,1
 html[data-look="pro"][data-pal="grafite"] .pstrip .ps{border-right-color:var(--line)}
 
 /* ---------- brand: name in the interface font, flat mark ---------- */
-html[data-look="pro"][data-pal="grafite"] .brand b,html[data-look="pro"][data-pal="grafite"] .brand .bt b{font:600 1.12rem/1 var(--f-body);color:var(--ink)}
+html[data-look="pro"][data-pal="grafite"] .brand b,html[data-look="pro"][data-pal="grafite"] .brand .bt b{font:italic 700 1.22rem/1 var(--f-body);letter-spacing:-.01em;color:var(--ice)}
 html[data-look="pro"][data-pal="grafite"] .brand b span{color:var(--ink)}
 html[data-look="pro"][data-pal="grafite"] .brand .logo{width:28px;height:28px}
 
-/* ---------- type: sentence case everywhere, no tracking, weights 400 / 600 ---------- */
+/* ---------- type: sentence case everywhere, no tracking, weights 400 / 600; the spaced capitals of the small labels
+   over the big numbers (hero band, gaps, «Dati simulati», .deeb) are the one exception (2.29) ---------- */
 /* :not(#_) lifts the rule above the older class rules that still carry !important */
-html[data-pal="grafite"] body :not(svg *):not(#_){text-transform:none!important;letter-spacing:normal!important}
+html[data-pal="grafite"] body :not(svg *):not(#_):not(.dhe,.dhk>span,.opgx>span,.wsdemo,.deeb,.deeb *){text-transform:none!important;letter-spacing:normal!important}
 html[data-look="pro"][data-pal="grafite"] :is(.pstrip .pl,.kpi .l,.cchip span,.hero .ey,.lvhead .ey,label.f,.chip .k,.dsecs .dl,.pinfo span,.stbig .l,.ovh,.lvt-c small,.lvwn .t,.card .st,.sect,.grid3g h4,.pgh){font:400 .82rem/1.3 var(--f-body)!important;color:var(--muted)!important}
 html[data-look="pro"][data-pal="grafite"] th{font:400 .8rem var(--f-body)!important;color:var(--muted)!important}
-html[data-look="pro"][data-pal="grafite"] :is(.panel-h h2,.panel-h h3,.panel>h3,.dt,.dash .dt,.wcard h3){font:600 1rem/1.3 var(--f-body);color:var(--ink)}
+html[data-look="pro"][data-pal="grafite"] :is(.panel-h h2,.panel-h h3,.panel>h3,.dt,.dash .dt,.wcard h3){font:700 1.05rem/1.3 var(--f-body);color:var(--ink)}
 html[data-look="pro"][data-pal="grafite"] .dt b{font-weight:400;color:var(--muted)}
 html[data-look="pro"][data-pal="grafite"] .hero h1{font-weight:600;color:var(--ink)}
 /* figures: mono, tabular; big ones lighter so they read like a timing screen */
