@@ -271,7 +271,7 @@ pezzo di comportamento che dipende dall'ordine.
 - Test: `test_analysis.js` 153 controlli; `smoke_desktop.js` controlla «Apri diagnosi» sulla seconda curva e la modalità
   Bilanciamento; `smoke_muretto.js` il piano sosta per sosta e le soste a mano.
 
-## Telemetria LMU .duckdb (dopo la 2.30)
+## Telemetria LMU .duckdb (dalla 2.31)
 - `app/duck.js` viene subito dopo `chq.js`, solo nella build principale: il Muretto non apre telemetrie.
 - `parseDuck(buf)` è asincrona:
   - carica duckdb-wasm (`duckDb()`, una volta sola) dal CDN jsDelivr;

@@ -232,7 +232,7 @@ Da validare con dati reali: effetto benzina (0,03 s/L è un valore tipico, non m
 non si cambiano a ogni sosta (il conto riparte a ogni sosta), stima delle soste dei rivali mai visti, colori del bilanciamento
 su piste vere (la pista di prova ha fasi di curva di pochi metri).
 
-## Telemetria LMU in formato .duckdb e risparmio dello stint · da pubblicare (dopo la 2.30.0)
+## Telemetria LMU in formato .duckdb e risparmio dello stint · pubblicata nella 2.31.0 (17/12/2026)
 
 **Fatto e provato**
 - L'app apre i file `.duckdb` che Le Mans Ultimate salva in `UserData\Telemetry`: Carica dati, trascinamento,

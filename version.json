@@ -1,17 +1,18 @@
 {
- "version": "2.30.0",
+ "version": "2.31.0",
  "date": "2026-12-17",
  "notes": [
-  "Calcoli di gara corretti: fine gara, energia virtuale allo 0%, multiclasse, Safety Car e FCY",
-  "Race Engineer prudente: setup solo con almeno 5 giri confrontabili, giri invalidati esclusi, Programma prove",
-  "Strategia: undercut e overcut giro per giro, posizione dopo ogni sosta, soste a mano, tempi di guida, passo corretto"
+  "Telemetria nel formato di LMU (.duckdb): si apre come un .ld e diventa una sessione completa (Telemetria, Coach, Race Engineer, Confronto, Progressi).",
+  "Il lettore DuckDB si scarica da internet solo la prima volta, poi resta nel browser. Nei .duckdb manca l'imbardata: il sovrasterzo non si misura.",
+  "Muretto: obiettivi di consumo per 1 o 2 giri in più e controllo dell'ultimo giro pulito.",
+  "Il bridge elenca anche i .duckdb della cartella Telemetry."
  ],
  "bridge": {
   "file": "DataEngineerBridge.exe",
-  "sha256": "bf931764829fa73e754a0434434995628f3a7bac6eb612560d508ba573c7f68f"
+  "sha256": "adbb8afb6340a728af1b535d0cb8587503fa7cc3e342e5c5ae324f88e98fee3e"
  },
  "app": {
   "file": "Data_Engineer.html",
-  "sha256": "5ee5a09ee48c6fbd37d4d2a8b397c2371271643feacf0fa55337a6a82ca8823f"
+  "sha256": "b23172f8388bb7338754e1b3313337efcec05dcc9dda582f38b97c477c327d33"
  }
 }

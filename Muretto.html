@@ -2051,7 +2051,7 @@ html.ovmode #boot{display:none}
       <button class="btn primary" id="btnLoad" type="button">Carica</button>
       <button class="btn dark icon" id="btnSettings" type="button" title="Personalizza" aria-label="Personalizza"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
-    <input type="file" id="fileIn" multiple accept=".ld,.xml,.svm,.gz,.json" hidden>
+    <input type="file" id="fileIn" multiple accept=".ld,.duckdb,.xml,.svm,.gz,.json" hidden>
   </div>
   <nav class="tabs" role="tablist" aria-label="Sezioni">
     <button class="tab" role="tab" id="t-stint" data-view="stint" aria-selected="true">Sessione</button>
@@ -2794,6 +2794,14 @@ const fxS=(v,d)=>Number.isFinite(v)?v.toFixed(d):'—';
 
 // range on board in laps: fuel and virtual energy. Energy at 0% is an empty allocation, not a missing value (it was
 // skipped and the fuel range shown instead: «VE 0%, autonomia 12 giri»). No consumption measured = no range.
+// Stint saving targets: with `amount` on board (litres, or VE as a fraction) and `cur` used per lap, the consumption per lap
+// that gives k = 1..maxK more laps than now, how much saving that is, and whether it is within saveMax. `last` = the last clean
+// lap: is the driver already at the target for one more lap? (the check the overlays' «energy saver» shows live)
+function stSaveTargets({amount,cur,last,maxK=2,saveMax=ST_DEF.saveMax}){if(!(amount>0&&cur>0))return null;
+  const n=Math.floor(amount/cur+1e-9),rows=[];
+  for(let k=1;k<=maxK;k++){const need=amount/(n+k);rows.push({k,laps:n+k,need,save:1-need/cur,ok:1-need/cur<=saveMax+1e-9});}
+  let chk=null;if(last>0){const t=rows[0].need;chk={last,target:t,d:last/t-1,ok:last<=t};}
+  return {n,rows,chk};}
 function stRange({fuel,fpl,ve,vpl}){const lf=fuel>=0&&fpl>0?fuel/fpl:NaN,lv=ve>=0&&vpl>0?ve/vpl:NaN;
   const left=Math.min(Number.isFinite(lf)?lf:Infinity,Number.isFinite(lv)?lv:Infinity);return {lf,lv,left:Number.isFinite(left)?left:NaN,lim:Number.isFinite(lv)&&!(lv>=lf)?'ve':'fuel'};}
 // SC/FCY in progress: box now only when a stop is needed anyway (n0 > 0) and stopping now keeps the same number of stops
@@ -3168,16 +3176,18 @@ const IDB={db:null,
   del(n){try{this.db&&this.tx('readwrite').delete(n);}catch(e){}}
 };
 async function gunzip(buf){const ds=new DecompressionStream('gzip');return await new Response(new Blob([buf]).stream().pipeThrough(ds)).arrayBuffer();}
-function extOf(n){const m=n.toLowerCase().match(/\.(ld|xml|svm)(\.gz)?$/);return m?m[1]:null;}
+function extOf(n){const m=n.toLowerCase().match(/\.(ld|duckdb|xml|svm)(\.gz)?$/);return m?m[1]:null;}
 
 async function addFile(name,buf,{persist=false,sample=false}={}){
   const orig=buf; // saved as it came: a .gz stays compressed, so it opens again next time
   if(/\.gz$/i.test(name))buf=await gunzip(buf);
   const ext=extOf(name);let item;
   if(ext==='ld'){item=buildSession(parseLD(buf),name);item.label=sessLabel(item);}
+  // LMU's own telemetry database: read into the same channels as the .ld (duck.js), then the same session
+  else if(ext==='duckdb'&&typeof parseDuck==='function'){item=buildSession(await parseDuck(buf),name);item.label=sessLabel(item);}
   else if(ext==='xml'){item=parseResultsXML(new TextDecoder().decode(buf),name);item.label=`${item.venue} · risultati ${item.time.slice(0,10)}`;}
   else if(ext==='svm'){item=parseSVM(new TextDecoder('latin1').decode(buf),name);item.label=name.replace(/\.svm$/i,'');}
-  else throw new Error('Formato non supportato: usa .ld, .xml o .svm');
+  else throw new Error('Formato non supportato: usa .ld, .duckdb, .xml o .svm');
   item.sample=sample;item.file=name;item.size=orig.byteLength;
   const old=store.items.findIndex(x=>x.id===item.id);if(old>=0)store.items.splice(old,1,item);else store.items.push(item);
   if(persist)IDB.put({name,buf:orig,added:Date.now()});
@@ -3191,7 +3201,7 @@ const active=()=>{const v=$('#gSess').value;if(!v)return null;if(v.startsWith('x
 
 // ---------- the files panel: three groups, what each one is for, where LMU saves them ----------
 const LIB_KINDS=[
-  ['ld','Telemetria MoTeC','.ld','Giri, tracce, mappa, Coach e Confronto. Un file per sessione.','Le Mans Ultimate\\UserData\\Telemetry'],
+  ['ld','Telemetria','.ld · .duckdb','Giri, tracce, mappa, Coach e Confronto. Un file per sessione: MoTeC (.ld) o il formato di LMU (.duckdb).','Le Mans Ultimate\\UserData\\Telemetry'],
   ['xml','Risultati','.xml','Giri non validi ufficiali, energia virtuale e tempi di tutti i piloti. Si unisce da solo alla telemetria della stessa sessione.','Le Mans Ultimate\\UserData\\Log\\Results'],
   ['svm','Setup','.svm','Per la scheda Setup: leggerlo, confrontarlo, chiedere consigli.','Le Mans Ultimate\\UserData\\player\\Settings\\<pista>']];
 const mb=n=>n>0?(n/1048576>=1?fx(n/1048576,1)+' MB':Math.max(1,Math.round(n/1024))+' KB'):'';
@@ -3206,7 +3216,7 @@ function renderLib(){
     return `<div class="lbcard" data-k="${k}"><div class="lbh"><b>${tr(title)}</b><span class="mono">${ext} · ${its.length}</span></div><p class="muted small">${tr(what)}</p>
       <div class="lblist">${its.map(row).join('')||`<div class="muted small">${tr('Nessun file')}</div>`}</div><p class="small" style="color:var(--faint)">${tr('In LMU di solito in')}: <span class="mono">${esc(where)}</span></p></div>`;};
   const nLd=lds().filter(x=>!x.sample).length;const samples=store.items.filter(x=>x.sample);
-  el.innerHTML=`<div class="lbtop"><button type="button" class="btn primary" data-a="add">${tr('Aggiungi file')}</button><span class="muted small">${tr('oppure trascinali qui (.ld · .xml · .svm, anche più insieme)')}</span><span class="sp"></span>
+  el.innerHTML=`<div class="lbtop"><button type="button" class="btn primary" data-a="add">${tr('Aggiungi file')}</button><span class="muted small">${tr('oppure trascinali qui (.ld · .duckdb · .xml · .svm, anche più insieme)')}</span><span class="sp"></span>
       ${samples.length?`<button type="button" class="btn" data-a="nosamples">${tr('Togli gli esempi')}</button>`:''}${store.items.some(x=>!x.sample)?`<button type="button" class="btn" data-a="clear">${tr('Togli tutti i miei file')}</button>`:''}</div>
     ${nLd>12?`<div class="warnbar">${nLd} ${tr('telemetrie caricate: l\'app si apre più lentamente. Puoi toglierle: Progressi, tempo di sosta e passo sul bagnato restano salvati.')}</div>`:''}
     <div class="lbgrid">${LIB_KINDS.map(card).join('')}</div>
@@ -3221,7 +3231,7 @@ function renderLib(){
       else if(a==='open'){const v=it.kind==='ld'?it.id:(lds().find(S=>S.merged?.R===it)?.id||it.id+'|0');$('#gSess').value=v;LS.set('sess',v);renderHero();RENDER[curView()]();renderLib();}});});
 }
 async function handleFiles(files){
-  for(const f of files){try{const it=await addFile(f.name,await f.arrayBuffer(),{persist:true});toast('Caricato: '+it.label);if(it.kind==='ld')$('#gSess').dataset.want=it.id;if(it.kind==='xml'){relink();if(!lds().some(S=>S.merged?.R===it))$('#gSess').dataset.want=it.id+'|0';}}catch(e){console.error(e);toast(`${f.name}: ${e.message}`);}}
+  for(const f of files){try{if(/\.duckdb(\.gz)?$/i.test(f.name))toast(`Apro ${f.name}…`);const it=await addFile(f.name,await f.arrayBuffer(),{persist:true});toast('Caricato: '+it.label);if(it.kind==='ld')$('#gSess').dataset.want=it.id;if(it.kind==='xml'){relink();if(!lds().some(S=>S.merged?.R===it))$('#gSess').dataset.want=it.id+'|0';}}catch(e){console.error(e);toast(`${f.name}: ${e.message}`);}}
   relink();learnPitLoss();lds().forEach(S=>{try{recordHistory(S);}catch(e){}});refreshAll();
 }
 
@@ -3254,7 +3264,7 @@ function renderHero(){
   const rng=(r,d=1,u='°C')=>!r?'—':Math.abs(r.max-r.min)<0.2?fx(r.avg,d)+u:`${fx(r.start,d)}→${fx(r.end,d)}${u}`;
   const chips=[['Aria',rng(c.air)],['Pista',rng(c.track)],['Meteo',c.label,c.state],c.wet&&c.wet.max>0?['Bagnato',fx(c.wet.max*100,0)+'%','wet']:null,c.cloud?['Nuvole',fx(c.cloud.avg*100,0)+'%']:null,c.wind?['Vento',fx(c.wind.avg,1)+' m/s']:null].filter(Boolean);
   const mg=S.merged?`<span class="badge">● Risultati ufficiali uniti · ${S.merged.hits} giri</span>`:`<span class="badge off">Senza .xml: niente giri invalidi ufficiali né energia virtuale</span>`;
-  h.innerHTML=`<div><div class="ey">Telemetria MoTeC · ${esc(m.date)} ${esc(m.time.slice(0,5))}</div><h1>${esc(m.venue||'Pista')}</h1><div class="meta">${esc(m.car||S.merged?.d.car||'Auto non indicata')} · ${esc((m.driver||'').replace(/#\d+$/,''))} · ${fl} giri completi · ${fx(S.trackLen,0)} m &nbsp;${mg}</div></div>
+  h.innerHTML=`<div><div class="ey">${m.fmt==='duckdb'?'Telemetria LMU':'Telemetria MoTeC'} · ${esc(m.date)} ${esc(m.time.slice(0,5))}</div><h1>${esc(m.venue||'Pista')}</h1><div class="meta">${esc(m.car||S.merged?.d.car||'Auto non indicata')} · ${esc((m.driver||'').replace(/#\d+$/,''))} · ${fl} giri completi · ${fx(S.trackLen,0)} m &nbsp;${mg}</div></div>
   <div class="cond"><button class="btn primary" type="button" id="btnReport" style="align-self:center">Report</button>${chips.map(([k,v,cl])=>`<div class="cchip ${cl||''}"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>`;
   $('#btnReport').onclick=openReport;
 }
@@ -3655,7 +3665,7 @@ function learnPitLoss(){lds().forEach(S=>{if(S.meta.venue)savePitLoss(S.meta.ven
 // ================= SYNC FROM LMU FOLDER (File System Access, Chrome/Edge desktop) =================
 const FSH={async get(){if(!IDB.db)return null;return new Promise(r=>{try{const t=IDB.db.transaction('files','readonly').objectStore('files').get('__lmu_dir__');t.onsuccess=()=>r(t.result?.h||null);t.onerror=()=>r(null);}catch(e){r(null);}});},
   set(h){try{IDB.db.transaction('files','readwrite').objectStore('files').put({name:'__lmu_dir__',h});}catch(e){}}};
-async function* walk(dir,depth=0,path=''){for await(const [name,h] of dir.entries()){if(h.kind==='file'){if(/\.(ld|xml|svm)$|\.de\.json$/i.test(name))yield {h,path:path+name};}else if(depth<4&&!/^(Replays|Screenshots|Shaders|Cache|log_old)$/i.test(name))yield* walk(h,depth+1,path+name+'/');}}
+async function* walk(dir,depth=0,path=''){for await(const [name,h] of dir.entries()){if(h.kind==='file'){if(/\.(ld|duckdb|xml|svm)$|\.de\.json$/i.test(name))yield {h,path:path+name};}else if(depth<4&&!/^(Replays|Screenshots|Shaders|Cache|log_old)$/i.test(name))yield* walk(h,depth+1,path+name+'/');}}
 async function syncLMU(){
   if(!window.showDirectoryPicker){toast('Disponibile nel file per il PC aperto con Chrome o Edge');return;}
   let dir=await FSH.get();
@@ -3668,7 +3678,7 @@ async function syncLMU(){
   // (many of them slow the app down and Progressi keeps its history anyway)
   let older=0;
   try{const todo=[];for await(const {h,path} of walk(dir)){const f=await h.getFile();const key=path+'|'+f.lastModified;if(seen[key])continue;if(f.lastModified<since){skipped++;continue;}todo.push({f,key,path});}
-    const isLd=x=>/\.ld$/i.test(x.f.name);const lds_=todo.filter(isLd).sort((a,b)=>b.f.lastModified-a.f.lastModified);const keep=new Set(lds_.slice(0,10));older=lds_.length-keep.size;
+    const isLd=x=>/\.(ld|duckdb)$/i.test(x.f.name);const lds_=todo.filter(isLd).sort((a,b)=>b.f.lastModified-a.f.lastModified);const keep=new Set(lds_.slice(0,10));older=lds_.length-keep.size;
     for(const x of todo.filter(x=>!isLd(x)||keep.has(x)).sort((a,b)=>a.f.lastModified-b.f.lastModified)){
       try{$('#btnSync').textContent='Carico '+x.f.name.slice(0,24)+'…';await addFile(x.f.name,await x.f.arrayBuffer(),{persist:x.f.size<60e6});seen[x.key]=1;n++;}catch(e){console.warn(x.path,e);}}}
   finally{$('#btnSync').disabled=false;$('#btnSync').textContent='Aggiorna da LMU';}
@@ -3969,7 +3979,7 @@ function liveStrat(st,sc){const c=st.c;if(!c)return null;const g=st.laps.filter(
   const stint=Math.min(c.fuelCap>0&&fpl>0?c.fuelCap/fpl:Infinity,vpl>0?1/vpl:Infinity);
   const needL=Number.isFinite(toGo)?Math.max(0,toGo-(lt>0?Math.min(0.99,(c.til||0)/lt):0)):NaN;
   const stops=Number.isFinite(needL)&&Number.isFinite(left)?(left>=needL?0:Math.ceil((needL-left)/stint)):NaN;
-  return {fpl,vpl,lt,lf,lv,left,lim:Number.isFinite(lv)&&lv<lf?'ve':'fuel',toGo,needL,stint,stops,lastLap:Number.isFinite(left)?c.lap-1+Math.floor(left):NaN,need:Number.isFinite(toGo)&&fpl>0?Math.max(0,toGo*fpl-c.fuel):NaN,n:g.length};}
+  return {fpl,vpl,lt,lf,lv,left,lim:Number.isFinite(lv)&&lv<lf?'ve':'fuel',toGo,needL,stint,stops,lastLap:Number.isFinite(left)?c.lap-1+Math.floor(left):NaN,lastF:g.length?g[g.length-1].fuel:NaN,lastV:g.length?g[g.length-1].ve:NaN,need:Number.isFinite(toGo)&&fpl>0?Math.max(0,toGo*fpl-c.fuel):NaN,n:g.length};}
 function evText(e){const w=n=>tr(WN[n]||'');
   switch(e.k){case 'pit_in':return `Entra ai box · carburante ${fx(e.fuel,1)} L`;case 'pit_out':return `Esce dai box · ${e.add>0.5?'+'+fx(e.add,1)+' L':'senza rifornimento'}${e.tyres?' · '+e.tyres+' gomme'+(e.cf?' '+e.cf:''):''}`;
     case 'hit':return `Contatto / urto (forza ${fx(e.mag,0)})`;case 'dent':return `Danni: ${ZONES[e.z]||'carrozzeria'} (${e.lvl>=2?'gravi':'lievi'})`;case 'flat':return `Foratura: ${w(e.w)}`;
@@ -4473,10 +4483,13 @@ function lvStrategy(x){const {sc,I,kind,stt,c,S2,rows,me}=x;
       <p class="muted small" style="margin:8px 0 0">${S2.n?`Medie sugli ultimi ${S2.n} giri senza soste.`:'Le medie compaiono dopo il primo giro completo senza soste.'}${kind!=='race'?' '+tr('In prova e qualifica i numeri servono a preparare la gara'):''}</p>`;}
   else $('#lvStr').innerHTML=`<div class="muted small">${tr('Serve la nostra auto in pista con il bridge acceso')}</div>`;
   // saver
-  if(S2&&c&&Number.isFinite(S2.left)){const lim=S2.lim,cur=lim==='ve'?S2.vpl:S2.fpl,amount=lim==='ve'?c.ve:c.fuel;const n=Math.floor(S2.left);const needOne=amount/(n+1);const pct=(needOne/cur-1)*100;
-    const rowsS=[[`Fare ${n+1} giri invece di ${n}`,`${lim==='ve'?fx(needOne*100,2)+' %':fx(needOne,2)+' L'} ${tr('per giro')}`,`${fx(pct,1)}%`]];
+  if(S2&&c&&Number.isFinite(S2.left)){const lim=S2.lim,cur=lim==='ve'?S2.vpl:S2.fpl,amount=lim==='ve'?c.ve:c.fuel;const n=Math.floor(S2.left);
+    const amt=v=>lim==='ve'?fx(v*100,2)+' %':fx(v,2)+' L',T=stSaveTargets({amount,cur,last:lim==='ve'?S2.lastV:S2.lastF,maxK:2,saveMax:opsCfg().saveMax});
+    const rowsS=(T?T.rows:[]).map(r=>[`Fare ${r.laps} giri invece di ${T.n}`,`${amt(r.need)} ${tr('per giro')}`,`${fx(-r.save*100,1)}%`]);
     if(Number.isFinite(S2.toGo)&&S2.stops>0){const total=S2.toGo;const st=S2.stops-1;const tank=lim==='ve'?1:(c.fuelCap||NaN);const need=(amount+st*tank)/total;rowsS.push([st===0?'Arrivare senza altre soste':`Fare ${st} ${st===1?'sosta':'soste'} invece di ${S2.stops}`,`${lim==='ve'?fx(need*100,2)+' %':fx(need,2)+' L'} ${tr('per giro')}`,`${fx((need/cur-1)*100,1)}%`]);}
-    $('#lvSave2').innerHTML=rowsS.map(([a,b,p])=>`<div class="lvrow"><span>${a}</span><b>${b} <span class="${parseFloat(p)<-6?'neg':'muted'}">(${p})</span></b></div>`).join('')+`<p class="muted small">${lim==='ve'?'L\'energia virtuale è il limite di questo stint.':'Il carburante è il limite di questo stint.'} Sotto il −5% di solito serve lift-and-coast deciso: valuta se il tempo perso vale la sosta risparmiata (≈ ${fx(liveLoss(stt),0)} s).</p>`;}
+    // the last clean lap against the target for one more lap: is the saving already happening?
+    const K=T?.chk;if(K)rowsS.push([`Ultimo giro: ${amt(K.last)}`,K.ok?tr('dentro l\'obiettivo per un giro in più'):`${fx(K.d*100,1)}% ${tr('sopra l\'obiettivo')} (${amt(K.target)})`,K.ok?'ok':'']);
+    $('#lvSave2').innerHTML=rowsS.map(([a,b,p])=>`<div class="lvrow"><span>${a}</span><b>${b}${p?` <span class="${p==='ok'?'pos':parseFloat(p)<-opsCfg().saveMax*100?'neg':'muted'}">(${p==='ok'?'✓':p})</span>`:''}</b></div>`).join('')+`<p class="muted small">${lim==='ve'?'L\'energia virtuale è il limite di questo stint.':'Il carburante è il limite di questo stint.'} Sotto il −5% di solito serve lift-and-coast deciso: valuta se il tempo perso vale la sosta risparmiata (≈ ${fx(liveLoss(stt),0)} s).</p>`;}
   else $('#lvSave2').innerHTML=`<div class="muted small">${tr('Serve almeno un giro completo senza soste')}</div>`;
   // pit window, undercut / overcut, end of race (ui18.js)
   const loss=liveLoss(stt);const po=pitOut(rows,me,loss);try{lvPitWindow(x,loss);lvUndercut(x,loss);lvPlanPanel(x);lvFinish(x);lvDrivers(x);}catch(e){console.error(e);}
@@ -4838,9 +4851,10 @@ const tr=s=>s;
 document.documentElement.lang='it';
 const AI_LANG=()=>'';
 // ================= VERSIONE, NOVITÀ E AGGIORNAMENTI =================
-const APP_VERSION='2.30.0';
+const APP_VERSION='2.31.0';
 const DEFAULT_UPD='https://raw.githubusercontent.com/KubaMovitech/Race-Engineer/main/';   // update channel (folder with version.json), set when the team repository exists
 const CHANGELOG=[
+{v:'2.31.0',d:'17/12/2026',items:['Telemetria nel formato di LMU (.duckdb): si apre come un .ld, da Carica dati, trascinando il file, dalla cartella o dal bridge. Diventa una sessione completa: Telemetria, Coach, Race Engineer, Confronto e Progressi.','Il lettore DuckDB si scarica da internet solo la prima volta che apri un .duckdb, poi resta nel browser.','Nei file .duckdb manca l\'imbardata: il sottosterzo si misura, il sovrasterzo no.','Muretto, Risparmio carburante ed energia: consumo per giro per fare 1 o 2 giri in più e confronto dell\'ultimo giro pulito con l\'obiettivo.','Il bridge elenca anche i .duckdb della cartella Telemetry e aspetta che il gioco abbia finito di scriverli.']},
 {v:'2.30.0',d:'17/12/2026',items:['Fine gara: con l\'autonomia sufficiente il Muretto non chiama più ai box; i giri da fare contano la parte del giro già percorsa.','Energia virtuale allo 0% = 0 giri di autonomia (prima mostrava ancora l\'autonomia del carburante).','Multiclasse: l\'auto in arrivo si misura dalla distanza in pista dietro di te; le auto ai box non contano.','Safety Car e FCY: il consumo ridotto entra nel conto delle soste; «box sotto SC» solo se la sosta serve davvero. Con neutralizzazione o pioggia in corso la strategia ne tiene conto da sola.','Race Engineer: «setup» solo con almeno 5 giri confrontabili e un sintomo che si ripete; altrimenti «da confermare» con il motivo. I giri invalidati non sono mai confrontati.','Piano bloccato: se l\'autonomia finisce prima della sosta prevista, la decisione diventa «box entro il giro N».','«Apri diagnosi» apre la curva scelta in Telemetria; «Pianifica prova» salva la prova nel Programma prove, che si controlla da solo alla sessione dopo.','Strategia: undercut e overcut simulati giro per giro, piano sosta per sosta con la posizione prevista al rientro, soste scelte a mano, tempi di guida dei piloti con il piano.','Piloti: passo corretto per benzina e degrado gomme. Debrief allineato ai verdetti del Race Engineer.','Telemetria: mappa per bilanciamento (sottosterzo e sovrasterzo per fase di curva). Mappa della Postazione senza punte e continua fin dal primo giro.']},
 {v:'2.29.0',d:'17/12/2026',items:['Logo ufficiale Data Engineer ovunque: barra in alto, schermata di avvio, apertura, scheda del browser e icona del programma.','Barra in alto con pista, sessione, auto, aria e asfalto, giro e tempo rimasto quando sei in diretta; «Dati simulati» con il bridge in prova.','Intestazioni a fascia bordeaux con i numeri principali in Muretto, Telemetria e Race Engineer; pannelli arrotondati con titoli più leggibili.','Muretto › Postazione rifatta: classifica con posizione e numero di gara, mappa con chi hai davanti e dietro e come cambia il distacco, Autonomia e Gomme con l\'auto vista dall\'alto, piani di sosta a schede. Sotto i 1600 px Rivali, Eventi e Piloti stanno in schede accanto alla Classifica; la classifica mostra tutte le colonne che ci stanno.','Telemetria: nuovo pannello «Dove perdi tempo» con le curve che costano di più, la fase in cui perdi (frenata, centro curva, uscita) e il collegamento alla diagnosi.','Race Engineer: priorità a sinistra e scheda di dettaglio a destra, con «Vedi tracce» e «Pianifica prova».']},
 {v:'2.28.0',d:'17/12/2026',items:['Nuova grafica Carbonio, Bordeaux metallizzato e Argento: menu laterale riducibile con 8 sezioni (Dashboard, Telemetria, Driver Coach, Race Engineer, Setup Builder, Muretto, Sessioni e progressi, Libreria e BOP), barra in alto sottile con auto, pista e sessione, filtri a comparsa e schermo intero. Le novità non si aprono più all\'avvio: un punto sulla versione le segnala. Pensata per PC da 1366×768 a ultrawide; le schermate per telefono sono state tolte.','Delta uguale in tutta l\'app: A è il riferimento (argento tratteggiato), B è il tuo giro (rubino), Delta = B − A, positivo vuol dire che perdi. Vale per Telemetria, replay, Confronto, Coach e mappe.','Telemetria più compatta: a 1366×768 delta e velocità si vedono subito sotto la mappa. Passo medio, passo mediano, giro ideale per settori e potenziale per tratti sono mostrati separati. Nuovo pannello «Dove nasce il distacco»: curve in 9 fasi e rettilinei divisi in uscita, cambiate, accelerazione e velocità massima.','Muretto › Postazione: una sola schermata senza scorrere con la prossima decisione sempre in alto (box, risparmio per evitare una sosta, undercut, traffico al rientro, auto più veloci in arrivo, cambio pilota, limiti di pista, dati vecchi o connessione persa), classifica di classe o assoluta con colonne a scelta e variazione degli intervalli, mappa con filtro per classe, la nostra auto, i piloti, i rivali con passo, degrado e sosta prevista, meteo ed eventi.','Strategia endurance nella Postazione: almeno tre alternative confrontate per tempo finale, soste, gomme, risparmio e rischio, ricalcolate durante la gara; un piano si può bloccare e viene confrontato con la gara. Impostazioni per corsia box, servizi in contemporanea o in sequenza, gomme, margini, risparmio, neutralizzazioni, pioggia e piloti. Senza 3 giri di consumi misurati non fa previsioni.','Race Engineer › Bilanciamento per fase: sotto e sovrasterzo per fase (ingresso, centro curva, uscita) e per curve lente, medie e veloci. Ogni sintomo è classificato come guida, setup, misto, esterno o dati insufficienti, con una scheda in 10 punti: problema, curva e velocità, evidenza, frequenza, causa, affidabilità, valore attuale nel .svm, modifica consigliata (solo la direzione), benefici e compromessi, come verificare. Il profilo pilota salvato riordina le modifiche.','L\'affidabilità usa ovunque la stessa regola: «alta» solo con almeno 5 giri confrontabili e un risultato ripetibile.']},
@@ -6312,7 +6326,7 @@ function proRef(S){const v=S.meta?.venue,car=proCarOf(S);const O=lds().filter(x=
   const M=O.filter(x=>proCarOf(x)===car).sort((a,b)=>a.best.time-b.best.time)[0];if(M&&M.best.time<(S.best?.time??Infinity))return {t:M.best.time,k:'pb',name:M.label||M.id};
   return S.best?{t:S.best.time,k:'best'}:null;}
 function proStrip(){const h=$('#hero'),a=active();if(!proLook()||!h||!a?.S)return;const S=a.S,m=S.meta||{},c=S.cond||{};
-  const B=S.best;const ses=S.merged?.sess?.name||tr('Telemetria MoTeC');const live=Date.now()-(S.addedAt||0)<15*60e3;
+  const B=S.best;const ses=S.merged?.sess?.name||tr(S.meta?.fmt==='duckdb'?'Telemetria LMU':'Telemetria MoTeC');const live=Date.now()-(S.addedAt||0)<15*60e3;
   const Q=dataQuality(S);const P=proPace(S),R=proRef(S);const d=P&&R?P.t-R.t:null;
   const refTxt=!R?'':R.k==='ref'?`${tr('dal riferimento')} ${fmtLap(R.t)}`:R.k==='pb'?`${tr('dal tuo record qui')} ${fmtLap(R.t)}`:`${tr('dal tuo miglior giro')} ${fmtLap(R.t)}`;
   let F=null;try{const X=proFindings(S);F=X?[...X.F].filter(f=>f.s>0).sort((a,b)=>b.s-a.s||ENG_ORDER.indexOf(a.a)-ENG_ORDER.indexOf(b.a))[0]||'ok':null;}catch(e){}
@@ -6373,7 +6387,7 @@ function wsCtx(){const el=$('#wsCtx');if(!el)return;let h='';
     h=`<span class="w0"><b>${esc(I.trk||tr('Pista'))}</b> <small>${esc(SESN(I.ses))}</small></span>${car?`<span class="wcar"><b>${esc(car.num)}</b> ${esc(car.model)}</span>`:''}
       <span class="wsp"></span><span class="wwx">${WS_SUN}${tr('Aria')} <b>${fx(I.air,0)}°</b> ${tr('Asfalto')} <b>${fx(I.tt,0)}°</b></span>${me?`<span class="wlap">${tr('Giro')} <b>${me.laps+1}</b></span>`:''}<span class="wtime">${WS_CLK}<b>${hms(I.rem)}</b></span>`;}
   else{const S=typeof active==='function'?active()?.S:null;
-    h=S?[proCarOf(S),proTrackOf(S),S.merged?.sess?.name||tr('Telemetria MoTeC')].map((x,i)=>`<span class="w${i}">${esc(x)}</span>`).join(''):`<span class="dmiss">${tr('Nessuna sessione aperta')}</span>`;}
+    h=S?[proCarOf(S),proTrackOf(S),S.merged?.sess?.name||tr(S.meta?.fmt==='duckdb'?'Telemetria LMU':'Telemetria MoTeC')].map((x,i)=>`<span class="w${i}">${esc(x)}</span>`).join(''):`<span class="dmiss">${tr('Nessuna sessione aperta')}</span>`;}
   if(el.dataset.k!==h){el.dataset.k=h;el.innerHTML=h;}
   const dm=$('#wsDemo');if(dm)dm.hidden=!live;}
 // the bridge says whether it runs on simulated data
