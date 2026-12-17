@@ -16,7 +16,7 @@ function teamInvite(){inviteFriend();}
   if(!teamParse(code)){setTimeout(()=>toast(tr('Link della squadra non valido')),900);return;}
   LS.set('live:team',code);LS.set('tab','live');
   // engineer link: only this page joins (a bridge on this PC, if any, is left as it is), engineer profile, Muretto on
-  if(eng){LS.set('live:off',false);LS.set('mu:prof','ingegnere');LS.set('live:notif','all');LS.set('live:sub','ov');liveStart();setTimeout(()=>toast(tr('Sei nel Muretto della squadra')),900);return;}
+  if(eng){LS.set('live:off',false);LS.set('mu:prof','ingegnere');LS.set('live:notif','all');LS.set('live:sub','ops');liveStart();setTimeout(()=>toast(tr('Sei nel Muretto della squadra')),900);return;}
   if(isBridgeHost())bridgeTeam(code).then(()=>{toast(tr('Sei nella squadra: il bridge si riavvia con il nuovo collegamento'));setTimeout(()=>location.reload(),4000);}).catch(()=>{toast(tr('Sei nella squadra'));liveStart();});
   else{liveStart();setTimeout(()=>toast(tr('Sei nella squadra')),900);}})();
 // the page knows the team but the bridge of this PC does not (first start, reinstall): give it the same team, once

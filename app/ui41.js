@@ -14,7 +14,7 @@ const PRO_ICONS={
 // [id, title, subtitle, views, setup tab]
 const PRO_NAV=[['dash','Dashboard','Analisi e panoramica',['stint']],
   ['tel','Telemetria','Giri e confronti',['tele','lap','cmp']],
-  ['coach','Coach','Guida curva per curva',['coach']],
+  ['coach','Driver Coach','Guida curva per curva',['coach']],
   ['ses','Sessioni','Diario delle uscite',['diary']],
   ['prog','Progressi','Stagione e statistiche',['prog']],
   ['eng','Race Engineer','Diagnosi e piano di lavoro',['setup'],'eng'],
@@ -22,13 +22,17 @@ const PRO_NAV=[['dash','Dashboard','Analisi e panoramica',['stint']],
   ['setb','Setup Builder','Setup, confronto e generatore',['setup'],'set'],
   ['bop','BOP','Bilanciamento prestazioni',['bop']],
   ['live','Muretto','Live con la squadra',['live']]];
-// four sections in the side menu (2.22); the pages of the open section are listed under it, and on narrow screens
-// in a row of tabs at the top of the page. Every page keeps its own button (data-n), so code that opens a page by
+// the side menu (2.28): eight sections in the order of the work, top to bottom. A section with more than one page shows
+// them as a slim row of tabs on top of the page. Every page keeps its own button (data-n), so code that opens a page by
 // clicking it keeps working.
-const PRO_SEC=[['sess','Sessione','Dati, telemetria e coach',['dash','tel','coach','ses','prog']],
-  ['setup','Setup','Ingegnere, analisi e builder',['eng','tech','setb','bop']],
-  ['live','Muretto','Live con la squadra',['live']],
-  ['libr','Libreria','Setup e telemetrie del PC',['libr']]];
+const PRO_SEC=[['dash','Dashboard','Panoramica della sessione',['dash']],
+  ['tel','Telemetria','Giri, confronti e replay',['tel']],
+  ['coach','Driver Coach','Guida curva per curva',['coach']],
+  ['eng','Race Engineer','Diagnosi e analisi tecnica',['eng','tech']],
+  ['setb','Setup Builder','Setup, confronto e generatore',['setb']],
+  ['live','Muretto','Gara live con la squadra',['live']],
+  ['ses','Sessioni e progressi','Diario e statistiche',['ses','prog']],
+  ['libr','Libreria e BOP','File del PC e bilanciamento',['libr','bop']]];
 const proSecOf=id=>PRO_SEC.find(s=>s[3].includes(id))||PRO_SEC[0];
 // open a page by its id (dash, tel, eng, tech, setb, live, libr …)
 function proGo(id){const b=$(`#proNav .pn[data-n="${id}"]`);if(b)b.click();}
@@ -46,9 +50,9 @@ function proSync(){if(!proLook())return;const v=curView(),id=proNavOf(v);const g
 function proBuild(){if($('#proNav'))return;
   const side=document.createElement('aside');side.id='proNav';side.setAttribute('aria-label',tr('Sezioni'));
   const page=id=>{const n=PRO_NAV.find(x=>x[0]===id);return n?`<button type="button" class="pn psb" data-n="${id}"><span><b>${tr(n[1])}</b></span></button>`:'';};
-  const icon={sess:PRO_ICONS.dash,setup:PRO_ICONS.setb,live:PRO_ICONS.live,libr:PRO_ICONS.libr};
+  const icon=PRO_ICONS;
   side.innerHTML=`<nav>${PRO_SEC.map(([s,t,d,ids])=>`<div class="psec" data-s="${s}"><button type="button" class="pn pmain" data-s="${s}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon[s]||''}</svg><span><b>${s==='live'?'<i class="livedot"></i>':''}${tr(t)}</b><small>${tr(d)}</small></span></button>
-      <div class="psub"${ids.length>1?'':' hidden'}>${ids.map(page).join('')}</div></div>`).join('')}</nav>
+      <div class="psub" hidden>${ids.map(page).join('')}</div></div>`).join('')}</nav>
     <div class="pfoot" data-noi18n>DATA<br>DRIVES<br>PERFORMANCE</div>`;
   $('header.top').after(side);
   // a section opens on the page used last in it
@@ -67,6 +71,9 @@ function proBuild(){if($('#proNav'))return;
     $('.top-in .brand').after(w);w.querySelector('.pfs').append(g);
     w.insertAdjacentHTML('beforeend',`<button type="button" class="btn icon pfbtn" aria-expanded="false" title="${esc(tr('Filtri auto e pista'))}" aria-label="${esc(tr('Filtri auto e pista'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg></button>`);
     w.querySelector('.pfbtn').onclick=e=>{const o=!w.classList.contains('pfopen');w.classList.toggle('pfopen',o);e.currentTarget.setAttribute('aria-expanded',o);};
+    const shut=()=>{w.classList.remove('pfopen');w.querySelector('.pfbtn').setAttribute('aria-expanded','false');};
+    document.addEventListener('pointerdown',e=>{if(w.classList.contains('pfopen')&&!w.contains(e.target))shut();});
+    w.addEventListener('keydown',e=>{if(e.key==='Escape'&&w.classList.contains('pfopen')){shut();w.querySelector('.pfbtn').focus();}});
     $('#proCar').onchange=$('#proTrack').onchange=()=>{LS.set('pro:car',$('#proCar').value);LS.set('pro:track',$('#proTrack').value);proFilter(true);};}
   const st=document.createElement('div');st.id='proSync';st.className='psync';$('.hdr-tools').append(st);
   const lb=$('#btnLoad');if(lb)lb.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v5h16v-5"/></svg>${tr('Carica dati')}`;}
@@ -79,6 +86,7 @@ function proFilter(pick){const g=$('#gSess'),c=$('#proCar'),t=$('#proTrack');if(
   keep(c,cars,LS.get('pro:car',''));keep(t,tracks,LS.get('pro:track',''));
   const ok=o=>{if(o.value.startsWith('xml:')||!o.value)return !c.value&&!t.value;const S=byId(o.value);return !S||(!c.value||proCarOf(S)===c.value)&&(!t.value||proTrackOf(S)===t.value);};
   [...g.options].forEach(o=>o.hidden=!ok(o));
+  $('.psel .pfbtn')?.classList.toggle('pfon',!!(c.value||t.value));
   if(pick&&g.selectedOptions[0]?.hidden){const f=[...g.options].find(o=>!o.hidden);if(f){g.value=f.value;g.onchange&&g.onchange();}}}
 // the link to the bridge: collegato, being made (spinner) or lost. Checked every second, redrawn only when it changes,
 // so the spinner keeps turning
@@ -121,7 +129,7 @@ function proStrip(){const h=$('#hero'),a=active();if(!proLook()||!h||!a?.S)retur
      <span title="${esc(Q.why.join(' · '))}">${tr('Dati')} <b class="pq q${Q.lv}">${Q.label}</b></span><span class="pbtn"></span></div>`;
   const pb=h.querySelector('.pbtn');keep.forEach(b=>pb.append(b));
   const pp=h.querySelector('.pprob');if(pp)pp.onclick=pp.onkeydown=e=>{if(e.type==='keydown'&&e.key!=='Enter')return;$('#proNav .pn[data-n="eng"]')?.click();};}
-(function(){const rh=renderHero;window.renderHero=renderHero=function(){const h=$('#hero');h&&h.classList.remove('pstrip');rh();try{proStrip();}catch(e){console.error(e);}};})();
+(function(){const rh=renderHero;window.renderHero=renderHero=function(){const h=$('#hero');h&&h.classList.remove('pstrip');rh();try{proStrip();wsCtx();}catch(e){console.error(e);}};})();
 (function(){const sv=showView;window.showView=showView=function(v){sv(v);const id=proNavOf(v);LS.set('pgrp:'+id,v);proSync();};})();
 (function(){const fs=fillSelects;window.fillSelects=fillSelects=function(){fs();try{proFilter(false);}catch(e){}};})();
 (function(){const sa=window.suTabsApply;if(typeof sa==='function')window.suTabsApply=suTabsApply=function(){sa();proSync();};})();
@@ -135,8 +143,29 @@ function proDens(){const u=LS.get('ui',{});const old=LS.get('dens',null);if(old&
 (function(){const au=window.applyUI;if(typeof au==='function')window.applyUI=applyUI=function(){au();proDens();};})();
 function proApply(){document.documentElement.dataset.look='pro';document.documentElement.dataset.pal='grafite';proBuild();proSync();proSyncChip();proFilter(false);proDens();
   const n=$('#proNav');if(n)n.hidden=false;
-  // Grafite: the pages of the section sit in the same row as the four sections (one row of menu, more room for the page)
-  const st=$('#proSecTabs');if(st&&n){if(st.parentNode!==n)n.querySelector('nav').after(st);}const sub=$('.tabs.subtabs');if(sub&&!$('main').contains(sub))$('main').prepend(sub);}
+  // 2.28: the pages of the section are a slim row of tabs on top of the page, next to the views of the page
+  const st=$('#proSecTabs');if(st&&st.parentNode!==$('main'))$('main').prepend(st);const sub=$('.tabs.subtabs');if(sub&&!$('main').contains(sub))$('main').prepend(sub);
+  wsChrome();}
+// ---------- workstation frame (2.28): collapsible side menu, fullscreen, context of the open session in the top bar ----------
+function wsMini(on){document.documentElement.classList.toggle('navmini',on);LS.set('nav:mini',on);const b=$('#wsMini');if(b){b.setAttribute('aria-expanded',String(!on));b.title=tr(on?'Apri il menu':'Riduci il menu');b.setAttribute('aria-label',b.title);}}
+function wsFullSync(){const b=$('#wsFull');if(b)b.setAttribute('aria-pressed',String(!!document.fullscreenElement));}
+function wsChrome(){const nav=$('#proNav');
+  if(nav&&!$('#wsMini')){const b=document.createElement('button');b.type='button';b.id='wsMini';b.className='wsmini';
+    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';b.onclick=()=>wsMini(!document.documentElement.classList.contains('navmini'));nav.prepend(b);}
+  if(nav)nav.querySelectorAll('.pmain').forEach(b=>{if(!b.title)b.title=b.querySelector('b')?.textContent.trim()||'';});
+  wsMini(LS.get('nav:mini',false)===true);
+  const tools=$('.hdr-tools');
+  if(tools&&!$('#wsCtx')){const c=document.createElement('div');c.id='wsCtx';c.className='wsctx';c.setAttribute('aria-live','polite');$('.top-in .brand').after(c);}
+  if(tools&&!$('#wsFull')&&document.documentElement.requestFullscreen){const b=document.createElement('button');b.type='button';b.id='wsFull';b.className='btn dark icon';
+    b.title=tr('Schermo intero');b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed','false');
+    b.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+    b.onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}catch(e){}};
+    const set=$('#btnSettings');set?set.before(b):tools.append(b);document.addEventListener('fullscreenchange',wsFullSync);}
+  wsCtx();}
+// car · track · session of the open session, always in sight
+function wsCtx(){const el=$('#wsCtx');if(!el)return;const S=typeof active==='function'?active()?.S:null;
+  const h=S?[proCarOf(S),proTrackOf(S),S.merged?.sess?.name||tr('Telemetria MoTeC')].map((x,i)=>`<span class="w${i}">${esc(x)}</span>`).join(''):`<span class="dmiss">${tr('Nessuna sessione aperta')}</span>`;
+  if(el.dataset.k!==h){el.dataset.k=h;el.innerHTML=h;}}
 setTimeout(()=>{proApply();renderHero();setInterval(proSyncChip,1000);},0);
 
 // ---------- Personalizza: the row where later files add their switches (live on/off, invite) ----------

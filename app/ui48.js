@@ -2,8 +2,10 @@
 // Libreria: every MoTeC telemetry and every setup the game keeps on this PC, read by the bridge, sorted by track
 // and car. Pick a telemetry and a setup and open them together: nothing to look for in the folders by hand.
 
-// ---------- A and B: two clearly different colours; dashes only if asked for in Personalizza ----------
-function bDash(){return LS.get('bdash',false)===true;}
+// ---------- the reference lap: silver and dashed unless switched off in Personalizza ----------
+// Internal names: lap «A» of the code is the lap you analyse (shown as B, ruby, --lapA), lap «B» of the code is the
+// reference (shown as A, silver, --lapB). Delta shown = your lap − reference: positive = time lost.
+function bDash(){return LS.get('bdash',true)!==false;}
 
 // ---------- the Muretto can be switched off (Personalizza): no menu entry and no live connections ----------
 const liveOff=()=>LS.get('live:off',false)===true;

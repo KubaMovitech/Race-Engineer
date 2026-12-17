@@ -1,0 +1,51 @@
+// ================= 2.28: Telemetria › «Dove nasce il distacco» (the shared engine, engine.js, on the two laps on screen) =================
+// A = reference (internal TW.SB / D.gB), B = your lap (internal TW.SA / D.gA). Every number is B − A: + = you lose, − = you gain.
+// Two tables, both clickable (map and charts zoom on the piece):
+//  · the corners of the reference split in nine phases: a heat map of where the time goes;
+//  · the straights: how much of the gap you carry from the corner exit, and how much is born in shifts, acceleration
+//    and top speed (the zones add up to the straight's delta), with the cause only when the channels show it.
+// Called by RENDER.tele (ui35.js) after the page is drawn; nothing here wraps other functions.
+
+const TE_PH=EN_PH.map(p=>p[0]);
+function teCell(v,max){if(!Number.isFinite(v))return `<td class="na" title="${esc(tr('fase assente in questa curva (per esempio senza frenata)'))}">—</td>`;const a=Math.min(1,Math.abs(v)/Math.max(0.02,max));
+  const col=v>0?`rgba(255,90,95,${(0.12+0.6*a).toFixed(2)})`:`rgba(61,214,140,${(0.12+0.6*a).toFixed(2)})`;
+  return `<td style="background:${Math.abs(v)<0.005?'transparent':col}" title="${fsign(v,3)} s">${Math.abs(v)<0.005?'<span class="muted">0</span>':fsign(v,2)}</td>`;}
+function teZoom(D,i0,i1){if(!TW.tr||!TW.map)return;const a=Math.max(0,D.gA.d[Math.max(0,i0)]-40),b=D.gA.d[Math.min(D.n-1,i1)]+40;TW.tr.setRange(a,b,true);
+  TW.map.fitRange(Math.round(a/D.step),Math.round(b/D.step));twCursor(Math.round((i0+i1)/2),'corner');}
+function teCornersHTML(D){const R=D.gB,M=D.gA;const C=enSegs(R).corners;if(!C.length)return `<p class="muted small">${tr('Nessuna curva riconosciuta sul riferimento')}</p>`;
+  const rows=C.map(c=>{const ph=TE_PH.map(p=>{const r=c.ph[p];return r&&r[1]>r[0]?enSegDelta(R,M,r[0],Math.min(r[1],M.n-1)):NaN;});const tot=enSegDelta(R,M,c.B[0],Math.min(c.B[8],M.n-1));return {c,ph,tot};});
+  const max=Math.max(0.05,...rows.flatMap(r=>r.ph.filter(Number.isFinite).map(Math.abs)));
+  return `<table class="tet"><thead><tr><th class="l">${tr('Curva')}</th>${EN_PH.map(([,n])=>`<th title="${esc(tr(n))}">${esc(tr(n)).replace(' ','<br>')}</th>`).join('')}<th>${tr('Totale')}</th></tr></thead><tbody>
+    ${rows.map(({c,ph,tot})=>`<tr data-i0="${c.B[0]}" data-i1="${c.ph.str?c.ph.str[1]:c.B[8]}"><td class="l"><b>C${c.k}</b><small class="muted"> ${Math.round(c.dApex)} m · ${esc(tr(c.cls))}</small></td>${ph.map(v=>teCell(v,max)).join('')}<td class="tot ${tot>0.005?'up':tot<-0.005?'dn':''}">${Number.isFinite(tot)?fsign(tot,3):'—'}</td></tr>`).join('')}</tbody></table>`;}
+function teStraightsHTML(D){const R=D.gB,M=D.gA;const S=enSegs(R).straights;const L=S.map(st=>({st,r:enStraight(R,M,st)})).filter(x=>x.r&&x.r.B);
+  if(!L.length)return `<p class="muted small">${tr('Nessun rettilineo di almeno 150 m sul riferimento')}</p>`;
+  const z=(v)=>Number.isFinite(v)?`<td class="${v>0.005?'up':v<-0.005?'dn':''}">${Math.abs(v)<0.0005?'0.000':fsign(v,3)}</td>`:'<td class="na">—</td>';
+  return `<table class="tet tes"><thead><tr><th class="l">${tr('Rettilineo')}</th><th>${tr('Lungo')}</th><th title="${esc(tr('distacco che arriva dalla velocità di uscita della curva prima'))}">${tr('Uscita')}</th><th>${tr('Cambiate')}</th><th>${tr('Accelerazione')}</th><th>${tr('Velocità max')}</th><th>${tr('Totale')}</th><th>${tr('V. max A / B')}</th><th class="l">${tr('Causa dai dati')}</th></tr></thead><tbody>
+    ${L.map(({st,r})=>`<tr data-i0="${r.i0}" data-i1="${r.i1}"><td class="l"><b>${esc(tr(st.name))}</b></td><td>${Math.round(r.len)} m</td>${z(r.dz.exit)}${z(r.dz.shift)}${z(r.dz.acc)}${z(r.dz.top)}<td class="tot ${r.dt>0.005?'up':r.dt<-0.005?'dn':''}"><b>${fsign(r.dt,3)}</b></td>
+      <td class="mono">${Math.round(r.A.vmax)} / ${Math.round(r.B.vmax)}</td><td class="l small">${esc(tr(r.cause?.txt||''))}</td></tr>`).join('')}</tbody></table>`;}
+function twEngine(D){const host=$('#twBody .twtr');if(!host)return;$('#twEng')?.remove();
+  const box=document.createElement('div');box.id='twEng';box.className='panel teng';
+  if(!D.gB){box.innerHTML=`<div class="panel-h"><h3>${tr('Dove nasce il distacco')}</h3></div><p class="muted small">${tr('Scegli un riferimento A in alto: le tabelle dicono in quale fase di curva e in quale zona di rettilineo B perde o guadagna.')}</p>`;host.after(box);return;}
+  let C='',S='';try{C=teCornersHTML(D);}catch(e){console.error(e);C=`<p class="muted small">${tr('Analisi delle curve non disponibile per questi giri')}</p>`;}
+  try{S=teStraightsHTML(D);}catch(e){console.error(e);S=`<p class="muted small">${tr('Analisi dei rettilinei non disponibile per questi giri')}</p>`;}
+  const tab=LS.get('tw:eng','cur');
+  box.innerHTML=`<div class="panel-h"><h3>${tr('Dove nasce il distacco')}</h3><span class="seg" id="teTab"><button type="button" data-t="cur" aria-pressed="${tab==='cur'}">${tr('Curve in 9 fasi')}</button><button type="button" data-t="str" aria-pressed="${tab==='str'}">${tr('Rettilinei')}</button></span>
+    <span class="muted small">${tr('Δ = B − A in secondi · + perdi · − guadagni · tempi misurati sulla stessa griglia di distanza · clic per zoomare')}</span></div>
+    <div class="tew" data-t="cur"${tab==='cur'?'':' hidden'}>${C}</div><div class="tew" data-t="str"${tab==='str'?'':' hidden'}>${S}<p class="muted small">${tr('Le zone sommano il totale del rettilineo. «Uscita» è il distacco ereditato dalla velocità di uscita (stimato riportando la curva di A alla velocità di ingresso di B). La causa è indicata solo se i canali la mostrano: mai aerodinamica, scia o setup senza prove.')}</p></div>`;
+  host.after(box);
+  box.querySelectorAll('#teTab button').forEach(b=>b.onclick=()=>{LS.set('tw:eng',b.dataset.t);box.querySelectorAll('#teTab button').forEach(x=>x.setAttribute('aria-pressed',x===b));box.querySelectorAll('.tew').forEach(w=>w.hidden=w.dataset.t!==b.dataset.t);});
+  box.querySelectorAll('tr[data-i0]').forEach(r=>r.onclick=()=>teZoom(D,+r.dataset.i0,+r.dataset.i1));}
+
+(function(){const st=document.createElement('style');st.textContent=`
+.teng .panel-h{flex-wrap:wrap;gap:8px 14px}
+.tew{overflow-x:auto}
+table.tet{width:100%;border-collapse:collapse;font:500 .8rem var(--f-mono)}
+table.tet th{font:600 .68rem var(--f-body);color:var(--muted);text-align:center;padding:4px 6px;border-bottom:1px solid var(--line);line-height:1.15}
+table.tet th.l,table.tet td.l{text-align:left}
+table.tet td{text-align:center;padding:5px 6px;border-bottom:1px solid var(--grid);white-space:nowrap}
+table.tet td.na{color:var(--faint)}
+table.tet td.tot{font-weight:700}
+table.tet td.up{color:var(--bad)}table.tet td.dn{color:var(--good)}
+table.tet tr[data-i0]{cursor:pointer}table.tet tr[data-i0]:hover td{outline:1px solid var(--edge2);outline-offset:-1px}
+table.tes td.small{white-space:normal;min-width:220px;font-family:var(--f-body)}
+`;document.head.append(st);})();

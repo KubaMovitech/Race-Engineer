@@ -37,7 +37,7 @@ html[data-skin="ws"] .panel,html[data-skin="ws"] .wcard,html[data-skin="ws"] .lb
 html[data-skin="ws"] .panel::before,html[data-skin="ws"] .wcard::before{display:none}
 html[data-skin="ws"] .panel:hover{border-color:var(--line)}
 html[data-skin="ws"] .panel{--pp:16px;padding:var(--pp)}
-@media (max-width:760px){html[data-skin="ws"] .panel{--pp:12px}}
+
 html[data-skin="ws"] .panel>.panel-h:first-child{margin:calc(-1*var(--pp)) calc(-1*var(--pp)) 14px;padding:7px 14px;background:var(--panel2);border-bottom:1px solid var(--line);min-height:36px}
 html[data-skin="ws"] .panel>h3:first-child{margin:calc(-1*var(--pp)) calc(-1*var(--pp)) 12px;padding:9px 14px;background:var(--panel2);border-bottom:1px solid var(--line)}
 html[data-skin="ws"] .panel-h h2,html[data-skin="ws"] .panel-h h3,html[data-skin="ws"] .panel>h3{font-family:var(--f-display);font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;color:#AEB6C0;font-weight:600}
@@ -180,13 +180,9 @@ html[data-skin="wall"] .kpi.hl{border-top-color:var(--best)}
 #rcBar .rcs{position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;gap:42px;white-space:nowrap;right:0;padding-left:12px;color:#D6DAE0}
 #rcBar .rcs span i{font-style:normal;color:#6C727B;margin-right:8px}
 #rcBar .rcs span.bad b{color:#FF4D4D}#rcBar .rcs span.warn b{color:var(--warn)}#rcBar .rcs span.good b{color:var(--good)}#rcBar .rcs span.info b{color:#4FC3F7}
-@media (max-width:760px){#rcBar{display:none}html[data-skin="wall"] body{padding-bottom:0}}
+
 html[data-skin="ws"] .panel>h3::before{background:var(--lapA);box-shadow:none}
-@media (max-width:760px){
-  html[data-skin="wall"] .lvsess{display:grid;grid-template-columns:1fr 1fr}
-  html[data-skin="wall"] .lvsess .cchip{border-right:0;border-bottom:1px solid var(--line);padding:7px 10px}
-  html[data-skin="wall"] .lvsess .cchip:nth-child(odd){border-right:1px solid var(--line)}
-}
+
 
 /* LED bars used by the dashboard */
 .leds{display:flex;gap:3px}.leds i{flex:1;max-width:10px;height:20px;background:rgba(255,255,255,.08);transform:skewX(-12deg)}

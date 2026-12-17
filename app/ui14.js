@@ -1,5 +1,5 @@
 // ================= MURETTO: vista a schede (Panoramica, Classifica, Auto, Strategia, Rivali, Meteo, Eventi) =================
-const LV_SUBS=[['ov','Panoramica'],['lb','Classifica'],['car','Auto'],['str','Strategia'],['riv','Rivali'],['wx','Meteo'],['ev','Eventi']];
+const LV_SUBS=[['ops','Postazione'],['ov','Panoramica'],['lb','Classifica'],['car','Auto'],['str','Strategia'],['riv','Rivali'],['wx','Meteo'],['ev','Eventi']];
 const sesKind=I=>I&&I.ses>=10?'race':I&&I.ses>=5&&I.ses<=8?'qual':I&&I.ses===9?'warm':'prac';
 const SES_BADGE={race:'Gara',qual:'Qualifica',prac:'Prove',warm:'Warmup'};
 const COMP_COL={S:'#F4F4F4',M:'#F5C518',H:'#FF3B3B',W:'#35B6FF','?':'#5B6573'};
@@ -86,7 +86,7 @@ function liveNotify(kind,veh,d){const mode=LS.get('live:notif','class');if(mode=
   while(box.children.length>3)box.lastChild.remove();setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),400);},6000);}
 
 // ---------- skeleton ----------
-function liveSkeleton(){const v=$('#v-live');if(v.dataset.ok)return;v.dataset.ok=1;const sub=LS.get('live:sub','ov');
+function liveSkeleton(){const v=$('#v-live');if(v.dataset.ok)return;v.dataset.ok=1;const sub=LS.get('live:sub','ops');
   v.innerHTML=`<div class="panel lvtop"><div class="panel-h lvhdr"><h2>Muretto</h2><span id="lvBadge" class="sesbadge"></span><span id="lvStat" class="lvstat"></span><span class="sp"></span>
       <label class="f lvsel" style="min-width:180px">Sorgente<select id="lvSrc"></select></label><label class="f lvsel" style="min-width:230px">Nostra auto<select id="lvCar"></select></label>
       <div class="lvbtns"><button class="btn" type="button" id="lvDeb">Debrief</button><details class="menu"><summary class="btn">Squadra ▾</summary><div class="menu-list"><button type="button" id="lvNew">Crea squadra</button><button type="button" id="lvJoin">Entra con codice</button><button type="button" id="lvCode">Codice squadra</button><button type="button" id="lvSave">Salva dati</button>
@@ -94,6 +94,7 @@ function liveSkeleton(){const v=$('#v-live');if(v.dataset.ok)return;v.dataset.ok
     <div id="lvHelp"></div><div id="lvSess" class="lvsess"></div>
     <nav class="lvtabs" role="tablist">${LV_SUBS.map(([k,l])=>`<button type="button" role="tab" data-sub="${k}" aria-selected="${k===sub}">${l}</button>`).join('')}</nav></div>
   <div id="lvRace"></div><div id="lvAlerts"></div>
+  <div class="lvsub" data-p="ops"${sub!=='ops'?' hidden':''}><div id="lvOps" class="lvops"></div></div>
   <div class="lvsub" data-p="ov"${sub!=='ov'?' hidden':''}>
     <div class="lvone">
       <div class="lvo-l panel"><div class="panel-h"><h3 id="lvNearT">Intorno a noi</h3></div><div id="lvNear" class="tw"></div>
@@ -157,7 +158,7 @@ function liveSkeleton(){const v=$('#v-live');if(v.dataset.ok)return;v.dataset.ok
 // ---------- main render ----------
 function renderLive(force){
   if(curView()!=='live'||(!force&&document.hidden))return;liveSkeleton();const now=Date.now();if(!force&&(now-LIVE.lastRender<700||(!LIVE.dirty&&now-LIVE.lastRender<1000)))return;LIVE.dirty=false;LIVE.lastRender=now;LIVE.memo=new Map();
-  const sub=LS.get('live:sub','ov');const team=teamParse(LS.get('live:team',''));const S=LIVE.status;const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const sub=LS.get('live:sub','ops');const team=teamParse(LS.get('live:team',''));const S=LIVE.status;const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   liveSrcSel();const rec=LIVE.rec;$('#v-live').classList.toggle('rec',!!rec);
   // while a connection is being made the pill turns a spinner (wait.js) instead of saying «non attivo»
   const st=[];if(local)st.push(`<span class="pill ${S.local==='on'?'on':''}">${S.local==='on'?'● Bridge di questo PC':S.local==='connecting'?`<span class="waitnow">${spinHTML()}Collego il bridge…</span>`:'○ Bridge non attivo'}</span>`);
@@ -193,7 +194,9 @@ function renderLive(force){
   const Ds=Object.values(LIVE.drivers).filter(D=>D.hi).sort((a,b)=>(a.hi.name||'').localeCompare(b.hi.name||''));
   $('#lvTeam').innerHTML=`<div class="muted small" style="margin-top:6px">${tr('Bridge della squadra')}</div>`+(Ds.length?Ds.map(D=>{const h=D.hi;const age=Math.round((now-D.seen)/1000);const on=h.on!==false&&age<75;
     return `<div class="lvrow"><span><span class="dot ${on?(h.drv?'good':'warn'):'bad'}"></span> ${esc(h.name||'pilota')}</span><b class="small">${!on?'offline':h.drv?'in auto':h.lmu?'LMU aperto':'LMU chiuso'}</b></div>`;}).join(''):`<div class="muted small">${tr('Nessun bridge collegato')}</div>`);
-  const fns={ov:lvOverview,lb:lvBoard,car:lvCar,str:lvStrategy,riv:lvRivals,wx:lvWeather,ev:lvEvents,tv:()=>{}};
+  // connected and receiving: the configuration shrinks to one line (CSS: .lvtop.lvok)
+  $('#v-live .lvtop')?.classList.toggle('lvok',!!sc&&(S.local==='on'||S.team==='on'||!!rec));document.documentElement.dataset.lvsub=sub;
+  const fns={ops:typeof lvOps==='function'?lvOps:()=>{},ov:lvOverview,lb:lvBoard,car:lvCar,str:lvStrategy,riv:lvRivals,wx:lvWeather,ev:lvEvents,tv:()=>{}};
   try{fns[sub](ctx);}catch(e){console.error(e);}
 }
 

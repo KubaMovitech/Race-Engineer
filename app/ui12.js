@@ -197,17 +197,20 @@ function liveNewTeam(){openModal('#mLive');const sel=$('#lvBroker');sel.innerHTM
       bridgeTeam(code).then(()=>toast(tr('Codice salvato nel bridge: riavvio in corso…'))).catch(e=>toast(tr('Il bridge non ha accettato il codice')+': '+e.message));},500);}};}
 
 function liveTile(l,v,s,cls=''){return `<div class="kpi ${cls}"><div class="l">${l}</div><div class="v">${v}</div>${s?`<div class="s">${s}</div>`:''}</div>`;}
-function drawLiveMap(sc,ours){const cv=$('#lvMap');if(!cv)return;const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(!r.width)return;cv.width=r.width*dpr;cv.height=r.height*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);
-  const pts=[...LIVE.trail.values()];const cars=(sc?.v||[]).filter(v=>!v[30]&&(v[21]||v[22]));const all=pts.length>30?pts:cars.map(v=>[v[21],v[22]]);
-  if(!all.length){c.fillStyle=tok('muted');c.font='12px "Titillium Web",sans-serif';c.fillText(tr('La pista si disegna dai dati dopo qualche giro'),10,20);return;}
+function drawLiveMap(sc,ours){const pts=liveMapPaint($('#lvMap'),sc,ours);if(pts!=null)$('#lvMapNote').textContent=pts<200?tr('pista in costruzione…'):'';}
+// o.cls: only the cars of these classes are drawn (ours always); returns the number of track points, null without a canvas
+function liveMapPaint(cv,sc,ours,o={}){if(!cv)return null;const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(!r.width)return null;cv.width=r.width*dpr;cv.height=r.height*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);
+  const pts=[...LIVE.trail.values()];const cars=(sc?.v||[]).filter(v=>!v[30]&&(v[21]||v[22])&&(!o.cls||o.cls.includes(v[3])||ours.includes(v[2])));const all=pts.length>30?pts:cars.map(v=>[v[21],v[22]]);
+  if(!all.length){c.fillStyle=tok('muted');c.font='12px "Titillium Web",sans-serif';c.fillText(tr('La pista si disegna dai dati dopo qualche giro'),10,20);return 0;}
   let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;all.forEach(([x,z])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);});
   const pad=16,s=Math.min((r.width-2*pad)/((x1-x0)||1),(r.height-2*pad)/((z1-z0)||1));const ox=(r.width-(x1-x0)*s)/2,oz=(r.height-(z1-z0)*s)/2;
   const T=(x,z)=>[ox+(x-x0)*s,r.height-(oz+(z-z0)*s)];
   c.fillStyle=tok('trackbed');pts.forEach(([x,z])=>{const [a,b]=T(x,z);c.fillRect(a-1.5,b-1.5,3,3);});
   const focus=LIVE.focus;cars.sort((a,b)=>(ours.includes(a[2])?1:0)-(ours.includes(b[2])?1:0));
   cars.forEach(v=>{const [a,b]=T(v[21],v[22]);const mine=ours.includes(v[2]);c.beginPath();c.arc(a,b,mine?7:4.5,0,7);c.fillStyle=LV_CLS(v[3]);c.fill();
-    if(mine){c.lineWidth=2.5;c.strokeStyle=v[2]===focus?tok('accent')||'#fff':'#fff';c.stroke();c.fillStyle=tok('ink');c.font='600 11px "Titillium Web",sans-serif';c.fillText((v[1]||'').split(' ').pop()+' P'+v[4],a+10,b+4);}});
-  $('#lvMapNote').textContent=pts.length<200?tr('pista in costruzione…'):'';}
+    if(mine){c.lineWidth=2.5;c.strokeStyle=v[2]===focus?tok('accent')||'#fff':'#fff';c.stroke();c.fillStyle=tok('ink');c.font='600 11px "Titillium Web",sans-serif';c.fillText((v[1]||'').split(' ').pop()+' P'+v[4],a+10,b+4);}
+    else if(o.riv&&o.riv.includes(v[2])){c.lineWidth=1.5;c.strokeStyle=tok('ink');c.stroke();}});
+  return pts.length;}
 function drawLiveInputs(B){const cv=$('#lvIn');if(!cv)return;const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(!r.width)return;cv.width=r.width*dpr;cv.height=r.height*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);
   if(B.length<2){c.fillStyle=tok('muted');c.font='12px "Titillium Web",sans-serif';c.fillText(tr('Nessun dato: l\'auto non è in pista.'),10,20);return;}
   const t1=B[B.length-1][0],t0=t1-60,L=34,W=r.width-L-6,H=r.height;const X=t=>L+(t-t0)/60*W;const h1=H*0.58,h2=H-h1-14;

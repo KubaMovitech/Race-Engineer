@@ -121,43 +121,22 @@ table.lbt tbody tr:nth-child(even) td{background:rgba(255,255,255,.015)}
 
 /* ---------- phone: compact header, sections at the bottom ---------- */
 #botnav{display:none}
-@media (max-width:760px){
-  .top-in{flex-wrap:nowrap;gap:8px;padding:0 10px;min-height:48px}
-  .brand small{display:none}.brand b{font-size:1.15rem}.brand .logo{width:26px;height:26px}
-  .hdr-tools{flex-wrap:nowrap;gap:6px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
-  .hdr-tools::-webkit-scrollbar{display:none}
-  .hdr-tools .seg.lang,.hdr-tools #btnSync,.hdr-tools #gSess{display:none}
-  .hdr-tools .btn{padding:6px 10px;font-size:.8rem}
-  .mtabs{display:none!important}
-  .top>.tabs.subtabs{padding:4px 10px 8px;overflow-x:auto;flex-wrap:nowrap}
-  #botnav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(5,7,10,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--hdr-line);padding-bottom:env(safe-area-inset-bottom,0px)}
-  #botnav::before{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent)}
-  #botnav button{background:none;border:0;color:var(--hdr-muted);display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 7px;font-family:var(--f-display);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;position:relative}
-  #botnav button svg{width:20px;height:20px}
-  #botnav button[aria-selected="true"]{color:#fff}
-  #botnav button[aria-selected="true"]::before{content:"";position:absolute;top:0;left:25%;right:25%;height:2px;background:var(--accent);box-shadow:0 0 10px var(--accent)}
-  #botnav button[aria-selected="true"] svg{filter:drop-shadow(0 0 6px var(--glow));color:var(--accent)}
-  main{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
-  #toastStack{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
-  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .kpi{min-height:92px;padding:10px 12px}.kpi .v{font-size:1.3rem}
-  .hero h1{font-size:1.7rem}
-}
+
 
 /* ---------- fixes after the first look ---------- */
 .kpis{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
 .strip .lp{max-width:46px;border-radius:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 10px -2px currentColor;clip-path:polygon(0 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%)}
 .brand b{white-space:nowrap}
-@media (max-width:760px){.brand b{font-size:1.05rem}.brand .bt{line-height:1}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 /* numbers scale with their tile, never cut */
 .kpi{container-type:inline-size}
 .kpi .v{font-size:min(1.65rem,12.5cqi);overflow:hidden;text-overflow:clip}
 #raceMode .kpi .v{font-size:min(4.2rem,15cqi)}
-@media (max-width:760px){.kpi .v{font-size:min(1.3rem,13cqi)}}
+
 #raceMode .rmgrid{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
 #raceMode .kpi .v{font-size:min(4.6rem,18cqi)}
-@media (max-width:760px){#raceMode .rmgrid{grid-template-columns:1fr 1fr}#raceMode .kpi .v{font-size:min(2.2rem,17cqi)}}
-@media (max-width:760px){#raceMode{padding:12px}#raceMode .rmtop{flex-wrap:wrap;gap:10px}#raceMode #rmHead{flex-basis:100%}#raceMode #rmHead .lvhead{flex-wrap:wrap;gap:8px}#raceMode #rmHead h2{font-size:1.5rem}#raceMode .rmclock{flex:1}}
+
+
 
 /* ---------- maps ---------- */
 .mapzoom{position:absolute;display:flex;flex-direction:column;gap:4px;z-index:2}

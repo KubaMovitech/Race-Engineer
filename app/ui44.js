@@ -28,7 +28,8 @@ function proEngHTML(S,D,laps){const F=engFindings(D,S,D.su||null,laps);const P=e
   const diag=[...F].sort((a,b)=>b.s-a.s||ENG_ORDER.indexOf(a.a)-ENG_ORDER.indexOf(b.a)).filter((f,i)=>f.s>0||i<4).slice(0,6);
   const area=k=>{const a=ENG_AREAS.find(x=>x[0]===k);return a?tr(a[1]):'';};
   const sev=s=>`<em class="${['ok','mid','hi'][s]}">${tr(['OK','Media','Alta'][s])}</em>`;
-  const conf=laps.length>=3?tr('alta'):laps.length===2?tr('media'):tr('bassa');
+  // 2.28: the same data-quality rule as the engineer header (chq.js): «alta» only with 5+ comparable laps and repeatable results
+  const RL=chqReliability(S,laps,'bal',{});const conf=`<span title="${esc(RL.why.join(' · '))}">${tr(RL.label)}</span>`;
   return `<div class="pre1"><div class="panel pact"><div class="panel-h"><h3>${tr('Azioni rapide')}</h3><span class="muted small">${tr('cosa vuoi dalla macchina')}</span></div>
       <div class="pactg">${PRO_ACT.map(([id,l,,c])=>`<button type="button" class="pab" data-a="${id}" style="--c:${c}"><svg viewBox="0 0 24 24" aria-hidden="true">${PRO_ACT_IC[id]}</svg><span>${tr(l)}</span></button>`).join('')}</div><div id="pActBox"></div></div>
     <div class="panel pdiag"><div class="panel-h"><h3>${tr('Diagnosi attuale')}</h3><span class="pdlm"><span class="muted small">${esc(engLapsText(laps))} · ${tr('affidabilità')} ${conf}</span><span class="seg" role="group" aria-label="${esc(tr('Giri da analizzare'))}"><button type="button" data-lm="best" aria-pressed="${engLapMode()==='best'}" title="${esc(tr('I giri puliti: il quadro più affidabile del setup'))}">${tr('Più veloci')}</button><button type="button" data-lm="last" aria-pressed="${engLapMode()==='last'}" title="${esc(tr('Dopo una modifica al setup: guarda solo come va adesso'))}">${tr('Ultimi')}</button></span></span></div>
@@ -55,6 +56,8 @@ function proEngHTML(S,D,laps){const F=engFindings(D,S,D.su||null,laps);const P=e
     el.querySelectorAll('.ppd').forEach(b=>b.onclick=()=>{const d=LS.get('pdone',{});d[b.dataset.k]=!d[b.dataset.k];if(!d[b.dataset.k])delete d[b.dataset.k];LS.set('pdone',d);renderEng();});
     const g=$('#pToGen');if(g)g.onclick=()=>{LS.set('su:tab','gen');$('#proNav .pn[data-n="setb"]')?.click();};
     const s=$('#pToSet');if(s)s.onclick=()=>{LS.set('su:tab','set');$('#proNav .pn[data-n="setb"]')?.click();};
+    // understeer / oversteer by phase, ten-point cards and the driver's profile (engdiag.js)
+    if(typeof engDiag==='function')engDiag(el,S,D,laps);
   }catch(e){console.error(e);}};})();
 
 // ---------- Setup Builder: the car from above ----------
@@ -145,5 +148,5 @@ html[data-look="pro"] .ecount span{border-radius:10px;background:var(--panel2);b
 .pvr i{width:10px;height:10px;border-radius:50%;border:2px solid var(--faint);flex:none}.pvr.cur{border-color:var(--pacc,var(--pacc));background:var(--psel)}.pvr.cur i{border-color:#F2C230;background:#F2C230}
 .pvr b{display:block;font-size:.85rem;color:#fff}.pvr small{color:var(--muted);font-size:.74rem}
 @media (max-width:1200px){.pre1,.pre2,.pset{grid-template-columns:1fr}}
-@media (max-width:760px){.pactg{grid-template-columns:1fr 1fr}.pcar2{grid-template-columns:1fr 1fr}.pcc2{display:none}.pcFL,.pcFR,.pcRL,.pcRR{grid-column:auto;grid-row:auto}.pcmid{grid-template-columns:1fr 1fr}.ppl{grid-template-columns:30px 1fr}.ppl .ppd{grid-column:2}}
+
 `;document.head.appendChild(st);})();

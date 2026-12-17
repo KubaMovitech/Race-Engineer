@@ -96,4 +96,4 @@ window.addEventListener('resize',()=>{if(curView()==='stint'&&$('#dashMap')){con
 .den .leds{margin:4px 0 10px}
 @media (min-width:1101px){.dash{grid-template-columns:minmax(0,1.55fr) minmax(0,.5fr) minmax(0,.5fr)}.dmap{grid-column:1}.dside{grid-column:2/4}.dtel{grid-column:1}.dash .dlaps{grid-column:2}.dash .den{grid-column:3}}
 @media (max-width:1100px){.dash{grid-template-columns:1fr}.dash .dlaps,.dash .den,.dtel,.dside{grid-column:1}.dmap{min-height:420px}.dmap svg{height:400px}}
-@media (max-width:760px){.dmap svg{height:320px}.dmap{min-height:340px}.dsecs{gap:8px}.dv{font-size:20px}}`;document.head.appendChild(st);})();
+`;document.head.appendChild(st);})();

@@ -250,7 +250,7 @@ setTimeout(()=>{const v=$('#v-setup');if(v&&!$('#guideP')){v.insertAdjacentHTML(
 
 (function(){const st=document.createElement('style');st.textContent=`.gk{cursor:help;text-decoration:underline dotted;text-underline-offset:3px}.gk:hover{color:var(--accent,#e33)}
 .gl{margin:0 0 10px}.gl b{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;opacity:.75;margin-bottom:2px}.gl p{margin:0}.gl.up b{color:var(--good,#2a7)}.gl.dn b{color:var(--info,#39f)}.gl.warn b{color:var(--warn,#d90)}
-.glr{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.glr{grid-template-columns:1fr}}
+.glr{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .gtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.ggrp h4{margin:10px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;opacity:.7}
 .gchips{display:flex;gap:6px;flex-wrap:wrap}.gchip{border:1px solid var(--line,#8884);background:transparent;color:inherit;border-radius:999px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}.gchip:hover{border-color:var(--accent,#e33)}
 .gsym{border-top:1px solid var(--line,#8883);padding:8px 0}.gsym summary{cursor:pointer;font-weight:600}.gsym ol{margin:6px 0;padding-left:20px}

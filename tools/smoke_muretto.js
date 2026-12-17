@@ -1,13 +1,15 @@
 // Automatic test of the engineer's page (Muretto.html, built by app/build.sh as app/muretto-test.html).
 // usage: node tools/smoke_muretto.js <bridge url> <muretto page file>
 // The page is served at <bridge url>muretto.html by the test itself, so it reads the live data of the bridge in demo
-// mode exactly as the full app does (/live on the same address). Checks, at 1600 and 390 px wide:
+// mode exactly as the full app does (/live on the same address). Checks, at 1366×768, 1920×1080, 2560×1440 and 3440×1440:
 //   no JavaScript error; only the Muretto (app chrome hidden, other views refused); every tab of the Muretto opens;
-//   race mode, invite and car detail open; no horizontal scroll on the phone; the engineer link points to Muretto.html.
+//   the Postazione (the one-screen race view) fills the window without page scroll, with the decision bar, the standings,
+//   our car, the strategy and the drivers; race mode, invite and car detail open; no horizontal scroll at any width;
+//   the engineer link points to Muretto.html.
 const {chromium}=require('playwright');const fs=require('fs');const assert=require('assert');
 const [base,file]=process.argv.slice(2);const html=fs.readFileSync(file,'utf8');
 (async()=>{const b=await chromium.launch();const errs=[];let checks=0;
-  for(const [w,h] of [[1600,950],[390,844]]){
+  for(const [w,h] of [[1366,768],[1920,1080],[2560,1440],[3440,1440]]){
     const p=await (await b.newContext({viewport:{width:w,height:h}})).newPage();const tag=w+'px';
     p.on('pageerror',e=>errs.push(`${tag}: ${e.message}`));
     await p.route(base+'muretto.html',r=>r.fulfill({status:200,contentType:'text/html; charset=utf-8',body:html}));
@@ -19,7 +21,14 @@ const [base,file]=process.argv.slice(2);const html=fs.readFileSync(file,'utf8');
     // another view is refused: the page stays on the Muretto
     await p.evaluate(()=>showView('tele'));await p.waitForTimeout(300);
     assert.equal(await p.evaluate(()=>curView()),'live');checks++;
-    for(const s of ['ov','lb','car','str','riv','wx','ev']){await p.evaluate(s=>document.querySelector(`#v-live .lvtabs [data-sub="${s}"]`)?.click(),s);await p.waitForTimeout(900);
+    // the Postazione opens first and fits the window
+    assert.equal(await p.evaluate(()=>LS.get('live:sub','ops')),'ops');checks++;
+    const ops=await p.evaluate(()=>({sh:document.documentElement.scrollHeight,sw:document.documentElement.scrollWidth,
+      blocks:['#opDec','#opLb','#opMap','#opCar','#opStr','#opDrv','#opRiv','#opEv','#opWx'].filter(s=>{const e=document.querySelector(s);return !e||e.getBoundingClientRect().height<8;}),
+      rows:document.querySelectorAll('#opLb tbody tr').length,dec:document.querySelector('#opDec')?.textContent.trim().length||0}));
+    assert(ops.sh<=h+1,`${tag}: la Postazione scorre (${ops.sh} > ${h})`);assert(ops.sw<=w+1,`${tag}: scorrimento orizzontale`);
+    assert.deepEqual(ops.blocks,[],`${tag}: blocchi mancanti o schiacciati`);assert(ops.rows>0,'classifica vuota');assert(ops.dec>0,'nessuna decisione');checks+=5;
+    for(const s of ['ov','lb','car','str','riv','wx','ev','ops']){await p.evaluate(s=>document.querySelector(`#v-live .lvtabs [data-sub="${s}"]`)?.click(),s);await p.waitForTimeout(900);
       assert.equal(await p.evaluate(s=>LS.get('live:sub',''),s),s);checks++;}
     await p.evaluate(()=>raceMode(true));await p.waitForTimeout(600);assert.equal(await p.evaluate(()=>!!document.querySelector('#raceMode')),true);checks++;
     await p.evaluate(()=>raceMode(false));
@@ -28,7 +37,7 @@ const [base,file]=process.argv.slice(2);const html=fs.readFileSync(file,'utf8');
     await p.evaluate(()=>{LS.set('live:sub','lb');document.querySelector('#v-live .lvtabs [data-sub="lb"]')?.click();});await p.waitForTimeout(900);
     await p.evaluate(()=>document.querySelector('#lvStand tr[data-car]')?.click());await p.waitForTimeout(500);
     await p.evaluate(()=>document.querySelectorAll('.modal').forEach(m=>m.hidden=true));
-    if(w<500){assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal scroll on the phone');checks++;}
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${tag}: scorrimento orizzontale`);checks++;
     // the engineer link opens the Muretto page (a browser-only team: nothing is created on a server)
     const url=await p.evaluate(()=>{LS.set('live:team',teamMake({name:'Test',host:'example.invalid',wp:443,tp:8883}));return engineerUrl();});
     assert(/\/Muretto\.html#muretto&t=/.test(url),url);checks++;

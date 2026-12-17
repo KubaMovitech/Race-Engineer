@@ -74,7 +74,7 @@ document.addEventListener('fullscreenchange',twFsBtn);
 const TWG_ARC='M 23.13 76.87 A 38 38 0 1 1 76.87 76.87';   // 270° from bottom left to bottom right, centre 50 50
 function twCkSide(D,w){const g=w==='A'?D.gA:D.gB,l=w==='A'?D.lA:D.lB;const st=twSteer(g);
   return `<div class="ck ${w==='A'?'a':'b'}" data-s="${w}">
-    <div class="ckn"><b>${w}</b><span>${tr('G')}${l?.num??''}</span><em>${fmtLap(l?.time)}</em></div>
+    <div class="ckn"><b>${w==='A'?'B':'A'}</b><span>${tr('G')}${l?.num??''}</span><em>${fmtLap(l?.time)}</em></div>
     <div class="ckm"><svg class="ckg" viewBox="0 0 100 92" role="img" aria-label="${esc(tr('Velocità, giri motore e marcia'))}"><path class="trk" d="${TWG_ARC}"/><path class="val" d="${TWG_ARC}" pathLength="100" stroke-dasharray="0 100"/>
       <text class="v" x="50" y="50">—</text><text class="u" x="50" y="60">km/h</text><text class="r" x="50" y="71">—</text><text class="g" x="50" y="90">—</text></svg>
       <div class="ckp"><span title="${esc(tr('Gas'))}"><i class="thr"></i></span><span title="${esc(tr('Freno'))}"><i class="brk"></i></span><small>${tr('gas')}</small><small>${tr('freno')}</small></div>
@@ -83,14 +83,15 @@ function twCkSide(D,w){const g=w==='A'?D.gA:D.gB,l=w==='A'?D.lA:D.lB;const st=tw
     <div class="ckf"><span>${tr('Carburante')}</span><b class="fu">—</b><i><u class="fub"></u></i>${g.get('Battery Charge Level')?`<span>${tr('Batteria')}</span><b class="ba">—</b><i><u class="bab"></u></i>`:''}</div>
     ${st?'':`<p class="muted small">${tr('Niente sterzo in questa telemetria')}</p>`}</div>`;}
 function twCockpitHTML(D){const has=!!D.gB;const st=twSecTimes(D);const n=D.sec.length+1;
-  const row=(k,lab,a,b)=>`<tr data-k="${k}"><td class="l">${lab}</td><td class="a">${twSecFmt(a)}</td>${has?`<td class="b">${twSecFmt(b)}</td><td class="${twDcls(a-b)}">${twSgn(a-b)}</td>`:''}</tr>`;
+  // A = reference (internal B) first, B = your lap (internal A), Δ = B − A
+  const row=(k,lab,a,b)=>`<tr data-k="${k}"><td class="l">${lab}</td>${has?`<td class="b">${twSecFmt(b)}</td>`:''}<td class="a">${twSecFmt(a)}</td>${has?`<td class="${twDcls(a-b)}">${twSgn(a-b)}</td>`:''}</tr>`;
   const secs=D.sec.length?Array.from({length:n},(_,k)=>row(k,'S'+(k+1),st.A[k],st.B?.[k])).join(''):'';
-  return `<div class="ckh">${has?`<div class="ckd"><span>Δ A − B</span><b id="ckD">—</b><small id="ckDs"></small></div><div class="ckgap"><span>${tr('Distacco in pista')}</span><b id="ckGap">—</b></div>`:
+  return `<div class="ckh">${has?`<div class="ckd"><span>Δ B − A</span><b id="ckD">—</b><small id="ckDs"></small></div><div class="ckgap"><span>${tr('Distacco in pista')}</span><b id="ckGap">—</b></div>`:
       `<div class="ckd"><span>${tr('Tempo')}</span><b id="ckD">—</b><small id="ckDs"></small></div>`}</div>
-    ${has?`<div class="cksync"><span class="seg" id="twSync"><button type="button" data-s="d" aria-pressed="${TW.sync==='d'}" title="${esc(tr('B nello stesso punto della pista di A'))}">${tr('Stesso punto')}</button><button type="button" data-s="t" aria-pressed="${TW.sync==='t'}" title="${esc(tr('B dove si trovava nello stesso istante del giro'))}">${tr('Stesso istante')}</button></span><small id="ckSyncT">${TW.sync==='t'?tr('B dove era nello stesso istante'):tr('B nello stesso punto della pista')}</small></div>`:''}
-    <table class="cks"><thead><tr><th class="l">${tr('Settori')}</th><th class="a">A</th>${has?'<th class="b">B</th><th>Δ</th>':''}</tr></thead><tbody>${secs}
+    ${has?`<div class="cksync"><span class="seg" id="twSync"><button type="button" data-s="d" aria-pressed="${TW.sync==='d'}" title="${esc(tr('A nello stesso punto della pista di B'))}">${tr('Stesso punto')}</button><button type="button" data-s="t" aria-pressed="${TW.sync==='t'}" title="${esc(tr('A dove si trovava nello stesso istante del giro'))}">${tr('Stesso istante')}</button></span><small id="ckSyncT">${TW.sync==='t'?tr('A dove era nello stesso istante'):tr('A nello stesso punto della pista')}</small></div>`:''}
+    <table class="cks"><thead><tr><th class="l">${tr('Settori')}</th>${has?'<th class="b">A</th>':''}<th class="a">${has?'B':tr('Tempo')}</th>${has?'<th>Δ</th>':''}</tr></thead><tbody>${secs}
       ${row(n,tr('Giro'),D.lA.time,D.lB?.time).replace('<tr ','<tr class="tot" ')}</tbody></table>
-    <div class="ckcols${has?'':' one'}">${twCkSide(D,'A')}${has?twCkSide(D,'B'):`<p class="muted small ckno">${tr('Scegli un giro B in alto per vedere i due giri affiancati')}</p>`}</div>`;}
+    <div class="ckcols${has?'':' one'}">${has?twCkSide(D,'B')+twCkSide(D,'A'):twCkSide(D,'A')+`<p class="muted small ckno">${tr('Scegli un riferimento A in alto per vedere i due giri affiancati')}</p>`}</div>`;}
 function twCockpitBind(D){const root=$('#twCk');if(!root)return;
   const mx=(g,n)=>{const a=g?.get(n);let m=0;if(a)for(const v of a)if(v>m)m=v;return m;};
   const vmax=Math.max(100,Math.ceil(Math.max(mx(D.gA,'Ground Speed'),mx(D.gB,'Ground Speed'))/20)*20);
@@ -101,7 +102,7 @@ function twCockpitBind(D){const root=$('#twCk');if(!root)return;
       ty:TW4.map(x=>{const c=el.querySelector(`.ckt [data-w="${x}"]`);return {c,b:c.querySelector('b'),s:c.querySelector('small'),e:c.querySelector('em'),w:x};}),fu:q('.fu'),fub:q('.fub'),ba:q('.ba'),bab:q('.bab')};};
   TW.ck={root,D,vmax,fuelMax,A:side('A'),B:side('B'),rows:[...root.querySelectorAll('.cks tbody tr:not(.tot)')],d:$('#ckD'),ds:$('#ckDs'),gap:$('#ckGap')};
   $$('#twSync button').forEach(b=>b.onclick=()=>{TW.sync=b.dataset.s;LS.set('tw:sync',TW.sync);$$('#twSync button').forEach(x=>x.setAttribute('aria-pressed',x===b));
-    $('#ckSyncT').textContent=TW.sync==='t'?tr('B dove era nello stesso istante'):tr('B nello stesso punto della pista');twCursor(TW.cur??0,'sync');});}
+    $('#ckSyncT').textContent=TW.sync==='t'?tr('A dove era nello stesso istante'):tr('A nello stesso punto della pista');twCursor(TW.cur??0,'sync');});}
 const twTcol=t=>!Number.isFinite(t)?'#2C2F34':t<70?'#5B8DEF':t<80?'#4FB3C8':t<95?'#4CC38A':t<105?'#F2C230':'#E5484D';
 function twCkFill(C,s,k){if(!s)return;const g=s.g;const v=n=>{const a=twArr(g,n);return a?a[k]:NaN;};
   const sp=v('Ground Speed');s.arc.setAttribute('stroke-dasharray',`${Math.max(0,Math.min(100,sp/C.vmax*100)).toFixed(1)} 100`);s.v.textContent=twFmt(sp,0);
@@ -117,7 +118,7 @@ function twCockpit(D,i,j){const C=TW.ck;if(!C||C.D!==D||!C.root.isConnected)retu
   const k=twSecOf(D,i);C.rows.forEach((r,x)=>r.classList.toggle('on',x===k));
   if(D.gB){const s0=twSecB(D)[k];const d=D.gA.t[i]-D.gB.t[i],ds=(D.gA.t[i]-D.gA.t[s0])-(D.gB.t[i]-D.gB.t[s0]);
     C.d.textContent=twSgn(d)+' s';C.d.className=twDcls(d);C.ds.textContent=D.sec.length?`S${k+1} ${twSgn(ds)}`:'';C.ds.className=twDcls(ds);
-    const gm=D.gA.d[twTimeIdx(D,i)]-D.gA.d[i];C.gap.textContent=Math.abs(gm)<1?tr('affiancati'):`B ${Math.round(Math.abs(gm))} m ${gm>0?tr('davanti'):tr('dietro')}`;}
+    const gm=D.gA.d[twTimeIdx(D,i)]-D.gA.d[i];C.gap.textContent=Math.abs(gm)<1?tr('affiancati'):`A ${Math.round(Math.abs(gm))} m ${gm>0?tr('davanti'):tr('dietro')}`;}
   else{C.d.textContent=fmtLap(D.gA.t[i]);C.ds.textContent=D.sec.length?`S${k+1} ${twSecFmt(D.gA.t[i]-D.gA.t[twSecB(D)[k]])}`:'';}}
 
 (function(){const st=document.createElement('style');st.textContent=`
@@ -166,4 +167,4 @@ table.cks tr.on td{background:var(--panel2)}table.cks tr.on td.l{box-shadow:inse
 .ckt small,.ckt em{font:500 .74rem var(--f-timing,var(--f-mono));font-style:normal;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}.ckt small{grid-area:2/1}.ckt em{grid-area:2/2}.ckcap{grid-column:1/-1;margin:0;font-size:.62rem;color:var(--faint,var(--muted));text-align:right}
 .ckf{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:4px 8px;font-size:.78rem}.ckf span{color:var(--muted)}.ckf b{font:500 .95rem var(--f-timing,var(--f-mono));font-variant-numeric:tabular-nums;text-align:right}
 .ckf i{height:4px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}.ckf u{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:var(--muted)}.ckf .bab{background:var(--cyan,#6EC3E6)}
-@media (max-width:760px){.twrp{bottom:8px;gap:4px;padding:5px 6px}.rpx,.rpsep{display:none}.rpt{min-width:0;font-size:.85rem}.rpt small{display:none}.ckd b{font-size:1.7rem}}`;document.head.appendChild(st);})();
+`;document.head.appendChild(st);})();

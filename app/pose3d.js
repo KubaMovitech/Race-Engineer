@@ -145,7 +145,7 @@ function p3Draw(){const cv=$('#p3cv'),ov=$('#p3ov');if(!cv||!ov||!P3.gl||!P3.cur
   const ctx=ov.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.lineWidth=1;ctx.strokeStyle='rgba(255,255,255,.05)';
   for(let i=-6;i<=6;i++)[[[i*0.5,0,-3.6],[i*0.5,0,3.6]],[[-3,0,i*0.6],[3,0,i*0.6]]].forEach(([a,b])=>{const A=p3Screen(M,a,w,h),B=p3Screen(M,b,w,h);ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.stroke();});
   const fx=Math.sin(P3.yaw)>=0?0.99:-0.99;const fl=[[fx,p3Floor(st,fx,-2.2),-2.2],[fx,p3Floor(st,fx,2.4),2.4]].map(p=>p3Screen(M,p,w,h));
-  if(Math.hypot(fl[0][0]-fl[1][0],fl[0][1]-fl[1][1])>140){ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--pacc').trim()||'#FF5A1F';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(fl[0][0],fl[0][1]);ctx.lineTo(fl[1][0],fl[1][1]);ctx.stroke();}
+  if(Math.hypot(fl[0][0]-fl[1][0],fl[0][1]-fl[1][1])>140){ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--pacc').trim()||'#BD3957';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(fl[0][0],fl[0][1]);ctx.lineTo(fl[1][0],fl[1][1]);ctx.stroke();}
   const sx=fx*1.14,ga=p3Screen(M,[sx,0,P3_WB/2],w,h),gr=p3Screen(M,[sx,0,-P3_WB/2],w,h);
   const A=P3.data?.ph?.[P3.ph];
   if(A&&Math.abs(ga[0]-gr[0])>90)[['ant.',P3_WB/2,A.rhF,ga,gr],['post.',-P3_WB/2,A.rhR,gr,ga]].forEach(([n,z,v,g,o_])=>{const t=p3Screen(M,[sx,p3Floor(st,sx,z),z],w,h);

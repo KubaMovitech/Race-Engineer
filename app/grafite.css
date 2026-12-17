@@ -1,21 +1,24 @@
-/* ================= GRAFITE → FIAMMA (2.24: carbon black, flame orange; was 2.23, default look: html[data-look="pro"][data-pal="grafite"]) =================
+/* ================= GRAFITE → CARBONIO, BORDEAUX E ARGENTO (2.28; was Fiamma 2.24, Grafite 2.23; look: html[data-look="pro"][data-pal="grafite"]) =================
    Graphite background, thin lines, flat panels with small corners. One rule for colour everywhere:
-   blue = reference (giro A), orange = what you analyse / your car / what is selected,
+   silver = reference (giro A, dashed), ruby = your lap (giro B) / your car, bordeaux = what is selected,
    yellow and red only for warnings, purple and green only for lap and sector times.
    Menu: the four sections in a row under the top bar, the pages of the open section as tabs on top of the page.
    Only looks change here. */
 html[data-look="pro"][data-pal="grafite"],html[data-look="pro"][data-pal="grafite"][data-skin]{
-  --bg:#0C0D0F; --panel:#141518; --panel2:#1C1E22; --band:#101114; --line:#25272B; --grid:#1B1D20; --trackbed:#232529;
-  --ink:#F2F2F0; --muted:#A6A8AD; --faint:#73767C; --hdr:#0C0D0F; --hdr-line:#25272B; --hdr-ink:#F2F2F0; --hdr-muted:#A6A8AD;
-  --pacc:#FF5A1F; --pacc2:#FF8452; --accent:#FF5A1F; --accent2:#FF8452; --accent-ink:#0C0D0F; --lapA:#8DB6FF; --lapB:#FF5A1F; --cyan:#6EC3E6;
-  --edge:#25272B; --edge2:#383B41; --r:4px; --shadow:none;
-  --pnw:0px; --ptop:64px;
-  --psel:#1F2125; --psel2:#1C1E22; --pbtn1:#FF5A1F; --pbtn2:#FF6E38; --pbtnb:#FF5A1F; --pbtnt:#0C0D0F;
-  --pg1:#141518; --pg2:#141518; --pside1:#0C0D0F; --pbody1:#0C0D0F; --pbody2:#0C0D0F;
-  --pglow:transparent; --pfocus:rgba(255,90,31,.32); --ptopbg:#0C0D0F; --psideglow:transparent;
-  --psil:#C9CACD; --psil2:#E4E5E6; --psil3:#A6A8AD; --pinput:#0F1012; --pth:#141518; --pline2:#1B1D20; --pbrand:#F2F2F0;
-  --pcar1:#1C1E22; --pcar2:#383B41; --pcar3:#26282C; --pwarn:#F2C230; --pwarnbg:rgba(242,194,48,.10);
-  --good:#4CC38A; --bad:#E5484D; --warn:#F2C230; --best:#B07CFF;
+  --bg:#0C0D0F; --panel:#151619; --panel2:#1C1E22; --band:#111215; --line:#26282D; --grid:#1B1D21; --trackbed:#24262B;
+  --ink:#F4F5F7; --muted:#A9AEB6; --faint:#757A83; --hdr:#0C0D0F; --hdr-line:#26282D; --hdr-ink:#F4F5F7; --hdr-muted:#A9AEB6;
+  --pacc:#BD3957; --pacc2:#E0566F; --accent:#BD3957; --accent2:#E0566F; --accent-ink:#F4F5F7; --lapA:#E0566F; --lapB:#BEC3CB; --cyan:#BEC3CB;
+  --bord0:#590D22; --bord1:#8C1934; --ruby:#BD3957; --silver:#BEC3CB; --ice:#F4F5F7;
+  --metal:linear-gradient(180deg,#A3243F 0%,#8C1934 48%,#6E1229 100%); --metal-s:linear-gradient(180deg,#D5D9DF 0%,#BEC3CB 50%,#9EA4AD 100%);
+  --edge:#26282D; --edge2:#3A3D44; --r:4px; --shadow:none;
+  --pnw:0px; --ptop:48px;
+  --psel:#1F2126; --psel2:#1C1E22; --pbtn1:#8C1934; --pbtn2:#A3243F; --pbtnb:#8C1934; --pbtnt:#F4F5F7;
+  --pg1:#151619; --pg2:#151619; --pside1:#0C0D0F; --pbody1:#0C0D0F; --pbody2:#0C0D0F;
+  --pglow:transparent; --pfocus:rgba(189,57,87,.38); --ptopbg:#0C0D0F; --psideglow:transparent;
+  --psil:#BEC3CB; --psil2:#DDE0E5; --psil3:#A9AEB6; --pinput:#101114; --pth:#151619; --pline2:#1B1D21; --pbrand:#F4F5F7;
+  --pcar1:#1C1E22; --pcar2:#3A3D44; --pcar3:#26282C; --pwarn:#F2C230; --pwarnbg:rgba(242,194,48,.10);
+  /* functional colours: improvement, worsening, record, alarm (kept apart from the bordeaux identity) */
+  --good:#3DD68C; --bad:#FF5A5F; --warn:#F2C230; --best:#B57BFF; --alarm:#FF3B30;
 }
 html[data-look="pro"][data-pal="grafite"] body{background:var(--bg)}
 
@@ -85,19 +88,7 @@ html[data-look="pro"][data-pal="grafite"] .pstrip .pt.ok{color:var(--good)}
 
 /* ---------- narrow screens ---------- */
 @media (max-width:1100px){html[data-look="pro"][data-pal="grafite"] #proNav .pinv span{display:none}}
-@media (max-width:760px){
-  html[data-look="pro"][data-pal="grafite"] .brand{padding:0;border:0}
-  html[data-look="pro"][data-pal="grafite"] #proNav{position:relative;top:0;padding:0 6px;height:auto;flex-wrap:wrap}
-  html[data-look="pro"][data-pal="grafite"] #proNav nav{height:48px}
-  html[data-look="pro"][data-pal="grafite"] #proNav .psectabs:not([hidden]){flex:1 1 100%;margin:0 -6px;padding:0 6px;height:44px;border-top:1px solid var(--line);overflow-x:auto}
-  html[data-look="pro"][data-pal="grafite"] #proNav .psectabs::before{display:none}
-  html[data-look="pro"][data-pal="grafite"] #proNav nav{width:100%;justify-content:space-between}
-  html[data-look="pro"][data-pal="grafite"] #proNav .psec{display:contents}
-  html[data-look="pro"][data-pal="grafite"] #proNav .pmain{flex:1 1 0;justify-content:center;padding:0 6px}
-  html[data-look="pro"][data-pal="grafite"] #proNav .pmain b{font-size:.95rem}
-  html[data-look="pro"][data-pal="grafite"] .psectabs:not([hidden]){margin:-12px -10px 12px;padding:0 6px;flex-wrap:nowrap;overflow-x:auto}
-  html[data-look="pro"][data-pal="grafite"] .psectabs .pst{white-space:nowrap;padding:10px 12px 8px}
-}
+
 
 /* ---------- one orange action per place: the rest are plain outlined buttons ---------- */
 html[data-look="pro"][data-pal="grafite"] .btn{text-transform:none;letter-spacing:0;font-family:var(--f-body)}
@@ -163,13 +154,11 @@ html[data-look="pro"][data-pal="grafite"] .hero::after{display:none!important}
 html[data-look="pro"][data-pal="grafite"] .sxmini .sx{font-size:.72rem;letter-spacing:-.02em;padding-left:2px;padding-right:2px}
 html[data-look="pro"][data-pal="grafite"] .stgantt .stint{overflow:hidden}
 html[data-look="pro"][data-pal="grafite"] .stgantt .stint b{overflow:hidden;text-overflow:clip}
-@media (max-width:760px){
-  html[data-look="pro"][data-pal="grafite"] .dsecs .dv{font-size:1.15rem}
-}
+
 html[data-look="pro"][data-pal="grafite"] .wcard h3{font:600 1.1rem var(--f-body);letter-spacing:0;text-transform:none}
 html[data-look="pro"][data-pal="grafite"] .wcard{background:var(--panel)}
 /* phone: the stint bar shows only the stint number (the laps are in the table right below) */
-@media (max-width:760px){html[data-look="pro"][data-pal="grafite"] .stgantt .stint{font-size:0!important;justify-content:center;text-align:center}html[data-look="pro"][data-pal="grafite"] .stgantt .stint b{font-size:.78rem;margin:0}}
+
 html[data-look="pro"][data-pal="grafite"] :is(.ecount span,.card .fix){border-radius:3px!important}
 html[data-look="pro"][data-pal="grafite"] #rcBar .rcs span.info b{color:var(--psil)}
 html[data-look="pro"][data-pal="grafite"] .badge{font-family:var(--f-body);text-transform:none;letter-spacing:.02em!important}
@@ -185,7 +174,7 @@ html[data-look="pro"][data-pal="grafite"] .badge.off{background:transparent}
 :root{--carbon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cdefs%3E%3ClinearGradient id='a' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%231a1b1e'/%3E%3Cstop offset='1' stop-color='%23141518'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23141518'/%3E%3Cstop offset='1' stop-color='%230d0e10'/%3E%3C/linearGradient%3E%3ClinearGradient id='c'%3E%3Cstop offset='0' stop-color='%230b0c0e'/%3E%3Cstop offset='1' stop-color='%23101114'/%3E%3C/linearGradient%3E%3ClinearGradient id='d'%3E%3Cstop offset='0' stop-color='%23101114'/%3E%3Cstop offset='1' stop-color='%23090a0b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='0' y='0' width='3' height='3' fill='url(%23a)'/%3E%3Crect x='0' y='3' width='3' height='3' fill='url(%23b)'/%3E%3Crect x='0' y='6' width='3' height='3' fill='url(%23c)'/%3E%3Crect x='0' y='9' width='3' height='3' fill='url(%23d)'/%3E%3Crect x='3' y='0' width='3' height='3' fill='url(%23b)'/%3E%3Crect x='3' y='3' width='3' height='3' fill='url(%23c)'/%3E%3Crect x='3' y='6' width='3' height='3' fill='url(%23d)'/%3E%3Crect x='3' y='9' width='3' height='3' fill='url(%23a)'/%3E%3Crect x='6' y='0' width='3' height='3' fill='url(%23c)'/%3E%3Crect x='6' y='3' width='3' height='3' fill='url(%23d)'/%3E%3Crect x='6' y='6' width='3' height='3' fill='url(%23a)'/%3E%3Crect x='6' y='9' width='3' height='3' fill='url(%23b)'/%3E%3Crect x='9' y='0' width='3' height='3' fill='url(%23d)'/%3E%3Crect x='9' y='3' width='3' height='3' fill='url(%23a)'/%3E%3Crect x='9' y='6' width='3' height='3' fill='url(%23b)'/%3E%3Crect x='9' y='9' width='3' height='3' fill='url(%23c)'/%3E%3C/svg%3E")}
 html[data-pal="grafite"]{color-scheme:dark;
   --ease:cubic-bezier(.22,1,.36,1)}
-html[data-pal="grafite"] ::selection{background:rgba(255,90,31,.32);color:#fff}
+html[data-pal="grafite"] ::selection{background:rgba(189,57,87,.32);color:#fff}
 html[data-pal="grafite"] body{-webkit-font-smoothing:antialiased}
 
 /* ---------- carbon: top bar + section row (one band), session strip ---------- */
@@ -236,7 +225,7 @@ html[data-look="pro"][data-pal="grafite"] .btn:hover{background:#1C1E22;border-c
 html[data-look="pro"][data-pal="grafite"] .btn:active{transform:scale(.98)}
 html[data-look="pro"][data-pal="grafite"] #btnLoad{box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
 html[data-look="pro"][data-pal="grafite"] #btnLoad:hover{background:var(--pbtn2);border-color:var(--pbtn2)}
-html[data-look="pro"][data-pal="grafite"] main .btn.primary,html[data-look="pro"][data-pal="grafite"] .modal .btn.primary{color:var(--pacc2);border-color:rgba(255,90,31,.6)}
+html[data-look="pro"][data-pal="grafite"] main .btn.primary,html[data-look="pro"][data-pal="grafite"] .modal .btn.primary{color:var(--pacc2);border-color:rgba(189,57,87,.6)}
 html[data-look="pro"][data-pal="grafite"] :is(select,input[type=number],input[type=text],input:not([type]),textarea){background-color:var(--pinput);border-color:#2C2F34}
 html[data-look="pro"][data-pal="grafite"] :is(button,a,select,input,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--pacc);outline-offset:2px}
 html[data-look="pro"][data-pal="grafite"] tbody tr:hover td{background:rgba(255,255,255,.03)}

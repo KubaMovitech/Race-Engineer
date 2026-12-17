@@ -1,6 +1,6 @@
 // ================= THEME / SETTINGS =================
-// Grafite is the only look: its accent (orange) is written here so the older rules that read --accent follow it
-const ACCENT=['#F2722B','#FF9A5C','#ffffff','#8A3E14'];
+// one look: its accent (ruby on bordeaux) is written here so the older rules that read --accent follow it
+const ACCENT=['#BD3957','#E0566F','#F4F5F7','#590D22'];
 function applyUI(){const u=LS.get('ui',{});const r=document.documentElement.style;
   ['--accent','--accent2','--accent-ink','--accent-soft'].forEach((k,i)=>r.setProperty(k,ACCENT[i]));
   document.body.classList.remove('d-compact','d-large');if(u.density&&u.density!=='normal')document.body.classList.add('d-'+u.density);}

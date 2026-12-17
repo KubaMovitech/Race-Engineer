@@ -50,4 +50,4 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 #raceMode .rmgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;flex:1;align-content:start}
 #raceMode .kpi{min-height:150px;padding:18px 20px}#raceMode .kpi .l{font-size:1rem}#raceMode .kpi .v{font-size:clamp(2.4rem,4.6vw,4.2rem);margin-top:10px}#raceMode .kpi .s{font-size:1rem}
 #raceMode .rmalert:empty{display:none}#raceMode .rmalert{font-size:1.2rem}
-@media (max-width:760px){#raceMode .rmgrid{grid-template-columns:1fr 1fr}#raceMode .kpi{min-height:110px}#raceMode .kpi .v{font-size:2rem}#raceMode .rmclock{font-size:1.4rem}}`;document.head.appendChild(st);})();
+`;document.head.appendChild(st);})();
