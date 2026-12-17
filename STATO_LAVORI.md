@@ -163,7 +163,7 @@ Non fatto in questa versione:
 Da validare con dati reali: soglie di sotto/sovrasterzo (`EN_OS`, `EN_US`) e verdetti su più auto; previsioni di sosta dei
 rivali e consumi in una gara vera multiclasse; Postazione con la squadra collegata fra due PC.
 
-## Nuova veste grafica e logo ufficiale · nei sorgenti, non ancora pubblicata
+## Nuova veste grafica e logo ufficiale · pubblicata nella 2.29.0 (17/12/2026)
 
 Fatto:
 - Logo ufficiale ovunque: barra in alto, schermata di avvio, apertura, icona della scheda, icone del programma.

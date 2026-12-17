@@ -229,7 +229,7 @@ pezzo di comportamento che dipende dall'ordine.
 - Test: `node tools/test_analysis.js` (115 controlli), `tools/smoke.js` (1366×768, 1920×1080, 2560×1440, 3440×1440, nessuno
   scorrimento orizzontale), `tools/smoke_desktop.js`, `tools/smoke_muretto.js` (la Postazione sta nella finestra senza scorrere).
 
-## Nuova veste grafica e logo ufficiale (dopo la 2.28.0, da pubblicare)
+## Nuova veste grafica e logo ufficiale (dalla 2.29)
 - **Logo**: la «D» argento con tre barre rubino. Una sola immagine SVG nella classe `.delogo` (`app/workstation.css`), usata
   nella barra in alto, nella schermata di avvio (`body.html`) e nell'apertura (`intro.js`); icona della scheda in `LOGO_SVG`
   (`ui15.js`); icone del programma `bridge/app.ico`, `bridge/icon192.png`, `bridge/icon512.png` rigenerate dall'immagine ufficiale.
