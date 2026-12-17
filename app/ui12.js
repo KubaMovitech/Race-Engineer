@@ -200,7 +200,7 @@ function liveStrat(st,sc){const c=st.c;if(!c)return null;const g=st.laps.filter(
   const stint=Math.min(c.fuelCap>0&&fpl>0?c.fuelCap/fpl:Infinity,vpl>0?1/vpl:Infinity);
   const needL=Number.isFinite(toGo)?Math.max(0,toGo-(lt>0?Math.min(0.99,(c.til||0)/lt):0)):NaN;
   const stops=Number.isFinite(needL)&&Number.isFinite(left)?(left>=needL?0:Math.ceil((needL-left)/stint)):NaN;
-  return {fpl,vpl,lt,lf,lv,left,lim:Number.isFinite(lv)&&lv<lf?'ve':'fuel',toGo,needL,stint,stops,lastLap:Number.isFinite(left)?c.lap-1+Math.floor(left):NaN,need:Number.isFinite(toGo)&&fpl>0?Math.max(0,toGo*fpl-c.fuel):NaN,n:g.length};}
+  return {fpl,vpl,lt,lf,lv,left,lim:Number.isFinite(lv)&&lv<lf?'ve':'fuel',toGo,needL,stint,stops,lastLap:Number.isFinite(left)?c.lap-1+Math.floor(left):NaN,lastF:g.length?g[g.length-1].fuel:NaN,lastV:g.length?g[g.length-1].ve:NaN,need:Number.isFinite(toGo)&&fpl>0?Math.max(0,toGo*fpl-c.fuel):NaN,n:g.length};}
 function evText(e){const w=n=>tr(WN[n]||'');
   switch(e.k){case 'pit_in':return `Entra ai box · carburante ${fx(e.fuel,1)} L`;case 'pit_out':return `Esce dai box · ${e.add>0.5?'+'+fx(e.add,1)+' L':'senza rifornimento'}${e.tyres?' · '+e.tyres+' gomme'+(e.cf?' '+e.cf:''):''}`;
     case 'hit':return `Contatto / urto (forza ${fx(e.mag,0)})`;case 'dent':return `Danni: ${ZONES[e.z]||'carrozzeria'} (${e.lvl>=2?'gravi':'lievi'})`;case 'flat':return `Foratura: ${w(e.w)}`;

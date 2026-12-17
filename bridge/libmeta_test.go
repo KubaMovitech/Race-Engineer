@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 )
 
 // the Libreria page sorts files by what is written in them: track, car, driver and date of a .ld (also .ld.gz), car of a .svm
@@ -43,5 +44,19 @@ func TestLibMeta(t *testing.T) {
 	os.WriteFile(svm, []byte("VehicleClassSetting=\"BMW_M_Hybrid Hypercar WEC2026\"\n[GENERAL]\n"), 0644)
 	if c := readSvmCar(svm, 50, 1); c != "BMW_M_Hybrid Hypercar WEC2026" {
 		t.Fatalf("svm car %q", c)
+	}
+}
+
+func TestDuckMeta(t *testing.T) {
+	m := duckMeta(filepath.Join("x", "Autodromo_Nazionale_Monza_P_2026-12-15T22_16_45Z.duckdb"))
+	want := time.Date(2026, 12, 15, 22, 16, 45, 0, time.UTC).Local()
+	if m.Venue != "Autodromo Nazionale Monza" || m.Date != want.Format("02/01/2006") || m.Time != want.Format("15:04:05") {
+		t.Fatalf("%+v", m)
+	}
+	if m := duckMeta("strano.duckdb"); m != (ldMeta{}) {
+		t.Errorf("%+v", m)
+	}
+	if !isLd("a/B.DuckDB") || isLd("a.duckdb.wal") {
+		t.Error("isLd")
 	}
 }

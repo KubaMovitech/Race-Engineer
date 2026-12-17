@@ -360,10 +360,13 @@ function lvStrategy(x){const {sc,I,kind,stt,c,S2,rows,me}=x;
       <p class="muted small" style="margin:8px 0 0">${S2.n?`Medie sugli ultimi ${S2.n} giri senza soste.`:'Le medie compaiono dopo il primo giro completo senza soste.'}${kind!=='race'?' '+tr('In prova e qualifica i numeri servono a preparare la gara'):''}</p>`;}
   else $('#lvStr').innerHTML=`<div class="muted small">${tr('Serve la nostra auto in pista con il bridge acceso')}</div>`;
   // saver
-  if(S2&&c&&Number.isFinite(S2.left)){const lim=S2.lim,cur=lim==='ve'?S2.vpl:S2.fpl,amount=lim==='ve'?c.ve:c.fuel;const n=Math.floor(S2.left);const needOne=amount/(n+1);const pct=(needOne/cur-1)*100;
-    const rowsS=[[`Fare ${n+1} giri invece di ${n}`,`${lim==='ve'?fx(needOne*100,2)+' %':fx(needOne,2)+' L'} ${tr('per giro')}`,`${fx(pct,1)}%`]];
+  if(S2&&c&&Number.isFinite(S2.left)){const lim=S2.lim,cur=lim==='ve'?S2.vpl:S2.fpl,amount=lim==='ve'?c.ve:c.fuel;const n=Math.floor(S2.left);
+    const amt=v=>lim==='ve'?fx(v*100,2)+' %':fx(v,2)+' L',T=stSaveTargets({amount,cur,last:lim==='ve'?S2.lastV:S2.lastF,maxK:2,saveMax:opsCfg().saveMax});
+    const rowsS=(T?T.rows:[]).map(r=>[`Fare ${r.laps} giri invece di ${T.n}`,`${amt(r.need)} ${tr('per giro')}`,`${fx(-r.save*100,1)}%`]);
     if(Number.isFinite(S2.toGo)&&S2.stops>0){const total=S2.toGo;const st=S2.stops-1;const tank=lim==='ve'?1:(c.fuelCap||NaN);const need=(amount+st*tank)/total;rowsS.push([st===0?'Arrivare senza altre soste':`Fare ${st} ${st===1?'sosta':'soste'} invece di ${S2.stops}`,`${lim==='ve'?fx(need*100,2)+' %':fx(need,2)+' L'} ${tr('per giro')}`,`${fx((need/cur-1)*100,1)}%`]);}
-    $('#lvSave2').innerHTML=rowsS.map(([a,b,p])=>`<div class="lvrow"><span>${a}</span><b>${b} <span class="${parseFloat(p)<-6?'neg':'muted'}">(${p})</span></b></div>`).join('')+`<p class="muted small">${lim==='ve'?'L\'energia virtuale è il limite di questo stint.':'Il carburante è il limite di questo stint.'} Sotto il −5% di solito serve lift-and-coast deciso: valuta se il tempo perso vale la sosta risparmiata (≈ ${fx(liveLoss(stt),0)} s).</p>`;}
+    // the last clean lap against the target for one more lap: is the saving already happening?
+    const K=T?.chk;if(K)rowsS.push([`Ultimo giro: ${amt(K.last)}`,K.ok?tr('dentro l\'obiettivo per un giro in più'):`${fx(K.d*100,1)}% ${tr('sopra l\'obiettivo')} (${amt(K.target)})`,K.ok?'ok':'']);
+    $('#lvSave2').innerHTML=rowsS.map(([a,b,p])=>`<div class="lvrow"><span>${a}</span><b>${b}${p?` <span class="${p==='ok'?'pos':parseFloat(p)<-opsCfg().saveMax*100?'neg':'muted'}">(${p==='ok'?'✓':p})</span>`:''}</b></div>`).join('')+`<p class="muted small">${lim==='ve'?'L\'energia virtuale è il limite di questo stint.':'Il carburante è il limite di questo stint.'} Sotto il −5% di solito serve lift-and-coast deciso: valuta se il tempo perso vale la sosta risparmiata (≈ ${fx(liveLoss(stt),0)} s).</p>`;}
   else $('#lvSave2').innerHTML=`<div class="muted small">${tr('Serve almeno un giro completo senza soste')}</div>`;
   // pit window, undercut / overcut, end of race (ui18.js)
   const loss=liveLoss(stt);const po=pitOut(rows,me,loss);try{lvPitWindow(x,loss);lvUndercut(x,loss);lvPlanPanel(x);lvFinish(x);lvDrivers(x);}catch(e){console.error(e);}

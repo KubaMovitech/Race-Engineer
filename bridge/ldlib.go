@@ -10,8 +10,9 @@ import (
 	"time"
 )
 
-// The game's MoTeC telemetry folder (UserData\Telemetry) seen from the app, like the setup library:
-// the list of .ld files (path, size, time) and each file on request, so new sessions arrive by themselves.
+// The game's telemetry folder (UserData\Telemetry) seen from the app, like the setup library:
+// the list of .ld (MoTeC) and .duckdb (LMU's own format) files (path, size, time) and each file on request,
+// so new sessions arrive by themselves.
 // The subfolder "Riferimenti" holds reference laps (e.g. the shops' telemetry) to compare with.
 // Like the setups, these files answer only to this PC.
 
@@ -24,7 +25,7 @@ func telemetryDir() (string, error) {
 	}
 	d := filepath.Join(ud, "Telemetry")
 	if st, err := os.Stat(d); err != nil || !st.IsDir() {
-		return "", errString("cartella Telemetry di LMU non trovata: attiva la telemetria MoTeC nelle opzioni del gioco")
+		return "", errString("cartella Telemetry di LMU non trovata: attiva la registrazione della telemetria nelle opzioni del gioco")
 	}
 	// the place for the reference laps, ready for the user
 	os.MkdirAll(filepath.Join(d, refDir), 0755)
@@ -37,8 +38,10 @@ func (e errString) Error() string { return string(e) }
 
 func isLd(p string) bool {
 	l := strings.ToLower(p)
-	return strings.HasSuffix(l, ".ld") || strings.HasSuffix(l, ".ld.gz")
+	return strings.HasSuffix(l, ".ld") || strings.HasSuffix(l, ".ld.gz") || isDuck(l)
 }
+
+func isDuck(p string) bool { return strings.HasSuffix(strings.ToLower(p), ".duckdb") }
 
 // GET /ldlib → {"ok":true,"dir":"…\\Telemetry","files":[{"p":"2026-10-18 - 16-10-41 - Monza - P1.ld","s":30593710,"t":1760000000,"venue":"Monza","car":"…","driver":"…","date":"…","time":"…"}]}
 func handleLdLib(w http.ResponseWriter, r *http.Request) {
@@ -76,7 +79,14 @@ func handleLdLib(w http.ResponseWriter, r *http.Request) {
 		}
 		if fi, err := d.Info(); err == nil && fi.Size() > 0 && fi.Size() < 1<<30 {
 			// with the track, car, driver and date of the header, so the app can sort them without opening them
-			files = append(files, ldEntry{svmEntry{filepath.ToSlash(rel), fi.Size(), fi.ModTime().Unix()}, readLdMeta(p, fi.Size(), fi.ModTime().Unix()), now.Sub(fi.ModTime()) < 15*time.Second})
+			// a .duckdb with its .wal beside it is still open in the game
+			busy := now.Sub(fi.ModTime()) < 15*time.Second
+			if isDuck(p) {
+				if _, err := os.Stat(p + ".wal"); err == nil {
+					busy = true
+				}
+			}
+			files = append(files, ldEntry{svmEntry{filepath.ToSlash(rel), fi.Size(), fi.ModTime().Unix()}, readLdMeta(p, fi.Size(), fi.ModTime().Unix()), busy})
 		}
 		return nil
 	})

@@ -28,16 +28,18 @@ const IDB={db:null,
   del(n){try{this.db&&this.tx('readwrite').delete(n);}catch(e){}}
 };
 async function gunzip(buf){const ds=new DecompressionStream('gzip');return await new Response(new Blob([buf]).stream().pipeThrough(ds)).arrayBuffer();}
-function extOf(n){const m=n.toLowerCase().match(/\.(ld|xml|svm)(\.gz)?$/);return m?m[1]:null;}
+function extOf(n){const m=n.toLowerCase().match(/\.(ld|duckdb|xml|svm)(\.gz)?$/);return m?m[1]:null;}
 
 async function addFile(name,buf,{persist=false,sample=false}={}){
   const orig=buf; // saved as it came: a .gz stays compressed, so it opens again next time
   if(/\.gz$/i.test(name))buf=await gunzip(buf);
   const ext=extOf(name);let item;
   if(ext==='ld'){item=buildSession(parseLD(buf),name);item.label=sessLabel(item);}
+  // LMU's own telemetry database: read into the same channels as the .ld (duck.js), then the same session
+  else if(ext==='duckdb'&&typeof parseDuck==='function'){item=buildSession(await parseDuck(buf),name);item.label=sessLabel(item);}
   else if(ext==='xml'){item=parseResultsXML(new TextDecoder().decode(buf),name);item.label=`${item.venue} · risultati ${item.time.slice(0,10)}`;}
   else if(ext==='svm'){item=parseSVM(new TextDecoder('latin1').decode(buf),name);item.label=name.replace(/\.svm$/i,'');}
-  else throw new Error('Formato non supportato: usa .ld, .xml o .svm');
+  else throw new Error('Formato non supportato: usa .ld, .duckdb, .xml o .svm');
   item.sample=sample;item.file=name;item.size=orig.byteLength;
   const old=store.items.findIndex(x=>x.id===item.id);if(old>=0)store.items.splice(old,1,item);else store.items.push(item);
   if(persist)IDB.put({name,buf:orig,added:Date.now()});
@@ -51,7 +53,7 @@ const active=()=>{const v=$('#gSess').value;if(!v)return null;if(v.startsWith('x
 
 // ---------- the files panel: three groups, what each one is for, where LMU saves them ----------
 const LIB_KINDS=[
-  ['ld','Telemetria MoTeC','.ld','Giri, tracce, mappa, Coach e Confronto. Un file per sessione.','Le Mans Ultimate\\UserData\\Telemetry'],
+  ['ld','Telemetria','.ld · .duckdb','Giri, tracce, mappa, Coach e Confronto. Un file per sessione: MoTeC (.ld) o il formato di LMU (.duckdb).','Le Mans Ultimate\\UserData\\Telemetry'],
   ['xml','Risultati','.xml','Giri non validi ufficiali, energia virtuale e tempi di tutti i piloti. Si unisce da solo alla telemetria della stessa sessione.','Le Mans Ultimate\\UserData\\Log\\Results'],
   ['svm','Setup','.svm','Per la scheda Setup: leggerlo, confrontarlo, chiedere consigli.','Le Mans Ultimate\\UserData\\player\\Settings\\<pista>']];
 const mb=n=>n>0?(n/1048576>=1?fx(n/1048576,1)+' MB':Math.max(1,Math.round(n/1024))+' KB'):'';
@@ -66,7 +68,7 @@ function renderLib(){
     return `<div class="lbcard" data-k="${k}"><div class="lbh"><b>${tr(title)}</b><span class="mono">${ext} · ${its.length}</span></div><p class="muted small">${tr(what)}</p>
       <div class="lblist">${its.map(row).join('')||`<div class="muted small">${tr('Nessun file')}</div>`}</div><p class="small" style="color:var(--faint)">${tr('In LMU di solito in')}: <span class="mono">${esc(where)}</span></p></div>`;};
   const nLd=lds().filter(x=>!x.sample).length;const samples=store.items.filter(x=>x.sample);
-  el.innerHTML=`<div class="lbtop"><button type="button" class="btn primary" data-a="add">${tr('Aggiungi file')}</button><span class="muted small">${tr('oppure trascinali qui (.ld · .xml · .svm, anche più insieme)')}</span><span class="sp"></span>
+  el.innerHTML=`<div class="lbtop"><button type="button" class="btn primary" data-a="add">${tr('Aggiungi file')}</button><span class="muted small">${tr('oppure trascinali qui (.ld · .duckdb · .xml · .svm, anche più insieme)')}</span><span class="sp"></span>
       ${samples.length?`<button type="button" class="btn" data-a="nosamples">${tr('Togli gli esempi')}</button>`:''}${store.items.some(x=>!x.sample)?`<button type="button" class="btn" data-a="clear">${tr('Togli tutti i miei file')}</button>`:''}</div>
     ${nLd>12?`<div class="warnbar">${nLd} ${tr('telemetrie caricate: l\'app si apre più lentamente. Puoi toglierle: Progressi, tempo di sosta e passo sul bagnato restano salvati.')}</div>`:''}
     <div class="lbgrid">${LIB_KINDS.map(card).join('')}</div>
@@ -81,7 +83,7 @@ function renderLib(){
       else if(a==='open'){const v=it.kind==='ld'?it.id:(lds().find(S=>S.merged?.R===it)?.id||it.id+'|0');$('#gSess').value=v;LS.set('sess',v);renderHero();RENDER[curView()]();renderLib();}});});
 }
 async function handleFiles(files){
-  for(const f of files){try{const it=await addFile(f.name,await f.arrayBuffer(),{persist:true});toast('Caricato: '+it.label);if(it.kind==='ld')$('#gSess').dataset.want=it.id;if(it.kind==='xml'){relink();if(!lds().some(S=>S.merged?.R===it))$('#gSess').dataset.want=it.id+'|0';}}catch(e){console.error(e);toast(`${f.name}: ${e.message}`);}}
+  for(const f of files){try{if(/\.duckdb(\.gz)?$/i.test(f.name))toast(`Apro ${f.name}…`);const it=await addFile(f.name,await f.arrayBuffer(),{persist:true});toast('Caricato: '+it.label);if(it.kind==='ld')$('#gSess').dataset.want=it.id;if(it.kind==='xml'){relink();if(!lds().some(S=>S.merged?.R===it))$('#gSess').dataset.want=it.id+'|0';}}catch(e){console.error(e);toast(`${f.name}: ${e.message}`);}}
   relink();learnPitLoss();lds().forEach(S=>{try{recordHistory(S);}catch(e){}});refreshAll();
 }
 
@@ -114,7 +116,7 @@ function renderHero(){
   const rng=(r,d=1,u='°C')=>!r?'—':Math.abs(r.max-r.min)<0.2?fx(r.avg,d)+u:`${fx(r.start,d)}→${fx(r.end,d)}${u}`;
   const chips=[['Aria',rng(c.air)],['Pista',rng(c.track)],['Meteo',c.label,c.state],c.wet&&c.wet.max>0?['Bagnato',fx(c.wet.max*100,0)+'%','wet']:null,c.cloud?['Nuvole',fx(c.cloud.avg*100,0)+'%']:null,c.wind?['Vento',fx(c.wind.avg,1)+' m/s']:null].filter(Boolean);
   const mg=S.merged?`<span class="badge">● Risultati ufficiali uniti · ${S.merged.hits} giri</span>`:`<span class="badge off">Senza .xml: niente giri invalidi ufficiali né energia virtuale</span>`;
-  h.innerHTML=`<div><div class="ey">Telemetria MoTeC · ${esc(m.date)} ${esc(m.time.slice(0,5))}</div><h1>${esc(m.venue||'Pista')}</h1><div class="meta">${esc(m.car||S.merged?.d.car||'Auto non indicata')} · ${esc((m.driver||'').replace(/#\d+$/,''))} · ${fl} giri completi · ${fx(S.trackLen,0)} m &nbsp;${mg}</div></div>
+  h.innerHTML=`<div><div class="ey">${m.fmt==='duckdb'?'Telemetria LMU':'Telemetria MoTeC'} · ${esc(m.date)} ${esc(m.time.slice(0,5))}</div><h1>${esc(m.venue||'Pista')}</h1><div class="meta">${esc(m.car||S.merged?.d.car||'Auto non indicata')} · ${esc((m.driver||'').replace(/#\d+$/,''))} · ${fl} giri completi · ${fx(S.trackLen,0)} m &nbsp;${mg}</div></div>
   <div class="cond"><button class="btn primary" type="button" id="btnReport" style="align-self:center">Report</button>${chips.map(([k,v,cl])=>`<div class="cchip ${cl||''}"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>`;
   $('#btnReport').onclick=openReport;
 }

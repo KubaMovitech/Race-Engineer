@@ -76,6 +76,14 @@ const fxS=(v,d)=>Number.isFinite(v)?v.toFixed(d):'—';
 
 // range on board in laps: fuel and virtual energy. Energy at 0% is an empty allocation, not a missing value (it was
 // skipped and the fuel range shown instead: «VE 0%, autonomia 12 giri»). No consumption measured = no range.
+// Stint saving targets: with `amount` on board (litres, or VE as a fraction) and `cur` used per lap, the consumption per lap
+// that gives k = 1..maxK more laps than now, how much saving that is, and whether it is within saveMax. `last` = the last clean
+// lap: is the driver already at the target for one more lap? (the check the overlays' «energy saver» shows live)
+function stSaveTargets({amount,cur,last,maxK=2,saveMax=ST_DEF.saveMax}){if(!(amount>0&&cur>0))return null;
+  const n=Math.floor(amount/cur+1e-9),rows=[];
+  for(let k=1;k<=maxK;k++){const need=amount/(n+k);rows.push({k,laps:n+k,need,save:1-need/cur,ok:1-need/cur<=saveMax+1e-9});}
+  let chk=null;if(last>0){const t=rows[0].need;chk={last,target:t,d:last/t-1,ok:last<=t};}
+  return {n,rows,chk};}
 function stRange({fuel,fpl,ve,vpl}){const lf=fuel>=0&&fpl>0?fuel/fpl:NaN,lv=ve>=0&&vpl>0?ve/vpl:NaN;
   const left=Math.min(Number.isFinite(lf)?lf:Infinity,Number.isFinite(lv)?lv:Infinity);return {lf,lv,left:Number.isFinite(left)?left:NaN,lim:Number.isFinite(lv)&&!(lv>=lf)?'ve':'fuel'};}
 // SC/FCY in progress: box now only when a stop is needed anyway (n0 > 0) and stopping now keeps the same number of stops

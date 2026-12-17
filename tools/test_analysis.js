@@ -12,7 +12,7 @@ const ctx={TextDecoder,TextEncoder,console,Float32Array,Float64Array,Int8Array,I
   LS:{get:(k,d)=>k in mem?JSON.parse(mem[k]):d,set:(k,v)=>{mem[k]=JSON.stringify(v);}}};
 ctx.window=ctx;vm.createContext(ctx);
 vm.runInContext("var tr=s=>s;var fx=(v,d=1,u='')=>Number.isFinite(v)?v.toFixed(d)+(u?' '+u:''):'—';var esc=s=>String(s);var $=()=>null;var $$=()=>[];var cfg=()=>({rh:3});",ctx);
-for(const f of ['core.js','chq.js','vdyn.js','engine.js','strat.js','ui51.js'])vm.runInContext(fs.readFileSync(path.join(A,f),'utf8'),ctx,{filename:f});
+for(const f of ['core.js','chq.js','duck.js','vdyn.js','engine.js','strat.js','ui51.js'])vm.runInContext(fs.readFileSync(path.join(A,f),'utf8'),ctx,{filename:f});
 vm.runInContext('this.ANA=ANA;this.VD_EV=VD_EV;this.EN_FIX=EN_FIX;this.EN_PROF_DEF=EN_PROF_DEF;this.EN_PH=EN_PH;this.ST_DEF=ST_DEF;',ctx);
 const C=ctx;let fails=0,n=0;
 const ok=(c,msg)=>{n++;if(!c){fails++;console.log('  ✗ '+msg);}else console.log('  ✓ '+msg);};
@@ -375,4 +375,39 @@ console.log('27. Strategia: passo corretto, undercut, posizione dopo le soste, s
   // tempi di guida
   const dc=C.stDriveCheck({stints:[{driver:'A',laps:30},{driver:'B',laps:30}]},{A:3000},{max:5400,min:3000},{_:100});
   ok(dc.find(d=>d.name==='A').over&&!dc.find(d=>d.name==='B').short,'pilota A oltre il massimo di guida con il piano, B al minimo esatto');}
+
+console.log('28. Telemetria LMU .duckdb: nomi, unità, eventi, giri');
+{// the tables as parseDuck reads them from the file (one array per column), on a 200 s session at constant speed
+  const t0=1000,dur=200,F=100,n=dur*F,A=(m,f)=>Float32Array.from({length:Math.round(dur*f)},(_,i)=>m(i/f));
+  const W4=(f,m)=>({value1:A(t=>m(t,0),f),value2:A(t=>m(t,1),f),value3:A(t=>m(t,2),f),value4:A(t=>m(t,3),f)});
+  const chans=[{name:'Ground Speed',f:F,unit:'km/h',cols:{value:A(()=>180,F)}},{name:'GPS Time',f:F,unit:'s',cols:{value:Float64Array.from({length:n},(_,i)=>t0+i/F)}},
+    {name:'Steering Pos',f:F,unit:'%',cols:{value:A(t=>20*Math.sin(t),F)}},{name:'Lap Dist',f:10,unit:'m',cols:{value:A(t=>((t-20)%50+50)%50*50,10)}},
+    {name:'Susp Pos',f:F,unit:'m',cols:W4(F,(t,w)=>0.02+0.001*w)},{name:'Wheel Speed',f:F,unit:'m/s',cols:W4(F,()=>50)},
+    {name:'TyresTempLeft',f:F,unit:'C',cols:W4(F,(t,w)=>60+w)},{name:'TyresTempRight',f:F,unit:'C',cols:W4(F,(t,w)=>70+w)},
+    {name:'Brakes Temp',f:50,unit:'C',cols:W4(50,(t,w)=>w===3?-273.15:400)},{name:'SoC',f:20,unit:'%',cols:{value:A(()=>55,20)}}];
+  const ev=(name,unit,pts)=>({name,unit,ts:Float64Array.from(pts,p=>t0+p[0]),cols:{value:Float64Array.from(pts,p=>p[1])}});
+  const events=[ev('Lap','',[[0,1],[20,2],[70,3],[120,4],[170,5]]),ev('Lap Time','s',[[0,0],[70,50.0123],[120,49.9871],[170,50.0042]]),
+    ev('In Pits','',[[0,1],[12,0]]),ev('Gear','',[[0,1],[5,2],[9,3]])];
+  const P=C.duckBuild({meta:{TrackName:'Pista Test',CarName:'Auto Test',SessionType:'Practice',RecordingTime:'2026-12-15T22_16_45Z',CarSetup:'{"VM_FRONT_WING":{"value":3}}'},chans,events});
+  const ch=P.ch;
+  ok(ch['Steering']&&ch['Steering'].alias==='Steering Pos'&&ch['Lap Distance']&&ch['Battery Charge Level'],'nomi LMU → nomi dell\'app (Steering Pos → Steering, Lap Dist → Lap Distance, SoC → Battery Charge Level)');
+  ok(near(ch['Susp Pos FL'].v[0],20,1e-3)&&near(ch['Susp Pos RR'].v[0],23,1e-3)&&ch['Susp Pos FL'].u==='mm','quattro ruote (value1..4 = FL FR RL RR), metri → mm');
+  ok(ch['Tyre Temp FL Outer'].v[0]===60&&ch['Tyre Temp FR Inner'].v[0]===61&&ch['Tyre Temp FL Inner'].v[0]===70&&ch['Tyre Temp FR Outer'].v[0]===71,'gomme: lato sinistro = esterno sulle ruote di sinistra, interno su quelle di destra');
+  ok(Number.isNaN(ch['Brake Temp RR'].v[0])&&ch['Brake Temp FL'].v[0]===400&&ch['Brake Temp FL'].u==='°C','−273 °C diventa «mancante»');
+  ok(ch['Wheel Rot Speed FL'].src==='derivato'&&near(ch['Wheel Rot Speed FL'].v[0]*0.33,50,1e-3),'rotazione ruota derivata dalla velocità della ruota');
+  const ln=ch['Lap Number'];ok(ln.f===100&&ln.v[1999]===1&&ln.v[2000]===2&&ln.v[ln.n-1]===5&&ch['Gear'].v[600]===2,'eventi → canali a gradino (giro, marcia) con il cambio all\'istante giusto');
+  ok(ch['Session Elapsed Time']&&near(ch['Session Elapsed Time'].v[100],t0+10,1e-3),'tempo di sessione dal primo GPS Time');
+  const when=new Date(Date.UTC(2026,11,15,22,16,45)),p2=x=>String(x).padStart(2,'0');
+  ok(P.meta.venue==='Pista Test'&&P.meta.fmt==='duckdb'&&P.meta.date===`${p2(when.getDate())}/${p2(when.getMonth()+1)}/${when.getFullYear()}`&&P.meta.time===`${p2(when.getHours())}:${p2(when.getMinutes())}:${p2(when.getSeconds())}`&&P.meta.setup?.VM_FRONT_WING?.value===3,'intestazione: pista, data e ora (da UTC a ora locale), setup del file');
+  const S=C.buildSession(P,'test.duckdb'),L=S.laps.filter(l=>l.complete);
+  ok(L.length===3&&L.every(l=>l.official)&&near(L[0].time,50.0123,1e-4)&&near(L[1].time,49.9871,1e-4)&&near(S.et0,t0,0.01),'sessione: 3 giri lanciati con il tempo ufficiale dell\'evento «Lap Time»');
+  let thrown='';try{C.duckBuild({meta:{},chans:[],events:[]});}catch(e){thrown=e.message;}ok(/Ground Speed/.test(thrown),'senza «Ground Speed» il file è rifiutato con un messaggio chiaro');}
+
+console.log('29. Risparmio dello stint: obiettivi per +1 e +2 giri, controllo dell\'ultimo giro');
+{const T=C.stSaveTargets({amount:30,cur:3.1,last:2.95,maxK:2,saveMax:0.08});
+  ok(T.n===9&&near(T.rows[0].need,3,1e-9)&&near(T.rows[1].need,30/11,1e-9),'30 L a 3,1 L/giro = 9 giri: 3,00 L/giro per farne 10, 2,73 per farne 11');
+  ok(T.rows[0].ok&&!T.rows[1].ok,'+1 giro dentro il risparmio massimo (3,2%), +2 giri oltre (12%)');
+  ok(T.chk.ok&&near(T.chk.d,2.95/3-1,1e-9),'ultimo giro a 2,95 L: già dentro l\'obiettivo per un giro in più');
+  const U=C.stSaveTargets({amount:0.42,cur:0.045,last:0.046});ok(U.n===9&&!U.chk.ok&&U.chk.d>0,'energia virtuale (frazione): ultimo giro sopra l\'obiettivo');
+  ok(C.stSaveTargets({amount:0,cur:3})===null&&C.stSaveTargets({amount:20,cur:0})===null,'senza consumo o senza carburante nessun obiettivo');}
 console.log(`\n${n-fails}/${n} controlli superati`);process.exit(fails?1:0);

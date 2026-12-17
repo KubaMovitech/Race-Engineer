@@ -231,3 +231,40 @@ Non fatto (richiesto):
 Da validare con dati reali: effetto benzina (0,03 s/L è un valore tipico, non misurato), degrado dagli stint quando le gomme
 non si cambiano a ogni sosta (il conto riparte a ogni sosta), stima delle soste dei rivali mai visti, colori del bilanciamento
 su piste vere (la pista di prova ha fasi di curva di pochi metri).
+
+## Telemetria LMU in formato .duckdb e risparmio dello stint · pubblicata nella 2.31.0 (17/12/2026)
+
+**Fatto e provato**
+- L'app apre i file `.duckdb` che Le Mans Ultimate salva in `UserData\Telemetry`: Carica dati, trascinamento,
+  sincronizzazione della cartella dal browser e cartella Telemetry letta dal bridge (`/ldlib`).
+  Diventano sessioni come i `.ld`: Telemetria, Coach, Race Engineer, Confronto, Progressi.
+- `app/duck.js`:
+  - legge il database con duckdb-wasm 1.32.0, scaricato dal CDN jsDelivr solo al primo file e poi tenuto dal browser;
+  - `duckBuild()` porta tabelle ed eventi sui nomi dei canali del `.ld` (es. Steering Pos → Steering, Lap Dist → Lap Distance,
+    value1..4 = FL FR RL RR, TyresTempLeft/Right = esterno/interno secondo il lato);
+  - gli eventi diventano canali a gradino;
+  - il tempo di sessione viene dal primo GPS Time.
+- Provato con due file reali di Monza (prove libere, Hypercar):
+  - 157 canali, 6 giri lanciati per file con il tempo ufficiale dell'evento «Lap Time»;
+  - tutte le 11 schermate si aprono senza errori;
+  - i file restano dopo la riapertura della pagina;
+  - senza internet compare un messaggio chiaro.
+- Bridge: `/ldlib` elenca anche i `.duckdb`, con pista e ora presi dal nome del file. Un file con il `.wal` accanto
+  è ancora aperto nel gioco e non viene caricato.
+- Muretto, Risparmio carburante ed energia (idea presa da TinyPedal, nessun codice copiato):
+  - obiettivo per giro per fare +1 e +2 giri, oltre a quello per una sosta in meno;
+  - confronto dell'ultimo giro pulito con l'obiettivo per un giro in più;
+  - `stSaveTargets()` in `strat.js`.
+- Test: `test_analysis.js` sezioni 28 (duckdb, 10 controlli) e 29 (risparmio, 5 controlli); `go test` con `TestDuckMeta`.
+
+**Limiti**
+- Il file `.duckdb` non ha l'imbardata («Local Rotation Y»): il sottosterzo si misura (sterzo e G laterale),
+  il sovrasterzo no.
+- Il raggio delle ruote non c'è: la rotazione è derivata dalla velocità della ruota. Le analisi di bloccaggio e
+  pattinamento stimano il raggio dai dati, come per il `.ld`.
+- Il setup dentro il file (`CarSetup`, formato REST del garage) è letto e conservato nella sessione (`meta.setup`),
+  ma l'analisi del setup usa ancora solo i `.svm`.
+- La prova nel browser usa una copia locale del lettore DuckDB (questo ambiente non raggiunge jsDelivr). Il
+  caricamento da jsDelivr sul PC dell'utente non è ancora stato provato.
+- Il controllo automatico su GitHub prova `duckBuild()` su dati sintetici, non i file reali (che contengono nome
+  e SteamID del pilota e non vanno nel repository).
