@@ -293,6 +293,11 @@ su piste vere (la pista di prova ha fasi di curva di pochi metri).
   - una sessione recente aperta da sola, con i risultati uniti (7 giri);
   - risultati di un'altra pista aperti da soli;
   - MoTeC aperto da LOG.
+- BOP 1.5.0.2 ufficiale del 15/12/2026, letto dal PDF di LMU:
+  - 23 piste; nuove Indianapolis e Watkins Glen (anche Watkins Glen Short), riconosciute nei nomi di telemetrie e setup;
+  - 199 righe su 714 cambiate rispetto alla 1.4.3, che resta per il confronto (frecce ▲▼ e «Controllo cambi nascosti»);
+  - il lettore del PDF toglie la scritta «NEW TRACK» dal nome del tracciato.
+  Provato nella pagina BOP: versione, data, nuove piste e tabella Hypercar di Watkins Glen.
 
 **Limiti**
 - Il formato dei nomi dei file in `LOG` e `Log\Results` non è stato visto su un PC reale: elenco e abbinamento non

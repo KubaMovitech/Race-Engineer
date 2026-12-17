@@ -288,3 +288,5 @@ pezzo di comportamento che dipende dall'ordine.
   `LOG:/`; i due punti non possono stare in un nome di Windows, quindi non si confondono). `/ldlib/file` serve i file di entrambe.
 - `/reslib` e `/reslib/file` (`bridge/reslib.go`): risultati di `UserData\Log\Results`, con pista, ora e sessioni letti dai primi 64 KB.
 - App: `resList`, `resAttach` e la regola delle 12 ore in `ldSync` sono in `ui40.js`; l'elenco «3. Risultati» e `libOpenRes` in `ui48.js`.
+- BOP: `python3 tools/bop_pdf.py <PDF di LMU>` rigenera `app/bop_data.js` (versione nuova + precedente). Una pista nuova va aggiunta
+  anche a `BOP_TRK` (`ui34.js`) e `LIB_TRACKS` (`ui26.js`); la 1.5.0.2 ha aggiunto Indianapolis e Watkins Glen.
