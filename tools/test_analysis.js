@@ -306,4 +306,73 @@ console.log('24. Regressioni della postazione: rischio, giri non validi, diagnos
   const it={kind:'us',grp:'cen'};const F1=C.enFixes(it,{...C.EN_PROF_DEF,long:'costante'});
   ok(F1[F1.length-1].key==='RWSetting'&&F1[F1.length-1].clash,'profilo «stint lunghi costanti»: la modifica che aumenta l\'usura va in fondo e segnalata');
   const free=Object.fromEntries(Object.keys(C.EN_PROF_DEF).map(k=>[k,'libero']));ok(C.enFixes(it,free).every(f=>!f.clash),'profilo senza priorità: nessun contrasto segnalato');}
+console.log('25. Errori di calcolo segnalati sulla 2.29.0 (riprodotti)');
+{const c={...C.ST_DEF,tank:90,marginLaps:0.3};
+  // fine gara: un giro alla bandiera, autonomia 1,5 giri
+  const e1=C.stDecide({conn:'on',age:1,left:1.5,need:1,lim:'fuel',margin:0.3});ok(!e1.some(o=>o.k==='box'),'fine gara: 1 giro alla bandiera con 1,5 giri di autonomia, nessuna chiamata ai box');
+  const e2=C.stDecide({conn:'on',age:1,left:1.5,need:1.35,lim:'fuel',margin:0.3});ok(!e2.some(o=>o.k==='box')&&e2.some(o=>o.k==='fuel'),'arrivo alla bandiera con margine sotto la sicurezza: avviso di risparmio, non box');
+  ok(C.stDecide({conn:'on',age:1,left:1.5,need:3,lim:'fuel'}).some(o=>o.k==='box'),'se non arriva alla bandiera il box resta');
+  const fin={laps:2,fuel:5.5,fpl:3,ve:-1,vpl:NaN,pace:100,tank:90};
+  ok(C.stPlan(c,{...fin,lapDone:0.6},{n:0}).ok&&!C.stPlan(c,{...fin,lapDone:0},{n:0}).ok,'il giro in corso conta solo per la parte che manca (0,4 + 1 giro)');
+  // energia virtuale allo 0%
+  const r=C.stRange({fuel:24,fpl:2,ve:0,vpl:0.03});ok(r.left===0&&r.lim==='ve','energia virtuale allo 0%: autonomia 0 giri, limite energia (non 12 giri dal carburante)');
+  ok(Number.isNaN(C.stRange({fuel:24,fpl:NaN,ve:0.5,vpl:NaN}).left),'senza consumi misurati nessuna autonomia inventata');
+  ok(!C.stPlan(c,{laps:5,fuel:24,fpl:2,ve:0,vpl:0.03,pace:100,tank:90},{n:0}).ok,'piano con energia a 0%: serve una sosta subito');
+  // multiclasse: Hypercar avanti di due giri in gara ma 518 m dietro in pista
+  const me={veh:'us',cls:'GT3',g:1000,ld:5000},hy={veh:'h',cls:'HY',g:1000-2*210-3,ld:5000-518};const pace=x=>x.cls==='HY'?210:230;
+  const a1=C.stApproach([me,hy],me,pace,5,13600)[0];ok(a1&&near(a1.laps,0.4,0.02),'Hypercar 518 m dietro in pista, 20 s/giro più veloce: arriva tra 0,4 giri (prima 19,6)');
+  ok(C.stApproach([me,{...hy,inPit:true}],me,pace,5,13600).length===0,'auto ai box: non è «in arrivo»');
+  ok(C.stLapsTxt(0.4)==='0,4 giri'&&C.stLapsTxt(7.6)==='8 giri','giri scritti con i decimali sotto i due giri');
+  // Safety Car: il consumo ridotto entra nel calcolo delle soste
+  const scs={laps:20,fuel:54,fpl:3,ve:-1,vpl:NaN,pace:100,tank:90};
+  ok(C.stMinStops(c,scs)===1&&C.stMinStops({...c,scLaps:5},scs)===0,'5 giri di SC a metà consumo: il carburante basta, nessuna sosta (prima ne calcolava una)');
+  ok(C.stScBox({...c,scLaps:2},{...scs,fuel:80})===null,'SC in corso con carburante sufficiente: nessuna chiamata «box sotto SC»');
+  const lng={laps:28,fuel:60,fpl:3,ve:-1,vpl:NaN,pace:100,tank:90};const sb=C.stScBox({...c,scLaps:2},lng);
+  ok(sb&&sb.n0===1,'SC in corso con una sosta comunque necessaria e la finestra aperta: box ora');
+  ok(C.stScBox({...c,scLaps:2},{...lng,laps:40})===null,'SC in corso ma fermarsi ora aggiungerebbe una sosta: nessuna chiamata');
+  ok(C.stPlan(c,{...lng,laps:40},{n:1,at:0}).ok===false,'sosta forzata «ora»: non viene spostata più avanti di nascosto');
+  // diagnosi: niente setup senza prove sufficienti
+  const O=circuit(()=>({os:0.35}));const LO=flying(O);const H3=C.enHandling(O,LO.slice(0,3),LO[0]);const i3=H3.items.find(x=>x.k===1&&x.kind==='os'&&x.grp==='usc');
+  ok(i3&&i3.verdict==='dati'&&/almeno 5/.test(i3.why),'sovrasterzo in 3 giri su 3: «da confermare», servono almeno 5 giri (prima: setup)');
+  const H5=C.enHandling(O,LO,LO[0]);ok(H5.items.filter(x=>x.verdict==='setup').every(x=>x.n>=5&&x.freq>=0.8&&x.why),'«setup» solo con almeno 5 giri, 80% di frequenza e il motivo scritto');
+  // giri invalidati: mai tra i giri confrontati
+  const V=circuit(()=>({}));const LV=flying(V);LV.slice(0,LV.length-2).forEach(l=>l.invalid=true);const pk=C.enPickLaps(V,'best',5);
+  ok(pk.length===2&&pk.every(l=>!l.invalid),'Race Engineer: con 2 giri validi ne confronta 2, mai gli invalidati (prima «3 su 2»)');}
+console.log('26. Programma prove: modifica pianificata e controllo misurato');
+{const B=circuit(()=>({os:0.35}));const LB=flying(B);B.id='prima';B.meta={...B.meta,car:'Auto',venue:'Pista'};const HB=C.enHandling(B,LB,LB[0]);const it=HB.items.find(x=>x.k===1&&x.kind==='os'&&x.grp==='usc');
+  const t=C.enTestNew(it,B,{key:'RearAntiSwaySetting',label:'barra antirollio posteriore',dir:'più morbida',cost:'più sottosterzo'},'P6');
+  ok(t.status==='da provare'&&t.before.vals.length===it.n&&t.fix.now==='P6','prova salvata con i valori giro per giro di prima e il valore attuale');
+  ok(C.enTestCheck(t,B,HB,LB,null)===null,'la stessa sessione non controlla la prova');
+  const G=circuit(()=>({}));const LG=flying(G);G.id='dopo';G.meta={...G.meta,car:'Auto',venue:'Pista'};const r1=C.enTestCheck(t,G,C.enHandling(G,LG,LG[0]),LG,null);
+  ok(r1&&r1.status==='migliorata','sessione dopo senza sovrasterzo: prova «migliorata»');
+  const W=circuit(()=>({os:0.6}));const LW=flying(W);W.id='peggio';W.meta={...W.meta,car:'Auto',venue:'Pista'};const r2=C.enTestCheck(t,W,C.enHandling(W,LW,LW[0]),LW,null);
+  ok(r2&&r2.status==='peggiorata','sovrasterzo più forte dopo la modifica: prova «peggiorata»');
+  const O=circuit(()=>({}));const LO=flying(O);O.id='altra';O.meta={...O.meta,car:'Altra auto',venue:'Pista'};ok(C.enTestCheck(t,O,C.enHandling(O,LO,LO[0]),LO,null)===null,'un\'altra auto non controlla la prova');
+  const r3=C.enTestCheck(t,G,C.enHandling(G,LG,LG[0]),LG.slice(0,2),null);ok(r3&&r3.status==='inconcludente','con 2 giri dopo: inconcludente');}
+console.log('27. Strategia: passo corretto, undercut, posizione dopo le soste, soste manuali, tempi di guida');
+{const c={...C.ST_DEF,tank:90,marginLaps:0.3};
+  // passo corretto: 2 stint di 10 giri, 90 L a 3 L/giro, 0,1 s/giro di degrado, rumore ±0,05 s
+  const mk=deg=>{const L=[];for(let st=0;st<2;st++)for(let a=1;a<=10;a++){const fuel=90-3*(a-1);L.push({st,age:a,fuel,drv:st?'B':'A',t:100+0.03*fuel+deg*(a-1)+(a%2?0.05:-0.05)});}return L;};
+  const P=C.stCorrPace(mk(0.1));ok(P.ok&&P.degOk&&near(P.deg,0.1,0.02)&&near(P.pace,100,0.08),'degrado misurato 0,1 s/giro, passo corretto ≈ 100 s (serbatoio vuoto, gomme nuove)');
+  const P0=C.stCorrPace(mk(0));ok(P0.ok&&!P0.degOk&&near(P0.pace,100,0.08),'senza degrado vero: non usato, il passo resta corretto per la benzina');
+  ok(near(P.drivers.A.pace,P.drivers.B.pace,0.08),'due piloti con lo stesso passo vero: stesso passo corretto anche con carichi diversi');
+  ok(!C.stCorrPace(mk(0.1).slice(0,4)).ok,'meno di 5 giri: passo corretto non calcolato');
+  // undercut / overcut
+  const U=C.stUndercut({gap:1,myPace:100,rvPace:100,myAge:20,rvAge:20,deg:0.1,warm:1.5});
+  ok(U.ok&&near(U.under[0].gain,1.9,0.01)&&U.under[0].pass,'undercut: ti fermi ora, lui il giro dopo → guadagni 1,9 s, passi chi è 1 s davanti');
+  const U3=C.stUndercut({gap:3,myPace:100,rvPace:100,myAge:20,rvAge:20,deg:0.1,warm:1.5});ok(!U3.under[0].pass&&U3.under[2].pass,'3 s di distacco: non basta se si ferma subito, basta se resta fuori 3 giri');
+  ok(U.pick==='under'&&U.bestO.gain<0,'gomme vecchie con degrado: undercut sì, overcut no');
+  ok(C.stUndercut({gap:1,myPace:100,rvPace:100,deg:0,warm:1.5}).pick==='none','senza degrado le gomme nuove non fanno guadagnare: nessun undercut');
+  // posizione dopo la sosta
+  const pa=C.stPosAfter([{lap:10,total:60}],{pace:100},[{id:'A',rel:-30,pace:100,nextIn:20,len:30,loss:60},{id:'B',rel:40,pace:100,nextIn:5,len:30,loss:60},{id:'C',rel:30,pace:100,nextIn:25,len:30,loss:60}])[0];
+  ok(pa.pos===3&&pa.front.id==='C'&&near(pa.front.rel,-30,0.01)&&pa.back.id==='B','dopo la sosta del giro 10: P3, 30 s dietro C che non si è ancora fermato, B dietro');
+  ok(C.stPosAfter([{lap:10,total:60}],{pace:100},[{id:'D',rel:10,pace:100,nextIn:NaN}],{len:30,loss:60})[0].est,'sosta del rivale mai vista: stima segnalata');
+  // soste manuali
+  const st={laps:30,fuel:50,fpl:3,ve:-1,vpl:NaN,pace:100,tank:90};const m1=C.stPlan(c,st,{fixed:[15]});
+  ok(m1.ok&&m1.stops[0].lap===15&&m1.lens.join()==='15,15','sosta manuale al giro 15: piano valido, stint 15 + 15');
+  const m2=C.stPlan(c,st,{fixed:[20]});ok(!m2.ok&&/al massimo 16 giri/.test(m2.why[0]),'sosta manuale al giro 20 oltre l\'autonomia: dice fin dove si arriva (16)');
+  ok(!C.stPlan(c,st,{fixed:[]}).ok&&/un'altra sosta/.test(C.stPlan(c,st,{fixed:[]}).why[0]),'nessuna sosta con 30 giri da fare: «serve un\'altra sosta»');
+  // tempi di guida
+  const dc=C.stDriveCheck({stints:[{driver:'A',laps:30},{driver:'B',laps:30}]},{A:3000},{max:5400,min:3000},{_:100});
+  ok(dc.find(d=>d.name==='A').over&&!dc.find(d=>d.name==='B').short,'pilota A oltre il massimo di guida con il piano, B al minimo esatto');}
 console.log(`\n${n-fails}/${n} controlli superati`);process.exit(fails?1:0);

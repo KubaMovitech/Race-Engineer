@@ -119,6 +119,7 @@ function liveSkeleton(){const v=$('#v-live');if(v.dataset.ok)return;v.dataset.ok
     <div class="panel"><div class="panel-h"><h3>Giri della nostra auto</h3></div><div id="lvLaps" class="tw" style="max-height:460px;overflow:auto"></div></div></div>
   <div class="lvsub" data-p="str"${sub!=='str'?' hidden':''}>
     <div class="panel"><div class="panel-h"><h3>Stint in tempo reale</h3></div><div id="lvStr"></div></div>
+    <div class="panel"><div class="panel-h"><h3>Piano sosta per sosta</h3><span class="muted small">posizione prevista al rientro · soste scelte a mano · tempi di guida</span></div><div id="lvPlan"></div></div>
     <div class="grid2"><div class="panel"><div class="panel-h"><h3>Fino alla bandiera</h3><label class="f" style="min-width:190px">Consumi di<select id="lvFinD"></select></label></div><div id="lvFin"></div></div>
       <div class="panel"><div class="panel-h"><h3>Piloti: giri con l'energia attuale</h3><span class="muted small">consumi di ogni pilota della nostra auto</span></div><div id="lvDrv" class="tw"></div></div></div>
     <div class="grid2"><div class="panel"><div class="panel-h"><h3>Finestra di sosta</h3><span class="muted small" id="lvPwT"></span></div><div id="lvPitOut"></div></div>
@@ -183,7 +184,7 @@ function renderLive(force){
     .map(([l,v])=>`<div class="cchip"><span>${l}</span><b>${v}</b></div>`).join(''):(rec?'':`<div class="muted small">${tr('In attesa dei dati…')}</div>`);
   const S2=c&&liveStrat(stt,sc);const ctx={sc,I,kind,stt,c,S2,names,now,rows,me,rec};
   // alerts (always visible)
-  const al=[];if(c&&stt.live){if(S2&&Number.isFinite(S2.left)&&S2.left<2.2&&!c.pit)al.push(['bad',`Rientra ai box: ${S2.lim==='ve'?'energia':'carburante'} per ${fx(S2.left,1)} giri`]);
+  const al=[];if(c&&stt.live){if(S2&&Number.isFinite(S2.left)&&S2.left<2.2&&!(S2.left>=S2.needL)&&!c.pit)al.push(['bad',`Rientra ai box: ${S2.lim==='ve'?'energia':'carburante'} per ${fx(S2.left,1)} giri`]);
     (c.w||[]).forEach((w,i)=>{if(w.flat)al.push(['bad','Foratura '+tr(WN[i])]);if(w.det)al.push(['bad','Ruota staccata: '+tr(WN[i])]);});if(c.ovh)al.push(['bad','Motore in surriscaldamento']);if(c.detached)al.push(['bad','Parti staccate dalla vettura']);
     if(c.pen>0)al.push(['warn',`Penalità da scontare: ${c.pen}`]);if(c.tl>0&&c.tlPen>0&&c.tl>=c.tlPen-1)al.push(['warn',`Limiti di pista: ${c.tl}/${c.tlPen} (prossimo = penalità)`]);}
   // most important first: what forces a stop or damages the car, then penalties
@@ -365,7 +366,7 @@ function lvStrategy(x){const {sc,I,kind,stt,c,S2,rows,me}=x;
     $('#lvSave2').innerHTML=rowsS.map(([a,b,p])=>`<div class="lvrow"><span>${a}</span><b>${b} <span class="${parseFloat(p)<-6?'neg':'muted'}">(${p})</span></b></div>`).join('')+`<p class="muted small">${lim==='ve'?'L\'energia virtuale è il limite di questo stint.':'Il carburante è il limite di questo stint.'} Sotto il −5% di solito serve lift-and-coast deciso: valuta se il tempo perso vale la sosta risparmiata (≈ ${fx(liveLoss(stt),0)} s).</p>`;}
   else $('#lvSave2').innerHTML=`<div class="muted small">${tr('Serve almeno un giro completo senza soste')}</div>`;
   // pit window, undercut / overcut, end of race (ui18.js)
-  const loss=liveLoss(stt);const po=pitOut(rows,me,loss);try{lvPitWindow(x,loss);lvUndercut(x,loss);lvFinish(x);lvDrivers(x);}catch(e){console.error(e);}
+  const loss=liveLoss(stt);const po=pitOut(rows,me,loss);try{lvPitWindow(x,loss);lvUndercut(x,loss);lvPlanPanel(x);lvFinish(x);lvDrivers(x);}catch(e){console.error(e);}
   try{lvGame(x);}catch(e){console.error(e);}
   // stints of our car
   const L=stt.laps;const st=[];let cur=null;L.forEach(l=>{if(!cur||(l.pit&&cur.laps.length&&!cur.laps[cur.laps.length-1].pit)){cur={laps:[]};st.push(cur);}cur.laps.push(l);});

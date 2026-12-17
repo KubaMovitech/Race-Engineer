@@ -96,20 +96,32 @@ function lvUndercut(x,loss){const {rows,me,I,kind}=x;const el=$('#lvUnd');if(!el
   const P=pinTrack(rows,I);const FG=freshGain(me.cls);const gain=Number.isFinite(FG.g)?FG.g:0.8;const lt=carStats(me.veh,me).pace5||me.estL||100;const G=r=>r.gapL+r.lapsL*lt;
   const cl=rows.filter(r=>r.cls===me.cls&&r.fin===0&&!r.gar).sort((a,b)=>a.pos-b.pos);const i=cl.indexOf(me);const near=cl.slice(Math.max(0,i-2),i+3).filter(r=>r!==me&&Math.abs(G(r)-G(me))<60);
   const ms=carStats(me.veh,me);const myLeft=Number.isFinite(ms.left)?Math.floor(ms.left):NaN;
+  const cfg=opsCfg(),CP=opsCorr(x.stt),warm=cfg.warm>=0?cfg.warm:1.5,mp=ms.pace5||lt;
+  // degradation: measured on our stints (fuel corrected), else the setting, else from the class stops, else the measured
+  // value even if inside the noise between laps (said so); none at all → no simulation
+  const src=CP.ok&&CP.degOk&&CP.deg>0?'m':cfg.deg>0?'s':Number.isFinite(FG.g)&&FG.n?'c':CP.ok&&Number.isFinite(CP.deg)?'u':'';
+  const deg=src==='m'?CP.deg:src==='s'?cfg.deg:src==='c'?FG.g/Math.max(10,ms.stintLaps||0):src==='u'?Math.max(0,CP.deg):NaN;
+  const degSrc={m:tr('misurato sui tuoi stint, corretto per la benzina'),s:tr('dalle impostazioni'),c:`${tr('stima dalle soste della classe')} (${FG.n})`,u:tr('incerto: nel rumore tra i giri'),'':tr('non misurato')}[src];
   const L=near.map(o=>{const s=carStats(o.veh,o);const d=G(o)-G(me);const ahead=d<0;const gap=Math.abs(d);const left=Number.isFinite(s.left)?Math.max(0,Math.floor(s.left)):NaN;
     let v='',k='';
     if(o.inPit){const el2=P[o.veh]?I.et-P[o.veh].et:0;const rem=Math.max(0,carLoss(o.veh,loss)-el2);const after=d+rem;
       v=`${tr('Ai box adesso')} (${fx(el2,0)} s): ${tr('esce')} ≈ ${after<0?fx(-after,1)+' s '+tr('davanti a te'):fx(after,1)+' s '+tr('dietro di te')}`;
       if(after>0&&after<loss){k='warn';v+=` · ${tr('se ti fermi ora rientri dietro: resta fuori e spingi (overcut)')}`;}else if(after>=loss){k='good';v+=` · ${tr('puoi fermarti senza perdere la posizione')}`;}else k='info';}
-    else if(ahead){const need=gap-gain;const kk=Number.isFinite(left)?Math.max(1,Math.min(left,4)):1;
-      if(need<0){k='good';v=`${tr('Undercut possibile')}: ${tr('fermati prima di lui')} (${tr('gomme nuove')} ≈ −${fx(gain,1)} s/${tr('giro')}, ${tr('distacco')} ${fx(gap,1)} s)`;}
-      else if(gap-gain*kk<0){k='warn';v=`${tr('Undercut solo se lui resta fuori')} ${kk} ${tr('giri')} (${tr('si ferma tra')} ≈ ${left})`;}
-      else{k='';v=`${tr('Undercut non basta')}: ${tr('mancano')} ${fx(need,1)} s${Number.isFinite(left)&&Number.isFinite(myLeft)&&myLeft>left?` · ${tr('tu puoi restare fuori più a lungo')} (${myLeft} ${tr('contro')} ${left} ${tr('giri')}): ${tr('prova l\'overcut')}`:''}`;}}
-    else{if(gap-gain<0){k='bad';v=`${tr('Rischio undercut')}: ${tr('se si ferma ora può passarti')} · ${tr('copri fermandoti al giro dopo di lui')}`;}
-      else{k='good';v=`${tr('Al sicuro')}: ${tr('margine')} ${fx(gap-gain,1)} s ${tr('sull\'undercut')}`;}}
+    // lap by lap: both stop once with the same loss, the tyres make the difference (degradation, cold out lap)
+    else if(!Number.isFinite(deg)){k='';v=tr('Degrado gomme non ancora misurato: servono 5 giri puliti, o il degrado nelle impostazioni della strategia.');}
+    else if(ahead){const U=stUndercut({gap,myPace:mp,rvPace:s.pace5||lt,myAge:Math.max(1,ms.stintLaps||1),rvAge:Math.max(1,s.stintLaps||1),deg,warm});
+      const kmax=Number.isFinite(left)?Math.max(1,Math.min(4,left)):4,kme=Number.isFinite(myLeft)?Math.max(1,Math.min(4,myLeft)):4;
+      const ku=U.under.find(u=>u.k<=kmax&&u.pass),ko=U.over.find(u=>u.k<=kme&&u.pass);const seq=U.under.filter(u=>u.k<=kmax).map(u=>fsign(u.gain,1)).join(' / ');
+      if(ku){k=ku.k===1?'good':'warn';v=`${tr('Undercut')}: ${tr('fermati ora')}; ${ku.k===1?tr('se lui si ferma al giro dopo'):`${tr('se lui resta fuori')} ${ku.k} ${tr('giri')}`} ${tr('recuperi')} ${fx(ku.gain,1)} s ${tr('su')} ${fx(gap,1)}`;}
+      else if(ko){k='warn';v=`${tr('Overcut')}: ${tr('se si ferma prima lui e tu resti fuori')} ${ko.k} ${ko.k===1?tr('giro'):tr('giri')}, ${tr('recuperi')} ${fx(ko.gain,1)} s ${tr('su')} ${fx(gap,1)}`;}
+      else{k='';v=`${tr('Non basta')}: ${tr('al massimo')} ${fsign(Math.max(U.bestU.gain,U.bestO.gain),1)} s ${tr('su')} ${fx(gap,1)} s ${tr('di distacco')}`;}
+      v+=` <small class="muted">· ${tr('undercut, lui fuori')} 1–${kmax} ${tr('giri')}: ${seq} s</small>`;}
+    else{const R=stUndercut({gap,myPace:s.pace5||lt,rvPace:mp,myAge:Math.max(1,s.stintLaps||1),rvAge:Math.max(1,ms.stintLaps||1),deg,warm});const r1=R.under[0];
+      if(r1.pass){k='bad';v=`${tr('Rischio undercut')}: ${tr('se si ferma ora e tu al giro dopo, recupera')} ${fx(r1.gain,1)} s ${tr('su')} ${fx(gap,1)} · ${tr('copri fermandoti subito dopo di lui')}`;}
+      else{k='good';v=`${tr('Al sicuro')}: ${tr('con l\'undercut recupererebbe')} ${fsign(r1.gain,1)} s ${tr('su')} ${fx(gap,1)} ${tr('se reagisci al giro dopo')}`;}}
     return `<div class="und ${k}" data-car="${esc(o.veh)}"><div class="uh"><span class="clsdot" style="background:${LV_CLS(o.cls)}"></span><b>P${o.pic} ${esc(o.drv)}</b><span class="muted small">${esc(o.label||o.veh)}</span><span class="ug">${ahead?'+':'−'}${fx(gap,1)} s ${ahead?tr('davanti'):tr('dietro')}</span></div>
       <div class="ui"><span>${tr('Stint')} ${s.stintLaps} ${tr('giri')}</span><span>${tr('Box tra')} ${Number.isFinite(left)?left:'—'}</span><span>${compHTML(o.comp,o.cf,o.cr)}</span>${s.lastPit?`<span>${tr('ultima sosta')} ${tr('giro')} ${s.lastPit.lap} · ${fx(s.lastPit.stop,1)} s</span>`:''}</div><div class="uv">${v}</div></div>`;});
-  el.innerHTML=(L.join('')||`<div class="muted small">${tr('Nessuna auto della classe entro 60 s.')}</div>`)+`<p class="muted small" style="margin:8px 0 0">${tr('Gomme nuove')}: ≈ ${fx(gain,2)} s/${tr('giro')} ${FG.n?`(${tr('misurato su')} ${FG.n} ${tr('soste della classe')})`:`(${tr('stima: nessuna sosta con cambio gomme misurata')})`}. ${tr('Tu puoi restare fuori ancora')} ${Number.isFinite(myLeft)?myLeft:'—'} ${tr('giri')}.</p>`;}
+  el.innerHTML=(L.join('')||`<div class="muted small">${tr('Nessuna auto della classe entro 60 s.')}</div>`)+`<p class="muted small" style="margin:8px 0 0">${tr('Simulazione giro per giro')}: ${tr('degrado gomme')} ${Number.isFinite(deg)?fx(deg,3)+' s/'+tr('giro'):'—'} (${degSrc}) · ${tr('giro di uscita')} +${fx(warm,1)} s · ${tr('stessa perdita ai box per tutti')}. ${tr('Tu puoi restare fuori ancora')} ${Number.isFinite(myLeft)?myLeft:'—'} ${tr('giri')}.</p>`;}
 
 // ---------- map: class leader, car ahead and car behind ----------
 function mapRefs(x){const {rows,me,kind}=x;if(!me)return null;const cl=rows.filter(r=>r.cls===me.cls&&!r.gar);let L;

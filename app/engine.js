@@ -161,6 +161,10 @@ function enStraightCause(r){const {A,B,dz}=r;const Z=Object.entries(dz).sort((a,
 function enLapSectors(S,lap){const k='tws'+lap.i;if(S.cache.has(k))return S.cache.get(k);const c=S.ch['Current Sector'];let out=null;
   if(c){const b=[];let prev=sampleStep(c,lap.t0+0.05);for(let t=lap.t0+0.05;t<lap.t1;t+=0.01){const v=sampleStep(c,t);if(v!==prev){b.push(t-lap.t0);prev=v;}}if(b.length>=2)out=[b[0],b[1]-b[0],lap.time-b[1]];}
   S.cache.set(k,out);return out;}
+// the laps the Race Engineer reads: valid laps only (flying first), within 4% of the fastest, the n fastest or the last n
+function enPickLaps(S,mode='best',n=5){let L=S.laps.filter(l=>l.complete&&!l.invalid&&l.type==='lanciato');if(!L.length)L=S.laps.filter(l=>l.complete&&!l.invalid);
+  const fast=Math.min(...L.map(l=>l.time));if(Number.isFinite(fast)){const K=L.filter(l=>l.time<=fast*1.04);if(K.length)L=K;}
+  return mode==='last'?L.slice(-n).sort((a,b)=>a.time-b.time):[...L].sort((a,b)=>a.time-b.time).slice(0,n);}
 // comparable laps (chq.js); invalid laps can be analysed apart with {invalid:true}
 function enLaps(S,{invalid=false}={}){if(invalid)return S.laps.filter(l=>l.complete&&l.invalid);return typeof chqComparable==='function'?chqComparable(S,S.laps).laps:S.laps.filter(l=>l.complete&&!l.invalid);}
 // pace: the four numbers are different things and are always labelled apart
@@ -199,18 +203,20 @@ function enYawSign(g){if('en:ys' in g._c)return g._c['en:ys'];const r=enCh(g,'Lo
   g._c['en:ys']=s;return s;}
 function enHandLap(g){if(g._c['en:hl'])return g._c['en:hl'];const sp=g.get('Ground Speed'),lat=enCh(g,'G Force Lat'),yaw=enCh(g,'Local Rotation Y'),st=enSteer(g);const ys=yaw?enYawSign(g):0,ss=st?enSteerSign(g):0;
   const segs=enSegs(g).corners;const surf=['FL','FR','RL','RR'].map(w=>enCh(g,'Surface Type '+w)).filter(Boolean);
+  // the same indices sample by sample (map colouring): oversteer and understeer, NaN outside the corner phases
+  const TO=new Float32Array(sp.length).fill(NaN),TU=new Float32Array(sp.length).fill(NaN);
   // steering per g in the steady middle of corners, by speed class (the lap's own reference)
   const kref={};for(const cl of ['lenta','media','veloce']){const k=[];segs.filter(c=>c.cls===cl).forEach(c=>{for(let i=c.ph.mid[0];i<c.ph.apx[1];i++)if(st&&lat&&Math.abs(lat[i])>0.5)k.push(Math.abs(st.v[i])/Math.abs(lat[i]));});kref[cl]=vdMedSafe(k);}
   const all=vdMedSafe(Object.values(kref));const out=segs.map(c=>{const ph={};for(const [gk,list] of Object.entries(EN_GRP)){const os=[],us=[];let cnt=0,kerb=0;
       for(const p of list){const [a,b]=c.ph[p];for(let i=a;i<b;i++){if(!lat||Math.abs(lat[i])<0.4||sp[i]<40)continue;cnt++;
-        if(yaw&&ys){const v=sp[i]/3.6,rp=lat[i]*9.81/v,r=ys*yaw[i];if(Math.abs(rp)>0.03)os.push((r-rp)/rp);}
-        if(st&&ss){const kr=Number.isFinite(kref[c.cls])?kref[c.cls]:all;if(kr>0)us.push(Math.abs(st.v[i])/Math.abs(lat[i])/kr-1);}
+        if(yaw&&ys){const v=sp[i]/3.6,rp=lat[i]*9.81/v,r=ys*yaw[i];if(Math.abs(rp)>0.03){const q=(r-rp)/rp;os.push(q);TO[i]=q;}}
+        if(st&&ss){const kr=Number.isFinite(kref[c.cls])?kref[c.cls]:all;if(kr>0){const q=Math.abs(st.v[i])/Math.abs(lat[i])/kr-1;us.push(q);TU[i]=q;}}
         if(surf.some(s=>s[i]>=2))kerb++;}}
       ph[gk]={n:cnt,os:os.length>=3?vdMedSafe(os):NaN,us:us.length>=3?vdMedSafe(us):NaN,kerb:cnt?kerb/cnt:0};}
     // a change of direction inside the corner (chicane)
     let dir=false;if(lat){let s0=0;for(let i=c.ph.app[0];i<c.ph.exi[1];i++){if(Math.abs(lat[i])<0.5)continue;const s=Math.sign(lat[i]);if(s0&&s!==s0){dir=true;break;}s0=s;}}
     return {k:c.k,dApex:c.dApex,cls:c.cls,vMin:c.vMin,ph,dir};});
-  const r={ok:!!(lat&&((yaw&&ys)||(st&&ss))),yaw:!!(yaw&&ys),steer:!!(st&&ss),corners:out};g._c['en:hl']=r;return r;}
+  const r={ok:!!(lat&&((yaw&&ys)||(st&&ss))),yaw:!!(yaw&&ys),steer:!!(st&&ss),corners:out,tr:{os:TO,us:TU}};g._c['en:hl']=r;return r;}
 const EN_OS=0.15,EN_US=0.20;
 // over several laps: a symptom per corner and phase with frequency, size, inputs and a verdict
 // kind: 'guida' driving · 'setup' · 'misto' mixed · 'esterno' conditions · 'dati' not enough data
@@ -225,11 +231,42 @@ function enHandling(S,laps,ref){const key='en:hand:'+ref.i+':'+laps.map(l=>l.i).
       if(vals.length<1)continue;const lim=kind==='os'?EN_OS:EN_US;const hit=vals.filter(v=>v>lim).length;if(!hit)continue;
       const freq=hit/vals.length;const size=vdMedSafe(vals);let corr=NaN;const pr=vals.map((v,i)=>[v,inp[i]]).filter(([,x])=>Number.isFinite(x));
       if(pr.length>=4){const mx=pr.reduce((s,[,x])=>s+x,0)/pr.length,my=pr.reduce((s,[y])=>s+y,0)/pr.length;let sxy=0,sxx=0,syy=0;pr.forEach(([y,x])=>{sxy+=(x-mx)*(y-my);sxx+=(x-mx)**2;syy+=(y-my)**2;});corr=sxx>0&&syy>0?sxy/Math.sqrt(sxx*syy):NaN;}
-      const tied=Number.isFinite(corr)&&Math.abs(corr)>=0.6;let verdict;
-      if(C.laps.length<3||vals.length<3)verdict='dati';else if(C.wetMix||C.tSpread>4)verdict='esterno';else if(freq>=0.6)verdict=tied?'misto':'setup';else if(tied)verdict='guida';else verdict='dati';
-      const ph=c.ph?.[gk];out.push({k:c.k,dApex:c.dApex,cls:c.cls,vMin:c.vMin,grp:gk,kind,freq,hit,n:vals.length,size,vals,corr,verdict,kerb:(ph?.kerb||0)>0.2,dir:c.dir,
+      // how much the driver's input changed from lap to lap (coefficient of variation): steady inputs with the symptom
+      // every lap point to the car; inputs that vary and follow the symptom point to the driving
+      const iv=inp.filter(Number.isFinite);const im=iv.length?iv.reduce((a,b)=>a+b,0)/iv.length:NaN;
+      const icv=iv.length>=3&&Math.abs(im)>1e-9?Math.sqrt(iv.reduce((s2,x)=>s2+(x-im)**2,0)/(iv.length-1))/Math.abs(im):NaN;
+      const ph=c.ph?.[gk];out.push({k:c.k,dApex:c.dApex,cls:c.cls,vMin:c.vMin,grp:gk,kind,freq,hit,n:vals.length,size,vals,corr,icv,lim,kerb:(ph?.kerb||0)>0.2,dir:c.dir,
         sub:gk==='ing'?(c.ph?.ing?'frenata e rilascio':''):gk==='cen'?'percorrenza':'trazione'});}}});
+  out.forEach(it=>{const v=enVerdict(it,out,C);it.verdict=v.verdict;it.why=v.why;});
   out.sort((a,b)=>b.freq*Math.abs(b.size)-a.freq*Math.abs(a.size));const r={ok:true,yaw:base.yaw,steer:base.steer,items:out,C};S.cache.set(key,r);return r;}
+// ---------- test program: a planned change and its measured check on a later session (same car and track) ----------
+// t.before keeps the lap-by-lap values of the symptom; the check measures the same corner (±60 m), kind and phase again.
+function enTestNew(it,S,fix,now){return {id:Date.now()+'-'+it.k+it.kind+it.grp,at:Date.now(),car:S.meta?.car||'',trk:S.meta?.venue||'',sid:S.id,k:it.k,d:Math.round(it.dApex),
+  kind:it.kind,grp:it.grp,cls:it.cls,verdict:it.verdict,fix:fix?{key:fix.key,label:fix.label,dir:fix.dir,cost:fix.cost,now:now??null}:null,
+  before:{size:it.size,freq:it.freq,n:it.n,vals:(it.vals||[]).slice()},status:'da provare',res:null};}
+function enTestFor(t,S){return t.sid!==S.id&&(!t.car||!S.meta?.car||t.car===S.meta.car)&&(!t.trk||!S.meta?.venue||t.trk===S.meta.venue);}
+// null = this session cannot check it (same session, other car or track)
+function enTestCheck(t,S,H,laps,su){if(!enTestFor(t,S)||!H||!H.ok)return null;const n=laps.length;
+  const val=t.fix&&su&&typeof setupVal==='function'?setupVal(su,t.fix.key):null;const applied=val!=null&&t.fix.now!=null?String(val)!==String(t.fix.now):null;
+  const base={sid:S.id,value:val,applied};if(n<3)return {...base,status:'inconcludente',why:`servono almeno 3 giri confrontabili (${n})`};
+  const m=(H.items||[]).find(i=>i.kind===t.kind&&i.grp===t.grp&&Math.abs(i.dApex-t.d)<60);
+  if(!m)return {...base,status:'migliorata',why:'il sintomo non supera più la soglia in nessun giro',after:{size:0,freq:0,n}};
+  const r=vdCompare(t.before.vals,m.vals,{better:-1});const st=r.verdict==='migliorato'?'migliorata':r.verdict==='peggiorato'?'peggiorata':'inconcludente';
+  return {...base,status:st,why:r.why||`${Math.round(t.before.size*100)}% → ${Math.round(m.size*100)}%`,after:{size:m.size,freq:m.freq,n:m.n}};}
+// the verdict of one symptom. «setup» needs all of: ≥ EN_SETUP_N laps measured, the symptom in ≥ 80% of them, the driver's
+// input steady (or measured and not following the symptom), and a clear size (≥ 1.5× the threshold) or the same symptom
+// in another corner of the same speed class and phase. On a kerb it is never only setup. Everything short of that is
+// «dati» (to be confirmed) with the reason, never a setup change presented as certain.
+const EN_SETUP_N=5;
+function enVerdict(it,all,C){const n=it.n,lim=it.lim||EN_US,tied=Number.isFinite(it.corr)&&Math.abs(it.corr)>=0.6,free=Number.isFinite(it.corr)&&Math.abs(it.corr)<0.4;
+  const steady=Number.isFinite(it.icv)&&it.icv<0.08;const twin=all.some(o=>o!==it&&o.cls===it.cls&&o.kind===it.kind&&o.grp===it.grp&&o.freq>=0.6);const strong=Math.abs(it.size)>=1.5*lim;
+  if((C.laps||[]).length<3||n<3)return {verdict:'dati',why:`servono almeno 3 giri confrontabili (misurati ${n})`};
+  if(C.wetMix||C.tSpread>4)return {verdict:'esterno',why:C.wetMix?'giri con pista asciutta e bagnata insieme':'temperatura della pista cambiata di oltre 4 °C tra i giri'};
+  if(tied)return it.freq>=0.6?{verdict:'misto',why:'compare quasi sempre ma cresce con il comando del pilota'}:{verdict:'guida',why:'compare solo nei giri in cui il comando del pilota cambia'};
+  if(it.freq>=0.8&&n>=EN_SETUP_N&&(steady||free)&&(strong||twin))return it.kerb?{verdict:'misto',why:'si ripete ma sul cordolo: traiettoria e assetto insieme'}:{verdict:'setup',why:twin?'si ripete in ogni giro e in più curve simili con comandi uguali':'si ripete in ogni giro con comandi uguali'};
+  if(it.freq<0.6)return {verdict:'dati',why:'compare solo in alcuni giri senza un legame chiaro con i comandi'};
+  return {verdict:'dati',why:n<EN_SETUP_N?`si ripete, ma con ${n} giri non si esclude la guida: ne servono almeno ${EN_SETUP_N}`
+    :!(steady||free)?'i comandi del pilota cambiano tra i giri: non si esclude la guida':it.freq<0.8?'non compare in abbastanza giri':'compare in una sola curva e di poco: può essere traiettoria o cordolo'};}
 // setup parameters that act on a symptom (keys of the .svm); the direction is written, never a value or a number of clicks
 const EN_FIX={
   'us:ing':[['FrontAntiSwaySetting','barra antirollio anteriore','più morbida','più rotazione in inserimento','meno precisione nei cambi di direzione'],['DiffCoastSetting','differenziale in rilascio','meno bloccato','l\'auto gira di più in rilascio','posteriore meno stabile in frenata'],['RearBrakeSetting','ripartizione di frenata','un passo verso il posteriore','più rotazione in frenata','rischio di bloccaggio al posteriore']],

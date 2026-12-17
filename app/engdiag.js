@@ -35,22 +35,51 @@ function engDiag(el,S,D,laps){const old=el.querySelector('#engPh');if(old)old.re
     return `<td class="${os?'os':us?'us':'nd'}">${us?`<b class="cus">${us} ${tr(us===1?'curva in sottosterzo':'curve in sottosterzo')}</b>`:''}${os?`<b class="cos">${os} ${tr(os===1?'curva in sovrasterzo':'curve in sovrasterzo')}</b>`:''}${nd?`<small>${nd} ${tr('da confermare')}</small>`:''}</td>`;};
   const mat=`<table class="engmat"><thead><tr><th></th>${['lenta','media','veloce'].map(c=>`<th>${tr('Curve')} ${tr(ENGD_CLP[c])}</th>`).join('')}</tr></thead><tbody>
     ${Object.keys(ENGD_PH).map(g=>`<tr><th>${tr(ENGD_PH[g][0])}<small>${tr(ENGD_PH[g][1])}</small></th>${['lenta','media','veloce'].map(c=>cell(g,c)).join('')}</tr>`).join('')}</tbody></table>`;
-  const real=items.filter(i=>i.verdict!=='dati').slice(0,8),weak=items.filter(i=>i.verdict==='dati');const sel=Math.min(+LS.get('eng:sel',0)||0,Math.max(0,real.length-1));
+  const real=items.filter(i=>i.verdict!=='dati').slice(0,8),weak=items.filter(i=>i.verdict==='dati');
+  // a corner chosen in Telemetria («Apri diagnosi»): its card first, or why there is none
+  const fo=LS.get('eng:focus',null);const focus=fo&&Date.now()-fo.at<30*60e3?fo:null;const near=i=>focus&&Math.abs(i.dApex-focus.d)<60;
+  const fi=focus?real.findIndex(near):-1;const fw=focus&&fi<0?weak.find(near):null;if(fi>=0)LS.set('eng:sel',fi);
+  const sel=Math.min(+LS.get('eng:sel',0)||0,Math.max(0,real.length-1));
+  const fban=focus?`<div class="engfocus"><span class="deeb">${tr('Da Telemetria')} · ${tr('curva')} ${focus.k} · ${focus.d} m</span><p>${fi>=0?tr('La diagnosi di questa curva è selezionata qui sotto.')
+    :fw?`${tr(ENGD_K[fw.kind])} ${tr('in')} ${tr(ENGD_PH[fw.grp][0]).toLowerCase()} ${tr('da confermare')}: ${esc(tr(fw.why||''))}.`
+    :`${tr('In questa curva non c\'è sotto o sovrasterzo oltre le soglie nei giri analizzati')} (${esc(engLapsText(laps))}): ${tr('la perdita')}${focus.ph?' '+tr('in')+' '+esc(tr(focus.ph).toLowerCase()):''} ${tr('viene dalla guida (frenata, linea, gas): vedi Driver Coach.')}`}</p><button type="button" class="btn sm" data-unfocus>${tr('Chiudi')}</button></div>`:'';
+  const tests=engTestsSync(S,H,laps,su);
   box.innerHTML=`<div class="panel-h"><h3>${tr('Bilanciamento per fase')}</h3><span class="muted small">${tr('sottosterzo da sterzo e G laterale, sovrasterzo da imbardata e G laterale')} · ${esc(engLapsText(laps))} · ${tr('affidabilità')} <span title="${esc(RL.why.join(' · '))}">${tr(RL.label)}</span></span></div>
     <div class="engsum">${Object.keys(ENGD_V).map(k=>`<span class="ev-${k}" title="${esc(tr(ENGD_V[k][1]))}"><b>${cnt[k]||0}</b>${tr(ENGD_V[k][0])}</span>`).join('')}</div>
     ${!H.yaw||!H.steer?`<p class="muted small">${!H.yaw?tr('Imbardata non disponibile o di verso incerto: il sovrasterzo non è misurabile in questa telemetria.'):tr('Sterzo non disponibile o di verso incerto: il sottosterzo non è misurabile in questa telemetria.')}</p>`:''}
     ${mat}
+    ${fban}
     ${real.length?`<div class="engmd"><div class="engpri"><div class="engpri-h"><b>${tr('Priorità')}</b><span class="muted small">${esc(engLapsText(laps))}</span></div>
         ${real.map((i,n)=>`<button type="button" class="engpi${n===sel?' on':''}" data-n="${n}"><span><b>${tr(ENGD_K[i.kind])} · ${tr(ENGD_PH[i.grp][0]).toLowerCase()}</b><small>${tr('curva')} ${i.k} · ${tr('curve')} ${tr(ENGD_CLP[i.cls]||i.cls)} · ${i.hit}/${i.n} ${tr('giri')}</small></span><em class="ev-${i.verdict}">${tr(ENGD_V[i.verdict][0])}</em></button>`).join('')}
         <div class="engpp"><span class="deeb">${tr('Profilo pilota')}</span><p>${esc(engProfText(prof))}</p></div></div>
-      <div class="engcards">${real.map((i,n)=>engCard(i,S,laps,su,prof,H).replace('<div class="engc ','<div'+(n===sel?'':' hidden')+' data-n="'+n+'" class="engc ')).join('')}</div></div>`
+      <div class="engcards">${real.map((i,n)=>engCard(Object.assign(i,{_n:n}),S,laps,su,prof,H).replace('<div class="engc ','<div'+(n===sel?'':' hidden')+' data-n="'+n+'" class="engc ')).join('')}</div></div>`
       :`<p class="small">${items.length?tr('Nessun sintomo ripetuto abbastanza da dare un verdetto.'):tr('Nessun sotto o sovrasterzo oltre le soglie in questi giri.')}</p>`}
-    ${weak.length?`<details class="engweak"><summary>${weak.length} ${tr('sintomi da confermare (dati insufficienti)')}</summary>${weak.map(i=>`<div class="eokr"><b>${tr(ENGD_K[i.kind])} · ${tr(ENGD_PH[i.grp][0]).toLowerCase()} · ${tr('curva')} ${i.k}</b><span>${i.hit}/${i.n} ${tr('giri')} · ${engSize(i)}</span></div>`).join('')}</details>`:''}
+    ${engTestsHTML(tests,S)}
+    ${weak.length?`<details class="engweak"><summary>${weak.length} ${tr('sintomi da confermare (prove non sufficienti)')}</summary>${weak.map(i=>`<div class="eokr"><b>${tr(ENGD_K[i.kind])} · ${tr(ENGD_PH[i.grp][0]).toLowerCase()} · ${tr('curva')} ${i.k}</b><span>${i.hit}/${i.n} ${tr('giri')} · ${engSize(i)}</span>${i.why?`<small>${esc(tr(i.why))}</small>`:''}</div>`).join('')}</details>`:''}
     ${profHTML}`;
   at.after(box);engProfBind(box);
-  box.querySelectorAll('.engpi').forEach(b=>b.onclick=()=>{const n=b.dataset.n;LS.set('eng:sel',+n);box.querySelectorAll('.engpi').forEach(x=>x.classList.toggle('on',x===b));box.querySelectorAll('.engcards>[data-n]').forEach(c=>c.hidden=c.dataset.n!==n);});
+  box.querySelector('[data-unfocus]')?.addEventListener('click',()=>{LS.set('eng:focus',null);box.querySelector('.engfocus')?.remove();});
+  box.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{const i=real[+b.dataset.plan];if(!i)return;const F=enFixes(i,prof);const withV=su?F.filter(f=>setupVal(su,f.key)!=null):F;
+    const fx0=i.verdict==='setup'||i.verdict==='misto'?withV[0]||null:null;const T=LS.get('eng:tests',[]);
+    if(T.some(t=>t.status==='da provare'&&t.car===(S.meta?.car||'')&&t.trk===(S.meta?.venue||'')&&t.kind===i.kind&&t.grp===i.grp&&Math.abs(t.d-i.dApex)<60)){toast(tr('Questa prova è già nel programma'));return;}
+    T.push(enTestNew(i,S,fx0,fx0&&su?setupVal(su,fx0.key):null));LS.set('eng:tests',T.slice(-40));toast(tr('Prova aggiunta al programma: si controlla da sola alla prossima sessione con questa auto e pista'));renderEng();});
+  box.querySelectorAll('[data-tdel]').forEach(b=>b.onclick=()=>{LS.set('eng:tests',LS.get('eng:tests',[]).filter(t=>t.id!==b.dataset.tdel));renderEng();});
+  box.querySelectorAll('.engpi').forEach(b=>b.onclick=()=>{const n=b.dataset.n;LS.set('eng:sel',+n);LS.set('eng:focus',null);box.querySelectorAll('.engpi').forEach(x=>x.classList.toggle('on',x===b));box.querySelectorAll('.engcards>[data-n]').forEach(c=>c.hidden=c.dataset.n!==n);});
   box.querySelectorAll('.etl').forEach(b=>b.onclick=()=>{const d=+b.dataset.d;showView('tele');setTimeout(()=>{const D2=TW.D;if(!D2)return;const c=D2.corners.reduce((m,x)=>!m||Math.abs(x.dApex-d)<Math.abs(m.dApex-d)?x:m,null);if(c)twZoomCorner(c);},500);});
   box.querySelectorAll('[data-gen]').forEach(b=>b.onclick=()=>{LS.set('su:tab','gen');$('#proNav .pn[data-n="setb"]')?.click();});}
+// the test program: checked against this session (another session of the same car and track), saved with the result
+const ENGT_ST={'da provare':['Da provare','info'],migliorata:['Migliorata','good'],peggiorata:['Peggiorata','bad'],inconcludente:['Inconcludente','warn']};
+function engTestsSync(S,H,laps,su){const T=LS.get('eng:tests',[]);let ch=false;
+  T.forEach(t=>{if(t.status!=='da provare')return;const r=enTestCheck(t,S,H,laps,su);if(r&&laps.length>=3){t.status=r.status;t.res={...r,at:Date.now()};ch=true;}});
+  if(ch)LS.set('eng:tests',T);return T.filter(t=>(!t.car||t.car===(S.meta?.car||''))&&(!t.trk||t.trk===(S.meta?.venue||'')));}
+function engTestsHTML(T,S){if(!T.length)return '';const d=ms=>new Date(ms).toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'});
+  return `<div class="engtests"><div class="engpri-h"><b>${tr('Programma prove')}</b><span class="muted small">${tr('si controllano da sole alla prossima sessione con questa auto e pista')}</span></div>
+    ${T.slice().reverse().map(t=>{const [sl,sc]=ENGT_ST[t.status]||[t.status,''];const r=t.res;
+      return `<div class="engt"><em class="engts ${sc}">${tr(sl)}</em><div><b>${tr(ENGD_K[t.kind])} · ${tr(ENGD_PH[t.grp][0]).toLowerCase()} · ${tr('curva')} ${t.k}</b>
+        <small>${t.fix?`${esc(tr(t.fix.label))}: ${esc(tr(t.fix.dir))}${t.fix.now!=null?` (${tr('era')} ${esc(t.fix.now)})`:''}`:tr('prova di guida')} · ${tr('prima')} ${Math.round(t.before.size*100)}% ${tr('in')} ${Math.round(t.before.freq*100)}% ${tr('dei giri')} · ${tr('pianificata il')} ${d(t.at)}</small>
+        ${r?`<small>${tr('Controllata il')} ${d(r.at)}: ${esc(tr(r.why||''))}${r.after?` · ${tr('ora')} ${Math.round(r.after.size*100)}%`:''}${r.applied===false?` · <span class="warnc">${tr('il valore risulta ancora')} ${esc(r.value)}: ${tr('modifica non applicata?')}</span>`:r.applied?` · ${tr('valore')} ${esc(t.fix.now)} → ${esc(r.value)}`:''}</small>`
+          :t.sid===S.id?`<small class="muted">${tr('Applica la modifica, fai 3–5 giri puliti e carica la nuova telemetria con il suo setup.')}</small>`:''}</div>
+        <button type="button" class="btn icon sm" data-tdel="${esc(t.id)}" title="${esc(tr('Rimuovi dal programma'))}" aria-label="${esc(tr('Rimuovi dal programma'))}">✕</button></div>`;}).join('')}</div>`;}
 // the driver profile in one sentence (what the priorities are ordered by)
 function engProfText(prof){const L=Object.entries(EN_PROF_L).filter(([k])=>prof[k]===EN_PROF_DEF[k]).map(([k,[n,d]])=>(tr(n)+' '+tr(d)).toLowerCase());return L.length?L.join(', ').replace(/^./,c=>c.toUpperCase())+'.':tr('Nessuna preferenza: le modifiche sono in ordine di effetto.');}
 function engProfBind(box){box.querySelectorAll('[data-pf]').forEach(i=>i.onchange=()=>{const p=LS.get('eng:prof',{});p[i.dataset.pf]=i.checked?EN_PROF_DEF[i.dataset.pf]:'libero';LS.set('eng:prof',p);
@@ -93,7 +122,8 @@ function engCard(i,S,laps,su,prof,H){const ph=ENGD_PH[i.grp];const lim=i.kind===
     ${row(9,'Benefici e compromessi',fx0?`<span class="good">+ ${esc(tr(fx0.gain))}</span><br><span class="bad">− ${esc(tr(fx0.cost))}</span>${fx0.clash?`<small class="warnc"><br>⚠ ${tr('in contrasto con il profilo pilota')}</small>`:''}`:'<span class="muted">—</span>')}
     ${row(10,'Come verificare',esc(verify))}</ol>
     <div class="engcf"><button class="btn etl" type="button" data-d="${Math.round(i.dApex)}" title="${esc(tr('Apri la curva in Telemetria'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>${tr('Vedi tracce')}</button>
-      ${fx0&&i.verdict!=='guida'?`<button class="btn primary" type="button" data-gen="1" title="${esc(tr('Prepara una copia del setup con questa modifica'))}">${tr('Pianifica prova')}</button>`:''}</div></div>`;}
+      ${fx0?`<button class="btn" type="button" data-gen="1" title="${esc(tr('Prepara una copia del setup con questa modifica'))}">${tr('Prepara il setup')}</button>`:''}
+      ${i.verdict!=='esterno'?`<button class="btn primary" type="button" data-plan="${i._n}" title="${esc(tr('Salva la prova nel programma: alla prossima sessione con questa auto e pista il sintomo viene rimisurato'))}">${tr('Pianifica prova')}</button>`:''}</div></div>`;}
 
 (function(){const st=document.createElement('style');st.textContent=`
 .engph{margin-bottom:14px}.engph>.panel-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
@@ -126,5 +156,10 @@ table.engmat td b{display:block}table.engmat td small{color:var(--muted)}table.e
 .engcf{display:flex;justify-content:flex-end;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .engcf .btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:6px}.engcf svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
 .dhero.ehero{margin-bottom:14px}.ehero .eset>b{font-size:1.05rem;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+.engfocus{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 0 12px;padding:10px 14px;border:1px solid rgba(189,57,87,.45);border-left:3px solid var(--ruby,#BD3957);border-radius:10px;background:rgba(140,25,52,.16)}
+.engfocus .deeb{flex:1 0 100%}.engfocus p{flex:1;margin:0;font-size:.84rem}
+.engtests{margin-top:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:10px 12px}
+.engt{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;padding:8px 2px;border-top:1px solid var(--grid)}.engt b{font-size:.88rem}.engt small{display:block;color:var(--muted);font-size:.76rem;line-height:1.4}
+.engts{font-style:normal;font-size:.7rem;font-weight:700;padding:2px 8px;border:1px solid currentColor;border-radius:4px;white-space:nowrap}.engts.good{color:var(--good)}.engts.bad{color:var(--bad)}.engts.warn{color:var(--warn)}.engts.info{color:var(--silver,#BEC3CB)}
 @media (max-width:1100px){.engmd{grid-template-columns:1fr}}
 `;document.head.appendChild(st);})();

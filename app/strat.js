@@ -6,10 +6,10 @@
 // pit settings the engineer can change (saved per track in the Muretto); refuel and energy rates are what LMU shows
 // in the pit menu of the car: set them once from a real stop
 const ST_DEF={pitLane:30,fuelRate:2.0,veRate:0,tyreTime:15,driverTime:8,repairTime:0,simult:true,tyreSets:99,tyreStints:1,marginLaps:0.3,saveMax:0.08,saveCost:0.35,
-  scLaps:0,scPace:1.6,scCons:0.5,wetFrom:-1,wetPace:1.12,wetCons:0.95,tank:NaN,deg:0};
+  scLaps:0,scAuto:2,scPace:1.6,scCons:0.5,wetFrom:-1,wetPace:1.12,wetCons:0.95,tank:NaN,deg:0,fuelK:0.03,warm:1.5};
 const ST_SET_L={pitLane:['Corsia box (s persi)','s'],fuelRate:['Rifornimento (L/s)','L/s'],veRate:['Energia (%/s, 0 = insieme al carburante)','%/s'],tyreTime:['Cambio gomme (s)','s'],
   driverTime:['Cambio pilota (s)','s'],repairTime:['Riparazioni (s)','s'],tyreSets:['Treni di gomme disponibili',''],tyreStints:['Stint per treno di gomme',''],marginLaps:['Margine di sicurezza (giri)','giri'],
-  saveMax:['Risparmio massimo (%)','%'],saveCost:['Costo del risparmio (s/giro ogni 10%)','s'],scLaps:['Giri previsti con SC/FCY',''],wetFrom:['Pioggia dal giro (−1 = no)',''],deg:['Degrado gomme (s/giro per giro)','s']};
+  saveMax:['Risparmio massimo (%)','%'],saveCost:['Costo del risparmio (s/giro ogni 10%)','s'],scLaps:['Giri previsti con SC/FCY',''],scAuto:['Giri stimati quando una SC/FCY è in corso',''],fuelK:['Effetto della benzina sul giro (s per litro)','s/L'],warm:['Giro di uscita su gomme fredde (s persi)','s'],wetFrom:['Pioggia dal giro (−1 = no)',''],deg:['Degrado gomme (s/giro per giro)','s']};
 
 // laps we still complete before the flag. Timed race: the leader finishes on the first crossing after the time runs out,
 // everyone else on their first crossing after the leader. leadTil/myTil = time already into the current lap.
@@ -23,22 +23,39 @@ function stStopTime(c,{fuel=0,ve=0,tyres=false,driver=false,repair=0}){const tF=
   const parts=[ref,tyres?c.tyreTime:0,driver?c.driverTime:0];const svc=c.simult?Math.max(...parts):parts.reduce((a,b)=>a+b,0);return {lane:c.pitLane,svc:svc+(repair||c.repairTime||0),total:c.pitLane+svc+(repair||c.repairTime||0),ref};}
 
 // one plan: n more stops, saving fraction s (0–saveMax), tyres every k stints. In: c settings + live state
-// st = {laps (to the flag, from stFlagLaps), fuel, ve, fpl, vpl, pace, tank, tyreAge, drivers:[{name,pace,fpl,vpl}], order:[names], cur}
-function stPlan(c,st,{n=0,s=0,k=null}={}){const why=[];k=k||c.tyreStints||1;
+// st = {laps (to the flag, from stFlagLaps, the lap in progress included), lapDone (0–1 of that lap already run), fuel, ve, fpl,
+// vpl, pace, tank, tyreAge, drivers:[{name,pace,fpl,vpl}], order:[names], cur}. at = laps before the first stop (0 = box now).
+function stPlan(c,st,{n=0,s=0,k=null,at=null,fixed=null}={}){const why=[];k=k||c.tyreStints||1;
   const L=st.laps;if(!(L>0))return {ok:false,why:['giri alla bandiera non noti']};
   const useF=st.fpl>0&&st.fuel>=0,useV=st.vpl>0&&st.ve>=0;if(!useF&&!useV)return {ok:false,why:['consumo per giro non ancora misurato']};
   const tank=st.tank>0?st.tank:c.tank;if(useF&&!(tank>0))why.push('capacità del serbatoio non nota: carburante pieno = livello massimo visto');
   const capF=tank>0?tank:Math.max(st.fuel,st.fuelMax||0);const capV=1;
   const drv=i=>{const o=st.order||[];const name=o.length?o[i%o.length]:st.cur;const d=(st.drivers||[]).find(x=>x.name===name)||{};return {name:name||'',pace:d.pace>0?d.pace:st.pace,fpl:d.fpl>0?d.fpl:st.fpl,vpl:d.vpl>0?d.vpl:st.vpl};};
-  const f=1-s;const scL=Math.max(0,Math.round(c.scLaps||0));
-  // range of a stint in laps from a level (minus the safety margin)
+  const f=1-s;const scL=Math.max(0,Math.round(c.scLaps||0));const done=Math.max(0,Math.min(0.95,st.lapDone||0));
+  // what each lap uses against a normal green lap: SC/FCY and wet laps less, the lap in progress only for what is left of it
+  const cfl=j=>(j<=scL?c.scCons:1)*(c.wetFrom>=0&&j>=c.wetFrom?c.wetCons:1)*(j===1?1-done:1);
+  const cum=[0];for(let j=1;j<=L;j++)cum.push(cum[j-1]+cfl(j));
+  // laps after lap p that a range R (in green laps) covers
+  const fit=(p,R)=>{let q=p;while(q<L&&cum[q+1]-cum[p]<=R+1e-9)q++;return q-p;};
+  // range of a stint in green laps from a level (minus the safety margin)
   const range=(F,V,d)=>Math.min(useF?F/(d.fpl*f):Infinity,useV?V/(d.vpl*f):Infinity)-c.marginLaps;
-  const r0=range(st.fuel,st.ve,drv(0)),rF=range(capF,capV,drv(1));if(!(r0>0)&&n===0)return {ok:false,why:['autonomia attuale sotto il margine di sicurezza: serve una sosta subito']};
-  if(L>Math.max(0,r0)+n*rF+1e-9)return {ok:false,why:[`${n} ${n===1?'sosta non basta':'soste non bastano'}: servono ${fxS(L,0)} giri, autonomia ${fxS(Math.max(0,r0)+n*rF,1)}`],need:L,avail:Math.max(0,r0)+n*rF};
-  // stint lengths: as even as possible within the range of each stint (the first from what is on board)
-  const lens=[];let left=L;const first=Math.max(0,Math.min(Math.floor(r0),Math.max(L-n*Math.floor(rF),Math.round(L/(n+1)))));lens.push(n?first:L);left-=lens[0];
-  for(let i=1;i<=n;i++){const rest=n-i+1;const x=i===n?left:Math.min(Math.floor(rF),Math.ceil(left/rest));lens.push(x);left-=x;}
-  if(lens.some(x=>x<0)||(n&&lens[0]>r0+1e-9)||lens.slice(1).some(x=>x>rF+1e-9))return {ok:false,why:['stint non distribuibili con queste autonomie']};
+  const r0=range(st.fuel,st.ve,drv(0)),rF=range(capF,capV,drv(1));if(!(r0>0)&&n===0&&!fixed)return {ok:false,why:['autonomia attuale sotto il margine di sicurezza: serve una sosta subito']};
+  // manual stops (laps from now, as typed at the pit wall): each stint must fit its range, the message says where it breaks
+  let lens=[],p=0;const need=cum[L];
+  if(Array.isArray(fixed)){const fl=[...new Set(fixed.map(v=>Math.round(v)).filter(v=>v>0&&v<L))].sort((a,b)=>a-b);n=fl.length;
+    for(let i=0;i<=n;i++){const to=i<n?fl[i]:L,cap=fit(p,i?rF:Math.max(0,r0));
+      if(to-p>cap)return {ok:false,why:[i<n?`la sosta ${i+1} è oltre l'autonomia: al massimo ${p+cap} giri da adesso`:`l'ultimo stint supera l'autonomia di ${to-p-cap} giri: serve un'altra sosta`],need,fixed:fl};
+      lens.push(to-p);p=to;}}
+  else{
+  const avail=Math.max(0,r0)+n*rF;p=fit(0,Math.max(0,r0));for(let i=0;i<n;i++)p+=fit(p,rF);
+  if(p<L)return {ok:false,why:[`${n} ${n===1?'sosta non basta':'soste non bastano'}: servono ${fxS(need,1)} giri di consumo, autonomia ${fxS(avail,1)}`],need,avail};
+  // stint lengths: as even as possible, each within its range (the first from what is on board), the rest always coverable
+  p=0;
+  for(let i=0;i<=n;i++){const cap=fit(p,i?rF:Math.max(0,r0)),m=n-i+1;let x;
+    if(m===1)x=L-p;
+    else{const cover=q=>{let z=q;for(let j=0;j<m-1;j++)z+=fit(z,rF);return z>=L;};
+      const forced=i===0&&Number.isFinite(at);x=forced?Math.round(at):Math.min(cap,Math.round((L-p)/m));while(!forced&&x<cap&&!cover(p+x))x++;if(!cover(p+x))return {ok:false,why:['stint non distribuibili con queste autonomie']};}
+    if(x<0||x>cap)return {ok:false,why:[i===0&&at!==null?'la prima sosta non può essere così tardi':'stint non distribuibili con queste autonomie']};lens.push(x);p+=x;}}
   // simulate lap by lap: levels, stops, tyres, lap times (saving cost, tyre wear, SC/FCY, rain)
   let F=st.fuel,V=st.ve,tAge=st.tyreAge||0,sets=c.tyreSets,lap=0,t=0,minM=Infinity,useFt=0,useVt=0;const stints=[],stops=[];
   for(let si=0;si<lens.length;si++){const d=drv(si);const from=lap+1;
@@ -47,16 +64,24 @@ function stPlan(c,st,{n=0,s=0,k=null}={}){const why=[];k=k||c.tyreStints||1;
       const addF=useF?Math.max(0,needF-F):0,addV=useV?Math.max(0,needV-V):0;const tyres=(si%k===0)&&sets>0;if(tyres){sets--;tAge=0;}
       const dch=!!(st.order&&st.order.length>1&&drv(si).name!==drv(si-1).name);const T=stStopTime(c,{fuel:addF,ve:addV,tyres,driver:dch});
       stops.push({lap,addF,addV,tyres,driver:dch?d.name:'',svc:T.svc,total:T.total});F+=addF;V+=addV;t+=T.total;}
-    for(let j=0;j<lens[si];j++){lap++;tAge++;const sc=lap<=scL;const wet=c.wetFrom>=0&&lap>=c.wetFrom;const cf=(sc?c.scCons:1)*(wet?c.wetCons:1);
-      t+=d.pace*(sc?c.scPace:1)*(wet?c.wetPace:1)+c.saveCost*(s*10)+(c.deg||0)*Math.max(0,tAge-1);
+    for(let j=0;j<lens[si];j++){lap++;tAge++;const sc=lap<=scL;const wet=c.wetFrom>=0&&lap>=c.wetFrom;const cf=cfl(lap);
+      t+=(d.pace*(sc?c.scPace:1)*(wet?c.wetPace:1)+c.saveCost*(s*10)+(c.deg||0)*Math.max(0,tAge-1))*(lap===1?1-done:1);
       if(useF){const u=d.fpl*f*cf;F-=u;useFt+=u;}if(useV){const u=d.vpl*f*cf;V-=u;useVt+=u;}}
     const m=Math.min(useF?F/(d.fpl*f):Infinity,useV?V/(d.vpl*f):Infinity);minM=Math.min(minM,m);
     stints.push({from,to:lap,laps:lens[si],driver:d.name,partial:si===lens.length-1&&si>0&&lens[si]<Math.floor(rF),endF:F,endV:V,margin:m});}
   // risk: under a quarter of a lap left at the end of a stint is high (a slower lap, a neutralisation); the planned margin itself is not
   const risk=minM<-1e-6?'impossibile':minM<0.25-1e-6||s>0.7*c.saveMax?'alto':minM<0.8||s>0||scL>0||c.wetFrom>=0?'medio':'basso';
-  return {ok:minM>=-1e-6,why,n,s,k,laps:L,time:t,stints,stops,useF:useFt,useV:useVt,margin:minM,risk,tyres:c.tyreSets-sets,lens};}
+  return {ok:minM>=-1e-6,why,n,s,k,laps:L,need,time:t,stints,stops,useF:useFt,useV:useVt,margin:minM,risk,tyres:c.tyreSets-sets,lens};}
 const fxS=(v,d)=>Number.isFinite(v)?v.toFixed(d):'—';
 
+// range on board in laps: fuel and virtual energy. Energy at 0% is an empty allocation, not a missing value (it was
+// skipped and the fuel range shown instead: «VE 0%, autonomia 12 giri»). No consumption measured = no range.
+function stRange({fuel,fpl,ve,vpl}){const lf=fuel>=0&&fpl>0?fuel/fpl:NaN,lv=ve>=0&&vpl>0?ve/vpl:NaN;
+  const left=Math.min(Number.isFinite(lf)?lf:Infinity,Number.isFinite(lv)?lv:Infinity);return {lf,lv,left:Number.isFinite(left)?left:NaN,lim:Number.isFinite(lv)&&!(lv>=lf)?'ve':'fuel'};}
+// SC/FCY in progress: box now only when a stop is needed anyway (n0 > 0) and stopping now keeps the same number of stops
+// and costs less than what the neutralisation saves in the lane (about pitLane·(1 − 1/scPace)). Null = no call.
+function stScBox(c,st){const n0=stMinStops(c,st);if(!(n0>0))return null;const now=stPlan(c,st,{n:n0,at:0}),best=stPlan(c,st,{n:n0});if(!now.ok||!best.ok)return null;
+  const gain=c.pitLane*(1-1/(c.scPace||1.6)),d=now.time-best.time;return d<gain?{n0,gain,d}:null;}
 // the smallest number of stops that works without saving, and the saving that would save one stop
 function stMinStops(c,st){for(let n=0;n<=40;n++){const p=stPlan(c,st,{n});if(p.ok)return n;}return NaN;}
 function stSaveFor(c,st,n){let lo=0,hi=c.saveMax;if(!stPlan(c,st,{n,s:hi}).ok)return NaN;for(let i=0;i<20;i++){const m=(lo+hi)/2;if(stPlan(c,st,{n,s:m}).ok)hi=m;else lo=m;}return hi;}
@@ -72,8 +97,10 @@ function stAlternatives(c,st){const n0=stMinStops(c,st);if(!Number.isFinite(n0))
   return {ok:true,n0,alts:A,best};}
 
 // a locked plan against what is happening now: stop lap drift and resources
+// now = {lap, nextPit (last lap the fuel/energy allows), left and need (fuel-laps on board and to the flag)}
 function stPlanCheck(plan,now){if(!plan||!plan.stops)return null;const nx=plan.stops.find(s=>s.lap>=now.lap);if(!nx)return {next:null};
-  const drift=Number.isFinite(now.nextPit)?now.nextPit-nx.lap:NaN;return {next:nx,drift,late:drift<0,txt:Number.isFinite(drift)?(drift<0?`l'autonomia finisce ${-drift} giri prima del piano`:drift>0?`margine di ${drift} giri sul piano`:'in linea con il piano'):'autonomia non misurata'};}
+  if(Number.isFinite(now.left)&&Number.isFinite(now.need)&&now.left>=now.need)return {next:nx,drift:NaN,late:false,notNeeded:true,txt:'la sosta del piano non serve più: arrivi alla bandiera'};
+  const drift=Number.isFinite(now.nextPit)?now.nextPit-nx.lap:NaN;return {next:nx,drift,late:drift<0,box:drift<0?now.nextPit:nx.lap,txt:Number.isFinite(drift)?(drift<0?`l'autonomia finisce ${-drift} ${-drift===1?'giro':'giri'} prima del piano`:drift>0?`margine di ${drift} giri sul piano`:'in linea con il piano'):'autonomia non misurata'};}
 
 // ---------- traffic and rivals ----------
 // where we rejoin after a stop now and who is around (any class) within ±win seconds
@@ -82,9 +109,16 @@ function stRejoin(cars,me,loss,win=2){if(!me||!(loss>0))return null;const g=me.g
   return {g,pos,pic,traffic,ahead:others.filter(o=>o.dg<0&&o.r.cls===me.cls).sort((a,b)=>b.dg-a.dg)[0]||null,behind:others.filter(o=>o.dg>=0&&o.r.cls===me.cls).sort((a,b)=>a.dg-b.dg)[0]||null};}
 // laps to close a gap at the pace difference; NaN when it does not close
 function stCatch(gap,myPace,theirPace){const d=theirPace-myPace;return gap>0&&d>0.05?gap/d:NaN;}
-// faster classes catching us: who, in how many laps (within the horizon)
-function stApproach(cars,me,paceOf,horizon=5){if(!me)return [];const mp=paceOf(me);return cars.filter(r=>r!==me&&r.cls!==me.cls&&!r.out).map(r=>{const p=paceOf(r);let gap=me.g-r.g;if(gap<0)gap+=mp;const l=stCatch(gap,p,mp);return {r,gap,laps:l,pace:p};})
-  .filter(x=>Number.isFinite(x.laps)&&x.laps<=horizon).sort((a,b)=>a.laps-b.laps);}
+// faster classes catching us on track: who, in how many of our laps (within the horizon). The distance is the one on
+// track behind us (lap distance, L = track length); the race gap is not, because a faster class is often laps ahead in
+// the race while it is a few hundred metres behind on track (that gave ~20 laps for a car about to pass).
+// Without lap distances: the race gap modulo their lap time. frac = lap fraction behind; laps = frac / (mp/p − 1).
+function stApproach(cars,me,paceOf,horizon=5,L=NaN){if(!me)return [];const mp=paceOf(me);if(!(mp>0))return [];
+  return cars.filter(r=>r!==me&&r.cls!==me.cls&&!r.out&&!r.inPit&&!r.gar).map(r=>{const p=paceOf(r);if(!(p>0)||mp-p<=0.05)return null;
+    const frac=L>0&&Number.isFinite(me.ld)&&Number.isFinite(r.ld)?(((me.ld-r.ld)%L)+L)%L/L:((((me.g-r.g)%p)+p)%p)/p;
+    return {r,frac,gap:frac*p,laps:frac/(mp/p-1),pace:p};}).filter(x=>x&&x.laps<=horizon).sort((a,b)=>a.laps-b.laps);}
+// laps written for people: tenths under two laps («0,4 giri»), whole laps above
+function stLapsTxt(l){return !Number.isFinite(l)?'—':l<1.95?l.toFixed(1).replace('.',',')+' giri':Math.round(l)+' giri';}
 // tyre / pace degradation in a stint: least squares on clean laps; only when the slope is clear of the noise
 function stDeg(times){const y=times.filter(x=>x>0);const n=y.length;if(n<5)return {ok:false,why:`servono 5 giri puliti nello stint (${n})`};
   const xm=(n-1)/2,ym=y.reduce((a,b)=>a+b,0)/n;let sxy=0,sxx=0;y.forEach((v,i)=>{sxy+=(i-xm)*(v-ym);sxx+=(i-xm)**2;});const b=sxy/sxx;let se=0;y.forEach((v,i)=>{se+=(v-(ym+b*(i-xm)))**2;});
@@ -101,15 +135,73 @@ function stDrivers(laps,cfg={}){const by={};laps.forEach(l=>{if(!l.drv)return;co
   return Object.values(by).map(d=>({name:d.name,laps:d.laps,time:d.time,pace:med(d.clean),sd:sd(d.clean),fpl:med(d.fuel),vpl:med(d.ve),
     minLeft:cfg.min>0?Math.max(0,cfg.min-d.time):NaN,maxLeft:cfg.max>0?cfg.max-d.time:NaN,over:cfg.max>0&&d.time>cfg.max}));}
 
+// ---------- pace corrected for fuel and tyres ----------
+// laps: [{t, fuel (L on board at the start of the lap), age (laps on these tyres), st (stint), drv}], clean laps only.
+// Inside a stint fuel and tyre age move together, and every stop resets both: their effects cannot be told apart from
+// lap times alone. So the fuel effect is a setting (fk s per litre, default 0.03) and the tyre degradation is measured
+// on what is left: the slope of (t − fk·fuel) on the tyre age inside each stint, pooled. It counts only when it is at
+// least twice its standard error. Corrected lap = lap with the tank empty and tyres of 1 lap.
+function stCorrPace(laps,o={}){const fk=o.fk>=0?o.fk:ST_DEF.fuelK;const L=laps.filter(l=>l.t>0&&l.fuel>=0&&l.age>=1);const n=L.length;
+  if(n<5)return {ok:false,n,fk,why:`servono 5 giri puliti con benzina e gomme note (${n})`};
+  const by={};L.forEach(l=>{(by[l.st??0]||(by[l.st??0]=[])).push(l);});let sxy=0,sxx=0,k=0,N=0;const G=Object.values(by).filter(g=>g.length>=3);
+  const y=l=>l.t-fk*l.fuel;const mean=a=>a.reduce((x,z)=>x+z,0)/a.length;
+  G.forEach(g=>{const xm=mean(g.map(l=>l.age)),ym=mean(g.map(y));g.forEach(l=>{sxy+=(l.age-xm)*(y(l)-ym);sxx+=(l.age-xm)**2;});k++;N+=g.length;});
+  let deg=sxx>0?sxy/sxx:NaN,se=NaN;
+  if(sxx>0&&N-k-1>0){let e=0;G.forEach(g=>{const xm=mean(g.map(l=>l.age)),ym=mean(g.map(y));g.forEach(l=>{e+=(y(l)-(ym+deg*(l.age-xm)))**2;});});se=Math.sqrt(e/(N-k-1)/sxx);}
+  const degOk=Number.isFinite(deg)&&Number.isFinite(se)&&N>=5&&Math.abs(deg)>=2*se;const d=degOk?deg:0;
+  const med=a=>{const z=a.slice().sort((p,q)=>p-q);return z.length?z[z.length>>1]:NaN;};
+  const C=L.map(l=>({...l,c:l.t-fk*l.fuel-d*(l.age-1)}));const drv={};C.forEach(l=>{if(l.drv)(drv[l.drv]||(drv[l.drv]=[])).push(l.c);});
+  return {ok:true,n,fk,deg:Number.isFinite(deg)?deg:NaN,se,degOk,why:degOk?'':N<5||!(sxx>0)?'degrado non misurabile: servono 3 giri puliti in uno stint':'degrado dentro il rumore tra i giri',
+    pace:med(C.map(l=>l.c)),drivers:Object.fromEntries(Object.entries(drv).map(([a,v])=>[a,{pace:med(v),n:v.length}])),laps:C};}
+
+// ---------- undercut / overcut, lap by lap ----------
+// Both cars stop once with the same pit loss, which cancels out: what changes is the tyres. Lap time on tyres of age a
+// = pace + deg·(a − 1); the first lap on new tyres costs `warm` s more (cold tyres, out lap). gap > 0: the rival is
+// ahead by gap seconds. under[k]: you stop now, the rival k laps later; over[k]: the rival stops now, you k laps later.
+// gain = seconds you make on the rival once both have stopped (positive = good for you).
+function stUndercut({gap=0,myPace,rvPace,myAge=1,rvAge=1,deg=0,warm=ST_DEF.warm,maxK=4}){
+  if(!(myPace>0)||!(rvPace>0))return {ok:false,why:'passo non misurato'};
+  const T=(p,a)=>p+deg*Math.max(0,a-1);const under=[],over=[];
+  for(let k=1;k<=maxK;k++){let g=0;for(let j=1;j<=k;j++)g+=T(rvPace,rvAge+j)-(T(myPace,j)+(j===1?warm:0));g+=(T(rvPace,1)+warm)-T(myPace,k+1);
+    under.push({k,gain:g,pass:gap>0?g>gap:true});
+    let h=0;for(let j=1;j<=k;j++)h+=(T(rvPace,j)+(j===1?warm:0))-T(myPace,myAge+j);h+=T(rvPace,k+1)-(T(myPace,1)+warm);
+    over.push({k,gain:h,pass:gap>0?h>gap:true});}
+  const bu=under.reduce((a,b)=>b.gain>a.gain?b:a),bo=over.reduce((a,b)=>b.gain>a.gain?b:a);
+  return {ok:true,gap,deg,warm,under,over,bestU:bu,bestO:bo,
+    pick:bu.gain<=0&&bo.gain<=0?'none':bu.gain>=bo.gain?'under':'over'};}
+
+// ---------- class position after each planned stop ----------
+// stops: [{lap (laps from now), total (s of that stop)}]; me: {pace}; cars: [{id, rel (s behind you now, < 0 = ahead),
+// pace, nextIn (laps to its next stop, NaN unknown), len (its stint length), loss (s per stop)}]. A rival with no stop
+// seen gets your average stint length and pays the expected share of a stop (loss · laps / len): an estimate, said so.
+function stPosAfter(stops,me,cars,o={}){const avgLen=o.len>0?o.len:NaN;let mine=0;
+  return stops.map(sp=>{mine+=sp.total||0;const dl=sp.lap;const myT=dl*me.pace+mine;let est=false;
+    const R=cars.filter(c=>c.pace>0).map(c=>{let ns=0;const len=c.len>0?c.len:avgLen,loss=c.loss>0?c.loss:(o.loss||0);
+      if(Number.isFinite(c.nextIn)&&len>0)ns=c.nextIn<=dl?1+Math.floor((dl-c.nextIn)/len):0;
+      else if(len>0){ns=dl/len;est=true;}
+      return {id:c.id,name:c.name,rel:c.rel+(dl*c.pace+ns*loss)-myT};}).sort((a,b)=>a.rel-b.rel);
+    const ahead=R.filter(r=>r.rel<0);const front=ahead[ahead.length-1]||null,back=R.find(r=>r.rel>=0)||null;
+    return {lap:sp.lap,pos:ahead.length+1,front,back,est};});}
+
+// ---------- driving time against the limits ----------
+// plan stints carry the driver and the laps; driven: {name: seconds already driven}; pace: s per lap (per driver if known)
+function stDriveCheck(plan,driven,cfg={},pace={}){const T={...driven};(plan?.stints||[]).forEach(s=>{if(!s.driver)return;const p=pace[s.driver]>0?pace[s.driver]:pace._>0?pace._:NaN;
+    T[s.driver]=(T[s.driver]||0)+(Number.isFinite(p)?s.laps*p:0);});
+  return Object.entries(T).map(([name,t])=>({name,t,over:cfg.max>0&&t>cfg.max,short:cfg.min>0&&t<cfg.min,maxLeft:cfg.max>0?cfg.max-t:NaN,minLeft:cfg.min>0?cfg.min-t:NaN}));}
+
 // ---------- decisions: short, motivated, by priority, deduplicated ----------
-// x: {age (s since the last data), conn ('on'|'off'), lap, left (laps of range), lim ('fuel'|'ve'), save (L or % per lap
-// to save one stop, with its unit), rejoin, undercut, driverIn (min), stale, plan}
+// x: {age (s since the last data), conn ('on'|'off'), lap, left (laps of range), need (fuel-laps to the flag: laps still
+// to run minus the part of this lap already done), margin (safety laps), lim ('fuel'|'ve'), save (L or % per lap to save
+// one stop, with its unit), rejoin, undercut, driverIn (min), stale, plan}
 const ST_PRI={stale:0,conn:0,box:1,fuel:1,dmg:1,pen:2,save:3,under:3,traffic:4,approach:4,driver:4,plan:5};
 function stDecide(x){const out=[];const add=(k,txt,why,lvl='warn')=>{if(!out.some(o=>o.k===k))out.push({k,txt,why,lvl,pri:ST_PRI[k]??9});};
   if(x.conn==='off'){add('conn','CONNESSIONE INTERROTTA','nessun dato dal bridge o dal server: le previsioni sono ferme','bad');}
   else if(x.age>8){add('stale','DATI NON AGGIORNATI',`ultimo dato ${Math.round(x.age)} s fa: le previsioni non sono attendibili`,'bad');}
   const live=x.conn!=='off'&&!(x.age>8);
-  if(live&&Number.isFinite(x.left)){const n=Math.floor(x.left);if(n<=0)add('box','BOX IN QUESTO GIRO',`${x.lim==='ve'?'energia':'carburante'} per ${x.left.toFixed(1)} giri`,'bad');else if(n<=3)add('box',`BOX TRA ${n} ${n===1?'GIRO':'GIRI'}`,`${x.lim==='ve'?'energia':'carburante'} per ${x.left.toFixed(1)} giri`,n<=1?'bad':'warn');}
+  const what=x.lim==='ve'?'energia':'carburante';const mg=Number.isFinite(x.margin)?x.margin:0.3;
+  if(live&&Number.isFinite(x.left)&&Number.isFinite(x.need)&&x.left>=x.need){const m=x.left-x.need;
+    if(m<mg)add('fuel','ARRIVI ALLA BANDIERA AL LIMITE',`${what} per ${x.left.toFixed(1)} giri, ne servono ${x.need.toFixed(1)}: margine ${m.toFixed(2)} giri, risparmia un poco`,'warn');}
+  else if(live&&Number.isFinite(x.left)){const n=Math.floor(x.left);if(n<=0)add('box','BOX IN QUESTO GIRO',`${x.lim==='ve'?'energia':'carburante'} per ${x.left.toFixed(1)} giri`,'bad');else if(n<=3)add('box',`BOX TRA ${n} ${n===1?'GIRO':'GIRI'}`,`${x.lim==='ve'?'energia':'carburante'} per ${x.left.toFixed(1)} giri`,n<=1?'bad':'warn');}
   if(live&&x.save&&x.save.v>0)add('save',`RISPARMIA ${x.save.txt} PER EVITARE UNA SOSTA`,x.save.why,'info');
   if(live&&x.undercut)add('under','RISCHIO UNDERCUT',x.undercut,'warn');
   if(live&&x.rejoin&&x.rejoin.traffic?.length){const o=x.rejoin.traffic[0];add('traffic','TRAFFICO PREVISTO AL RIENTRO',`rientro a ${Math.abs(o.dg).toFixed(1)} s ${o.dg<0?'dietro':'davanti'} a ${o.r.drv||o.r.veh} (${o.r.cls})`,'info');}

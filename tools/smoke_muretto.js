@@ -36,6 +36,13 @@ const [base,file]=process.argv.slice(2);const html=fs.readFileSync(file,'utf8');
       assert(r.h>=8,`${tag}: ${s} non visibile`);assert(r.sh<=h+1,`${tag}: la Postazione scorre con la scheda ${t}`);checks++;}
     for(const s of ['ov','lb','car','str','riv','wx','ev','ops']){await p.evaluate(s=>document.querySelector(`#v-live .lvtabs [data-sub="${s}"]`)?.click(),s);await p.waitForTimeout(900);
       assert.equal(await p.evaluate(s=>LS.get('live:sub',''),s),s);checks++;}
+    // Strategia: the plan stop by stop and the manual stops (a lap already run is ignored and said so)
+    await p.evaluate(()=>document.querySelector('#v-live .lvtabs [data-sub="str"]')?.click());await p.waitForTimeout(900);
+    const pl=await p.evaluate(async()=>{const t=document.querySelector('#lvPlanT')?.innerText||'';const inp=document.querySelector('#lvManIn');if(!inp)return {t,inp:false};
+      inp.value='1';document.querySelector('#lvManGo').click();await new Promise(r=>setTimeout(r,900));const m=document.querySelector('#lvManR')?.innerText||'';LS.set('st:man','');return {t,inp:true,m};});
+    assert(pl.t.length>10,`${tag}: piano sosta per sosta vuoto`);assert(pl.inp,`${tag}: campo delle soste a mano mancante`);
+    assert(/ignorati|non possibile|Servono/.test(pl.m)||/Servono|Giri alla bandiera/.test(pl.t),`${tag}: sosta a mano su un giro passato non segnalata (${pl.m})`);checks+=3;
+    await p.evaluate(()=>document.querySelector('#v-live .lvtabs [data-sub="ops"]')?.click());await p.waitForTimeout(600);
     await p.evaluate(()=>raceMode(true));await p.waitForTimeout(600);assert.equal(await p.evaluate(()=>!!document.querySelector('#raceMode')),true);checks++;
     await p.evaluate(()=>raceMode(false));
     await p.evaluate(()=>document.querySelector('#lvInviteLink')?.click());await p.waitForTimeout(500);
