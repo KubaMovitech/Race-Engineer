@@ -1,6 +1,7 @@
 // ================= 2.15: LIBRERIA, Muretto on/off, no OBS, A/B colours =================
-// Libreria: every MoTeC telemetry and every setup the game keeps on this PC, read by the bridge, sorted by track
-// and car. Pick a telemetry and a setup and open them together: nothing to look for in the folders by hand.
+// Libreria: every telemetry (MoTeC .ld from <gioco>\LOG or UserData\Telemetry, LMU .duckdb), every setup and every results
+// file the game keeps on this PC, read by the bridge, sorted by track and car. Pick a telemetry and a setup and open them
+// together (the results of the same session join by themselves): nothing to look for in the folders by hand.
 
 // ---------- the reference lap: silver and dashed unless switched off in Personalizza ----------
 // Internal names: lap «A» of the code is the lap you analyse (shown as B, ruby, --lapA), lap «B» of the code is the
@@ -33,8 +34,8 @@ const LIB_GENERIC=new Set(['hybrid','hypercar','racing','team','lmgt3','lmp2','l
 function libCarMatch(a,b){const x=libNorm(libCarShort(a)),y=libNorm(libCarShort(b));if(!x||!y)return null;if(x.includes(y)||y.includes(x))return true;const Y=new Set(y.split(' ').filter(w=>w.length>=3&&!LIB_GENERIC.has(w)));return x.split(' ').some(w=>w.length>=3&&!LIB_GENERIC.has(w)&&Y.has(w));}
 const libShopOf=n=>{for(const [s,re] of (typeof SHOPS!=='undefined'?SHOPS:[]))if(re.test(n))return s;return '';};
 async function libLoad(force){if(!isBridgeHost()){LIBV.err='nobridge';return;}if(!force&&LIBV.ld&&Date.now()-LIBV.at<30000)return;
-  try{const [a,b,c]=await Promise.all([fetch('/ldlib',{cache:'no-store'}).then(r=>r.json()),fetch('/svmlib',{cache:'no-store'}).then(r=>r.json()),fetch('/libstatus',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]);
-    LIBV.ld=a.ok?a.files:[];LIBV.svm=b.ok?b.files:[];LIBV.st=c;LIBV.err=!a.ok&&!b.ok?(a.error||b.error||''):'';LIBV.ldErr=a.ok?'':a.error;LIBV.svmErr=b.ok?'':b.error;LIBV.at=Date.now();}
+  try{const [a,b,c,d]=await Promise.all([fetch('/ldlib',{cache:'no-store'}).then(r=>r.json()),fetch('/svmlib',{cache:'no-store'}).then(r=>r.json()),fetch('/libstatus',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),resList(true)]);
+    LIBV.res=d||[];LIBV.ld=a.ok?a.files:[];LIBV.svm=b.ok?b.files:[];LIBV.st=c;LIBV.err=!a.ok&&!b.ok?(a.error||b.error||''):'';LIBV.ldErr=a.ok?'':a.error;LIBV.svmErr=b.ok?'':b.error;LIBV.at=Date.now();}
   catch(e){LIBV.err=e.message;}}
 function libSel(){return LS.get('libsel',{ld:'',svm:''});}
 function libSetSel(o){LS.set('libsel',{...libSel(),...o});}
@@ -53,12 +54,12 @@ const LIB_SRC={gioco:'trovata dal gioco',salvata:'ricordata dall\'ultima volta',
 function libStatusHTML(){const st=LIBV.st;const t=LIBV.at?new Date(LIBV.at).toTimeString().slice(0,8):'—';
   const ok=st?.userData;const sub=(o,l)=>o?`<span class="${o.ok?'pos':'w'}">${o.ok?'✓':'✗'} ${tr(l)}</span>`:'';
   const err=LIBV.ldErr||LIBV.svmErr;
-  return `<div class="lstat${ok?'':' lbad'}"><span>${tr('Cartella del gioco')}</span>${ok?`<b class="mono" title="${esc(st.userData)}">${esc(st.userData)}</b><small class="muted">${tr(LIB_SRC[st.source]||'')}</small>${sub(st.settings,'setup')}${sub(st.telemetry,'telemetrie')}`:`<b class="w">${tr('non trovata')}</b>`}
+  return `<div class="lstat${ok?'':' lbad'}"><span>${tr('Cartella del gioco')}</span>${ok?`<b class="mono" title="${esc(st.userData)}">${esc(st.userData)}</b><small class="muted">${tr(LIB_SRC[st.source]||'')}</small>${sub(st.settings,'setup')}${sub(st.telemetry,'telemetrie')}${st.log?.ok?sub(st.log,'MoTeC (LOG)'):''}${sub(st.results,'risultati')}`:`<b class="w">${tr('non trovata')}</b>`}
     <small class="muted">${tr('ultima lettura')} ${t}</small>
     <details class="ldir"${ok&&!err?'':' open'}><summary>${tr('Scegli la cartella a mano')}</summary>
-      <p class="small">${err?esc(err)+'. ':''}${tr('Incolla il percorso della cartella UserData di Le Mans Ultimate (o della cartella del gioco). Il programma legge solo telemetrie e setup lì dentro, solo da questo PC.')}</p>
+      <p class="small">${err?esc(err)+'. ':''}${tr('Incolla il percorso della cartella UserData di Le Mans Ultimate (o della cartella del gioco). Il programma legge solo telemetrie, risultati e setup lì dentro (e la cartella LOG del gioco), solo da questo PC.')}</p>
       <div class="row"><input type="text" id="libDir" placeholder="D:\\SteamLibrary\\steamapps\\common\\Le Mans Ultimate\\UserData" value="${esc(ok?st.userData:'')}"><button type="button" class="btn" id="libDirGo">${tr('Usa questa cartella')}</button></div></details></div>`;}
-function libHTML(){if(LIBV.err==='nobridge')return `<div class="panel lempty"><h2>${tr('La libreria legge le cartelle di Le Mans Ultimate')}</h2><p>${tr('Apri Data Engineer dal programma (bridge) su questo PC: qui compariranno da soli tutti i setup e tutte le telemetrie MoTeC del gioco.')}</p><button type="button" class="btn primary" id="libHand">${tr('Carica file a mano')}</button></div>`;
+function libHTML(){if(LIBV.err==='nobridge')return `<div class="panel lempty"><h2>${tr('La libreria legge le cartelle di Le Mans Ultimate')}</h2><p>${tr('Apri Data Engineer dal programma (bridge) su questo PC: qui compariranno da soli tutte le telemetrie (MoTeC e .duckdb), i risultati e i setup del gioco.')}</p><button type="button" class="btn primary" id="libHand">${tr('Carica file a mano')}</button></div>`;
   if(!LIBV.ld)return `<div class="panel"><p class="muted">${tr('Leggo le cartelle del gioco…')}</p></div>`;
   const {L,S}=libRows();const sel=libSel();const selLd=(LIBV.ld||[]).find(f=>f.p===sel.ld);const venue=selLd?.venue||'';const selSv=(LIBV.svm||[]).find(f=>f.p===sel.svm);
   const tracks=[...new Set([...(LIBV.ld||[]).map(f=>f.venue).filter(Boolean),...(LIBV.svm||[]).map(f=>f.p.includes('/')?f.p.split('/')[0]:'').filter(Boolean)])].sort((a,b)=>a.localeCompare(b));
@@ -88,14 +89,29 @@ function libHTML(){if(LIBV.err==='nobridge')return `<div class="panel lempty"><h
       <label class="chk"><input type="checkbox" id="libGrp"${LIBV.grp?' checked':''}> ${tr('per pista')}</label>
       <button type="button" class="btn" id="libRe">${tr('Rileggi le cartelle')}</button>${last?`<button type="button" class="btn" id="libLast" title="${esc((last.venue||'')+' · '+(last.date||'')+' '+(last.time||'').slice(0,5))}">${tr('Apri ultima sessione')}</button>`:''}</div>
       ${libStatusHTML()}
-      <p class="muted small">${(LIBV.ld||[]).length} ${tr('telemetrie')} · ${(LIBV.svm||[]).length} ${tr('setup')} ${tr('nelle cartelle del gioco')} · ${tr('la lista si aggiorna da sola quando arrivano file nuovi')}</p></div>
+      <p class="muted small">${(LIBV.ld||[]).length} ${tr('telemetrie')} · ${(LIBV.svm||[]).length} ${tr('setup')} · ${(LIBV.res||[]).length} ${tr('risultati')} ${tr('nelle cartelle del gioco')} · ${tr('la lista si aggiorna da sola quando arrivano file nuovi')}</p></div>
     <div class="lcols"><div class="panel lcol"><div class="panel-h"><h3>${tr('1. Telemetria')}</h3><span class="muted small">${L.length} · ${tr('le più recenti in alto')}</span></div>
         ${LIBV.ldErr?`<p class="warnbar">${esc(LIBV.ldErr)}</p>`:''}<div class="llist" role="radiogroup" aria-label="${esc(tr('Telemetria'))}">${ldList||`<p class="muted">${tr('Nessuna telemetria con questi filtri')}</p>`}</div>${L.length>N?`<p class="muted small">${tr('Mostro le prime')} ${N}: ${tr('usa la ricerca per le altre')}</p>`:''}</div>
       <div class="panel lcol"><div class="panel-h"><h3>${tr('2. Setup')}</h3><span class="muted small">${venue?tr('prima quelli compatibili con la telemetria scelta'):S.length}</span></div>
-        ${LIBV.svmErr?`<p class="warnbar">${esc(LIBV.svmErr)}</p>`:''}<div class="llist" role="radiogroup" aria-label="${esc(tr('Setup'))}">${S2.slice(0,N).map(svmRow).join('')||`<p class="muted">${tr('Nessun setup con questi filtri')}</p>`}</div>${S2.length>N?`<p class="muted small">${tr('Mostro i primi')} ${N}: ${tr('usa la ricerca per gli altri')}</p>`:''}</div></div>
+        ${LIBV.svmErr?`<p class="warnbar">${esc(LIBV.svmErr)}</p>`:''}<div class="llist" role="radiogroup" aria-label="${esc(tr('Setup'))}">${S2.slice(0,N).map(svmRow).join('')||`<p class="muted">${tr('Nessun setup con questi filtri')}</p>`}</div>${S2.length>N?`<p class="muted small">${tr('Mostro i primi')} ${N}: ${tr('usa la ricerca per gli altri')}</p>`:''}</div>${libResHTML()}</div>
     <div class="lbar"><div><span>${tr('Telemetria')}</span><b>${selLd?esc([selLd.venue||selLd.p,selLd.date,(selLd.time||'').slice(0,5),selLd.car].filter(Boolean).join(' · ')):'—'}</b></div>
       <div><span>${tr('Setup')}</span><b>${selSv?esc(selSv.p.split('/').pop().replace(/\.svm$/i,'')+' · '+libCarShort(selSv.car)):tr('nessuno (facoltativo)')}</b>${pair?`<small>${pair}</small>`:''}${as?`<small class="muted">${tr('già associato a questa sessione')}: ${esc(as.name)} (${tr(as.st)})</small>`:''}</div>
       <button type="button" class="btn primary" id="libGo"${sel.ld?'':' disabled'}>${tr('Apri analisi')}</button></div>`;}
+// ---------- 3. the results of the sessions (UserData\Log\Results): opened alone, or already joined to a telemetry ----------
+const RES_SESS={Practice:'Prove',Qualify:'Qualifica',Warmup:'Warm-up',Race:'Gara'};
+const resSessName=s=>{const m=String(s).match(/^([A-Za-z]+)(\d*)$/);return m?tr(RES_SESS[m[1]]||m[1])+(m[2]?' '+m[2]:''):s;};
+function libResRows(){const q=libNorm(LIBV.q),T=LIBV.track;
+  return (LIBV.res||[]).filter(f=>(!T||libSameTrack(T,f.venue)||libNorm(f.venue)===libNorm(T))&&(!q||libNorm(f.p+' '+f.venue+' '+(f.sess||[]).join(' ')+' '+(f.time||'')).includes(q))).sort((a,b)=>b.t-a.t);}
+function libResHTML(){if(!LIBV.res)return '';const R=libResRows(),N=60;
+  const row=f=>{const name=f.p.split('/').pop(),it=byId('xml:'+name),joined=it&&lds().some(S=>S.merged?.R===it);
+    return `<div class="lrow"><span class="lmain"><b>${esc(f.venue||name)}</b><small>${esc([(f.sess||[]).map(resSessName).join(', '),f.time||libDate(f.t)].filter(Boolean).join(' · '))}</small></span>
+      <span class="ltags">${joined?`<em class="lnear">${tr('unito alla telemetria')}</em>`:it?`<em>${tr('già importato')}</em>`:''}<button type="button" class="btn" data-res="${esc(f.p)}">${tr('Apri')}</button></span></div>`;};
+  return `<div class="panel lcol lres"><div class="panel-h"><h3>${tr('3. Risultati')}</h3><span class="muted small">${R.length} · ${tr('tempi ufficiali, giri non validi e avversari: si uniscono da soli alla telemetria della stessa sessione')}</span></div>
+    ${RESLIB.err&&!R.length?`<p class="warnbar">${esc(RESLIB.err)}</p>`:''}<div class="llist">${R.slice(0,N).map(row).join('')||`<p class="muted">${tr('Nessun risultato con questi filtri')}</p>`}</div>${R.length>N?`<p class="muted small">${tr('Mostro i primi')} ${N}: ${tr('usa la ricerca per gli altri')}</p>`:''}</div>`;}
+async function libOpenRes(p,btn){if(btn?.classList.contains('is-busy'))return;const done=busyOn(btn);await nextPaint();
+  try{const name=p.split('/').pop();await handleFiles([new File([await resFetch(p)],name)]);const it=byId('xml:'+name);
+    if(it){const S=lds().find(x=>x.merged?.R===it);const v=S?S.id:it.id+'|0';$('#gSess').value=v;LS.set('sess',v);showView('stint');}}
+  catch(e){toast(tr('Non riesco ad aprire il file')+': '+e.message);}finally{done();}}
 async function libOpenSetup(p){const r=await fetch('/svmlib/file?p='+encodeURIComponent(p),{cache:'no-store'});if(!r.ok)throw new Error(await r.text());
   const name=p.split('/').pop();const it=await addFile(name,await r.arrayBuffer(),{persist:true});relink();refreshAll();const s=$('#suFile');if(s&&it?.id){s.value=it.id;}return it;}
 // one command: the telemetry, and the setup when one is chosen (kept as «abbinamento suggerito» until confirmed)
@@ -120,6 +136,7 @@ RENDER.lib=async()=>{const el=$('#libBody');if(!el)return;if(!LIBV.ld&&LIBV.err!
   el.querySelectorAll('input[name="libld"]').forEach(i=>i.onchange=()=>{libSetSel({ld:i.value});RENDER.lib();});
   el.querySelectorAll('input[name="libsvm"]').forEach(i=>i.onchange=()=>{libSetSel({svm:i.value});RENDER.lib();});
   $('#libGo')?.addEventListener('click',()=>libGo());$('#libLast')?.addEventListener('click',()=>{const last=(LIBV.ld||[]).filter(f=>!/^riferimenti\//i.test(f.p)&&!f.w).sort((a,b)=>b.t-a.t)[0];if(last)libGo(last.p,$('#libLast'));});
+  el.querySelectorAll('button[data-res]').forEach(b=>b.onclick=()=>libOpenRes(b.dataset.res,b));
   $('#libDirGo')?.addEventListener('click',libSetDir);
   $('#libHand')?.addEventListener('click',()=>$('#fileIn').click());
   // what was new is not new any more once seen
@@ -150,6 +167,7 @@ html[data-look="pro"] input[type=search]{background:#09090A!important;border:1px
 .lhead .lfil{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}.lhead .lq{flex:1 1 260px}.lhead .lq input{width:100%}
 .lcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:16px 0 90px}
 .llist{display:flex;flex-direction:column;gap:4px;max-height:58vh;overflow:auto;padding-right:4px}
+.lres{grid-column:1/-1}.lres .llist{max-height:34vh}.lres .lrow{grid-template-columns:minmax(0,1fr) auto;cursor:default}.lres .ltags .btn{padding:4px 12px}
 .lrow{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:transparent}
 .lrow:hover{border-color:var(--edge2);background:rgba(255,255,255,.03)}.lrow.on{border-color:var(--pacc,#C9A54C);background:var(--psel,#2A2416)}
 .lrow input{accent-color:var(--pacc,#C9A54C);width:16px;height:16px;margin:0}

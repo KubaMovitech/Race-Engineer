@@ -268,3 +268,33 @@ su piste vere (la pista di prova ha fasi di curva di pochi metri).
   caricamento da jsDelivr sul PC dell'utente non è ancora stato provato.
 - Il controllo automatico su GitHub prova `duckBuild()` su dati sintetici, non i file reali (che contengono nome
   e SteamID del pilota e non vanno nel repository).
+
+## Libreria: tutte le cartelle del gioco in automatico · da pubblicare (dopo la 2.31.0)
+
+**Fatto e provato**
+- Il bridge legge da solo le quattro cartelle di Le Mans Ultimate:
+  - `<gioco>\LOG`: MoTeC `.ld` (nuova);
+  - `UserData\Telemetry`: `.duckdb`;
+  - `UserData\player\Settings\<pista>`: setup `.svm`;
+  - `UserData\Log\Results`: risultati `.xml` (nuova).
+- Nella Libreria si sceglie cosa aprire: telemetria, setup e (nuovo) l'elenco «3. Risultati», con pista, sessione
+  e ora letti dal file. Lo stato delle cartelle mostra anche «MoTeC (LOG)» e «risultati».
+- Aprendo una telemetria, i risultati della stessa sessione si uniscono da soli:
+  - si provano i file della stessa pista scritti da mezz'ora prima a 12 ore dopo la telemetria;
+  - `mergeResults` tiene solo quello con gli stessi giri, gli altri non restano nell'app;
+  - se il gioco scrive i risultati dopo, la sincronizzazione riprova da sola sulle sessioni delle ultime 12 ore.
+- Correzione della 2.31.0: la sincronizzazione apre da sola solo i file delle ultime 12 ore. Prima, alla prima lettura dopo
+  l'aggiornamento, tutti i `.duckdb` già presenti (e i `.ld` di LOG) sarebbero stati aperti uno per uno. Quelli
+  più vecchi restano nella Libreria.
+- Prove: `go test` con `TestLogAndResults` (elenchi, file, percorsi rifiutati, solo questo PC). Nel browser, con una cartella di
+  gioco finta:
+  - Libreria con 2 telemetrie, 1 setup e 2 risultati;
+  - nessun file vecchio aperto da solo;
+  - una sessione recente aperta da sola, con i risultati uniti (7 giri);
+  - risultati di un'altra pista aperti da soli;
+  - MoTeC aperto da LOG.
+
+**Limiti**
+- Il formato dei nomi dei file in `LOG` e `Log\Results` non è stato visto su un PC reale: elenco e abbinamento non
+  dipendono dal nome ma da contenuto e data dei file.
+- I risultati si uniscono quando pista, pilota e tempi di sessione coincidono, come per i file caricati a mano.

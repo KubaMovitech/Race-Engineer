@@ -282,3 +282,9 @@ pezzo di comportamento che dipende dall'ordine.
   cambia. Usa `chqPrepare` per unità e conversioni, così «Qualità telemetria» mostra il nome originale come alias.
 - `addFile` (`ui1.js`) riconosce `.duckdb` e `.duckdb.gz`.
 - Bridge: `isLd()` comprende `.duckdb`; `duckMeta()` legge pista e ora dal nome del file.
+
+## Cartelle del gioco nella Libreria (dopo la 2.31)
+- `/ldlib` elenca due cartelle: `UserData\Telemetry` (percorsi così come sono) e `<gioco>\LOG` (percorsi che iniziano con
+  `LOG:/`; i due punti non possono stare in un nome di Windows, quindi non si confondono). `/ldlib/file` serve i file di entrambe.
+- `/reslib` e `/reslib/file` (`bridge/reslib.go`): risultati di `UserData\Log\Results`, con pista, ora e sessioni letti dai primi 64 KB.
+- App: `resList`, `resAttach` e la regola delle 12 ore in `ldSync` sono in `ui40.js`; l'elenco «3. Risultati» e `libOpenRes` in `ui48.js`.
