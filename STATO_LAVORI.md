@@ -135,7 +135,7 @@ I test sintetici verificano gli algoritmi, non la correttezza delle diagnosi su 
   senza squadra e copia manuale quando gli appunti non sono disponibili. Nessun invito viene inviato dall'app.
 - Restano necessari la taratura con coppie `.ld`/`.svm` reali e il collaudo del Muretto fra due PC.
 
-## Postazione professionale (dopo la 2.27.1, sorgenti non pubblicati)
+## Postazione professionale · pubblicata nella 2.28.0 (17/12/2026)
 
 Fatto:
 - Grafica Carbonio/Bordeaux/Argento, menu laterale riducibile in 8 sezioni, barra in alto sottile, filtri a comparsa,

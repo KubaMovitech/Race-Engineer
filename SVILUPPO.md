@@ -213,7 +213,7 @@ pezzo di comportamento che dipende dall'ordine.
 - Prova: `tools/smoke_desktop.js` (schermata sparita, pulsante occupato con stessa larghezza, stato «collego»,
   overlay #ov senza schermata e con `ovmode` dal primo istante).
 
-## Postazione di lavoro (dopo la 2.27.1, sorgenti non pubblicati)
+## Postazione di lavoro (dalla 2.28)
 - Grafica «Carbonio, Bordeaux metallizzato e Argento»: token in `app/grafite.css`, impaginazione in `app/workstation.css`
   (menu laterale fisso e riducibile, barra in alto sottile con auto · pista · sessione, schermo intero, larghezza minima 1024 px).
   Le interfacce per telefono sono state tolte; il Muretto web resta per gli ingegneri su PC.
