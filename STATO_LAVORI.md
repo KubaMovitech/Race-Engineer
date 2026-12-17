@@ -179,7 +179,7 @@ Non fatto:
 - in Telemetria a 1366 px le schede dei giri A/B scorrono in orizzontale (come prima);
 - «Pianifica prova» prepara la copia del setup come prima: non c'è ancora un piano di prove salvato.
 
-## Intelligenza dell'app · dopo la 2.29.0 (sorgenti, non ancora pubblicati)
+## Intelligenza dell'app · pubblicata nella 2.30.0 (17/12/2026)
 
 Grafica congelata: questa tornata tocca solo calcoli, diagnosi e strategia.
 

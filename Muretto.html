@@ -2724,10 +2724,10 @@ function bootEnd(){clearTimeout(BOOT.t);const el=document.getElementById('boot')
 // pit settings the engineer can change (saved per track in the Muretto); refuel and energy rates are what LMU shows
 // in the pit menu of the car: set them once from a real stop
 const ST_DEF={pitLane:30,fuelRate:2.0,veRate:0,tyreTime:15,driverTime:8,repairTime:0,simult:true,tyreSets:99,tyreStints:1,marginLaps:0.3,saveMax:0.08,saveCost:0.35,
-  scLaps:0,scPace:1.6,scCons:0.5,wetFrom:-1,wetPace:1.12,wetCons:0.95,tank:NaN,deg:0};
+  scLaps:0,scAuto:2,scPace:1.6,scCons:0.5,wetFrom:-1,wetPace:1.12,wetCons:0.95,tank:NaN,deg:0,fuelK:0.03,warm:1.5};
 const ST_SET_L={pitLane:['Corsia box (s persi)','s'],fuelRate:['Rifornimento (L/s)','L/s'],veRate:['Energia (%/s, 0 = insieme al carburante)','%/s'],tyreTime:['Cambio gomme (s)','s'],
   driverTime:['Cambio pilota (s)','s'],repairTime:['Riparazioni (s)','s'],tyreSets:['Treni di gomme disponibili',''],tyreStints:['Stint per treno di gomme',''],marginLaps:['Margine di sicurezza (giri)','giri'],
-  saveMax:['Risparmio massimo (%)','%'],saveCost:['Costo del risparmio (s/giro ogni 10%)','s'],scLaps:['Giri previsti con SC/FCY',''],wetFrom:['Pioggia dal giro (−1 = no)',''],deg:['Degrado gomme (s/giro per giro)','s']};
+  saveMax:['Risparmio massimo (%)','%'],saveCost:['Costo del risparmio (s/giro ogni 10%)','s'],scLaps:['Giri previsti con SC/FCY',''],scAuto:['Giri stimati quando una SC/FCY è in corso',''],fuelK:['Effetto della benzina sul giro (s per litro)','s/L'],warm:['Giro di uscita su gomme fredde (s persi)','s'],wetFrom:['Pioggia dal giro (−1 = no)',''],deg:['Degrado gomme (s/giro per giro)','s']};
 
 // laps we still complete before the flag. Timed race: the leader finishes on the first crossing after the time runs out,
 // everyone else on their first crossing after the leader. leadTil/myTil = time already into the current lap.
@@ -2741,22 +2741,39 @@ function stStopTime(c,{fuel=0,ve=0,tyres=false,driver=false,repair=0}){const tF=
   const parts=[ref,tyres?c.tyreTime:0,driver?c.driverTime:0];const svc=c.simult?Math.max(...parts):parts.reduce((a,b)=>a+b,0);return {lane:c.pitLane,svc:svc+(repair||c.repairTime||0),total:c.pitLane+svc+(repair||c.repairTime||0),ref};}
 
 // one plan: n more stops, saving fraction s (0–saveMax), tyres every k stints. In: c settings + live state
-// st = {laps (to the flag, from stFlagLaps), fuel, ve, fpl, vpl, pace, tank, tyreAge, drivers:[{name,pace,fpl,vpl}], order:[names], cur}
-function stPlan(c,st,{n=0,s=0,k=null}={}){const why=[];k=k||c.tyreStints||1;
+// st = {laps (to the flag, from stFlagLaps, the lap in progress included), lapDone (0–1 of that lap already run), fuel, ve, fpl,
+// vpl, pace, tank, tyreAge, drivers:[{name,pace,fpl,vpl}], order:[names], cur}. at = laps before the first stop (0 = box now).
+function stPlan(c,st,{n=0,s=0,k=null,at=null,fixed=null}={}){const why=[];k=k||c.tyreStints||1;
   const L=st.laps;if(!(L>0))return {ok:false,why:['giri alla bandiera non noti']};
   const useF=st.fpl>0&&st.fuel>=0,useV=st.vpl>0&&st.ve>=0;if(!useF&&!useV)return {ok:false,why:['consumo per giro non ancora misurato']};
   const tank=st.tank>0?st.tank:c.tank;if(useF&&!(tank>0))why.push('capacità del serbatoio non nota: carburante pieno = livello massimo visto');
   const capF=tank>0?tank:Math.max(st.fuel,st.fuelMax||0);const capV=1;
   const drv=i=>{const o=st.order||[];const name=o.length?o[i%o.length]:st.cur;const d=(st.drivers||[]).find(x=>x.name===name)||{};return {name:name||'',pace:d.pace>0?d.pace:st.pace,fpl:d.fpl>0?d.fpl:st.fpl,vpl:d.vpl>0?d.vpl:st.vpl};};
-  const f=1-s;const scL=Math.max(0,Math.round(c.scLaps||0));
-  // range of a stint in laps from a level (minus the safety margin)
+  const f=1-s;const scL=Math.max(0,Math.round(c.scLaps||0));const done=Math.max(0,Math.min(0.95,st.lapDone||0));
+  // what each lap uses against a normal green lap: SC/FCY and wet laps less, the lap in progress only for what is left of it
+  const cfl=j=>(j<=scL?c.scCons:1)*(c.wetFrom>=0&&j>=c.wetFrom?c.wetCons:1)*(j===1?1-done:1);
+  const cum=[0];for(let j=1;j<=L;j++)cum.push(cum[j-1]+cfl(j));
+  // laps after lap p that a range R (in green laps) covers
+  const fit=(p,R)=>{let q=p;while(q<L&&cum[q+1]-cum[p]<=R+1e-9)q++;return q-p;};
+  // range of a stint in green laps from a level (minus the safety margin)
   const range=(F,V,d)=>Math.min(useF?F/(d.fpl*f):Infinity,useV?V/(d.vpl*f):Infinity)-c.marginLaps;
-  const r0=range(st.fuel,st.ve,drv(0)),rF=range(capF,capV,drv(1));if(!(r0>0)&&n===0)return {ok:false,why:['autonomia attuale sotto il margine di sicurezza: serve una sosta subito']};
-  if(L>Math.max(0,r0)+n*rF+1e-9)return {ok:false,why:[`${n} ${n===1?'sosta non basta':'soste non bastano'}: servono ${fxS(L,0)} giri, autonomia ${fxS(Math.max(0,r0)+n*rF,1)}`],need:L,avail:Math.max(0,r0)+n*rF};
-  // stint lengths: as even as possible within the range of each stint (the first from what is on board)
-  const lens=[];let left=L;const first=Math.max(0,Math.min(Math.floor(r0),Math.max(L-n*Math.floor(rF),Math.round(L/(n+1)))));lens.push(n?first:L);left-=lens[0];
-  for(let i=1;i<=n;i++){const rest=n-i+1;const x=i===n?left:Math.min(Math.floor(rF),Math.ceil(left/rest));lens.push(x);left-=x;}
-  if(lens.some(x=>x<0)||(n&&lens[0]>r0+1e-9)||lens.slice(1).some(x=>x>rF+1e-9))return {ok:false,why:['stint non distribuibili con queste autonomie']};
+  const r0=range(st.fuel,st.ve,drv(0)),rF=range(capF,capV,drv(1));if(!(r0>0)&&n===0&&!fixed)return {ok:false,why:['autonomia attuale sotto il margine di sicurezza: serve una sosta subito']};
+  // manual stops (laps from now, as typed at the pit wall): each stint must fit its range, the message says where it breaks
+  let lens=[],p=0;const need=cum[L];
+  if(Array.isArray(fixed)){const fl=[...new Set(fixed.map(v=>Math.round(v)).filter(v=>v>0&&v<L))].sort((a,b)=>a-b);n=fl.length;
+    for(let i=0;i<=n;i++){const to=i<n?fl[i]:L,cap=fit(p,i?rF:Math.max(0,r0));
+      if(to-p>cap)return {ok:false,why:[i<n?`la sosta ${i+1} è oltre l'autonomia: al massimo ${p+cap} giri da adesso`:`l'ultimo stint supera l'autonomia di ${to-p-cap} giri: serve un'altra sosta`],need,fixed:fl};
+      lens.push(to-p);p=to;}}
+  else{
+  const avail=Math.max(0,r0)+n*rF;p=fit(0,Math.max(0,r0));for(let i=0;i<n;i++)p+=fit(p,rF);
+  if(p<L)return {ok:false,why:[`${n} ${n===1?'sosta non basta':'soste non bastano'}: servono ${fxS(need,1)} giri di consumo, autonomia ${fxS(avail,1)}`],need,avail};
+  // stint lengths: as even as possible, each within its range (the first from what is on board), the rest always coverable
+  p=0;
+  for(let i=0;i<=n;i++){const cap=fit(p,i?rF:Math.max(0,r0)),m=n-i+1;let x;
+    if(m===1)x=L-p;
+    else{const cover=q=>{let z=q;for(let j=0;j<m-1;j++)z+=fit(z,rF);return z>=L;};
+      const forced=i===0&&Number.isFinite(at);x=forced?Math.round(at):Math.min(cap,Math.round((L-p)/m));while(!forced&&x<cap&&!cover(p+x))x++;if(!cover(p+x))return {ok:false,why:['stint non distribuibili con queste autonomie']};}
+    if(x<0||x>cap)return {ok:false,why:[i===0&&at!==null?'la prima sosta non può essere così tardi':'stint non distribuibili con queste autonomie']};lens.push(x);p+=x;}}
   // simulate lap by lap: levels, stops, tyres, lap times (saving cost, tyre wear, SC/FCY, rain)
   let F=st.fuel,V=st.ve,tAge=st.tyreAge||0,sets=c.tyreSets,lap=0,t=0,minM=Infinity,useFt=0,useVt=0;const stints=[],stops=[];
   for(let si=0;si<lens.length;si++){const d=drv(si);const from=lap+1;
@@ -2765,16 +2782,24 @@ function stPlan(c,st,{n=0,s=0,k=null}={}){const why=[];k=k||c.tyreStints||1;
       const addF=useF?Math.max(0,needF-F):0,addV=useV?Math.max(0,needV-V):0;const tyres=(si%k===0)&&sets>0;if(tyres){sets--;tAge=0;}
       const dch=!!(st.order&&st.order.length>1&&drv(si).name!==drv(si-1).name);const T=stStopTime(c,{fuel:addF,ve:addV,tyres,driver:dch});
       stops.push({lap,addF,addV,tyres,driver:dch?d.name:'',svc:T.svc,total:T.total});F+=addF;V+=addV;t+=T.total;}
-    for(let j=0;j<lens[si];j++){lap++;tAge++;const sc=lap<=scL;const wet=c.wetFrom>=0&&lap>=c.wetFrom;const cf=(sc?c.scCons:1)*(wet?c.wetCons:1);
-      t+=d.pace*(sc?c.scPace:1)*(wet?c.wetPace:1)+c.saveCost*(s*10)+(c.deg||0)*Math.max(0,tAge-1);
+    for(let j=0;j<lens[si];j++){lap++;tAge++;const sc=lap<=scL;const wet=c.wetFrom>=0&&lap>=c.wetFrom;const cf=cfl(lap);
+      t+=(d.pace*(sc?c.scPace:1)*(wet?c.wetPace:1)+c.saveCost*(s*10)+(c.deg||0)*Math.max(0,tAge-1))*(lap===1?1-done:1);
       if(useF){const u=d.fpl*f*cf;F-=u;useFt+=u;}if(useV){const u=d.vpl*f*cf;V-=u;useVt+=u;}}
     const m=Math.min(useF?F/(d.fpl*f):Infinity,useV?V/(d.vpl*f):Infinity);minM=Math.min(minM,m);
     stints.push({from,to:lap,laps:lens[si],driver:d.name,partial:si===lens.length-1&&si>0&&lens[si]<Math.floor(rF),endF:F,endV:V,margin:m});}
   // risk: under a quarter of a lap left at the end of a stint is high (a slower lap, a neutralisation); the planned margin itself is not
   const risk=minM<-1e-6?'impossibile':minM<0.25-1e-6||s>0.7*c.saveMax?'alto':minM<0.8||s>0||scL>0||c.wetFrom>=0?'medio':'basso';
-  return {ok:minM>=-1e-6,why,n,s,k,laps:L,time:t,stints,stops,useF:useFt,useV:useVt,margin:minM,risk,tyres:c.tyreSets-sets,lens};}
+  return {ok:minM>=-1e-6,why,n,s,k,laps:L,need,time:t,stints,stops,useF:useFt,useV:useVt,margin:minM,risk,tyres:c.tyreSets-sets,lens};}
 const fxS=(v,d)=>Number.isFinite(v)?v.toFixed(d):'—';
 
+// range on board in laps: fuel and virtual energy. Energy at 0% is an empty allocation, not a missing value (it was
+// skipped and the fuel range shown instead: «VE 0%, autonomia 12 giri»). No consumption measured = no range.
+function stRange({fuel,fpl,ve,vpl}){const lf=fuel>=0&&fpl>0?fuel/fpl:NaN,lv=ve>=0&&vpl>0?ve/vpl:NaN;
+  const left=Math.min(Number.isFinite(lf)?lf:Infinity,Number.isFinite(lv)?lv:Infinity);return {lf,lv,left:Number.isFinite(left)?left:NaN,lim:Number.isFinite(lv)&&!(lv>=lf)?'ve':'fuel'};}
+// SC/FCY in progress: box now only when a stop is needed anyway (n0 > 0) and stopping now keeps the same number of stops
+// and costs less than what the neutralisation saves in the lane (about pitLane·(1 − 1/scPace)). Null = no call.
+function stScBox(c,st){const n0=stMinStops(c,st);if(!(n0>0))return null;const now=stPlan(c,st,{n:n0,at:0}),best=stPlan(c,st,{n:n0});if(!now.ok||!best.ok)return null;
+  const gain=c.pitLane*(1-1/(c.scPace||1.6)),d=now.time-best.time;return d<gain?{n0,gain,d}:null;}
 // the smallest number of stops that works without saving, and the saving that would save one stop
 function stMinStops(c,st){for(let n=0;n<=40;n++){const p=stPlan(c,st,{n});if(p.ok)return n;}return NaN;}
 function stSaveFor(c,st,n){let lo=0,hi=c.saveMax;if(!stPlan(c,st,{n,s:hi}).ok)return NaN;for(let i=0;i<20;i++){const m=(lo+hi)/2;if(stPlan(c,st,{n,s:m}).ok)hi=m;else lo=m;}return hi;}
@@ -2790,8 +2815,10 @@ function stAlternatives(c,st){const n0=stMinStops(c,st);if(!Number.isFinite(n0))
   return {ok:true,n0,alts:A,best};}
 
 // a locked plan against what is happening now: stop lap drift and resources
+// now = {lap, nextPit (last lap the fuel/energy allows), left and need (fuel-laps on board and to the flag)}
 function stPlanCheck(plan,now){if(!plan||!plan.stops)return null;const nx=plan.stops.find(s=>s.lap>=now.lap);if(!nx)return {next:null};
-  const drift=Number.isFinite(now.nextPit)?now.nextPit-nx.lap:NaN;return {next:nx,drift,late:drift<0,txt:Number.isFinite(drift)?(drift<0?`l'autonomia finisce ${-drift} giri prima del piano`:drift>0?`margine di ${drift} giri sul piano`:'in linea con il piano'):'autonomia non misurata'};}
+  if(Number.isFinite(now.left)&&Number.isFinite(now.need)&&now.left>=now.need)return {next:nx,drift:NaN,late:false,notNeeded:true,txt:'la sosta del piano non serve più: arrivi alla bandiera'};
+  const drift=Number.isFinite(now.nextPit)?now.nextPit-nx.lap:NaN;return {next:nx,drift,late:drift<0,box:drift<0?now.nextPit:nx.lap,txt:Number.isFinite(drift)?(drift<0?`l'autonomia finisce ${-drift} ${-drift===1?'giro':'giri'} prima del piano`:drift>0?`margine di ${drift} giri sul piano`:'in linea con il piano'):'autonomia non misurata'};}
 
 // ---------- traffic and rivals ----------
 // where we rejoin after a stop now and who is around (any class) within ±win seconds
@@ -2800,9 +2827,16 @@ function stRejoin(cars,me,loss,win=2){if(!me||!(loss>0))return null;const g=me.g
   return {g,pos,pic,traffic,ahead:others.filter(o=>o.dg<0&&o.r.cls===me.cls).sort((a,b)=>b.dg-a.dg)[0]||null,behind:others.filter(o=>o.dg>=0&&o.r.cls===me.cls).sort((a,b)=>a.dg-b.dg)[0]||null};}
 // laps to close a gap at the pace difference; NaN when it does not close
 function stCatch(gap,myPace,theirPace){const d=theirPace-myPace;return gap>0&&d>0.05?gap/d:NaN;}
-// faster classes catching us: who, in how many laps (within the horizon)
-function stApproach(cars,me,paceOf,horizon=5){if(!me)return [];const mp=paceOf(me);return cars.filter(r=>r!==me&&r.cls!==me.cls&&!r.out).map(r=>{const p=paceOf(r);let gap=me.g-r.g;if(gap<0)gap+=mp;const l=stCatch(gap,p,mp);return {r,gap,laps:l,pace:p};})
-  .filter(x=>Number.isFinite(x.laps)&&x.laps<=horizon).sort((a,b)=>a.laps-b.laps);}
+// faster classes catching us on track: who, in how many of our laps (within the horizon). The distance is the one on
+// track behind us (lap distance, L = track length); the race gap is not, because a faster class is often laps ahead in
+// the race while it is a few hundred metres behind on track (that gave ~20 laps for a car about to pass).
+// Without lap distances: the race gap modulo their lap time. frac = lap fraction behind; laps = frac / (mp/p − 1).
+function stApproach(cars,me,paceOf,horizon=5,L=NaN){if(!me)return [];const mp=paceOf(me);if(!(mp>0))return [];
+  return cars.filter(r=>r!==me&&r.cls!==me.cls&&!r.out&&!r.inPit&&!r.gar).map(r=>{const p=paceOf(r);if(!(p>0)||mp-p<=0.05)return null;
+    const frac=L>0&&Number.isFinite(me.ld)&&Number.isFinite(r.ld)?(((me.ld-r.ld)%L)+L)%L/L:((((me.g-r.g)%p)+p)%p)/p;
+    return {r,frac,gap:frac*p,laps:frac/(mp/p-1),pace:p};}).filter(x=>x&&x.laps<=horizon).sort((a,b)=>a.laps-b.laps);}
+// laps written for people: tenths under two laps («0,4 giri»), whole laps above
+function stLapsTxt(l){return !Number.isFinite(l)?'—':l<1.95?l.toFixed(1).replace('.',',')+' giri':Math.round(l)+' giri';}
 // tyre / pace degradation in a stint: least squares on clean laps; only when the slope is clear of the noise
 function stDeg(times){const y=times.filter(x=>x>0);const n=y.length;if(n<5)return {ok:false,why:`servono 5 giri puliti nello stint (${n})`};
   const xm=(n-1)/2,ym=y.reduce((a,b)=>a+b,0)/n;let sxy=0,sxx=0;y.forEach((v,i)=>{sxy+=(i-xm)*(v-ym);sxx+=(i-xm)**2;});const b=sxy/sxx;let se=0;y.forEach((v,i)=>{se+=(v-(ym+b*(i-xm)))**2;});
@@ -2819,15 +2853,73 @@ function stDrivers(laps,cfg={}){const by={};laps.forEach(l=>{if(!l.drv)return;co
   return Object.values(by).map(d=>({name:d.name,laps:d.laps,time:d.time,pace:med(d.clean),sd:sd(d.clean),fpl:med(d.fuel),vpl:med(d.ve),
     minLeft:cfg.min>0?Math.max(0,cfg.min-d.time):NaN,maxLeft:cfg.max>0?cfg.max-d.time:NaN,over:cfg.max>0&&d.time>cfg.max}));}
 
+// ---------- pace corrected for fuel and tyres ----------
+// laps: [{t, fuel (L on board at the start of the lap), age (laps on these tyres), st (stint), drv}], clean laps only.
+// Inside a stint fuel and tyre age move together, and every stop resets both: their effects cannot be told apart from
+// lap times alone. So the fuel effect is a setting (fk s per litre, default 0.03) and the tyre degradation is measured
+// on what is left: the slope of (t − fk·fuel) on the tyre age inside each stint, pooled. It counts only when it is at
+// least twice its standard error. Corrected lap = lap with the tank empty and tyres of 1 lap.
+function stCorrPace(laps,o={}){const fk=o.fk>=0?o.fk:ST_DEF.fuelK;const L=laps.filter(l=>l.t>0&&l.fuel>=0&&l.age>=1);const n=L.length;
+  if(n<5)return {ok:false,n,fk,why:`servono 5 giri puliti con benzina e gomme note (${n})`};
+  const by={};L.forEach(l=>{(by[l.st??0]||(by[l.st??0]=[])).push(l);});let sxy=0,sxx=0,k=0,N=0;const G=Object.values(by).filter(g=>g.length>=3);
+  const y=l=>l.t-fk*l.fuel;const mean=a=>a.reduce((x,z)=>x+z,0)/a.length;
+  G.forEach(g=>{const xm=mean(g.map(l=>l.age)),ym=mean(g.map(y));g.forEach(l=>{sxy+=(l.age-xm)*(y(l)-ym);sxx+=(l.age-xm)**2;});k++;N+=g.length;});
+  let deg=sxx>0?sxy/sxx:NaN,se=NaN;
+  if(sxx>0&&N-k-1>0){let e=0;G.forEach(g=>{const xm=mean(g.map(l=>l.age)),ym=mean(g.map(y));g.forEach(l=>{e+=(y(l)-(ym+deg*(l.age-xm)))**2;});});se=Math.sqrt(e/(N-k-1)/sxx);}
+  const degOk=Number.isFinite(deg)&&Number.isFinite(se)&&N>=5&&Math.abs(deg)>=2*se;const d=degOk?deg:0;
+  const med=a=>{const z=a.slice().sort((p,q)=>p-q);return z.length?z[z.length>>1]:NaN;};
+  const C=L.map(l=>({...l,c:l.t-fk*l.fuel-d*(l.age-1)}));const drv={};C.forEach(l=>{if(l.drv)(drv[l.drv]||(drv[l.drv]=[])).push(l.c);});
+  return {ok:true,n,fk,deg:Number.isFinite(deg)?deg:NaN,se,degOk,why:degOk?'':N<5||!(sxx>0)?'degrado non misurabile: servono 3 giri puliti in uno stint':'degrado dentro il rumore tra i giri',
+    pace:med(C.map(l=>l.c)),drivers:Object.fromEntries(Object.entries(drv).map(([a,v])=>[a,{pace:med(v),n:v.length}])),laps:C};}
+
+// ---------- undercut / overcut, lap by lap ----------
+// Both cars stop once with the same pit loss, which cancels out: what changes is the tyres. Lap time on tyres of age a
+// = pace + deg·(a − 1); the first lap on new tyres costs `warm` s more (cold tyres, out lap). gap > 0: the rival is
+// ahead by gap seconds. under[k]: you stop now, the rival k laps later; over[k]: the rival stops now, you k laps later.
+// gain = seconds you make on the rival once both have stopped (positive = good for you).
+function stUndercut({gap=0,myPace,rvPace,myAge=1,rvAge=1,deg=0,warm=ST_DEF.warm,maxK=4}){
+  if(!(myPace>0)||!(rvPace>0))return {ok:false,why:'passo non misurato'};
+  const T=(p,a)=>p+deg*Math.max(0,a-1);const under=[],over=[];
+  for(let k=1;k<=maxK;k++){let g=0;for(let j=1;j<=k;j++)g+=T(rvPace,rvAge+j)-(T(myPace,j)+(j===1?warm:0));g+=(T(rvPace,1)+warm)-T(myPace,k+1);
+    under.push({k,gain:g,pass:gap>0?g>gap:true});
+    let h=0;for(let j=1;j<=k;j++)h+=(T(rvPace,j)+(j===1?warm:0))-T(myPace,myAge+j);h+=T(rvPace,k+1)-(T(myPace,1)+warm);
+    over.push({k,gain:h,pass:gap>0?h>gap:true});}
+  const bu=under.reduce((a,b)=>b.gain>a.gain?b:a),bo=over.reduce((a,b)=>b.gain>a.gain?b:a);
+  return {ok:true,gap,deg,warm,under,over,bestU:bu,bestO:bo,
+    pick:bu.gain<=0&&bo.gain<=0?'none':bu.gain>=bo.gain?'under':'over'};}
+
+// ---------- class position after each planned stop ----------
+// stops: [{lap (laps from now), total (s of that stop)}]; me: {pace}; cars: [{id, rel (s behind you now, < 0 = ahead),
+// pace, nextIn (laps to its next stop, NaN unknown), len (its stint length), loss (s per stop)}]. A rival with no stop
+// seen gets your average stint length and pays the expected share of a stop (loss · laps / len): an estimate, said so.
+function stPosAfter(stops,me,cars,o={}){const avgLen=o.len>0?o.len:NaN;let mine=0;
+  return stops.map(sp=>{mine+=sp.total||0;const dl=sp.lap;const myT=dl*me.pace+mine;let est=false;
+    const R=cars.filter(c=>c.pace>0).map(c=>{let ns=0;const len=c.len>0?c.len:avgLen,loss=c.loss>0?c.loss:(o.loss||0);
+      if(Number.isFinite(c.nextIn)&&len>0)ns=c.nextIn<=dl?1+Math.floor((dl-c.nextIn)/len):0;
+      else if(len>0){ns=dl/len;est=true;}
+      return {id:c.id,name:c.name,rel:c.rel+(dl*c.pace+ns*loss)-myT};}).sort((a,b)=>a.rel-b.rel);
+    const ahead=R.filter(r=>r.rel<0);const front=ahead[ahead.length-1]||null,back=R.find(r=>r.rel>=0)||null;
+    return {lap:sp.lap,pos:ahead.length+1,front,back,est};});}
+
+// ---------- driving time against the limits ----------
+// plan stints carry the driver and the laps; driven: {name: seconds already driven}; pace: s per lap (per driver if known)
+function stDriveCheck(plan,driven,cfg={},pace={}){const T={...driven};(plan?.stints||[]).forEach(s=>{if(!s.driver)return;const p=pace[s.driver]>0?pace[s.driver]:pace._>0?pace._:NaN;
+    T[s.driver]=(T[s.driver]||0)+(Number.isFinite(p)?s.laps*p:0);});
+  return Object.entries(T).map(([name,t])=>({name,t,over:cfg.max>0&&t>cfg.max,short:cfg.min>0&&t<cfg.min,maxLeft:cfg.max>0?cfg.max-t:NaN,minLeft:cfg.min>0?cfg.min-t:NaN}));}
+
 // ---------- decisions: short, motivated, by priority, deduplicated ----------
-// x: {age (s since the last data), conn ('on'|'off'), lap, left (laps of range), lim ('fuel'|'ve'), save (L or % per lap
-// to save one stop, with its unit), rejoin, undercut, driverIn (min), stale, plan}
+// x: {age (s since the last data), conn ('on'|'off'), lap, left (laps of range), need (fuel-laps to the flag: laps still
+// to run minus the part of this lap already done), margin (safety laps), lim ('fuel'|'ve'), save (L or % per lap to save
+// one stop, with its unit), rejoin, undercut, driverIn (min), stale, plan}
 const ST_PRI={stale:0,conn:0,box:1,fuel:1,dmg:1,pen:2,save:3,under:3,traffic:4,approach:4,driver:4,plan:5};
 function stDecide(x){const out=[];const add=(k,txt,why,lvl='warn')=>{if(!out.some(o=>o.k===k))out.push({k,txt,why,lvl,pri:ST_PRI[k]??9});};
   if(x.conn==='off'){add('conn','CONNESSIONE INTERROTTA','nessun dato dal bridge o dal server: le previsioni sono ferme','bad');}
   else if(x.age>8){add('stale','DATI NON AGGIORNATI',`ultimo dato ${Math.round(x.age)} s fa: le previsioni non sono attendibili`,'bad');}
   const live=x.conn!=='off'&&!(x.age>8);
-  if(live&&Number.isFinite(x.left)){const n=Math.floor(x.left);if(n<=0)add('box','BOX IN QUESTO GIRO',`${x.lim==='ve'?'energia':'carburante'} per ${x.left.toFixed(1)} giri`,'bad');else if(n<=3)add('box',`BOX TRA ${n} ${n===1?'GIRO':'GIRI'}`,`${x.lim==='ve'?'energia':'carburante'} per ${x.left.toFixed(1)} giri`,n<=1?'bad':'warn');}
+  const what=x.lim==='ve'?'energia':'carburante';const mg=Number.isFinite(x.margin)?x.margin:0.3;
+  if(live&&Number.isFinite(x.left)&&Number.isFinite(x.need)&&x.left>=x.need){const m=x.left-x.need;
+    if(m<mg)add('fuel','ARRIVI ALLA BANDIERA AL LIMITE',`${what} per ${x.left.toFixed(1)} giri, ne servono ${x.need.toFixed(1)}: margine ${m.toFixed(2)} giri, risparmia un poco`,'warn');}
+  else if(live&&Number.isFinite(x.left)){const n=Math.floor(x.left);if(n<=0)add('box','BOX IN QUESTO GIRO',`${x.lim==='ve'?'energia':'carburante'} per ${x.left.toFixed(1)} giri`,'bad');else if(n<=3)add('box',`BOX TRA ${n} ${n===1?'GIRO':'GIRI'}`,`${x.lim==='ve'?'energia':'carburante'} per ${x.left.toFixed(1)} giri`,n<=1?'bad':'warn');}
   if(live&&x.save&&x.save.v>0)add('save',`RISPARMIA ${x.save.txt} PER EVITARE UNA SOSTA`,x.save.why,'info');
   if(live&&x.undercut)add('under','RISCHIO UNDERCUT',x.undercut,'warn');
   if(live&&x.rejoin&&x.rejoin.traffic?.length){const o=x.rejoin.traffic[0];add('traffic','TRAFFICO PREVISTO AL RIENTRO',`rientro a ${Math.abs(o.dg).toFixed(1)} s ${o.dg<0?'dietro':'davanti'} a ${o.r.drv||o.r.veh} (${o.r.cls})`,'info');}
@@ -3810,7 +3902,30 @@ function liveIn_(id,kind,d,ret){
 function liveTrail(sc){const key=sc.i?.trk||'';if(key!==LIVE.trailKey){LIVE.trailKey=key;LIVE.trail=new Map((LS.get('live:trk:'+key,[])||[]).map(p=>[p[0]+','+p[1],p]));LIVE.trailSaved=Date.now();}
   if(!LIVE.L.trail.set)return;
   sc.v.forEach(r=>{if(r[15]||r[30])return;const x=Math.round(r[21]/4)*4,z=Math.round(r[22]/4)*4;if(!x&&!z)return;const k=x+','+z;if(!LIVE.trail.has(k)&&LIVE.trail.size<6000)LIVE.trail.set(k,[x,z]);});
-  if(Date.now()-LIVE.trailSaved>30000){LIVE.trailSaved=Date.now();LS.set('live:trk:'+key,[...LIVE.trail.values()]);}}
+  const Ld=sc.i?.lapDist;if(Ld>0&&!LIVE.rec){const nb=Math.ceil(Ld/LINE_STEP);
+    if(LIVE.lineKey!==key||!LIVE.line||LIVE.line.length!==nb){LIVE.lineKey=key;const sv=LS.get('live:line:'+key,null);LIVE.line=sv&&sv.length===nb?sv:new Array(nb).fill(null);}
+    // a real sample weighs 1; the bins between two samples of the same car (≤ 600 m apart) get an interpolated point of
+    // weight 0, replaced by the first real sample that falls there
+    const put=(ld,x,z,w)=>{const b=Math.floor((((ld%Ld)+Ld)%Ld)/LINE_STEP)%nb,p=LIVE.line[b];if(!p)LIVE.line[b]=[x,z,w];else if(w&&p[2]<30){p[0]+=(x-p[0])/(p[2]+1);p[1]+=(z-p[1])/(p[2]+1);p[2]++;}};
+    const last=LIVE.lineLast||(LIVE.lineLast=new Map());
+    sc.v.forEach(r=>{if(r[15]||r[30]||!(r[6]>=0)||!(r[21]||r[22])){last.delete(r[0]);return;}const ld=r[6],x=r[21],z=r[22],q=last.get(r[0]);last.set(r[0],[ld,x,z]);put(ld,x,z,1);
+      if(q){let d=ld-q[0];if(d<0)d+=Ld;if(d>LINE_STEP&&d<=600){const k=Math.floor(d/LINE_STEP);for(let j=1;j<k;j++){const f=j/k;put(q[0]+d*f,q[1]+(x-q[1])*f,q[2]+(z-q[2])*f,0);}}}});}
+  if(Date.now()-LIVE.trailSaved>30000){LIVE.trailSaved=Date.now();LS.set('live:trk:'+key,[...LIVE.trail.values()]);if(LIVE.line&&LIVE.lineKey===key)LS.set('live:line:'+key,LIVE.line);}}
+const LINE_STEP=10;
+// the learned line as runs of consecutive bins (a gap of more than 6 bins breaks it), with how much of the lap it covers
+function liveLine(){const L=LIVE.line;if(!L||!L.length)return null;const N=L.length;
+  // the drawn line uses the measured points only (weight ≥ 1): the interpolated ones are chords between two samples
+  // of a car and cut the corners; they fill in only where no measured point exists yet. A run breaks after 300 m
+  // without points. A median of 5 on x and z removes the single points off the line (cars side by side, kerbs), a mean of 5 the steps.
+  const real=L.filter(p=>p&&p[2]>=1).length,use=p=>p&&(p[2]>=1||real<N*0.3);let n=0;L.forEach(p=>{if(p)n++;});
+  const runs=[];let cur=null,miss=0;
+  for(let i=0;i<N;i++){const p=L[i];if(use(p)){if(!cur||miss>30){cur=[];runs.push(cur);}cur.push(p);miss=0;}else miss++;}
+  const lead=L.findIndex(use),closed=lead>=0&&lead+miss<=30;
+  if(runs.length>1&&closed){const last=runs.pop();runs[0]=last.concat(runs[0]);}
+  const med=(a,i,k,c)=>{const v=[];for(let j=-2;j<=2;j++){const q=c?a[(i+j+a.length)%a.length]:a[Math.min(a.length-1,Math.max(0,i+j))];v.push(q[k]);}return v.sort((x,y)=>x-y)[2];};
+  const avg=(a,c)=>a.map((p,i)=>{let x=0,z=0;for(let j=-2;j<=2;j++){const q=c?a[(i+j+a.length)%a.length]:a[Math.min(a.length-1,Math.max(0,i+j))];x+=q[0];z+=q[1];}return [x/5,z/5,p[2]];});
+  const sm=runs.map(r=>{if(r.length<7)return r;const c=runs.length===1&&closed;return avg(r.map((p,i)=>[med(r,i,0,c),med(r,i,1,c),p[2]]),c);});
+  return {runs:sm,cov:n/N,closed:runs.length===1&&closed,start:L[0]||null,next:L[1]||L[2]||null};}
 
 function liveStart(){
   LIVE.conns.forEach(c=>c.close());LIVE.conns=[];LIVE.status={local:'off',team:'off'};
@@ -3849,11 +3964,12 @@ function liveCarState(car){const Ds=liveCars()[car]||[];const now=Date.now();con
 function liveStrat(st,sc){const c=st.c;if(!c)return null;const g=st.laps.filter(l=>!l.pit&&l.n>1&&l.fuel>0&&l.t>0).slice(-5);
   const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN;const med=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[s.length>>1]:NaN;};
   const fpl=avg(g.map(l=>l.fuel)),vpl=avg(g.filter(l=>l.ve>0).map(l=>l.ve)),lt=med(g.filter(l=>!l.inv).map(l=>l.t))||c.estL||NaN;
-  const lf=c.fuel/fpl,lv=c.ve>0&&vpl>0?c.ve/vpl:NaN;const left=Math.min(lf,Number.isFinite(lv)?lv:Infinity);
+  const {lf,lv,left}=stRange({fuel:c.fuel,fpl,ve:c.ve,vpl});
   const I=sc?.i||{};let toGo=NaN;if(I.maxLaps>0&&I.maxLaps<99999)toGo=I.maxLaps-(c.lap-1);else if(I.rem>0&&lt>0)toGo=Math.ceil(I.rem/lt+(1-((c.til||0)/lt)))+0;
   const stint=Math.min(c.fuelCap>0&&fpl>0?c.fuelCap/fpl:Infinity,vpl>0?1/vpl:Infinity);
-  const stops=Number.isFinite(toGo)&&Number.isFinite(left)?(left>=toGo?0:Math.ceil((toGo-left)/stint)):NaN;
-  return {fpl,vpl,lt,lf,lv,left,lim:Number.isFinite(lv)&&lv<lf?'ve':'fuel',toGo,stint,stops,lastLap:Number.isFinite(left)?c.lap-1+Math.floor(left):NaN,need:Number.isFinite(toGo)&&fpl>0?Math.max(0,toGo*fpl-c.fuel):NaN,n:g.length};}
+  const needL=Number.isFinite(toGo)?Math.max(0,toGo-(lt>0?Math.min(0.99,(c.til||0)/lt):0)):NaN;
+  const stops=Number.isFinite(needL)&&Number.isFinite(left)?(left>=needL?0:Math.ceil((needL-left)/stint)):NaN;
+  return {fpl,vpl,lt,lf,lv,left,lim:Number.isFinite(lv)&&lv<lf?'ve':'fuel',toGo,needL,stint,stops,lastLap:Number.isFinite(left)?c.lap-1+Math.floor(left):NaN,need:Number.isFinite(toGo)&&fpl>0?Math.max(0,toGo*fpl-c.fuel):NaN,n:g.length};}
 function evText(e){const w=n=>tr(WN[n]||'');
   switch(e.k){case 'pit_in':return `Entra ai box · carburante ${fx(e.fuel,1)} L`;case 'pit_out':return `Esce dai box · ${e.add>0.5?'+'+fx(e.add,1)+' L':'senza rifornimento'}${e.tyres?' · '+e.tyres+' gomme'+(e.cf?' '+e.cf:''):''}`;
     case 'hit':return `Contatto / urto (forza ${fx(e.mag,0)})`;case 'dent':return `Danni: ${ZONES[e.z]||'carrozzeria'} (${e.lvl>=2?'gravi':'lievi'})`;case 'flat':return `Foratura: ${w(e.w)}`;
@@ -3877,12 +3993,18 @@ function liveTile(l,v,s,cls=''){return `<div class="kpi ${cls}"><div class="l">$
 function drawLiveMap(sc,ours){const pts=liveMapPaint($('#lvMap'),sc,ours);if(pts!=null)$('#lvMapNote').textContent=pts<200?tr('pista in costruzione…'):'';}
 // o.cls: only the cars of these classes are drawn (ours always); returns the number of track points, null without a canvas
 function liveMapPaint(cv,sc,ours,o={}){if(!cv)return null;const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(!r.width)return null;cv.width=r.width*dpr;cv.height=r.height*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);
-  const pts=[...LIVE.trail.values()];const cars=(sc?.v||[]).filter(v=>!v[30]&&(v[21]||v[22])&&(!o.cls||o.cls.includes(v[3])||ours.includes(v[2])));const all=pts.length>30?pts:cars.map(v=>[v[21],v[22]]);
-  if(!all.length){c.fillStyle=tok('muted');c.font='12px "Titillium Web",sans-serif';c.fillText(tr('La pista si disegna dai dati dopo qualche giro'),10,20);return 0;}
+  const pts=[...LIVE.trail.values()];const cars=(sc?.v||[]).filter(v=>!v[30]&&(v[21]||v[22])&&(!o.cls||o.cls.includes(v[3])||ours.includes(v[2])));const LN=liveLine();const lp=LN?LN.runs.flat():[];
+  const all=lp.length>20?lp.concat(pts.length>30?pts:[]):pts.length>30?pts:cars.map(v=>[v[21],v[22]]);
+  if(!all.length){c.fillStyle=tok('muted');c.font='12px "Titillium Web",sans-serif';c.fillText(tr('La pista si disegna appena le auto sono in pista'),10,20);return 0;}
   let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;all.forEach(([x,z])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);});
   const pad=16,s=Math.min((r.width-2*pad)/((x1-x0)||1),(r.height-2*pad)/((z1-z0)||1));const ox=(r.width-(x1-x0)*s)/2,oz=(r.height-(z1-z0)*s)/2;
   const T=(x,z)=>[ox+(x-x0)*s,r.height-(oz+(z-z0)*s)];
-  c.fillStyle=tok('trackbed');pts.forEach(([x,z])=>{const [a,b]=T(x,z);c.fillRect(a-1.5,b-1.5,3,3);});
+  // the track: a wide bed and a light centre line along the learned line; the scattered points only until it is learned
+  if(LN&&lp.length>20){c.lineJoin='round';c.lineCap='round';const path=()=>{c.beginPath();LN.runs.forEach(R=>{R.forEach(([x,z],j)=>{const [a,b]=T(x,z);j?c.lineTo(a,b):c.moveTo(a,b);});if(LN.closed)c.closePath();});};
+    path();c.strokeStyle='#26292F';c.lineWidth=11;c.stroke();path();c.strokeStyle='#3A3E46';c.lineWidth=7;c.stroke();path();c.strokeStyle='rgba(244,245,247,.55)';c.lineWidth=1.4;c.stroke();
+    if(LN.start&&LN.next){const [a,b]=T(LN.start[0],LN.start[1]),[e,f]=T(LN.next[0],LN.next[1]);const ang=Math.atan2(f-b,e-a)+Math.PI/2;c.beginPath();c.moveTo(a+Math.cos(ang)*8,b+Math.sin(ang)*8);c.lineTo(a-Math.cos(ang)*8,b-Math.sin(ang)*8);c.strokeStyle='#F4F5F7';c.lineWidth=2.5;c.stroke();}
+    if(LN.cov<0.97){c.fillStyle=tok('muted');c.font='11px "Titillium Web",sans-serif';c.fillText(`${tr('pista appresa al')} ${Math.round(LN.cov*100)}%`,8,r.height-8);}}
+  else{c.fillStyle='rgba(244,245,247,.22)';pts.forEach(([x,z])=>{const [a,b]=T(x,z);c.fillRect(a-1.5,b-1.5,3,3);});}
   const focus=LIVE.focus;cars.sort((a,b)=>(ours.includes(a[2])?1:0)-(ours.includes(b[2])?1:0));
   cars.forEach(v=>{const [a,b]=T(v[21],v[22]);const mine=ours.includes(v[2]);c.beginPath();c.arc(a,b,mine?7:4.5,0,7);c.fillStyle=LV_CLS(v[3]);c.fill();
     if(mine){c.lineWidth=2.5;c.strokeStyle=v[2]===focus?tok('accent')||'#fff':'#fff';c.stroke();c.fillStyle=tok('ink');c.font='600 11px "Titillium Web",sans-serif';c.fillText((v[1]||'').split(' ').pop()+' P'+v[4],a+10,b+4);}
@@ -4110,6 +4232,7 @@ function liveSkeleton(){const v=$('#v-live');if(v.dataset.ok)return;v.dataset.ok
     <div class="panel"><div class="panel-h"><h3>Giri della nostra auto</h3></div><div id="lvLaps" class="tw" style="max-height:460px;overflow:auto"></div></div></div>
   <div class="lvsub" data-p="str"${sub!=='str'?' hidden':''}>
     <div class="panel"><div class="panel-h"><h3>Stint in tempo reale</h3></div><div id="lvStr"></div></div>
+    <div class="panel"><div class="panel-h"><h3>Piano sosta per sosta</h3><span class="muted small">posizione prevista al rientro · soste scelte a mano · tempi di guida</span></div><div id="lvPlan"></div></div>
     <div class="grid2"><div class="panel"><div class="panel-h"><h3>Fino alla bandiera</h3><label class="f" style="min-width:190px">Consumi di<select id="lvFinD"></select></label></div><div id="lvFin"></div></div>
       <div class="panel"><div class="panel-h"><h3>Piloti: giri con l'energia attuale</h3><span class="muted small">consumi di ogni pilota della nostra auto</span></div><div id="lvDrv" class="tw"></div></div></div>
     <div class="grid2"><div class="panel"><div class="panel-h"><h3>Finestra di sosta</h3><span class="muted small" id="lvPwT"></span></div><div id="lvPitOut"></div></div>
@@ -4174,7 +4297,7 @@ function renderLive(force){
     .map(([l,v])=>`<div class="cchip"><span>${l}</span><b>${v}</b></div>`).join(''):(rec?'':`<div class="muted small">${tr('In attesa dei dati…')}</div>`);
   const S2=c&&liveStrat(stt,sc);const ctx={sc,I,kind,stt,c,S2,names,now,rows,me,rec};
   // alerts (always visible)
-  const al=[];if(c&&stt.live){if(S2&&Number.isFinite(S2.left)&&S2.left<2.2&&!c.pit)al.push(['bad',`Rientra ai box: ${S2.lim==='ve'?'energia':'carburante'} per ${fx(S2.left,1)} giri`]);
+  const al=[];if(c&&stt.live){if(S2&&Number.isFinite(S2.left)&&S2.left<2.2&&!(S2.left>=S2.needL)&&!c.pit)al.push(['bad',`Rientra ai box: ${S2.lim==='ve'?'energia':'carburante'} per ${fx(S2.left,1)} giri`]);
     (c.w||[]).forEach((w,i)=>{if(w.flat)al.push(['bad','Foratura '+tr(WN[i])]);if(w.det)al.push(['bad','Ruota staccata: '+tr(WN[i])]);});if(c.ovh)al.push(['bad','Motore in surriscaldamento']);if(c.detached)al.push(['bad','Parti staccate dalla vettura']);
     if(c.pen>0)al.push(['warn',`Penalità da scontare: ${c.pen}`]);if(c.tl>0&&c.tlPen>0&&c.tl>=c.tlPen-1)al.push(['warn',`Limiti di pista: ${c.tl}/${c.tlPen} (prossimo = penalità)`]);}
   // most important first: what forces a stop or damages the car, then penalties
@@ -4356,7 +4479,7 @@ function lvStrategy(x){const {sc,I,kind,stt,c,S2,rows,me}=x;
     $('#lvSave2').innerHTML=rowsS.map(([a,b,p])=>`<div class="lvrow"><span>${a}</span><b>${b} <span class="${parseFloat(p)<-6?'neg':'muted'}">(${p})</span></b></div>`).join('')+`<p class="muted small">${lim==='ve'?'L\'energia virtuale è il limite di questo stint.':'Il carburante è il limite di questo stint.'} Sotto il −5% di solito serve lift-and-coast deciso: valuta se il tempo perso vale la sosta risparmiata (≈ ${fx(liveLoss(stt),0)} s).</p>`;}
   else $('#lvSave2').innerHTML=`<div class="muted small">${tr('Serve almeno un giro completo senza soste')}</div>`;
   // pit window, undercut / overcut, end of race (ui18.js)
-  const loss=liveLoss(stt);const po=pitOut(rows,me,loss);try{lvPitWindow(x,loss);lvUndercut(x,loss);lvFinish(x);lvDrivers(x);}catch(e){console.error(e);}
+  const loss=liveLoss(stt);const po=pitOut(rows,me,loss);try{lvPitWindow(x,loss);lvUndercut(x,loss);lvPlanPanel(x);lvFinish(x);lvDrivers(x);}catch(e){console.error(e);}
   try{lvGame(x);}catch(e){console.error(e);}
   // stints of our car
   const L=stt.laps;const st=[];let cur=null;L.forEach(l=>{if(!cur||(l.pit&&cur.laps.length&&!cur.laps[cur.laps.length-1].pit)){cur={laps:[]};st.push(cur);}cur.laps.push(l);});
@@ -4715,9 +4838,10 @@ const tr=s=>s;
 document.documentElement.lang='it';
 const AI_LANG=()=>'';
 // ================= VERSIONE, NOVITÀ E AGGIORNAMENTI =================
-const APP_VERSION='2.29.0';
+const APP_VERSION='2.30.0';
 const DEFAULT_UPD='https://raw.githubusercontent.com/KubaMovitech/Race-Engineer/main/';   // update channel (folder with version.json), set when the team repository exists
 const CHANGELOG=[
+{v:'2.30.0',d:'17/12/2026',items:['Fine gara: con l\'autonomia sufficiente il Muretto non chiama più ai box; i giri da fare contano la parte del giro già percorsa.','Energia virtuale allo 0% = 0 giri di autonomia (prima mostrava ancora l\'autonomia del carburante).','Multiclasse: l\'auto in arrivo si misura dalla distanza in pista dietro di te; le auto ai box non contano.','Safety Car e FCY: il consumo ridotto entra nel conto delle soste; «box sotto SC» solo se la sosta serve davvero. Con neutralizzazione o pioggia in corso la strategia ne tiene conto da sola.','Race Engineer: «setup» solo con almeno 5 giri confrontabili e un sintomo che si ripete; altrimenti «da confermare» con il motivo. I giri invalidati non sono mai confrontati.','Piano bloccato: se l\'autonomia finisce prima della sosta prevista, la decisione diventa «box entro il giro N».','«Apri diagnosi» apre la curva scelta in Telemetria; «Pianifica prova» salva la prova nel Programma prove, che si controlla da solo alla sessione dopo.','Strategia: undercut e overcut simulati giro per giro, piano sosta per sosta con la posizione prevista al rientro, soste scelte a mano, tempi di guida dei piloti con il piano.','Piloti: passo corretto per benzina e degrado gomme. Debrief allineato ai verdetti del Race Engineer.','Telemetria: mappa per bilanciamento (sottosterzo e sovrasterzo per fase di curva). Mappa della Postazione senza punte e continua fin dal primo giro.']},
 {v:'2.29.0',d:'17/12/2026',items:['Logo ufficiale Data Engineer ovunque: barra in alto, schermata di avvio, apertura, scheda del browser e icona del programma.','Barra in alto con pista, sessione, auto, aria e asfalto, giro e tempo rimasto quando sei in diretta; «Dati simulati» con il bridge in prova.','Intestazioni a fascia bordeaux con i numeri principali in Muretto, Telemetria e Race Engineer; pannelli arrotondati con titoli più leggibili.','Muretto › Postazione rifatta: classifica con posizione e numero di gara, mappa con chi hai davanti e dietro e come cambia il distacco, Autonomia e Gomme con l\'auto vista dall\'alto, piani di sosta a schede. Sotto i 1600 px Rivali, Eventi e Piloti stanno in schede accanto alla Classifica; la classifica mostra tutte le colonne che ci stanno.','Telemetria: nuovo pannello «Dove perdi tempo» con le curve che costano di più, la fase in cui perdi (frenata, centro curva, uscita) e il collegamento alla diagnosi.','Race Engineer: priorità a sinistra e scheda di dettaglio a destra, con «Vedi tracce» e «Pianifica prova».']},
 {v:'2.28.0',d:'17/12/2026',items:['Nuova grafica Carbonio, Bordeaux metallizzato e Argento: menu laterale riducibile con 8 sezioni (Dashboard, Telemetria, Driver Coach, Race Engineer, Setup Builder, Muretto, Sessioni e progressi, Libreria e BOP), barra in alto sottile con auto, pista e sessione, filtri a comparsa e schermo intero. Le novità non si aprono più all\'avvio: un punto sulla versione le segnala. Pensata per PC da 1366×768 a ultrawide; le schermate per telefono sono state tolte.','Delta uguale in tutta l\'app: A è il riferimento (argento tratteggiato), B è il tuo giro (rubino), Delta = B − A, positivo vuol dire che perdi. Vale per Telemetria, replay, Confronto, Coach e mappe.','Telemetria più compatta: a 1366×768 delta e velocità si vedono subito sotto la mappa. Passo medio, passo mediano, giro ideale per settori e potenziale per tratti sono mostrati separati. Nuovo pannello «Dove nasce il distacco»: curve in 9 fasi e rettilinei divisi in uscita, cambiate, accelerazione e velocità massima.','Muretto › Postazione: una sola schermata senza scorrere con la prossima decisione sempre in alto (box, risparmio per evitare una sosta, undercut, traffico al rientro, auto più veloci in arrivo, cambio pilota, limiti di pista, dati vecchi o connessione persa), classifica di classe o assoluta con colonne a scelta e variazione degli intervalli, mappa con filtro per classe, la nostra auto, i piloti, i rivali con passo, degrado e sosta prevista, meteo ed eventi.','Strategia endurance nella Postazione: almeno tre alternative confrontate per tempo finale, soste, gomme, risparmio e rischio, ricalcolate durante la gara; un piano si può bloccare e viene confrontato con la gara. Impostazioni per corsia box, servizi in contemporanea o in sequenza, gomme, margini, risparmio, neutralizzazioni, pioggia e piloti. Senza 3 giri di consumi misurati non fa previsioni.','Race Engineer › Bilanciamento per fase: sotto e sovrasterzo per fase (ingresso, centro curva, uscita) e per curve lente, medie e veloci. Ogni sintomo è classificato come guida, setup, misto, esterno o dati insufficienti, con una scheda in 10 punti: problema, curva e velocità, evidenza, frequenza, causa, affidabilità, valore attuale nel .svm, modifica consigliata (solo la direzione), benefici e compromessi, come verificare. Il profilo pilota salvato riordina le modifiche.','L\'affidabilità usa ovunque la stessa regola: «alta» solo con almeno 5 giri confrontabili e un risultato ripetibile.']},
 {v:'2.27.1',d:'15/12/2026',items:['Avvio senza lampo bianco: una schermata scura con la linea arancione sul tracciato che avanza a ogni sessione salvata letta («Apro le sessioni salvate · 2 di 4»), poi l\'app. Prima per qualche istante compariva «File 0» come se non ci fosse niente.','Attese più chiare: «Apri» sui file del PC e «Apri l\'ultima» mostrano una rotellina senza cambiare misura e non si possono premere due volte; scegliendo un riferimento dal PC in Telemetria compare «Apro il riferimento…» dove arriveranno i giri.','Collegamenti: mentre il bridge o la squadra si collegano, Muretto e barra in alto dicono «Collego…» con la rotellina invece di dare subito errore; «Bridge non risponde» in rosso solo quando è davvero spento. Dopo un aggiornamento compare «Riapro l\'app con la nuova versione…».','Corretti: l\'animazione d\'apertura del giorno non si ferma più a metà mentre l\'app legge le sessioni salvate, e l\'overlay per OBS non dà più errore sul cerchio G-G se l\'ultima scheda aperta era Telemetria.']},
@@ -4959,20 +5083,32 @@ function lvUndercut(x,loss){const {rows,me,I,kind}=x;const el=$('#lvUnd');if(!el
   const P=pinTrack(rows,I);const FG=freshGain(me.cls);const gain=Number.isFinite(FG.g)?FG.g:0.8;const lt=carStats(me.veh,me).pace5||me.estL||100;const G=r=>r.gapL+r.lapsL*lt;
   const cl=rows.filter(r=>r.cls===me.cls&&r.fin===0&&!r.gar).sort((a,b)=>a.pos-b.pos);const i=cl.indexOf(me);const near=cl.slice(Math.max(0,i-2),i+3).filter(r=>r!==me&&Math.abs(G(r)-G(me))<60);
   const ms=carStats(me.veh,me);const myLeft=Number.isFinite(ms.left)?Math.floor(ms.left):NaN;
+  const cfg=opsCfg(),CP=opsCorr(x.stt),warm=cfg.warm>=0?cfg.warm:1.5,mp=ms.pace5||lt;
+  // degradation: measured on our stints (fuel corrected), else the setting, else from the class stops, else the measured
+  // value even if inside the noise between laps (said so); none at all → no simulation
+  const src=CP.ok&&CP.degOk&&CP.deg>0?'m':cfg.deg>0?'s':Number.isFinite(FG.g)&&FG.n?'c':CP.ok&&Number.isFinite(CP.deg)?'u':'';
+  const deg=src==='m'?CP.deg:src==='s'?cfg.deg:src==='c'?FG.g/Math.max(10,ms.stintLaps||0):src==='u'?Math.max(0,CP.deg):NaN;
+  const degSrc={m:tr('misurato sui tuoi stint, corretto per la benzina'),s:tr('dalle impostazioni'),c:`${tr('stima dalle soste della classe')} (${FG.n})`,u:tr('incerto: nel rumore tra i giri'),'':tr('non misurato')}[src];
   const L=near.map(o=>{const s=carStats(o.veh,o);const d=G(o)-G(me);const ahead=d<0;const gap=Math.abs(d);const left=Number.isFinite(s.left)?Math.max(0,Math.floor(s.left)):NaN;
     let v='',k='';
     if(o.inPit){const el2=P[o.veh]?I.et-P[o.veh].et:0;const rem=Math.max(0,carLoss(o.veh,loss)-el2);const after=d+rem;
       v=`${tr('Ai box adesso')} (${fx(el2,0)} s): ${tr('esce')} ≈ ${after<0?fx(-after,1)+' s '+tr('davanti a te'):fx(after,1)+' s '+tr('dietro di te')}`;
       if(after>0&&after<loss){k='warn';v+=` · ${tr('se ti fermi ora rientri dietro: resta fuori e spingi (overcut)')}`;}else if(after>=loss){k='good';v+=` · ${tr('puoi fermarti senza perdere la posizione')}`;}else k='info';}
-    else if(ahead){const need=gap-gain;const kk=Number.isFinite(left)?Math.max(1,Math.min(left,4)):1;
-      if(need<0){k='good';v=`${tr('Undercut possibile')}: ${tr('fermati prima di lui')} (${tr('gomme nuove')} ≈ −${fx(gain,1)} s/${tr('giro')}, ${tr('distacco')} ${fx(gap,1)} s)`;}
-      else if(gap-gain*kk<0){k='warn';v=`${tr('Undercut solo se lui resta fuori')} ${kk} ${tr('giri')} (${tr('si ferma tra')} ≈ ${left})`;}
-      else{k='';v=`${tr('Undercut non basta')}: ${tr('mancano')} ${fx(need,1)} s${Number.isFinite(left)&&Number.isFinite(myLeft)&&myLeft>left?` · ${tr('tu puoi restare fuori più a lungo')} (${myLeft} ${tr('contro')} ${left} ${tr('giri')}): ${tr('prova l\'overcut')}`:''}`;}}
-    else{if(gap-gain<0){k='bad';v=`${tr('Rischio undercut')}: ${tr('se si ferma ora può passarti')} · ${tr('copri fermandoti al giro dopo di lui')}`;}
-      else{k='good';v=`${tr('Al sicuro')}: ${tr('margine')} ${fx(gap-gain,1)} s ${tr('sull\'undercut')}`;}}
+    // lap by lap: both stop once with the same loss, the tyres make the difference (degradation, cold out lap)
+    else if(!Number.isFinite(deg)){k='';v=tr('Degrado gomme non ancora misurato: servono 5 giri puliti, o il degrado nelle impostazioni della strategia.');}
+    else if(ahead){const U=stUndercut({gap,myPace:mp,rvPace:s.pace5||lt,myAge:Math.max(1,ms.stintLaps||1),rvAge:Math.max(1,s.stintLaps||1),deg,warm});
+      const kmax=Number.isFinite(left)?Math.max(1,Math.min(4,left)):4,kme=Number.isFinite(myLeft)?Math.max(1,Math.min(4,myLeft)):4;
+      const ku=U.under.find(u=>u.k<=kmax&&u.pass),ko=U.over.find(u=>u.k<=kme&&u.pass);const seq=U.under.filter(u=>u.k<=kmax).map(u=>fsign(u.gain,1)).join(' / ');
+      if(ku){k=ku.k===1?'good':'warn';v=`${tr('Undercut')}: ${tr('fermati ora')}; ${ku.k===1?tr('se lui si ferma al giro dopo'):`${tr('se lui resta fuori')} ${ku.k} ${tr('giri')}`} ${tr('recuperi')} ${fx(ku.gain,1)} s ${tr('su')} ${fx(gap,1)}`;}
+      else if(ko){k='warn';v=`${tr('Overcut')}: ${tr('se si ferma prima lui e tu resti fuori')} ${ko.k} ${ko.k===1?tr('giro'):tr('giri')}, ${tr('recuperi')} ${fx(ko.gain,1)} s ${tr('su')} ${fx(gap,1)}`;}
+      else{k='';v=`${tr('Non basta')}: ${tr('al massimo')} ${fsign(Math.max(U.bestU.gain,U.bestO.gain),1)} s ${tr('su')} ${fx(gap,1)} s ${tr('di distacco')}`;}
+      v+=` <small class="muted">· ${tr('undercut, lui fuori')} 1–${kmax} ${tr('giri')}: ${seq} s</small>`;}
+    else{const R=stUndercut({gap,myPace:s.pace5||lt,rvPace:mp,myAge:Math.max(1,s.stintLaps||1),rvAge:Math.max(1,ms.stintLaps||1),deg,warm});const r1=R.under[0];
+      if(r1.pass){k='bad';v=`${tr('Rischio undercut')}: ${tr('se si ferma ora e tu al giro dopo, recupera')} ${fx(r1.gain,1)} s ${tr('su')} ${fx(gap,1)} · ${tr('copri fermandoti subito dopo di lui')}`;}
+      else{k='good';v=`${tr('Al sicuro')}: ${tr('con l\'undercut recupererebbe')} ${fsign(r1.gain,1)} s ${tr('su')} ${fx(gap,1)} ${tr('se reagisci al giro dopo')}`;}}
     return `<div class="und ${k}" data-car="${esc(o.veh)}"><div class="uh"><span class="clsdot" style="background:${LV_CLS(o.cls)}"></span><b>P${o.pic} ${esc(o.drv)}</b><span class="muted small">${esc(o.label||o.veh)}</span><span class="ug">${ahead?'+':'−'}${fx(gap,1)} s ${ahead?tr('davanti'):tr('dietro')}</span></div>
       <div class="ui"><span>${tr('Stint')} ${s.stintLaps} ${tr('giri')}</span><span>${tr('Box tra')} ${Number.isFinite(left)?left:'—'}</span><span>${compHTML(o.comp,o.cf,o.cr)}</span>${s.lastPit?`<span>${tr('ultima sosta')} ${tr('giro')} ${s.lastPit.lap} · ${fx(s.lastPit.stop,1)} s</span>`:''}</div><div class="uv">${v}</div></div>`;});
-  el.innerHTML=(L.join('')||`<div class="muted small">${tr('Nessuna auto della classe entro 60 s.')}</div>`)+`<p class="muted small" style="margin:8px 0 0">${tr('Gomme nuove')}: ≈ ${fx(gain,2)} s/${tr('giro')} ${FG.n?`(${tr('misurato su')} ${FG.n} ${tr('soste della classe')})`:`(${tr('stima: nessuna sosta con cambio gomme misurata')})`}. ${tr('Tu puoi restare fuori ancora')} ${Number.isFinite(myLeft)?myLeft:'—'} ${tr('giri')}.</p>`;}
+  el.innerHTML=(L.join('')||`<div class="muted small">${tr('Nessuna auto della classe entro 60 s.')}</div>`)+`<p class="muted small" style="margin:8px 0 0">${tr('Simulazione giro per giro')}: ${tr('degrado gomme')} ${Number.isFinite(deg)?fx(deg,3)+' s/'+tr('giro'):'—'} (${degSrc}) · ${tr('giro di uscita')} +${fx(warm,1)} s · ${tr('stessa perdita ai box per tutti')}. ${tr('Tu puoi restare fuori ancora')} ${Number.isFinite(myLeft)?myLeft:'—'} ${tr('giri')}.</p>`;}
 
 // ---------- map: class leader, car ahead and car behind ----------
 function mapRefs(x){const {rows,me,kind}=x;if(!me)return null;const cl=rows.filter(r=>r.cls===me.cls&&!r.gar);let L;
@@ -6708,7 +6844,7 @@ const OPS_COLS=[['pos','Pos.'],['pic','Cl.'],['drv','Pilota'],['gap','Distacco']
   ['sec','Settori'],['p3','Passo 3'],['p5','Passo 5'],['p10','Passo 10'],['tyre','Gomme'],['stint','Stint'],['pits','Soste'],['box','Box'],['pen','Pen. / limiti']];
 const OPS_COLS_DEF=['pic','drv','gap','int','dint','last','best','sec','p5','tyre','pits','box','pen'];
 const OPS_PIT=['','sosta chiesta','entra ai box','ferma ai box','esce dai box'];
-const OPS_PLAN_S={min:'Standard',save:'Risparmio',plus:'Sosta in più',dbl:'Doppio stint',one:'Gomme nuove',tri:'Triplo stint'};
+const OPS_PLAN_S={min:'Standard',save:'Risparmio',plus:'Sosta in più',dbl:'Doppio stint',one:'Gomme nuove',tri:'Triplo stint',man:'Manuale'};
 // default columns by the width of the Postazione (the side menu of the app takes its part of the window)
 // default columns: the richest set that fits the standings block; columns go in this order as it narrows
 // (minimum table widths measured with the bundled fonts: all columns, then without each one in turn)
@@ -6767,13 +6903,17 @@ function opsData(x){const {sc,I,kind,stt,c,S2,rows,me,now,rec}=x;const lead=rows
   const G=r=>r.gapL+r.lapsL*(lt>0?lt:100);const cars=rows.filter(r=>!r.gar&&r.fin===0).map(r=>Object.assign(Object.create(r),{g:G(r),out:false,veh:r.veh,cls:r.cls,drv:r.drv}));
   const meC=me?cars.find(z=>z.veh===me.veh):null;const cs=me?carStats(me.veh,me):null;const fl=me&&kind==='race'?finishLaps(rows,me,sc):NaN;
   const loss=kind==='race'?liveLoss(stt):NaN;const paceOf=r=>{const s=carStats(r.veh,r);return s.pace5||r.estL;};
-  const enough=!!(S2&&S2.n>=3&&S2.fpl>0);
+  const enough=!!(S2&&S2.n>=3&&S2.fpl>0);const L=sc?.i?.lapDist;
+  // the part of the lap in progress already run: from the distance along the lap, else from the time into it
+  const lapDone=me&&L>0&&Number.isFinite(me.ld)?Math.max(0,Math.min(0.99,me.ld/L)):c&&S2?.lt>0&&c.til>0?Math.min(0.99,c.til/S2.lt):0;
+  const need=Number.isFinite(fl)?Math.max(0,fl-lapDone):NaN;
+  const stops=enough&&Number.isFinite(need)&&Number.isFinite(S2.left)?(S2.left>=need?0:Math.ceil((need-S2.left)/(S2.stint>0?S2.stint:Infinity))):NaN;
   const conn=rec?'on':(LIVE.status?.local==='on'||LIVE.status?.team==='on')?'on':'off';const age=rec||!sc?0:(now-(LIVE.scAt||now))/1000;
-  return {lead,lt,G,cars,meC,cs,fl,loss,paceOf,enough,conn,age};}
+  return {lead,lt,G,cars,meC,cs,fl,loss,paceOf,enough,conn,age,L,lapDone,need,stops};}
 
 // ---------- 1. the next decision ----------
-function opsDecision(x,D){const {c,S2,me,kind,stt}=x;const out={conn:D.conn,age:D.age,extra:[]};
-  if(kind==='race'&&me&&D.enough){out.left=S2.left;out.lim=S2.lim;
+function opsDecision(x,D){const {c,S2,me,kind,stt,I}=x;const out={conn:D.conn,age:D.age,extra:[]};const cfg=opsCfg();
+  if(kind==='race'&&me&&D.enough){out.left=S2.left;out.lim=S2.lim;out.need=D.need;out.margin=cfg.marginLaps;
     const alt=OPS.alt;const sv=alt?.alts?.find(a=>a.id==='save'&&a.ok);if(sv&&sv.s>0&&sv.risk!=='alto'){const lpl=(S2.lim==='ve'?`${(sv.s*S2.vpl*100).toFixed(2)}% VE/GIRO`:`${(sv.s*S2.fpl).toFixed(2)} L/GIRO`).replace('.',',');
       out.save={v:sv.s,txt:lpl,why:`${tr('una sosta in meno')}: ${sv.n} ${tr('invece di')} ${sv.n+1}, ${tr('rischio')} ${tr(sv.risk)}`};}
     const rj=D.meC&&D.loss>0?stRejoin(D.cars,D.meC,D.loss,2):null;if(rj&&Number.isFinite(S2.left)&&S2.left<=4)out.rejoin=rj;
@@ -6781,18 +6921,25 @@ function opsDecision(x,D){const {c,S2,me,kind,stt}=x;const out={conn:D.conn,age:
     const cl=D.cars.filter(z=>z.cls===me.cls).sort((a,b)=>a.g-b.g);const i=cl.findIndex(z=>z.veh===me.veh);const bh=cl[i+1];
     if(bh&&bh.g-D.meC.g<3){const rs=stRivalStop(fCar(bh.veh)?.pits||[],bh.laps);const ourIn=Number.isFinite(S2.left)?Math.floor(S2.left):NaN;
       if(rs.ok&&rs.conf!=='bassa'&&Number.isFinite(ourIn)&&rs.in>=0&&rs.in<ourIn)out.undercut=`${bh.drv} ${tr('dietro di')} ${(bh.g-D.meC.g).toFixed(1)} s, ${tr('sosta prevista tra')} ${rs.in} ${tr('giri')} (${tr('affidabilità')} ${tr(rs.conf)})`;}
-    const ap=D.meC?stApproach(D.cars,D.meC,D.paceOf,3)[0]:null;if(ap)out.approach={txt:tr('AUTO PIÙ VELOCE IN ARRIVO'),why:`${ap.r.cls} · ${ap.r.drv} ${tr('ti raggiunge tra')} ${Math.max(1,Math.round(ap.laps))} ${tr('giri')}`};}
+    const ap=D.meC?stApproach(D.cars,D.meC,D.paceOf,3,D.L)[0]:null;if(ap)out.approach={txt:tr('AUTO PIÙ VELOCE IN ARRIVO'),why:`${ap.r.cls} · ${ap.r.drv} ${tr('ti raggiunge tra')} ${tr(stLapsTxt(ap.laps))} (${fx(ap.gap,1)} s ${tr('dietro in pista')})`};
+    // SC/FCY: box now only if a stop is needed anyway and stopping now does not add one (the lane costs less under neutralisation)
+    const scb=opsScBox(x,D);if(scb)out.extra.push(scb);}
   const dIn=opsDriverIn(x);if(Number.isFinite(dIn.min)){out.driverIn=dIn.min;out.driverWhy=dIn.why;}
   if(c){(c.w||[]).forEach((w,i)=>{if(w.flat)out.extra.push({k:'dmg',txt:tr('FORATURA')+' '+tr(WN[i]).toUpperCase(),why:tr('rientra ai box'),lvl:'bad'});});
     if(c.pen>0)out.extra.push({k:'pen',txt:tr('PENALITÀ DA SCONTARE'),why:`${c.pen} ${tr('in sospeso')}`,lvl:'warn'});
     if(c.tl>0&&c.tlPen>0&&c.tl>=c.tlPen-1)out.extra.push({k:'pen',txt:tr('LIMITI DI PISTA AL LIMITE'),why:`${c.tl}/${c.tlPen}: ${tr('il prossimo è penalità')}`,lvl:'warn'});}
-  const L=stDecide(out);
   // nothing urgent: the next strategic step is the title of the band
   const plan=LS.get(opsPlanKey(),null);const nx=kind==='race'&&me&&D.enough&&Number.isFinite(S2.lastLap)?S2.lastLap:NaN;
-  const pc=plan&&kind==='race'&&me&&D.enough?stPlanCheck(plan,{lap:me.laps,nextPit:nx}):null;const lim=S2?.lim==='ve'?tr('limite: energia'):tr('limite: carburante');
+  const pc=plan&&kind==='race'&&me&&D.enough?stPlanCheck(plan,{lap:me.laps,nextPit:nx,left:S2.left,need:D.need}):null;const lim=S2?.lim==='ve'?tr('limite: energia'):tr('limite: carburante');
+  // a locked plan that the range no longer reaches is the decision, not a note under it
+  if(pc?.late)out.extra.push({k:'box',txt:`${tr('BOX ENTRO IL GIRO')} ${nx}`,why:`${tr('il piano')} ${tr(plan.label)} ${tr('diceva giro')} ${pc.next.lap}: ${tr(pc.txt)}`,lvl:nx-me.laps<=1?'bad':'warn'});
+  const L=stDecide(out);
+  const reach=kind==='race'&&me&&D.enough&&Number.isFinite(D.need)&&Number.isFinite(S2.left)&&S2.left>=D.need;
   const top=L[0];const rest=L.slice(1,4);const H={kpi:opsKpi(x,D,pc)};
   if(top){H.lvl=top.lvl;H.eb=`${tr(top.lvl==='bad'?'Decisione urgente':top.lvl==='warn'?'Attenzione':'Da valutare')}${rest.length?` · +${rest.length} ${tr(rest.length===1?'avviso':'avvisi')}`:''}`;
     H.t=esc(top.txt);H.sub=esc(top.why||'')+(rest.length?`<br>${rest.map(o=>`<b class="${o.lvl}">${esc(o.txt)}</b>`).join(' · ')}`:'');}
+  else if(reach){H.lvl='ok';H.eb=`${tr('Nessuna sosta necessaria')}${pc?.notNeeded?` · ${tr('piano')} ${esc(tr(plan.label))}`:''}`;H.t=tr('ARRIVI ALLA BANDIERA');
+    H.sub=`${tr('margine')} ${fx(S2.left-D.need,1).replace('.',',')} ${tr('giri')} · ${lim}${pc?.notNeeded?` · ${tr('la sosta del giro')} ${pc.next.lap} ${tr('non serve più')}`:''}`;}
   else if(pc?.next){H.lvl='ok';H.eb=`${tr('Piano')} ${esc(tr(plan.label))} · ${tr('tra')} ${pc.next.lap-me.laps} ${tr('giri')}`;H.t=`${tr('BOX AL GIRO')} ${pc.next.lap}`;H.sub=esc(tr(pc.txt||''));}
   else if(Number.isFinite(nx)){H.lvl='ok';H.eb=`${tr('Nessuna decisione urgente')} · ${tr('tra')} ${Math.max(0,nx-me.laps)} ${tr('giri')}`;H.t=`${tr('BOX ENTRO IL GIRO')} ${nx}`;H.sub=lim;}
   else{H.lvl='ok';H.eb=kind==='race'?tr('Nessuna decisione urgente'):`${tr('Muretto')} · ${esc(tr(SESN(x.I?.ses)))}`;H.t=kind==='race'&&me?tr('IN ATTESA DEI CONSUMI'):tr('NESSUNA DECISIONE URGENTE');
@@ -6803,11 +6950,12 @@ function opsKpi(x,D,pc){const {kind,me,S2,rows,I}=x;const fxc=(v,d)=>fx(v,d).rep
   const ncl=rows.filter(r=>r.cls===me.cls).length;const K=[{l:tr('Posizione'),v:`P${me.pic}`,u:`/ ${ncl}`,s:`P${me.pos} ${tr('assoluta')} · ${esc(me.cls)}`}];
   if(kind!=='race'){K.push({l:tr('Miglior giro'),v:fmtLap(me.best)},{l:tr('Ultimo'),v:fmtLap(me.last)},{l:tr('Tempo rimasto'),v:hms(I.rem)});return K;}
   const left=D.enough&&Number.isFinite(S2.left)?S2.left:NaN;const lim=S2?.lim==='ve'?tr('limite: energia'):tr('limite: carburante');
-  if(pc?.next&&Number.isFinite(left)){const m=left-(pc.next.lap-me.laps);K.push({l:tr('Margine al box'),v:fxc(m,2),u:tr('giri'),s:`${tr('sosta al giro')} ${pc.next.lap} · ${lim}`,cls:m<0?'bad':m<0.5?'warn':''});}
-  else K.push({l:tr('Autonomia'),v:Number.isFinite(left)?fxc(left,1):'—',u:Number.isFinite(left)?tr('giri'):'',s:Number.isFinite(left)?lim:tr('consumo non ancora misurato'),cls:left<2.2?'bad':''});
+  if(pc?.next&&!pc.notNeeded&&Number.isFinite(left)){const m=left-(pc.next.lap-me.laps);K.push({l:tr('Margine al box'),v:fxc(m,2),u:tr('giri'),s:`${tr('sosta al giro')} ${pc.next.lap} · ${lim}`,cls:m<0?'bad':m<0.5?'warn':''});}
+  else{const reach=Number.isFinite(left)&&Number.isFinite(D.need)&&left>=D.need;
+    K.push({l:tr('Autonomia'),v:Number.isFinite(left)?fxc(left,1):'—',u:Number.isFinite(left)?tr('giri'):'',s:Number.isFinite(left)?(reach?`${tr('ne servono')} ${fxc(D.need,1)} · ${lim}`:lim):tr('consumo non ancora misurato'),cls:reach?(left-D.need<0.3?'warn':''):left<2.2?'bad':''});}
   const rj=D.meC&&D.loss>0?stRejoin(D.cars,D.meC,D.loss,2):null;
   K.push({l:tr('Rientro stimato'),v:rj?`P${rj.pic}`:'—',u:rj?tr('di classe'):'',s:rj?(rj.ahead?`${tr('dietro a')} ${esc(rj.ahead.r.drv)} (${Math.abs(rj.ahead.dg).toFixed(1)} s)`:tr('in testa alla classe')):tr('sosta non ancora misurata'),title:tr('Posizione di classe se ti fermi ora, con la perdita ai box misurata')});
-  K.push({l:tr('Alla bandiera'),v:Number.isFinite(D.fl)?'≈ '+D.fl:'—',u:Number.isFinite(D.fl)?tr('giri'):'',s:S2&&Number.isFinite(S2.stops)?`${S2.stops} ${S2.stops===1?tr('sosta'):tr('soste')} ${tr('ancora')}`:''});
+  K.push({l:tr('Alla bandiera'),v:Number.isFinite(D.fl)?'≈ '+D.fl:'—',u:Number.isFinite(D.fl)?tr('giri'):'',s:Number.isFinite(D.stops)?(D.stops?`${D.stops} ${D.stops===1?tr('sosta'):tr('soste')} ${tr('ancora')}`:tr('nessuna sosta')):''});
   return K;}
 // minutes to the next driver change: the driving limits set in Impostazioni (per driver and per stint)
 function opsDriverIn(x){const cfg=opsDrvCfg();const st=x.stt;const c=x.c;if(!c||!st?.laps?.length||!(cfg.max>0||cfg.stint>0))return {min:NaN};
@@ -6891,7 +7039,7 @@ function opsCar(x,D){const {c,S2,me,kind,stt,rows,I}=x;const fxc=(v,d)=>fx(v,d).
   const row=(ic,l,v,laps,pct,lim,per)=>`<div class="opaut${lim?' lim':''}"><span class="opal">${ic}${tr(l)}</span><b>${v}</b><b class="opag">${Number.isFinite(laps)?fxc(laps,1)+' '+tr('giri'):'—'}</b>${bar(pct,lim?'lim':'')}</div>`;
   opsSet('opCar',row(OPS_FUEL,'Carburante',fuelV,lf,fuelPct,!limV&&Number.isFinite(lf),S2&&S2.fpl>0?`${fxc(S2.fpl,2)} L/${tr('giro')}`:tr('consumo non ancora misurato'))
     +row(OPS_BOLT,'Energia',veV,lv,vePct,limV&&Number.isFinite(lv),S2&&S2.vpl>0?`${fxc(S2.vpl*100,2)}%/${tr('giro')}`:'')
-    +`<div class="opflag"><span title="${esc(tr('Consumo per giro misurato'))}">${S2&&S2.fpl>0?`${fxc(S2.fpl,2)} L/${tr('g')}${S2.vpl>0?` · ${fxc(S2.vpl*100,2)}%/${tr('g')}`:''}`:tr('consumo non ancora misurato')}</span> · ${kind==='race'?`${tr('Alla bandiera')} <b>${Number.isFinite(D.fl)?'≈ '+D.fl+' '+tr('giri'):'—'}</b>${S2&&Number.isFinite(S2.stops)?` · ${S2.stops} ${S2.stops===1?tr('sosta'):tr('soste')} ${tr('ancora')}`:''}`:`${tr('Tempo rimasto')} <b>${hms(I.rem)}</b>`}</div>`);
+    +`<div class="opflag"><span title="${esc(tr('Consumo per giro misurato'))}">${S2&&S2.fpl>0?`${fxc(S2.fpl,2)} L/${tr('g')}${S2.vpl>0?` · ${fxc(S2.vpl*100,2)}%/${tr('g')}`:''}`:tr('consumo non ancora misurato')}</span> · ${kind==='race'?`${tr('Alla bandiera')} <b>${Number.isFinite(D.fl)?'≈ '+D.fl+' '+tr('giri'):'—'}</b>${Number.isFinite(D.stops)?` · ${D.stops?`${D.stops} ${D.stops===1?tr('sosta'):tr('soste')} ${tr('ancora')}`:tr('nessuna sosta')}`:''}`:`${tr('Tempo rimasto')} <b>${hms(I.rem)}</b>`}</div>`);
   // Gomme: the car seen from above with temperature (centre of the tread) and pressure at each corner
   opsSet('opTyT',`${esc([...new Set([me?.cf,me?.cr].filter(Boolean))].map(k=>tr(COMP_N[k]||k)).join(' / ')||'')}${cs?` · ${cs.stintLaps} ${tr('giri')}`:''}`);
   const W=c&&c.w&&c.w.length===4?c.w:null;
@@ -6900,20 +7048,26 @@ function opsCar(x,D){const {c,S2,me,kind,stt,rows,I}=x;const fxc=(v,d)=>fx(v,d).
     :`<div class="muted small">${compHTML(me?.comp,me?.cf,me?.cr)} ${tr('Temperature e pressioni arrivano dal bridge della nostra auto.')}</div>`);}
 
 // ---------- 5. strategy ----------
-function opsStInput(x,D){const {c,S2,me}=x;if(!c||!me||!D.enough||!Number.isFinite(D.fl))return null;
+function opsStInput(x,D){const {c,S2,me}=x;if(!c||!me||!D.enough||!Number.isFinite(D.fl))return null;const useV=S2.vpl>0&&c.ve>=0;
   const dr=stDrivers((x.stt.laps||[]).map(l=>({drv:l.drv,t:l.t,clean:!l.pit&&!l.inv,fuel:l.fuel,ve:l.ve})));
-  return {laps:D.fl,fuel:c.fuel,ve:c.ve>0?c.ve:-1,fpl:S2.fpl,vpl:S2.vpl>0?S2.vpl:0,pace:S2.lt>0?S2.lt:D.cs?.pace5,tank:c.fuelCap>0?c.fuelCap:NaN,tyreAge:D.cs?.stintLaps||0,
+  return {laps:D.fl,lapDone:D.lapDone,fuel:c.fuel,ve:useV?c.ve:-1,fpl:S2.fpl,vpl:useV?S2.vpl:0,pace:S2.lt>0?S2.lt:D.cs?.pace5,tank:c.fuelCap>0?c.fuelCap:NaN,tyreAge:D.cs?.stintLaps||0,
     drivers:dr.map(d=>({name:d.name,pace:d.pace,fpl:d.fpl,vpl:d.vpl})),order:LS.get('st:order',[]),cur:c.drv};}
+// the settings the plan uses now: a neutralisation or rain seen live counts even when the engineer has not set it
+function opsCfgLive(x){const c=opsCfg(),I=x.I||{};const o={...c},auto=[];
+  if(I.yel>0&&!(c.scLaps>0)){o.scLaps=c.scAuto>0?c.scAuto:2;auto.push(`${tr('neutralizzazione in corso')}: ${o.scLaps} ${tr('giri a consumo ridotto')}`);}
+  if((I.rain||0)>0.1&&!(c.wetFrom>=0)){o.wetFrom=1;auto.push(tr('pioggia in pista: giri da qui considerati bagnati'));}
+  return {cfg:o,auto};}
+// SC/FCY in progress: box now when a stop is needed anyway and stopping now keeps the same number of stops; the lane
+// costs about pitLane·(1 − 1/scPace) less than under green because the others are slow too
+function opsScBox(x,D){const I=x.I||{};if(!(I.yel>0)||!x.me||x.me.inPit)return null;const st=opsStInput(x,D);if(!st)return null;const {cfg}=opsCfgLive(x);
+  const b=stScBox(cfg,st);return b?{k:'box',txt:tr('BOX ORA: SOSTA SOTTO NEUTRALIZZAZIONE'),why:`${tr('le soste restano')} ${b.n0}; ${tr('corsia box più corta di circa')} ${b.gain.toFixed(0)} s ${tr('rispetto al verde')}`,lvl:'warn'}:null;}
 function opsStrategy(x,D){const {kind,me,S2,I}=x;
   if(kind!=='race'){opsSet('opStr',`<div class="muted small">${tr('La strategia si calcola in gara.')}</div>`);opsSet('opLoss','');return;}
-  const cfg=opsCfg();const st=opsStInput(x,D);
+  const {cfg,auto}=opsCfgLive(x);const st=opsStInput(x,D);
   if(!st){opsSet('opStr',`<div class="muted small">${!me?tr('Nessuna auto seguita.'):!D.enough?`${tr('Servono almeno 3 giri senza soste per misurare i consumi')} (${tr('ora')} ${S2?.n||0}).`:tr('Giri alla bandiera non ancora noti.')}</div>`);return;}
-  // recalculated when the inputs move (rounded), at most every 4 s
-  const k=JSON.stringify([st.laps,Math.round(st.fuel),Math.round(st.ve*200),Math.round(st.fpl*100),Math.round(st.vpl*1e4),Math.round(st.pace*10),cfg]);
-  if(k!==OPS.altK||Date.now()-OPS.altAt>4000){OPS.alt=stAlternatives(cfg,st);OPS.altK=k;OPS.altAt=Date.now();}
-  const A=OPS.alt;const plan=LS.get(opsPlanKey(),null);
+  const A=opsAlts(cfg,st);const plan=LS.get(opsPlanKey(),null);
   if(!A.ok){opsSet('opStr',`<div class="muted small">${esc((A.why||[]).map(w=>tr(w)).join(' · '))}</div>`);return;}
-  const notes=[];if(I.yel>0)notes.push(tr('FCY/SC in corso: inserisci i giri previsti in Impostazioni'));if((I.rain||0)>0.1)notes.push(tr('pioggia in pista: imposta il giro da cui è bagnato'));if(!(cfg.deg>0))notes.push(tr('degrado gomme non impostato: i doppi stint non costano tempo'));
+  const notes=[...auto];if(!(cfg.deg>0))notes.push(tr('degrado gomme non impostato: i doppi stint non costano tempo'));
   const unit=st.vpl>0&&S2.lim==='ve'?'ve':'fuel';const fxc=(v,d)=>fx(v,d).replace('.',',');
   // one card per plan: letter, name, first stop lap; stops and tyre sets, saving, risk; time against the fastest plan
   const card=(a,n)=>{const L=String.fromCharCode(65+n);const lk=plan&&plan.id===a.id;const st0=a.ok&&a.stops?.length?me.laps+a.stops[0].lap:NaN;
@@ -6922,13 +7076,66 @@ function opsStrategy(x,D){const {kind,me,S2,I}=x;
         <span class="opcl">${L}</span><b class="opcn">${esc(tr(OPS_PLAN_S[a.id]||a.label))}</b><i class="oprk r-${a.risk}" title="${esc(tr('rischio')+' '+tr(a.risk))}"></i>
         <span class="opc2"><small><b>${Number.isFinite(st0)?'G'+st0:tr('nessuna sosta')}</b> · ${a.n} ${a.n===1?tr('sosta'):tr('soste')}</small><b class="opct${a.best?' good':''}">${a.best?tr('Più veloce'):'+'+fxc(a.dt,1)+' s'}</b></span></button>`
       :`<div class="opcard off" title="${esc(tr(a.label))}"><span class="opcl">${L}</span><b class="opcn">${esc(tr(OPS_PLAN_S[a.id]||a.label))}</b><small>${esc((a.why||[]).map(w=>tr(w)).join(' · '))}</small></div>`;};
-  const pc=plan?stPlanCheck(plan,{lap:me.laps,nextPit:S2.lastLap}):null;
+  const pc=plan?stPlanCheck(plan,{lap:me.laps,nextPit:S2.lastLap,left:S2.left,need:D.need}):null;
   const note=`${tr('Bandiera')}: ${st.laps} ${tr('giri')} ${tr('(dal passo del leader)')} · ${tr('corsia box')} ${cfg.pitLane} s + ${tr('servizi')} · ${cfg.simult?tr('servizi in contemporanea'):tr('servizi in sequenza')}${notes.length?' · '+notes.join(' · '):''}`;
   opsSet('opLoss',`<span title="${esc(note)}">`+(Number.isFinite(D.loss)?`${tr('Perdita ai box stimata')} <b>${fxc(D.loss,1)} s</b>`:`${tr('Corsia box')} <b>${cfg.pitLane} s</b> + ${tr('servizi')}`)+(notes.length?' <b class="warnc">⚠</b>':'')+'</span>');
   opsSet('opStr',`<div class="opcards">${A.alts.map(card).join('')}</div>
-    ${plan?`<div class="opplan"><b>${tr('Piano bloccato')}: ${esc(tr(plan.label))}</b> · ${plan.stops.map(s=>`${tr('giro')} ${s.lap}${s.tyres?' 🛞':''}${s.addF>0?' +'+Math.round(s.addF)+' L':''}`).join(' · ')||tr('nessuna sosta')}
-      ${pc?`<small class="${pc.late?'neg':''}">${esc(tr(pc.txt||''))}</small>`:''}<button type="button" class="btn sm" id="opUnlock">${tr('Sblocca')}</button></div>`
+    ${plan?(()=>{const up=plan.stops.filter(s=>s.lap>=me.laps);const all=plan.stops.map(s=>`${tr('giro')} ${s.lap}${s.tyres?' '+tr('gomme'):''}${s.addF>0?' +'+Math.round(s.addF)+' L':''}`).join(' · ');
+      return `<div class="opplan" title="${esc(tr('Piano bloccato')+': '+tr(plan.label)+' · '+(all||tr('nessuna sosta')))}"><b>${tr('Piano')}: ${esc(tr(OPS_PLAN_S[plan.id]||plan.label))}</b><span class="oppl">${up.length?up.slice(0,3).map(s=>`G${s.lap}${s.tyres?' ●':''}`).join(' · ')+(up.length>3?` · +${up.length-3}`:''):tr('nessuna sosta da fare')}</span>
+      ${pc?`<small class="${pc.late?'neg':''}">${esc(tr(pc.txt||''))}</small>`:''}<button type="button" class="btn sm" id="opUnlock">${tr('Sblocca')}</button></div>`;})()
     :`<p class="opnote" title="${esc(tr('Clic su un piano per bloccarlo: il Muretto lo segue e avvisa se l\'autonomia non basta'))}">${tr('Bandiera')}: ${st.laps} ${tr('giri')} ${tr('(dal passo del leader)')} · ${tr('corsia box')} ${cfg.pitLane} s + ${tr('servizi')}${Number.isFinite(D.loss)?` (${tr('sosta misurata')} ≈ ${D.loss.toFixed(0)} s)`:''} · ${cfg.simult?tr('servizi in contemporanea'):tr('servizi in sequenza')}${notes.length?' · '+esc(notes.join(' · ')):''}</p>`}`);}
+// the alternatives, recalculated when the inputs move (rounded), at most every 4 s; Postazione and Strategia share them
+function opsAlts(cfg,st){const k=JSON.stringify([st.laps,Math.round(st.lapDone*10),Math.round(st.fuel),Math.round(st.ve*200),Math.round(st.fpl*100),Math.round(st.vpl*1e4),Math.round(st.pace*10),cfg]);
+  if(k!==OPS.altK||Date.now()-OPS.altAt>4000){OPS.alt=stAlternatives(cfg,st);OPS.altK=k;OPS.altAt=Date.now();}return OPS.alt;}
+// our clean laps (within 105% of the best, no pit, not invalid) with the fuel on board at the start of the lap and the
+// laps on the tyres (since the last stop: a stop without new tyres is not seen) → pace corrected for fuel and tyres
+function opsCorr(stt){const L=stt?.laps||[];const fk=opsCfg().fuelK;const key=L.length+'|'+fk;if(OPS.corrK===key)return OPS.corr;
+  const ok=L.filter(l=>!l.pit&&!l.inv&&l.t>0);const best=ok.length?Math.min(...ok.map(l=>l.t)):NaN;let st=0,age=0;const out=[];
+  L.forEach(l=>{age++;if(!l.pit&&!l.inv&&l.n>1&&l.t>0&&l.t<=best*1.05&&Number.isFinite(l.fuelEnd)&&l.fuel>=0)out.push({t:l.t,fuel:l.fuelEnd+l.fuel,age,st,drv:l.drv});if(l.pit){st++;age=0;}});
+  OPS.corrK=key;OPS.corr=stCorrPace(out,{fk});return OPS.corr;}
+const opsMM=s=>Number.isFinite(s)?`${s<0?'−':''}${Math.floor(Math.abs(s)/3600)?Math.floor(Math.abs(s)/3600)+':':''}${String(Math.floor(Math.abs(s)%3600/60)).padStart(Math.abs(s)>=3600?2:1,'0')}:${String(Math.round(Math.abs(s)%60)).padStart(2,'0')}`:'—';
+
+// ---------- Strategia: the plan stop by stop, the class position after each stop, manual stops, driving limits ----------
+function lvPlanPanel(x){const el=$('#lvPlan');if(!el)return;const {kind,me,c}=x;
+  if(kind!=='race'||!me){el.innerHTML=`<div class="muted small">${tr('In gara, con la nostra auto in pista: il piano sosta per sosta, la posizione prevista dopo ogni sosta e le soste scelte a mano.')}</div>`;return;}
+  if(!el.querySelector('#lvPlanT')){el.innerHTML=`<div id="lvPlanT"></div><div class="lvman"><label class="f">${tr('Soste scelte a mano: giri della gara, separati da virgola')}<input type="text" id="lvManIn" placeholder="${tr('es.')} 38, 75, 113" value="${esc(String(LS.get('st:man','')||''))}"></label><button type="button" class="btn" id="lvManGo">${tr('Calcola')}</button></div><div id="lvManR"></div>`;
+    OPS.h.lvPlanT=OPS.h.lvManR='';$('#lvManGo').onclick=()=>{LS.set('st:man',$('#lvManIn').value.trim());OPS.h.lvManR='';renderLive(true);};$('#lvManIn').onkeydown=e=>{if(e.key==='Enter')$('#lvManGo').click();};}
+  const D=opsData(x);const {cfg}=opsCfgLive(x);const st=opsStInput(x,D);
+  if(!st){opsSet('lvPlanT',`<div class="muted small">${!D.enough?tr('Servono almeno 3 giri senza soste per misurare i consumi.'):tr('Giri alla bandiera non ancora noti.')}</div>`);opsSet('lvManR','');return;}
+  const A=opsAlts(cfg,st);const lock=LS.get(opsPlanKey(),null);const best=A.ok?A.alts.filter(a=>a.ok).sort((a,b)=>a.time-b.time)[0]:null;
+  const P=lock?{name:tr(OPS_PLAN_S[lock.id]||lock.label),locked:true,stops:lock.stops.filter(s=>s.lap>=me.laps).map(s=>({...s,rel:s.lap-me.laps}))}
+    :best?{name:tr(OPS_PLAN_S[best.id]||best.label),locked:false,stops:best.stops.map(s=>({...s,rel:s.lap,lap:me.laps+s.lap}))}:null;
+  const tot=s=>Number.isFinite(s.total)?s.total:stStopTime(cfg,{fuel:s.addF||0,ve:s.addV||0,tyres:!!s.tyres,driver:!!s.driver}).total;
+  let h='';
+  if(!P)h=`<div class="muted small">${esc((A.why||[]).map(w=>tr(w)).join(' · ')||tr('Nessun piano possibile con questi dati.'))}</div>`;
+  else{const meG=D.meC?.g;const defLoss=Number.isFinite(D.loss)?D.loss:cfg.pitLane+20;
+    const cars=D.cars.filter(r=>r.cls===me.cls&&r.veh!==me.veh&&Number.isFinite(r.g)).map(r=>{const rs=stRivalStop(fCar(r.veh)?.pits||[],r.laps);
+      return {id:r.veh,name:r.drv||r.veh,rel:r.g-meG,pace:D.paceOf(r),nextIn:rs.ok?rs.in:NaN,len:rs.ok?rs.len:NaN,loss:carLoss(r.veh,defLoss)};});
+    const R=P.stops.length&&Number.isFinite(meG)?stPosAfter(P.stops.map(s=>({lap:s.rel,total:tot(s)})),{pace:st.pace},cars,{len:st.laps/(P.stops.length+1),loss:defLoss}):[];
+    const srv=s=>[s.addF>0?`+${Math.round(s.addF)} L`:'',s.addV>0?`+${Math.round(s.addV*100)}% VE`:'',s.tyres?tr('gomme'):'',s.driver?`${tr('pilota')} ${esc(s.driver)}`:''].filter(Boolean).join(' · ')||tr('solo carburante');
+    h=`<p class="lvpn">${tr('Piano')}: <b>${esc(P.name)}</b> ${P.locked?tr('(bloccato)'):tr('(il più veloce, non bloccato)')} · ${tr('posizione di classe al rientro con il passo attuale di ogni auto e le sue soste viste')}${R.some(r=>r.est)?' · '+tr('* soste del rivale stimate: mai viste in questa gara'):''}</p>`
+      +(P.stops.length?`<table class="optab"><thead><tr><th class="l">${tr('Sosta')}</th><th>${tr('Giro')}</th><th class="l">${tr('Servizi')}</th><th>${tr('Ferma')}</th><th>${tr('Rientro')}</th><th class="l">${tr('Davanti')}</th><th class="l">${tr('Dietro')}</th></tr></thead><tbody>
+        ${P.stops.slice(0,5).map((s,i)=>{const r=R[i];return `<tr><td class="l">${i+1}</td><td>G${s.lap}</td><td class="l">${srv(s)}</td><td>${fx(tot(s),0)} s</td><td><b>${r?'P'+r.pos+(r.est?'*':''):'—'}</b></td>
+          <td class="l">${r?.front?`${esc(r.front.name)} <small>${fx(-r.front.rel,1)} s</small>`:'—'}</td><td class="l">${r?.back?`${esc(r.back.name)} <small>${fx(r.back.rel,1)} s</small>`:'—'}</td></tr>`;}).join('')}</tbody></table>${P.stops.length>5?`<p class="muted small">+${P.stops.length-5} ${tr('soste dopo il giro')} ${P.stops[4].lap}</p>`:''}`
+        :`<p class="muted small">${tr('Nessuna sosta nel piano: arrivi alla bandiera.')}</p>`);
+    // driving time with this plan: the driver in the car to the first stop, then who takes over at each stop
+    const dc=opsDrvCfg();if(dc.min>0||dc.max>0){const Dr=stDrivers((x.stt?.laps||[]).map(l=>({drv:l.drv,t:l.t,clean:!l.pit&&!l.inv,fuel:l.fuel,ve:l.ve})));
+      let cur=c?.drv||'';const b=[0,...P.stops.map(s=>s.rel),st.laps];const stints=[];for(let i=0;i<b.length-1;i++){if(i>0&&P.stops[i-1].driver)cur=P.stops[i-1].driver;stints.push({driver:cur,laps:Math.max(0,b[i+1]-b[i])});}
+      const pace={_:st.pace};Dr.forEach(d=>{if(d.pace>0)pace[d.name]=d.pace;});const chk=stDriveCheck({stints},Object.fromEntries(Dr.map(d=>[d.name,d.time])),{min:dc.min*60,max:dc.max*60},pace);
+      h+=`<p class="lvpn">${tr('Tempi di guida a fine gara con questo piano')}: ${chk.map(d=>`<span class="${d.over?'neg':d.short?'warnc':''}">${esc(d.name)} ${opsMM(d.t)}${d.over?` (${tr('oltre il massimo di')} ${opsMM(-d.maxLeft)})`:d.short?` (${tr('sotto il minimo di')} ${opsMM(d.minLeft)})`:''}</span>`).join(' · ')}${chk.some(d=>d.over||d.short)?' — '+tr('cambia l\'ordine dei piloti nelle impostazioni della strategia o le soste a mano'):''}</p>`;}}
+  opsSet('lvPlanT',h);
+  // manual stops: race laps as typed; the laps already run are ignored and said so
+  const raw=String(LS.get('st:man','')||'');const nums=raw.split(/[,;\s]+/).map(Number).filter(v=>v>0);let m='';OPS.man=null;
+  if(raw){const past=nums.filter(v=>v<=me.laps);const M=stPlan(cfg,st,{fixed:nums.filter(v=>v>me.laps).map(v=>v-me.laps),k:cfg.tyreStints||1});
+    m=past.length?`<p class="warnc small">${tr('Giri già passati, ignorati')}: ${past.join(', ')}</p>`:'';
+    if(!M.ok)m+=`<p class="neg small">${tr('Piano a mano non possibile')}: ${esc(tr(M.why?.[0]||''))}</p>`;
+    else{OPS.man={M,laps:me.laps};const dt=best?M.time-best.time:NaN;
+      m+=`<div class="lvmanr"><span><b>${tr('Piano a mano')}</b> · ${M.n} ${M.n===1?tr('sosta'):tr('soste')}${M.stops.length?': '+M.stops.map(s=>`G${me.laps+s.lap}${s.tyres?' ●':''}`).join(' · '):''} · ${Number.isFinite(dt)?(dt<=0.05?tr('il più veloce'):'+'+fx(dt,1)+' s '+tr('sul piano più veloce')):''} · ${tr('rischio')} ${tr(M.risk)}</span>
+        <button type="button" class="btn sm primary" id="lvManLock">${tr('Blocca questo piano')}</button></div>`;}}
+  opsSet('lvManR',m);const lb=$('#lvManLock');if(lb)lb.onclick=()=>{const o=OPS.man;if(!o)return;
+    LS.set(opsPlanKey(),{id:'man',label:'Manuale',n:o.M.n,s:0,k:o.M.k,at:Date.now(),stops:o.M.stops.map(s=>({lap:o.laps+s.lap,addF:s.addF,addV:s.addV,tyres:s.tyres,driver:s.driver}))});
+    OPS.h={};renderLive(true);toast(tr('Piano bloccato'));};}
+
 function opsLock(id){const a=OPS.alt?.alts?.find(z=>z.id===id&&z.ok);const me=liveRows(LIVE.sc).find(r=>r.veh===LIVE.focus);if(!a||!me)return;const k=opsPlanKey();
   if(LS.get(k,null)?.id===id){LS.set(k,null);}else LS.set(k,{id,label:a.label,n:a.n,s:a.s,k:a.k,at:Date.now(),stops:a.stops.map(s=>({lap:me.laps+s.lap,addF:s.addF,addV:s.addV,tyres:s.tyres,driver:s.driver}))});
   OPS.h.opStr='';renderLive(true);toast(tr(LS.get(k,null)?'Piano bloccato':'Piano sbloccato'));}
@@ -6951,9 +7158,10 @@ function opsSettings(){let m=$('#mOpsSet');if(!m){m=document.createElement('div'
 // ---------- 6. drivers ----------
 function opsDrivers(x,D){const {stt,c}=x;const L=(stt?.laps||[]);if(!L.length){opsSet('opDrv',`<div class="muted small">${tr('Nessun giro della nostra auto ancora.')}</div>`);return;}
   const cfg=opsDrvCfg();const Dr=stDrivers(L.map(l=>({drv:l.drv,t:l.t,clean:!l.pit&&!l.inv,fuel:l.fuel,ve:l.ve})),{min:cfg.min*60,max:cfg.max*60});const cur=c?.drv;
-  const mm=s=>Number.isFinite(s)?`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`:'—';
-  opsSet('opDrv',`<table class="optab"><thead><tr><th class="l">${tr('Pilota')}</th><th>${tr('Giri')}</th><th>${tr('Guidato')}</th><th>${tr('Passo')}</th><th>${tr('Costanza')}</th><th>L/${tr('g')}</th><th>VE/${tr('g')}</th><th>${tr('Residuo')}</th></tr></thead><tbody>
-    ${Dr.map(d=>`<tr class="${d.name===cur?'ours':''}"><td class="l">${esc(d.name)}${d.name===cur?` <small class="muted">${tr('in auto')}</small>`:''}</td><td>${d.laps}</td><td>${mm(d.time)}</td><td>${fmtLap(d.pace)}</td><td>${Number.isFinite(d.sd)?'±'+d.sd.toFixed(2):'—'}</td>
+  const mm=s=>Number.isFinite(s)?`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`:'—';const CP=opsCorr(stt);
+  const cpT=CP.ok?`${tr('Passo corretto: a serbatoio vuoto e gomme nuove')} · ${tr('benzina')} ${CP.fk} s/L · ${CP.degOk?`${tr('degrado misurato')} ${fx(CP.deg,3)} s/${tr('giro')}`:tr(CP.why)} · ${CP.n} ${tr('giri puliti')}`:tr(CP.why||'');
+  opsSet('opDrv',`<table class="optab"><thead><tr><th class="l">${tr('Pilota')}</th><th>${tr('Giri')}</th><th>${tr('Guidato')}</th><th>${tr('Passo')}</th><th title="${esc(cpT)}">${tr('Corretto')}</th><th>${tr('Costanza')}</th><th>L/${tr('g')}</th><th>VE/${tr('g')}</th><th>${tr('Residuo')}</th></tr></thead><tbody>
+    ${Dr.map(d=>`<tr class="${d.name===cur?'ours':''}"><td class="l">${esc(d.name)}${d.name===cur?` <small class="muted">${tr('in auto')}</small>`:''}</td><td>${d.laps}</td><td>${mm(d.time)}</td><td>${fmtLap(d.pace)}</td><td title="${esc(cpT)}">${CP.ok&&CP.drivers[d.name]?fmtLap(CP.drivers[d.name].pace):'—'}</td><td>${Number.isFinite(d.sd)?'±'+d.sd.toFixed(2):'—'}</td>
       <td>${Number.isFinite(d.fpl)?d.fpl.toFixed(2):'—'}</td><td>${Number.isFinite(d.vpl)?(d.vpl*100).toFixed(2)+'%':'—'}</td>
       <td class="${d.over?'neg':''}">${cfg.max>0?mm(Math.max(0,d.maxLeft)):'—'}${cfg.min>0&&d.minLeft>0?`<small class="warnc"> ${tr('min')} ${mm(d.minLeft)}</small>`:''}</td></tr>`).join('')}</tbody></table>`);}
 
@@ -6962,8 +7170,8 @@ function opsRivals(x,D){const {me,kind,rows}=x;if(!me||kind!=='race'){opsSet('op
   const out=[];const rj=D.meC&&D.loss>0?stRejoin(D.cars,D.meC,D.loss,2):null;
   if(rj)out.push(`<div class="oprow"><span>${tr('Se ti fermi ora')}</span><b>P${rj.pic} ${tr('di classe')}${rj.ahead?` · ${tr('dietro a')} ${esc(rj.ahead.r.drv)} (${Math.abs(rj.ahead.dg).toFixed(1)} s)`:''}</b>
     <small>${rj.traffic.length?`${tr('traffico al rientro')}: ${rj.traffic.slice(0,3).map(o=>`${esc(o.r.drv)} ${o.r.cls} ${opsSg(o.dg,1)} s`).join(' · ')}`:tr('nessuna auto entro 2 s al rientro')}</small></div>`);
-  const ap=D.meC?stApproach(D.cars,D.meC,D.paceOf,5):[];
-  if(ap.length)out.push(`<div class="oprow"><span>${tr('Classi più veloci in arrivo')}</span><b>${ap.slice(0,3).map(a=>`${esc(a.r.drv)} ${a.r.cls} ${tr('tra')} ${Math.max(1,Math.round(a.laps))} ${tr('g')}`).join(' · ')}</b></div>`);
+  const ap=D.meC?stApproach(D.cars,D.meC,D.paceOf,5,D.L):[];
+  if(ap.length)out.push(`<div class="oprow"><span>${tr('Classi più veloci in arrivo')}</span><b>${ap.slice(0,3).map(a=>`${esc(a.r.drv)} ${a.r.cls} ${tr('tra')} ${tr(stLapsTxt(a.laps))}`).join(' · ')}</b></div>`);
   let R=liveRivals().filter(v=>v!==me.veh&&rows.some(r=>r.veh===v));
   if(!R.length){const cl=rows.filter(r=>r.cls===me.cls).sort((a,b)=>a.pos-b.pos);const i=cl.indexOf(me);R=[cl[i-1],cl[i+1]].filter(Boolean).map(r=>r.veh);}
   const mp=D.cs?.pace5;
@@ -7007,12 +7215,14 @@ table.optab tr.best td{color:var(--ink)}table.optab tr.best td:first-child b{col
 .clsdot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:middle}
 .opchips{display:flex;gap:4px;flex-wrap:nowrap;margin-left:auto;overflow:hidden;min-width:0}.opchip{flex:none}
 .opchip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border:1px solid var(--line);border-radius:3px;background:none;color:var(--muted);font-size:.72rem;cursor:pointer}
+.lvpn{margin:0 0 8px;font-size:.78rem;color:var(--muted)}.lvpn b{color:var(--ink)}
+.lvman{display:flex;align-items:flex-end;gap:8px;margin-top:10px}.lvman .f{flex:1}.lvmanr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font-size:.82rem}
 .opchip i{width:7px;height:7px;border-radius:50%}.opchip[aria-pressed="true"]{color:var(--ink);border-color:var(--edge2)}
 .optab .sx{min-width:40px;font-size:11px;padding:2px 3px}
 .oppen{font-size:.74rem;color:var(--bad);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 table.optab.ops td.l{white-space:normal;line-height:1.2}
 .oprow{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:5px 10px;border-bottom:1px solid var(--grid);font-size:.8rem}.oprow span{color:var(--muted)}.oprow small{grid-column:1/-1;color:var(--muted)}
-.opplan{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 10px;border-top:1px solid var(--line);font-size:.8rem}.opplan small{color:var(--muted)}.opplan .btn{margin-left:auto}
+
 .opwx{display:flex;flex-wrap:wrap;gap:2px 12px;padding:5px 10px;border-top:1px solid var(--line);font-size:.72rem;color:var(--muted)}.opwx b{font:600 .78rem var(--f-mono);color:var(--ink)}
 #opEv .lvevi,#opEv>div{font-size:.76rem}
 .opset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:10px 0 14px}
@@ -7088,10 +7298,11 @@ table.optab tr.ours .opn{background:var(--ruby);border-left-color:var(--ruby);co
 .oprk{width:8px;height:8px;border-radius:50%;background:currentColor}.opc2{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;min-width:0}.opc2 small{flex:1;min-width:0}.opcard small{font-size:.74rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opcard small b{font:700 .86rem var(--f-display,'Barlow Condensed');color:var(--ice)}.opct{font:600 .86rem var(--f-mono);white-space:nowrap;text-align:right}.opct.good{color:var(--good);font-family:var(--f-body)}
 .opcard.off small{grid-column:1/-1;white-space:normal;line-height:1.2}
 .opnote{margin:0;font-size:.72rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.opplan{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:2px 0 0;font-size:.8rem}.opplan small{color:var(--muted)}.opplan .btn{margin-left:auto}
+/* the locked plan: one line (next 3 stops), the whole plan in the tooltip; it never pushes the blocks above */
+.opplan{display:flex;align-items:center;gap:8px;min-width:0;flex:none;white-space:nowrap;overflow:hidden;padding:2px 0 0;font-size:.8rem}.opplan b,.opplan .btn{flex:none}.opplan .oppl{font-family:var(--f-mono);min-width:0;overflow:hidden;text-overflow:ellipsis}.opplan small{color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis}.opplan .btn{margin-left:auto}
 #opBox>*{font-size:.8rem}
 @media (max-height:820px){.op-dec .dhero{min-height:78px}.op-dec .dht{font-size:2rem}.op-dec .dhk>b{font-size:1.75rem}.op-dec .dhl{padding-top:8px;padding-bottom:8px}.opgx>b{font-size:1.35rem}.optc b{font-size:1.25rem}
-  .opb>header{min-height:38px;padding-top:5px;padding-bottom:5px}.opcard{padding:6px 10px}.opaut{padding:3px 0}.opnote{display:none}.opty{min-height:70px;padding:2px 8px}.optc small{font-size:.68rem}}
+  .opb>header{min-height:38px;padding-top:5px;padding-bottom:5px}.opcard{padding:6px 10px}.opaut{padding:3px 0}.opnote{display:none}.opty{min-height:56px;padding:2px 8px}.optc{flex-direction:row;align-items:baseline;gap:6px}.optc b{font-size:1.15rem}.optc small{font-size:.68rem}.opcarv{max-height:100%;min-height:0}.opty{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}}
 /* the Muretto header in two rows: title, state and actions; the views and the two choices (source, our car) */
 .lvtop.lvok{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;row-gap:0;padding:8px 14px 0!important}
 .lvtop.lvok>.lvhdr{display:contents}

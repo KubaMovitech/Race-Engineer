@@ -1,17 +1,17 @@
 {
- "version": "2.29.0",
+ "version": "2.30.0",
  "date": "2026-12-17",
  "notes": [
-  "Logo ufficiale e nuova veste grafica: barra in alto con i dati di gara, intestazioni a fascia, pannelli arrotondati.",
-  "Muretto › Postazione rifatta: classifica, mappa con davanti e dietro, Autonomia e Gomme con l'auto vista dall'alto, piani di sosta a schede.",
-  "Telemetria: «Dove perdi tempo». Race Engineer: priorità e scheda di dettaglio."
+  "Calcoli di gara corretti: fine gara, energia virtuale allo 0%, multiclasse, Safety Car e FCY",
+  "Race Engineer prudente: setup solo con almeno 5 giri confrontabili, giri invalidati esclusi, Programma prove",
+  "Strategia: undercut e overcut giro per giro, posizione dopo ogni sosta, soste a mano, tempi di guida, passo corretto"
  ],
  "bridge": {
   "file": "DataEngineerBridge.exe",
-  "sha256": "7e6edc96e93e141b4b076e290d2051af04b0aa172124d5c4255b7aee5a1ebd32"
+  "sha256": "bf931764829fa73e754a0434434995628f3a7bac6eb612560d508ba573c7f68f"
  },
  "app": {
   "file": "Data_Engineer.html",
-  "sha256": "67c3f6b9a2239675a2f7002d1d04b076c1605f2d3dd1576063efaf17a093e695"
+  "sha256": "5ee5a09ee48c6fbd37d4d2a8b397c2371271643feacf0fa55337a6a82ca8823f"
  }
 }

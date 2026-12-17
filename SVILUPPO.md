@@ -248,7 +248,7 @@ pezzo di comportamento che dipende dall'ordine.
   con «Vedi tracce» (apre la curva in Telemetria) e «Pianifica prova» (prepara una copia del setup, solo se il verdetto non è guida).
 - Test aggiornato: `tools/smoke_muretto.js` controlla Rivali/Eventi/Piloti anche quando sono in schede.
 
-## Intelligenza dell'app (dopo la 2.29, da pubblicare)
+## Intelligenza dell'app (dalla 2.30)
 - **Strategia** (`strat.js`, test sezioni 25–27 di `tools/test_analysis.js`):
   - `stPlan(c,st,{n,s,k,at,fixed})`: consumo per giro `cfl(j)` (SC/FCY, bagnato, parte del giro in corso già fatta),
     fattibilità sul consumo cumulato, stint distribuiti con controllo di copertura; `at` (sosta forzata) non si sposta mai;
