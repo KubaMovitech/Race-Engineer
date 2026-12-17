@@ -212,3 +212,19 @@ pezzo di comportamento che dipende dall'ordine.
   (prima un errore per raggio negativo).
 - Prova: `tools/smoke_desktop.js` (schermata sparita, pulsante occupato con stessa larghezza, stato «collego»,
   overlay #ov senza schermata e con `ovmode` dal primo istante).
+
+## Postazione di lavoro (dalla 2.28)
+- Grafica «Carbonio, Bordeaux metallizzato e Argento»: token in `app/grafite.css`, impaginazione in `app/workstation.css`
+  (menu laterale fisso e riducibile, barra in alto sottile con auto · pista · sessione, schermo intero, larghezza minima 1024 px).
+  Le interfacce per telefono sono state tolte; il Muretto web resta per gli ingegneri su PC.
+- Menu in 8 sezioni (`PRO_SEC` in `app/ui41.js`): Dashboard, Telemetria, Driver Coach, Race Engineer, Setup Builder, Muretto,
+  Sessioni e progressi, Libreria e BOP.
+- **Delta unico in tutta l'app**: A = riferimento (argento tratteggiato), B = giro personale (rubino), Delta = B − A,
+  positivo = B perde. Internamente in Telemetria `TW.SA`/`gA` è ancora il giro personale (B) e `TW.SB`/`gB` il riferimento (A).
+- Calcoli centralizzati: `app/engine.js` (curve in 9 fasi, rettilinei, passo/ideale/potenziale, sotto e sovrasterzo per fase,
+  modifiche e profilo pilota), `app/strat.js` (strategia endurance, rivali, traffico, piloti, decisioni). Affidabilità solo da
+  `chqReliability` (`app/chq.js`).
+- Moduli nuovi senza funzioni avvolte: `app/teleng.js` (Telemetria › «Dove nasce il distacco»), `app/engdiag.js`
+  (Race Engineer › «Bilanciamento per fase», chiamato da `ui44.js`), `app/muops.js` (Muretto › «Postazione», chiamato da `renderLive`).
+- Test: `node tools/test_analysis.js` (115 controlli), `tools/smoke.js` (1366×768, 1920×1080, 2560×1440, 3440×1440, nessuno
+  scorrimento orizzontale), `tools/smoke_desktop.js`, `tools/smoke_muretto.js` (la Postazione sta nella finestra senza scorrere).

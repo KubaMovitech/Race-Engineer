@@ -12,8 +12,8 @@ const ctx={TextDecoder,TextEncoder,console,Float32Array,Float64Array,Int8Array,I
   LS:{get:(k,d)=>k in mem?JSON.parse(mem[k]):d,set:(k,v)=>{mem[k]=JSON.stringify(v);}}};
 ctx.window=ctx;vm.createContext(ctx);
 vm.runInContext("var tr=s=>s;var fx=(v,d=1,u='')=>Number.isFinite(v)?v.toFixed(d)+(u?' '+u:''):'—';var esc=s=>String(s);var $=()=>null;var $$=()=>[];var cfg=()=>({rh:3});",ctx);
-for(const f of ['core.js','chq.js','vdyn.js','ui51.js'])vm.runInContext(fs.readFileSync(path.join(A,f),'utf8'),ctx,{filename:f});
-vm.runInContext('this.ANA=ANA;this.VD_EV=VD_EV;',ctx);
+for(const f of ['core.js','chq.js','vdyn.js','engine.js','strat.js','ui51.js'])vm.runInContext(fs.readFileSync(path.join(A,f),'utf8'),ctx,{filename:f});
+vm.runInContext('this.ANA=ANA;this.VD_EV=VD_EV;this.EN_FIX=EN_FIX;this.EN_PROF_DEF=EN_PROF_DEF;this.EN_PH=EN_PH;this.ST_DEF=ST_DEF;',ctx);
 const C=ctx;let fails=0,n=0;
 const ok=(c,msg)=>{n++;if(!c){fails++;console.log('  ✗ '+msg);}else console.log('  ✓ '+msg);};
 const near=(a,b,tol)=>Math.abs(a-b)<=tol;
@@ -201,4 +201,109 @@ console.log('Assetto per fase (vista 3D)');
   ok(near(A.rhF,50,0.5)&&near(A.rhR,50,0.5)&&near(A.rake,0,0.2),'altezze = mediana di 60 − posizione (50 mm), rake 0');
   ok(P.have.susp&&near(A.comp.FL,0,0.5),'sospensione relativa alla mediana del giro: 0 quando c\'è una sola fase');
   ok(Number.isNaN(A.t.FL[1])&&!P.have.temp&&!P.have.roll,'temperature e rollio mancanti restano NaN, non 0');}
+
+// ---------- engine.js: a circuit built in DISTANCE (so slower laps take longer, not shorter), 4 corners ----------
+// corners: [apex m, min km/h, side]; per lap: late = metres of delayed throttle after C1, os = extra rotation at C1 exit,
+// ramp = metres to full throttle after C1, us3 = steering factor in the middle of C3
+function circuit(per){const Lt=3600,CR=[[1000,90,1],[1800,130,-1],[2500,140,1],[3200,125,-1]],acc=6,dec=14,vmx=290/3.6,f=50;
+  const env=(d,p)=>{let v=vmx,act={k:'top'};for(const [D0,V0] of CR)for(const sh of [-Lt,0,Lt]){const D=D0+sh,V=V0/3.6;
+      if(d<=D){const x=Math.sqrt(V*V+2*dec*(D-d));if(x<v){v=x;act={k:'brk',D,c:D0};}}
+      else{const late=D0===1000?p.late||0:0;const x=d<=D+late?V:Math.sqrt(V*V+2*acc*(d-D-late));if(x<v){v=x;act={k:'acc',D:D+late,c:D0,a0:D};}}}return {v,act};};
+  const laps=[];let T0=0;for(let k=0;k<8;k++){const p=per(k);const n=Lt;const t=new Float64Array(n+1),v=new Float64Array(n+1);for(let d=0;d<=n;d++){v[d]=env(d,p).v;if(d)t[d]=t[d-1]+2/(v[d]+v[d-1]);}
+    laps.push({k,p,t0:T0,t,v});T0+=t[n];}
+  const Tend=T0;const N=Math.floor(Tend*f);const ch={};const names=['Ground Speed','Lap Number','Throttle Pos','Brake Pos','G Force Lat','G Force Long','Steering','Local Rotation Y','Gear','Engine RPM','Current Sector'];names.forEach(x=>ch[x]=new Array(N));
+  let li=0;for(let i=0;i<N;i++){const tt=i/f;while(li<laps.length-1&&laps[li+1].t0<=tt)li++;const L=laps[li];const tl=tt-L.t0;let lo=0,hi=Lt;while(hi-lo>1){const m=(lo+hi)>>1;if(L.t[m]<=tl)lo=m;else hi=m;}
+    const fr=(tl-L.t[lo])/((L.t[hi]-L.t[lo])||1);const d=lo+fr;const {v,act}=env(d,L.p);const kmh=v*3.6;
+    let thr=100,brk=0;if(act.k==='brk'){thr=0;const left=act.D-d;brk=left>30?100:Math.max(0,100*left/30);}else if(act.k==='acc'){const x=d-act.D;const ramp=act.c===1000?(L.p.ramp||30):30;thr=x<0?15:Math.min(100,20+80*x/ramp);if(d<act.D)thr=15;}
+    // lateral g: a bump of ±60 m around each apex
+    let lat=0,side=0,cK=0;for(const [D0,V0,sg] of CR)for(const sh of [-Lt,0,Lt]){const x=d-(D0+sh);if(Math.abs(x)<60){const w=Math.cos(x/60*Math.PI/2)**2;const R=(V0/3.6)**2/(1.6*9.81);lat=sg*(v*v/R)/9.81*w;side=sg;cK=D0;}}
+    let stF=1;if(cK===2500&&Math.abs(d-2500)<25)stF=L.p.us3||1;const steer=lat*15*stF;
+    let os=0;if(cK===1000&&d>1005&&d<1060)os=L.p.os||0;const yaw=v>1?lat*9.81/v*(1+os):0;
+    const gear=1+[80,120,160,200,240,280].filter(x=>kmh>=x).length;const bandLo=[0,80,120,160,200,240,280][gear-1];
+    ch['Ground Speed'][i]=kmh;ch['Lap Number'][i]=L.k;ch['Throttle Pos'][i]=thr;ch['Brake Pos'][i]=brk;ch['G Force Lat'][i]=lat;ch['Steering'][i]=steer;ch['Local Rotation Y'][i]=yaw;
+    ch['Gear'][i]=gear;ch['Engine RPM'][i]=3000+(kmh-bandLo)/40*5000;ch['Current Sector'][i]=d<1300?0:d<2600?1:2;}
+  // longitudinal g from the speed, with a short dip after each upshift (the gearbox cut)
+  const sp=ch['Ground Speed'];for(let i=0;i<N;i++){const a=i>0&&i<N-1?(sp[i+1]-sp[i-1])/3.6*f/2/9.81:0;ch['G Force Long'][i]=a;}
+  for(let i=1;i<N;i++)if(ch['Gear'][i]>ch['Gear'][i-1])for(let j=i;j<Math.min(N,i+8);j++)ch['G Force Long'][j]*=0.1;
+  const chs=names.map(n=>({name:n,unit:{'Ground Speed':'km/h','Throttle Pos':'%','Brake Pos':'%','G Force Lat':'G','G Force Long':'G','Steering':'%','Local Rotation Y':'rad/s','Engine RPM':'rpm'}[n]||'',f,v:ch[n]}));
+  return C.buildSession(C.parseLD(ldWrite(chs,{venue:'Circuito Test'})),'circuit.ld');}
+console.log('19. Motore condiviso: curve in 9 fasi, metriche di guida, delta B − A');
+{const S=circuit(k=>({late:k===3?40:0}));const L=flying(S);const ref=L.find(l=>l.num===2)||L[1];const slow=L.find(l=>l.num===3);
+  const gA=C.lapGrid(S,ref,1),gB=C.lapGrid(S,slow,1,gA.len);const sg=C.enSegs(gA);const c1=sg.corners.find(c=>Math.abs(c.dApex-1000)<30);
+  ok(L.length>=5&&sg.corners.length===4,'4 curve trovate sul giro di riferimento');
+  ok(c1&&c1.B.every((x,i)=>!i||x>=c1.B[i-1])&&C.EN_PH.length===9,'curva 1: 9 fasi in ordine, nessuna con lunghezza negativa');
+  const M=C.enCorner(gA,c1);
+  ok(near(M.vMin.v,90,1.5)&&M.vMin.src==='mis','velocità minima 90 km/h (misurata)');
+  ok(near(M.brakePeak.v,100,0.5)&&M.brakeV.v>200&&M.trail.v>0&&M.trail.src==='der','frenata: picco 100%, velocità iniziale alta, trail braking derivato > 0');
+  ok(M.lock.src==='nd'&&Number.isNaN(M.lock.v),'senza velocità delle ruote i bloccaggi sono «non disponibile», non zero');
+  const dl=C.enDelta(gA,gB);ok(dl[dl.length-1]>0.3,'delta = B − A: il giro con l\'uscita ritardata perde tempo (valore positivo)');
+  const st=sg.straights.find(s=>s.k===c1.k);const R=C.enStraight(gA,gB,st);const sum=Object.values(R.dz).reduce((a,b)=>a+b,0);
+  ok(Math.abs(sum-R.dt)<1e-6,'rettilineo: le zone sommano esattamente il delta del tratto (niente doppio conteggio)');
+  ok(R.cause.zone==='exit'&&R.B.vIn<R.A.vIn-5,'la perdita nasce dall\'uscita: velocità ereditata più bassa');
+  ok(R.A.shifts.length>=3&&R.A.shifts.every(s=>s.dur>0&&s.to===s.from+1)&&R.A.accSrc==='mis','cambiate trovate con durata, accelerazione misurata');
+  ok(R.bands.length>0&&R.cause.ev.length>0,'tempi tra le velocità e prove numeriche presenti');
+  const Rs=C.enStraight(gA,C.lapGrid(S,L.find(l=>l.num===4),1,gA.len),st);ok(!Rs.cause.zone,'due giri uguali: nessuna causa inventata');}
+console.log('20. Passo, giro ideale, potenziale, giri medi e coppia automatica');
+{const S=circuit(k=>({late:k===3?60:k===5?20:0}));const L=flying(S);const P=C.enPace(S,L);
+  ok(P.mean>P.median&&P.ideal<=P.best+1e-6,'passo medio > mediano con un giro lento; giro ideale per settori ≤ migliore');
+  const pot=C.enPotential(S,L,L[0]);const segSum=pot.segs.reduce((s,x)=>s+x.best.t,0);
+  ok(Math.abs(segSum-pot.pot)<1e-6&&pot.pot<=Math.min(...L.map(l=>l.time))+1e-3,'potenziale per tratti: somma dei tratti, non oltre il giro migliore');
+  const avg=C.enAvgLap(S,L.slice(0,3),C.lapGrid(S,L[0],1).len);ok(avg&&near(avg.t[avg.n-1],(L[0].time+L[1].time+L[2].time)/3,0.05),'giro medio di più giri sulla stessa griglia');
+  const pr=C.enAutoPair(S,S);ok(pr&&pr.a.i!==pr.b.i,'coppia più confrontabile scelta in automatico');}
+console.log('21. Sovrasterzo e sottosterzo: setup, guida, dati insufficienti');
+{const S=circuit(()=>({os:0.35}));const L=flying(S);const H=C.enHandling(S,L,L[0]);const it=H.items.find(x=>x.k===1&&x.kind==='os'&&x.grp==='usc');
+  ok(H.ok&&H.yaw&&it&&it.freq===1&&it.verdict==='setup','sovrasterzo in uscita su tutti i giri con comandi uguali: setup');
+  ok(!H.items.some(x=>x.kind==='os'&&x.k!==1),'nessun sovrasterzo nelle curve pulite');
+  const G=circuit(k=>({os:k<=2?0.35:0,ramp:k<=2?8:60}));const LG=flying(G);const HG=C.enHandling(G,LG,LG[LG.length-1]);const ig=HG.items.find(x=>x.k===1&&x.kind==='os');
+  ok(ig&&ig.verdict==='guida'&&Math.abs(ig.corr)>=0.6,'sovrasterzo solo dove il gas si apre di colpo: guida');
+  const U=circuit(()=>({us3:1.6}));const LU=flying(U);const HU=C.enHandling(U,LU,LU[0]);
+  ok(HU.items.some(x=>x.k===3&&x.kind==='us'&&x.grp==='cen'),'più sterzo a parità di g laterale al centro della curva 3: sottosterzo');
+  const F=C.enFixes({kind:'os',grp:'usc'},C.EN_PROF_DEF);ok(F.length&&F.every(x=>x.key&&x.dir&&!/\d/.test(x.dir)),'modifiche proposte come direzione, senza valori inventati');
+  const two=C.enHandling(S,L.slice(0,2),L[0]);ok(two.items.every(x=>x.verdict==='dati'),'con 2 giri: «dati insufficienti», mai un verdetto');}
+
+console.log('22. Strategia endurance: bandiera, soste, servizi, alternative');
+{const c={...C.ST_DEF,pitLane:30,fuelRate:2,tyreTime:15,driverTime:8,simult:true,tank:90,marginLaps:0.3,saveMax:0.08,saveCost:0.35};
+  const f=C.stFlagLaps({kind:'time',rem:600,leadPace:100,leadTil:40,myPace:102,myTil:0});
+  ok(f.ok&&f.laps===7&&near(f.tFin,660,1e-9),'gara a tempo: il leader chiude al primo passaggio dopo lo scadere, noi al passaggio successivo (7 giri)');
+  ok(C.stFlagLaps({kind:'laps',lapsRem:12}).laps===12&&!C.stFlagLaps({kind:'time',rem:600,leadPace:NaN,myPace:100}).ok,'gara a giri; senza passo del leader nessuna previsione');
+  const T1=C.stStopTime(c,{fuel:60,tyres:true,driver:true}),T2=C.stStopTime({...c,simult:false},{fuel:60,tyres:true,driver:true});
+  ok(near(T1.svc,30,1e-9)&&near(T2.svc,53,1e-9)&&near(T1.total,60,1e-9),'servizi in contemporanea (il più lungo) o in sequenza (la somma)');
+  const st={laps:30,fuel:50,fpl:3,ve:-1,vpl:NaN,pace:100,tank:90};
+  ok(!C.stPlan(c,st,{n:0}).ok&&C.stMinStops(c,st)===1,'30 giri con 50 L a 3 L/giro: serve una sosta');
+  const p=C.stPlan(c,st,{n:1});ok(p.ok&&p.stints.length===2&&p.stints[0].laps+p.stints[1].laps===30&&near(p.stops[0].addF,40.9,0.01),'una sosta: due stint da 15 giri, rifornimento di 40,9 L (15 giri + margine − rimasto)');
+  const s2={...st,fuel:88};const s=C.stSaveFor(c,s2,0);ok(near(s,0.0319,0.002),'risparmio necessario per evitare la sosta: 3,2%');
+  const A=C.stAlternatives(c,s2);const ids=A.alts.map(a=>a.id);
+  ok(A.ok&&A.alts.length>=3&&['min','save','plus'].every(x=>ids.includes(x)),'almeno tre strategie a confronto');
+  ok(A.best.id==='save'&&A.alts.find(a=>a.id==='min').dt>20,'il risparmio vince se costa meno della sosta (Δ della sosta > 20 s)');
+  const ve={laps:20,fuel:80,fpl:2,ve:0.5,vpl:0.04,pace:100,tank:90};ok(C.stMinStops(c,ve)===1&&!C.stPlan(c,ve,{n:0}).ok,'limite reale: l\'energia virtuale finisce prima del carburante');
+  const long={laps:90,fuel:90,fpl:3,ve:-1,vpl:NaN,pace:100,tank:90};const cs={...c,simult:false};const p1=C.stPlan(cs,long,{n:3,k:1}),p2=C.stPlan(cs,long,{n:3,k:2});
+  ok(p1.stops.filter(x=>x.tyres).length===3&&p2.stops.filter(x=>x.tyres).length===1&&p2.time<p1.time,'doppio stint gomme: meno cambi, soste più corte con servizi in sequenza');
+  const pd=C.stPlan(c,{...long,order:['Anna','Bruno']},{n:3});ok(pd.stops.every(x=>x.driver)&&pd.stints.map(x=>x.driver).join()==='Anna,Bruno,Anna,Bruno','ordine piloti alternato con cambio a ogni sosta');
+  const sc=C.stPlan({...c,scLaps:5},st,{n:1});ok(sc.time>p.time&&sc.risk!=='basso','neutralizzazione impostata: tempo più lungo e rischio non basso');
+  ok(!C.stPlan(c,{...st,fpl:NaN}).ok,'senza consumo misurato nessun piano');}
+console.log('23. Rivali, traffico, piloti e decisioni');
+{const r=C.stRivalStop([{lap:10},{lap:30},{lap:50}],55);ok(r.ok&&r.lap===70&&r.conf==='alta'&&r.in===15,'prossima sosta del rivale dai suoi stint (20 giri, attendibilità alta)');
+  ok(!C.stRivalStop([],10).ok,'senza soste viste: non stimabile');
+  const d=C.stDeg([100,100.1,100.2,100.3,100.4,100.5]);ok(d.ok&&near(d.slope,0.1,1e-6),'degrado di 0,1 s/giro riconosciuto');
+  ok(!C.stDeg([100,100.4,99.8,100.3,99.9,100.2]).ok,'oscillazioni senza tendenza: nessun degrado dichiarato');
+  const me={veh:'us',cls:'HY',g:100},cars=[me,{veh:'a',cls:'HY',g:129,drv:'A'},{veh:'b',cls:'GT3',g:129.5,drv:'B'},{veh:'c',cls:'HY',g:150}];
+  const rj=C.stRejoin(cars,me,30);ok(rj.pic===2&&rj.traffic.length===2&&rj.traffic[0].r.veh==='b','rientro dietro alla prima Hypercar, GT3 a 0,5 s');
+  const ap=C.stApproach([{veh:'us',cls:'GT3',g:100},{veh:'h',cls:'HY',g:95}],{veh:'us',cls:'GT3',g:100},x=>x.cls==='HY'?100:105,5);ok(ap.length===1&&near(ap[0].laps,1,1e-9),'Hypercar 5 s dietro con 5 s/giro in più: ci raggiunge in un giro');
+  const D=C.stDrivers([{drv:'A',t:100,clean:true,fuel:3},{drv:'A',t:101,clean:true,fuel:3.1},{drv:'B',t:103,clean:true,fuel:2.8}],{min:150,max:3000});
+  ok(D.find(x=>x.name==='A').time===201&&near(D.find(x=>x.name==='B').minLeft,47,1e-9),'tempo guidato e minimo ancora da fare per pilota');
+  const x1=C.stDecide({conn:'on',age:1,left:2.4,lim:'fuel',extra:[{k:'box',txt:'doppio'}]});ok(x1[0].txt==='BOX TRA 2 GIRI'&&x1.filter(o=>o.k==='box').length===1,'«BOX TRA 2 GIRI» una volta sola');
+  const x2=C.stDecide({conn:'on',age:20,left:2.4});ok(x2[0].k==='stale'&&!x2.some(o=>o.k==='box'),'dati vecchi: avviso e nessuna previsione precisa');
+  ok(C.stDecide({conn:'off',left:1}).map(o=>o.k).join()==='conn','connessione interrotta: solo l\'avviso di connessione');}
+console.log('24. Regressioni della postazione: rischio, giri non validi, diagnosi, profilo');
+{const c={...C.ST_DEF,tank:90,marginLaps:0.3};const st={laps:30,fuel:50,fpl:3,ve:-1,vpl:NaN,pace:100,tank:90};
+  const p=C.stPlan(c,st,{n:1});ok(p.ok&&p.risk!=='alto'&&p.risk!=='impossibile','piano che rispetta il margine impostato: rischio non «alto»');
+  const p0=C.stPlan({...c,marginLaps:0},st,{n:1});ok(p0.ok&&p0.risk==='alto','senza margine di sicurezza: rischio «alto»');
+  const S=circuit(()=>({}));const L=flying(S);L[1].invalid=true;
+  ok(!C.enLaps(S).includes(L[1])&&C.enLaps(S,{invalid:true}).length===1&&C.enLaps(S,{invalid:true})[0]===L[1],'giri non validi analizzati a parte, mai mescolati ai validi');
+  const O=circuit(()=>({os:0.35}));const LO=flying(O);const H=C.enHandling(O,LO,LO[0]);
+  ok(H.items.length&&H.items.every(i=>Array.isArray(i.vals)&&i.vals.length===i.n),'ogni sintomo porta i valori giro per giro (ripetibilità per l\'affidabilità)');
+  ok(H.items.every(i=>['guida','setup','misto','esterno','dati'].includes(i.verdict)),'ogni sintomo è classificato: guida, setup, misto, esterno o dati insufficienti');
+  const it={kind:'us',grp:'cen'};const F1=C.enFixes(it,{...C.EN_PROF_DEF,long:'costante'});
+  ok(F1[F1.length-1].key==='RWSetting'&&F1[F1.length-1].clash,'profilo «stint lunghi costanti»: la modifica che aumenta l\'usura va in fondo e segnalata');
+  const free=Object.fromEntries(Object.keys(C.EN_PROF_DEF).map(k=>[k,'libero']));ok(C.enFixes(it,free).every(f=>!f.clash),'profilo senza priorità: nessun contrasto segnalato');}
 console.log(`\n${n-fails}/${n} controlli superati`);process.exit(fails?1:0);

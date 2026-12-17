@@ -12,9 +12,9 @@ function compDiffs(a,b){const D=[];const f=(x,d)=>(x>0?'+':'−')+Math.abs(x).to
   if(Number.isFinite(a.fuel)&&Number.isFinite(b.fuel)&&Math.abs(b.fuel-a.fuel)>5)D.push({k:'fuel',w:Math.abs(b.fuel-a.fuel)/5,t:`${tr('carburante')} ${f(b.fuel-a.fuel,0)} L`});
   if(Number.isFinite(a.wear)&&Number.isFinite(b.wear)&&Math.abs(b.wear-a.wear)>1.5)D.push({k:'wear',w:Math.abs(b.wear-a.wear)/1.5,t:`${tr('gomme')} ${Math.abs(b.wear-a.wear).toFixed(1)}% ${b.wear<a.wear?tr('più consumate'):tr('più nuove')}`});
   if(Number.isFinite(a.track)&&Number.isFinite(b.track)&&Math.abs(b.track-a.track)>3)D.push({k:'track',w:Math.abs(b.track-a.track)/3,t:`${tr('pista')} ${f(b.track-a.track,0)} °C`});
-  if(a.wet!==b.wet)D.push({k:'wet',w:4,t:b.wet?tr('B sul bagnato'):tr('B sull\'asciutto')});
-  if(b.lap.type!=='lanciato')D.push({k:'type',w:3,t:`B: ${tr(b.lap.type)}`});
-  if(b.lap.invalid)D.push({k:'inv',w:1,t:tr('B non valido')});
+  if(a.wet!==b.wet)D.push({k:'wet',w:4,t:b.wet?tr('A sul bagnato'):tr('A sull\'asciutto')});
+  if(b.lap.type!=='lanciato')D.push({k:'type',w:3,t:`A: ${tr(b.lap.type)}`});
+  if(b.lap.invalid)D.push({k:'inv',w:1,t:tr('A non valido')});
   if(a.car&&b.car&&a.car!==b.car)D.push({k:'car',w:2,t:`${tr('auto diversa')} (${esc(b.car)})`});
   return D;}
 // the laps of this track that are closest in conditions to A, among the reasonably fast ones
@@ -22,15 +22,15 @@ function compSuggest(SA,lA,n=3){const a=lapComp(SA,lA);const ven=SA.meta?.venue;
   lds().filter(S=>!S.sample&&S.meta?.venue===ven).forEach(S=>{const best=S.best?.time;S.laps.filter(l=>l.complete&&!(S===SA&&l.i===lA.i)&&(!best||l.time<=best*1.03)).forEach(l=>{const b=lapComp(S,l);const D=compDiffs(a,b);out.push({S,l,D,score:D.reduce((s,d)=>s+d.w,0)+(l.time-(best||l.time))*0.5});});});
   return out.sort((x,y)=>x.score-y.score||x.l.time-y.l.time).slice(0,n);}
 
+// one line in the Telemetria header (2.28): are A (reference) and B (your lap) comparable, and the closest references
 function compPanelHTML(){const SA=TW.SA,lA=SA?.laps.find(l=>l.i===TW.a);if(!lA)return '';const SB=TW.SB,lB=SB?.laps.find(l=>l.i===TW.b);
   const now=lB?compDiffs(lapComp(SA,lA),lapComp(SB,lB)):null;const sug=compSuggest(SA,lA);
   const lapTxt=(S,l)=>`${S===SA?'':esc((S.meta?.date||'')+' ')}${tr('G')}${l.num} · ${fmtLap(l.time)}`;
-  return `<div class="panel pcomp"><div class="panel-h"><h3>${tr('Confronto equo')}</h3><span class="muted small">${tr('carburante, gomme, pista e tipo di giro di A e B')}</span></div>
-    ${now?(now.length?`<div class="pcw2"><b>⚠ ${tr('A e B non sono nelle stesse condizioni')}:</b> ${now.map(d=>`<span>${d.t}</span>`).join('')}<small>${tr('Le differenze di tempo possono venire da qui e non dalla guida')}</small></div>`
-      :`<div class="pcok">✓ ${tr('A e B sono confrontabili: stesso tipo di giro, carburante, gomme e pista simili.')}</div>`):`<p class="muted small">${tr('Scegli un giro B o usa uno di quelli suggeriti')}</p>`}
-    ${sug.length?`<div class="psug"><span class="muted small">${tr('Giri più confrontabili con A')}:</span>${sug.map(x=>`<button type="button" class="btn psb${SB===x.S&&TW.b===x.l.i?' on':''}" data-s="${esc(x.S.id)}" data-l="${x.l.i}"><b>${lapTxt(x.S,x.l)}</b><small>${x.D.length?x.D.map(d=>d.t).join(' · '):tr('stesse condizioni')}</small></button>`).join('')}</div>`:''}</div>`;}
-(function(){const rt=RENDER.tele;RENDER.tele=()=>{rt();const head=$('#twBody .twhead');if(!head||!TW.SA)return;
-  try{head.insertAdjacentHTML('afterend',compPanelHTML());
+  return `<div class="pcomp pcline">${now?(now.length?`<span class="pcw2" title="${esc(tr('Le differenze di tempo possono venire da qui e non dalla guida'))}"><b>⚠ ${tr('A e B non sono nelle stesse condizioni')}:</b> ${now.map(d=>`<span>${d.t}</span>`).join('')}</span>`
+      :`<span class="pcok">✓ ${tr('A e B confrontabili')}</span>`):`<span class="muted small">${tr('Scegli un riferimento A')}</span>`}
+    ${sug.length&&(!now||now.length)?`<span class="psug"><span class="muted small">${tr('Riferimenti più simili')}:</span>${sug.map(x=>`<button type="button" class="btn psb${SB===x.S&&TW.b===x.l.i?' on':''}" data-s="${esc(x.S.id)}" data-l="${x.l.i}" title="${esc(x.D.length?x.D.map(d=>d.t).join(' · '):tr('stesse condizioni'))}">${lapTxt(x.S,x.l)}</button>`).join('')}</span>`:''}</div>`;}
+(function(){const rt=RENDER.tele;RENDER.tele=()=>{rt();const head=$('#twBody .twhead .twmeta');if(!head||!TW.SA)return;
+  try{head.insertAdjacentHTML('beforeend',compPanelHTML());
     $$('#twBody .psb').forEach(b=>b.onclick=()=>{const S=byId(b.dataset.s);if(!S)return;TW.SB=S;TW.b=+b.dataset.l;TW.auto=false;RENDER.tele();});}catch(e){console.error(e);}};})();
 
 // ---------- 2. guided setup test: hypothesis, one change, what to measure, result ----------
@@ -160,5 +160,5 @@ function adviceShape(card,f){if(card.dataset.shaped)return;card.dataset.shaped=1
 .ef .ewhy{margin-top:8px}.ef .ewhy summary{cursor:pointer;color:var(--muted);font-size:.84rem}.ef .ewhy p{margin:6px 0 0}
 .ef .ppb{margin-top:10px}
 .ppl .ptgo,.ppl .ppd{grid-column:3}.ppl .ptgo{align-self:end}.ppl .ppd{align-self:start}.ppl>span.ppn{grid-row:span 2}.ppl>div{grid-row:span 2}
-@media (max-width:760px){.pthyp{grid-template-columns:1fr}}
+
 `;document.head.appendChild(st);})();

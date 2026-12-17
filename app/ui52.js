@@ -5,7 +5,7 @@
 // code sees all the team's data). Codes and invite links are never written to the console or to logs.
 
 const MU_PROF={pilota:{l:'Pilota',sub:'ov',notif:'class',d:'Panoramica della tua auto, avvisi su di te e i rivali di classe'},
-  ingegnere:{l:'Ingegnere',sub:'str',notif:'all',d:'Strategia e classifica, avvisi su tutte le auto'}};
+  ingegnere:{l:'Ingegnere',sub:'ops',notif:'all',d:'Postazione di gara: classifica, strategia e decisioni, avvisi su tutte le auto'}};
 const muLocal=()=>/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&!!location.port;
 // the freshest car data received, from this PC or from the team
 function muAge(){let t=0;Object.values(LIVE.drivers||{}).forEach(D=>{if(D.carAt>t)t=D.carAt;});return t?(Date.now()-t)/1000:null;}

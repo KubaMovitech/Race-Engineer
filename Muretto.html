@@ -82,7 +82,7 @@ main{max-width:1560px;margin:0 auto;padding:16px 16px 64px}
 .cchip span{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
 .cchip b{font-family:var(--f-mono);font-size:.95rem;font-weight:600;white-space:nowrap}
 .cchip.wet b{color:var(--lapA)} .cchip.dry b{color:var(--good)}
-@media (max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.cond{justify-content:flex-start}}
+
 
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0;box-shadow:var(--shadow)}
 .panel-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:12px}
@@ -200,7 +200,7 @@ body.has-expanded{overflow:hidden}
 .toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:9px 15px;border-radius:var(--r);font-size:.88rem;z-index:80;max-width:calc(100% - 32px)}
 details.set summary{cursor:pointer;font-weight:600;font-size:.88rem;color:var(--muted)}
 .setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:10px}
-@media (max-width:600px){.brand b{font-size:1.2rem}.hdr-tools{margin-left:0;width:100%}.hdr-tools select{flex:1;max-width:none}.car{gap:8px}.car::before{display:none}.panel{padding:12px}.kpi .v{font-size:1.2rem}}
+
 
 /* ================= F1 timing look ================= */
 body{letter-spacing:.005em}
@@ -332,7 +332,7 @@ td.bestc{color:var(--best);font-weight:700}
 .star{background:none;border:0;color:var(--faint);font-size:1rem;cursor:pointer;padding:0 2px;line-height:1}
 .star.on,.star:hover{color:var(--warn)}
 .lvwx{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-@media (max-width:600px){.lvwx{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
 .lvwn{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center;min-width:0}
 .lvwn.cur{border-color:var(--accent);box-shadow:inset 0 2px 0 var(--accent)}
 .lvwn .t{font:600 .72rem var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
@@ -390,9 +390,9 @@ label.chk{display:inline-flex;align-items:center;gap:5px;font-size:.84rem;color:
 .lvtoast.warn{border-left-color:var(--warn)}.lvtoast.bad{border-left-color:var(--bad)}
 .lvtoast.out{opacity:0;transform:translateX(30px)}
 @keyframes lvin{from{opacity:0;transform:translateX(12px)}}
-@media (max-width:600px){#lvToasts{bottom:12px;right:12px}.mtab{padding:0 9px;font-size:.84rem}}
+
 .top>.tabs.subtabs{padding-left:14px;padding-right:14px}
-@media (max-width:600px){#lvToasts .lvtoast:nth-child(n+2){display:none}.lvtoast{font-size:.8rem;padding:8px 10px}}
+
 /* ---- Muretto 1.3 ---- */
 .lvg3e{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
 @media (max-width:1100px){.lvg3e{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
@@ -404,7 +404,7 @@ tr.lap-up td{color:var(--bad)}tr.lap-dn td{color:var(--faint)}
 .lvlife{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
 .lvlife>div{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px 8px;display:flex;flex-direction:column;gap:2px;font-size:.76rem}
 .lvlife span{color:var(--muted)}.lvlife b{font-family:var(--f-mono)}.lvlife small{color:var(--muted)}
-@media (max-width:600px){.lvlife{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 .grid3g{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.grid3g h4{margin:0 0 6px;font:700 .78rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .teamlogo{height:34px;max-width:90px;object-fit:contain;margin-left:10px;padding-left:10px;border-left:1px solid var(--hdr-line)}
 .tlprev img{height:40px;max-width:120px;object-fit:contain;background:var(--panel2);border-radius:6px;padding:4px}
@@ -440,7 +440,7 @@ td.mono span{font-family:var(--f-mono)}td.mono span.cur{color:var(--lapA);font-w
 .debit{display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px;padding:10px 12px;margin-bottom:6px;background:var(--panel2);border-left:4px solid var(--line);border-radius:0 6px 6px 0;font-size:.9rem}
 .debit b{font-family:var(--f-display);text-transform:uppercase;letter-spacing:.06em;font-size:.8rem}
 .debit.good{border-left-color:var(--good)}.debit.warn{border-left-color:var(--warn)}.debit.bad{border-left-color:var(--bad)}.debit.info{border-left-color:var(--lapA)}
-@media (max-width:600px){.debit{grid-template-columns:1fr;gap:2px}}
+
 .lvhead .bigst{margin-left:auto}
 .lvlb table td,.lvlb table th{padding:4px 6px;font-size:.84rem}
 .lvlb table th{font-size:.68rem}
@@ -774,10 +774,9 @@ body:not(.vwide) #lvToasts{display:none}
 .infob{margin-left:auto;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--muted);font:700 .78rem/1 var(--f-mono);cursor:pointer;flex:none}
 .infob:hover,.panel.showinfo .infob{border-color:var(--accent);color:var(--accent)}
 .panel-h .infob~*{margin-left:0}
-@media (max-width:700px){.lvbtns{flex-wrap:wrap;gap:6px}.lvbtns .btn{padding:5px 9px;font-size:.8rem}nav.tabs{overflow-x:auto;scrollbar-width:none}}
-@media (max-width:560px){.gw3,.gw3.two{grid-template-columns:minmax(0,1fr)}.gwtyres{gap:8px 10px}.gwt{gap:6px;min-width:0}.gwr{width:52px;height:52px}.gwv b{font-size:.8rem}.gwv i{width:13px;height:13px;font-size:8px;line-height:13px}
-  .gwd{font-size:.68rem;min-width:0}.gwd b{font-size:.85rem}.gwtab{font-size:.74rem}.gwtab td,.gwtab th{padding:4px 3px}.gwbox{padding:9px}}
-@media (max-width:560px){.gwbox{overflow-x:auto}.gwtab th{white-space:normal}.gwtab td small{display:block;margin-left:0}}
+
+
+
 
 /* results (.xml): the simple lap table; fuel, VE, wear and top speed only on request */
 .xlaps:not(.xfull) .xadv{display:none}.xlaps .panel-h .chk{margin-left:auto}.xnote{margin:0 0 10px}.xinfo{margin-top:8px}.xinfo summary{cursor:pointer;color:var(--muted);font-size:.86rem}
@@ -904,43 +903,22 @@ table.lbt tbody tr:nth-child(even) td{background:rgba(255,255,255,.015)}
 
 /* ---------- phone: compact header, sections at the bottom ---------- */
 #botnav{display:none}
-@media (max-width:760px){
-  .top-in{flex-wrap:nowrap;gap:8px;padding:0 10px;min-height:48px}
-  .brand small{display:none}.brand b{font-size:1.15rem}.brand .logo{width:26px;height:26px}
-  .hdr-tools{flex-wrap:nowrap;gap:6px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
-  .hdr-tools::-webkit-scrollbar{display:none}
-  .hdr-tools .seg.lang,.hdr-tools #btnSync,.hdr-tools #gSess{display:none}
-  .hdr-tools .btn{padding:6px 10px;font-size:.8rem}
-  .mtabs{display:none!important}
-  .top>.tabs.subtabs{padding:4px 10px 8px;overflow-x:auto;flex-wrap:nowrap}
-  #botnav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(5,7,10,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--hdr-line);padding-bottom:env(safe-area-inset-bottom,0px)}
-  #botnav::before{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent)}
-  #botnav button{background:none;border:0;color:var(--hdr-muted);display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 7px;font-family:var(--f-display);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;position:relative}
-  #botnav button svg{width:20px;height:20px}
-  #botnav button[aria-selected="true"]{color:#fff}
-  #botnav button[aria-selected="true"]::before{content:"";position:absolute;top:0;left:25%;right:25%;height:2px;background:var(--accent);box-shadow:0 0 10px var(--accent)}
-  #botnav button[aria-selected="true"] svg{filter:drop-shadow(0 0 6px var(--glow));color:var(--accent)}
-  main{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
-  #toastStack{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
-  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .kpi{min-height:92px;padding:10px 12px}.kpi .v{font-size:1.3rem}
-  .hero h1{font-size:1.7rem}
-}
+
 
 /* ---------- fixes after the first look ---------- */
 .kpis{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
 .strip .lp{max-width:46px;border-radius:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 10px -2px currentColor;clip-path:polygon(0 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%)}
 .brand b{white-space:nowrap}
-@media (max-width:760px){.brand b{font-size:1.05rem}.brand .bt{line-height:1}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 /* numbers scale with their tile, never cut */
 .kpi{container-type:inline-size}
 .kpi .v{font-size:min(1.65rem,12.5cqi);overflow:hidden;text-overflow:clip}
 #raceMode .kpi .v{font-size:min(4.2rem,15cqi)}
-@media (max-width:760px){.kpi .v{font-size:min(1.3rem,13cqi)}}
+
 #raceMode .rmgrid{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
 #raceMode .kpi .v{font-size:min(4.6rem,18cqi)}
-@media (max-width:760px){#raceMode .rmgrid{grid-template-columns:1fr 1fr}#raceMode .kpi .v{font-size:min(2.2rem,17cqi)}}
-@media (max-width:760px){#raceMode{padding:12px}#raceMode .rmtop{flex-wrap:wrap;gap:10px}#raceMode #rmHead{flex-basis:100%}#raceMode #rmHead .lvhead{flex-wrap:wrap;gap:8px}#raceMode #rmHead h2{font-size:1.5rem}#raceMode .rmclock{flex:1}}
+
+
 
 /* ---------- maps ---------- */
 .mapzoom{position:absolute;display:flex;flex-direction:column;gap:4px;z-index:2}
@@ -993,7 +971,7 @@ html[data-skin="ws"] .panel,html[data-skin="ws"] .wcard,html[data-skin="ws"] .lb
 html[data-skin="ws"] .panel::before,html[data-skin="ws"] .wcard::before{display:none}
 html[data-skin="ws"] .panel:hover{border-color:var(--line)}
 html[data-skin="ws"] .panel{--pp:16px;padding:var(--pp)}
-@media (max-width:760px){html[data-skin="ws"] .panel{--pp:12px}}
+
 html[data-skin="ws"] .panel>.panel-h:first-child{margin:calc(-1*var(--pp)) calc(-1*var(--pp)) 14px;padding:7px 14px;background:var(--panel2);border-bottom:1px solid var(--line);min-height:36px}
 html[data-skin="ws"] .panel>h3:first-child{margin:calc(-1*var(--pp)) calc(-1*var(--pp)) 12px;padding:9px 14px;background:var(--panel2);border-bottom:1px solid var(--line)}
 html[data-skin="ws"] .panel-h h2,html[data-skin="ws"] .panel-h h3,html[data-skin="ws"] .panel>h3{font-family:var(--f-display);font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;color:#AEB6C0;font-weight:600}
@@ -1136,13 +1114,9 @@ html[data-skin="wall"] .kpi.hl{border-top-color:var(--best)}
 #rcBar .rcs{position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;gap:42px;white-space:nowrap;right:0;padding-left:12px;color:#D6DAE0}
 #rcBar .rcs span i{font-style:normal;color:#6C727B;margin-right:8px}
 #rcBar .rcs span.bad b{color:#FF4D4D}#rcBar .rcs span.warn b{color:var(--warn)}#rcBar .rcs span.good b{color:var(--good)}#rcBar .rcs span.info b{color:#4FC3F7}
-@media (max-width:760px){#rcBar{display:none}html[data-skin="wall"] body{padding-bottom:0}}
+
 html[data-skin="ws"] .panel>h3::before{background:var(--lapA);box-shadow:none}
-@media (max-width:760px){
-  html[data-skin="wall"] .lvsess{display:grid;grid-template-columns:1fr 1fr}
-  html[data-skin="wall"] .lvsess .cchip{border-right:0;border-bottom:1px solid var(--line);padding:7px 10px}
-  html[data-skin="wall"] .lvsess .cchip:nth-child(odd){border-right:1px solid var(--line)}
-}
+
 
 /* LED bars used by the dashboard */
 .leds{display:flex;gap:3px}.leds i{flex:1;max-width:10px;height:20px;background:rgba(255,255,255,.08);transform:skewX(-12deg)}
@@ -1271,35 +1245,10 @@ html[data-look="pro"] .dred{background:var(--pacc)!important}
   html[data-look="pro"] .pfoot{display:none}
   html[data-look="pro"] .psync{display:none}
 }
-@media (max-width:760px){
-  html[data-look="pro"]{--pnw:0px}
-  html[data-look="pro"] .top-in{flex-wrap:wrap;padding:6px 10px;gap:6px}
-  html[data-look="pro"] .brand{width:auto;flex:0 0 auto;border:0;padding-left:0}
-  html[data-look="pro"] .psel{order:3;flex:1 1 100%;flex-wrap:wrap;gap:6px}
-  html[data-look="pro"] .pf{flex:1 1 140px;height:36px}html[data-look="pro"] .pf.pfs{flex:1 1 100%;max-width:none}
-  html[data-look="pro"] .hdr-tools{flex-wrap:wrap;margin-left:auto}
-  html[data-look="pro"] #proNav{position:relative;top:0;width:auto;bottom:auto;flex-direction:row;padding:6px 8px;overflow-x:auto;z-index:24;border-right:0;border-bottom:1px solid var(--hdr-line)}
-  html[data-look="pro"] #proNav::after{display:none}
-  html[data-look="pro"] #proNav nav{flex-direction:row;gap:4px}
-  html[data-look="pro"] .pn{padding:8px 10px;border-left:0;border-bottom:2px solid transparent;border-radius:8px}
-  html[data-look="pro"] .pn[aria-current="page"]{border-bottom-color:var(--pacc)}
-  html[data-look="pro"] .pn svg{width:22px;height:22px}
-  html[data-look="pro"] .pn{flex-direction:column;gap:3px;min-width:66px}html[data-look="pro"] .pn span{display:block;text-align:center}
-  html[data-look="pro"] .pn b{font-size:.68rem;font-weight:600;justify-content:center;white-space:nowrap}html[data-look="pro"] .pn small{display:none}
-  html[data-look="pro"] #botnav{display:none!important}
-  html[data-look="pro"] main{padding-bottom:40px!important}
-  html[data-look="pro"] main{margin:0;padding:12px 10px 64px}
-  html[data-look="pro"] .drawer{margin-left:0}
-  html[data-look="pro"] .hero.pstrip{flex-wrap:wrap}
-  html[data-look="pro"] .pstrip .ps{flex:1 1 45%;border-bottom:1px solid var(--line);padding:10px 12px}
-  html[data-look="pro"] .pstrip .ps1{flex-basis:100%}
-}
+
 
 html[data-look="pro"] #rcBar{left:var(--pnw)}
-@media (max-width:760px){
-  html[data-look="pro"] .pstrip .pbtn{flex-direction:row;flex-basis:100%;justify-content:flex-start}
-  html[data-look="pro"] .pcar{display:none}
-}
+
 /* team logo: big at the bottom of the side menu; in the header only on the phone */
 #proLogo{display:none}
 html[data-look="pro"] #proLogo{display:flex;justify-content:center;margin-top:auto;padding:18px 8px 0;position:relative;z-index:1}
@@ -1307,7 +1256,7 @@ html[data-look="pro"] #proLogo img{max-width:150px;max-height:110px;object-fit:c
 html[data-look="pro"] #proLogo+.pfoot{margin-top:0}
 html[data-look="pro"] .brand .teamlogo{display:none}
 @media (max-width:1100px){html[data-look="pro"] #proLogo img{max-width:52px;max-height:52px}}
-@media (max-width:760px){html[data-look="pro"] #proLogo{display:none}html[data-look="pro"] .brand .teamlogo{display:block}}
+
 /* page title (welcome page and the titles of the old pages): silver, with the eyebrow in the accent colour */
 html[data-look="pro"] .hero h1{background:none;color:var(--ink);text-shadow:none}
 html[data-look="pro"] .hero .ey{color:var(--pacc);text-shadow:none}
@@ -1325,7 +1274,7 @@ html[data-look="pro"] .pstrip .psec b{color:var(--psil);font:600 .9rem var(--f-b
 html[data-look="pro"] .pstrip .psec small{color:var(--muted);font-size:.78rem}
 html[data-look="pro"] .pq.q2{color:#4CC38A!important}html[data-look="pro"] .pq.q1{color:var(--pwarn)!important}html[data-look="pro"] .pq.q0{color:#EE6B6F!important}
 @media (max-width:1300px){html[data-look="pro"] .pstrip .pk{min-width:140px}html[data-look="pro"] .pstrip .pk .pv{font-size:1.6rem}}
-@media (max-width:760px){html[data-look="pro"] .pstrip .pk{flex:1 1 30%;min-width:0}html[data-look="pro"] .pstrip .pk .pv{font-size:1.3rem}html[data-look="pro"] .pstrip .psec{flex-basis:100%}}
+
 
 /* ---------- 2.9: readability: bigger secondary text, less letter spacing ---------- */
 html[data-look="pro"] .pstrip .pl{font-size:.78rem;letter-spacing:.06em}
@@ -1357,7 +1306,7 @@ html[data-look="pro"] .pstrip .pline span b{color:var(--psil)}
 html[data-look="pro"] .pstrip .pline .pbtn{margin-left:auto;display:flex;flex-direction:row;gap:6px;padding:0;border:0}
 html[data-look="pro"] .pstrip .pline .pbtn .btn{height:30px}
 @media (max-width:900px){html[data-look="pro"] .pstrip .pmain{grid-template-columns:1fr 1fr}html[data-look="pro"] .pstrip .pprob{grid-column:1/-1;border-top:1px solid var(--line)}}
-@media (max-width:760px){html[data-look="pro"] .pstrip .pmain .pk{flex:none;border-bottom:0;padding:10px 12px}html[data-look="pro"] .pstrip .pmain .pk .pv{font-size:1.45rem}html[data-look="pro"] .pstrip .pline{padding:8px 12px}html[data-look="pro"] .pstrip .pline .pbtn{margin-left:0}}
+
 
 /* ---------- 2.10: data states: missing, old, normal look different ---------- */
 .dmiss{display:inline-block;font:italic 500 .8em var(--f-body);color:var(--faint);border:1px dashed var(--faint);border-radius:6px;padding:0 8px;letter-spacing:0;vertical-align:middle}
@@ -1368,23 +1317,8 @@ html[data-look="pro"] .pgh{font:600 .74rem var(--f-body);letter-spacing:.12em;te
 html[data-look="pro"] .pgh:first-child{padding-top:2px}
 html[data-look="pro"] .pmore{display:none}
 @media (max-width:1100px){html[data-look="pro"] .pgh{font-size:0;padding:6px 0;border-top:1px solid var(--line);margin:4px 8px}html[data-look="pro"] .pgh:first-child{border:0}}
-@media (max-width:760px){
-  html[data-look="pro"] .pgh{display:none}
-  html[data-look="pro"] #proNav nav{width:100%;justify-content:space-between}
-  html[data-look="pro"] .pn[data-n]:not(.pph){display:none}
-  html[data-look="pro"] .pn.pph,html[data-look="pro"] .pmore{display:flex;flex:1 1 0;min-width:0}
-  html[data-look="pro"] .pmore.pon{border-bottom-color:var(--pacc);color:#fff}
-  /* «Altro» opens every place, grouped, over the page */
-  html[data-look="pro"] #proNav.pmopen nav{position:fixed;inset:auto 0 0 0;top:auto;z-index:70;flex-direction:column;align-items:stretch;gap:2px;max-height:80vh;overflow:auto;
-    background:var(--panel);border-top:1px solid var(--line);border-radius:14px 14px 0 0;padding:10px 10px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -20px 50px rgba(0,0,0,.6)}
-  html[data-look="pro"] #proNav.pmopen .pgh{display:block;font-size:.74rem;border:0;margin:0;padding:10px 10px 4px}
-  html[data-look="pro"] #proNav.pmopen .pn[data-n]{display:flex;flex-direction:row;justify-content:flex-start;gap:14px;padding:10px 12px;min-width:0;border-bottom:0}
-  html[data-look="pro"] #proNav.pmopen .pn span{text-align:left}html[data-look="pro"] #proNav.pmopen .pn b{font-size:.95rem;justify-content:flex-start}html[data-look="pro"] #proNav.pmopen .pn small{display:block}
-  html[data-look="pro"] #proNav.pmopen .pn[aria-current="page"]{background:var(--psel)}
-  html[data-look="pro"] #proNav.pmopen .pmore{order:99;flex-direction:row;justify-content:center}
-  html[data-look="pro"] #proNav.pmopen::before{content:"";position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:69}
-}
-@media (max-width:760px){html[data-look="pro"] #proNav.pmopen{z-index:80}}
+
+
 
 /* ---------- 2.10: text density (Personalizza): Compatta for a laptop, Comoda for a tablet or a far monitor ---------- */
 html[data-dens="compatta"]{font-size:14.5px}html[data-dens="compatta"] body{font-size:14px}
@@ -1417,18 +1351,8 @@ html[data-look="pro"] .pos,html[data-look="pro"] .dn,html[data-look="pro"] b.dn{
 @media (max-height:860px){html[data-look="pro"] .pfoot{display:none}html[data-look="pro"] #proLogo img{max-height:64px}html[data-look="pro"] .pn{padding-top:8px;padding-bottom:8px}}
 /* phone: one line for the top bar, car and track filters behind a button */
 .pfbtn{display:none}
-@media (max-width:760px){
-  html[data-look="pro"] .verchip{display:none}
-  html[data-look="pro"] .psel{flex-wrap:wrap}
-  html[data-look="pro"] .psel .pf:not(.pfs){display:none}
-  html[data-look="pro"] .psel.pfopen .pf:not(.pfs){display:flex;order:5}
-  html[data-look="pro"] .psel .pf.pfs{flex:1 1 0;min-width:0}
-  html[data-look="pro"] .pfbtn{display:inline-flex;height:36px;width:40px;align-items:center;justify-content:center;flex:none}
-  html[data-look="pro"] .pfbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
-  html[data-look="pro"] .psel.pfopen .pfbtn{border-color:var(--pacc);color:var(--pacc)}
-  html[data-look="pro"] .hdr-tools #btnSync{display:none}
-}
-@media (max-width:760px){html[data-look="pro"] .top-in .hdr-tools{flex:0 1 auto;width:auto;margin-left:auto;padding:4px 0}html[data-look="pro"] .top-in .brand{align-self:center}}
+
+
 html[data-look="pro"] .ecount span{letter-spacing:.05em}
 
 /* ================= MOTION (ui46.js, ui47.js): tokens, page change, press, focus, overlays =================
@@ -1454,7 +1378,7 @@ html[data-look="pro"] .pn:focus-visible{outline-offset:-2px}
 html[data-look="pro"] .modal:not([hidden]){animation:fIn var(--m-200) var(--m-out)}
 html[data-look="pro"] .modal:not([hidden]) .mbox{animation:mIn var(--m-200) var(--m-out)}
 @keyframes sheetIn{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
-@media (max-width:760px){html[data-look="pro"] #proNav.pmopen nav{animation:sheetIn var(--m-200) var(--m-out)}html[data-look="pro"] #proNav.pmopen::before{animation:fIn var(--m-200) var(--m-out)}}
+
 html[data-look="pro"] details[open]>:not(summary){animation:fIn var(--m-150) var(--m-out)}
 
 /* loading: skeleton of the strip with a light sweep (transform only) */
@@ -1508,19 +1432,7 @@ html[data-look="pro"] :is(.ebadge,.ecount span,.enow,.enow .mono,.tag,.q4 span,.
 html[data-look="pro"] :is(.pg text,text.pc){font-size:12px}
 html[data-look="pro"] .pevs .pbl{font-size:11px}
 /* phone: nothing wider than the screen */
-@media (max-width:760px){
-  html[data-look="pro"] main{overflow-x:clip}
-  html[data-look="pro"] .dash{grid-template-columns:minmax(0,1fr)!important}html[data-look="pro"] .dash>*,html[data-look="pro"] .dside>*{min-width:0}
-  html[data-look="pro"] .pcar2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}html[data-look="pro"] .pcw>div,html[data-look="pro"] .pcb>div{flex-wrap:wrap}
-  html[data-look="pro"] #diRuns em{white-space:normal;overflow-wrap:anywhere}
-  html[data-look="pro"] .lbar{position:static}
-  /* the diagnosis table becomes one card per problem */
-  html[data-look="pro"] .pdt thead{display:none}
-  html[data-look="pro"] .pdt,html[data-look="pro"] .pdt tbody,html[data-look="pro"] .pdt tr,html[data-look="pro"] .pdt td{display:block;width:auto!important}
-  html[data-look="pro"] .pdt tr{padding:10px 0;border-bottom:1px solid var(--line)}html[data-look="pro"] .pdt td{border:0;padding:2px 0}
-  html[data-look="pro"] .pdt td:nth-child(3){position:absolute;right:0}html[data-look="pro"] .pdt tr{position:relative}
-  html[data-look="pro"] .pdt td:first-child{padding-right:80px}
-}
+
 
 /* ---------- 2.22: four sections in the side menu ---------- */
 .psectabs{display:none}
@@ -1583,24 +1495,27 @@ html[data-look="pro"] #techP .tzt th:first-child{width:65px}
  html[data-look="pro"] #techP .tech:not([data-tech-tab="q"]):not([data-tech-tab="diag"]) .tworkflow{display:none}
 }
 .invitebox .panel-h{display:flex;align-items:center;justify-content:space-between;gap:16px}
-/* ================= GRAFITE → FIAMMA (2.24: carbon black, flame orange; was 2.23, default look: html[data-look="pro"][data-pal="grafite"]) =================
+/* ================= GRAFITE → CARBONIO, BORDEAUX E ARGENTO (2.28; was Fiamma 2.24, Grafite 2.23; look: html[data-look="pro"][data-pal="grafite"]) =================
    Graphite background, thin lines, flat panels with small corners. One rule for colour everywhere:
-   blue = reference (giro A), orange = what you analyse / your car / what is selected,
+   silver = reference (giro A, dashed), ruby = your lap (giro B) / your car, bordeaux = what is selected,
    yellow and red only for warnings, purple and green only for lap and sector times.
    Menu: the four sections in a row under the top bar, the pages of the open section as tabs on top of the page.
    Only looks change here. */
 html[data-look="pro"][data-pal="grafite"],html[data-look="pro"][data-pal="grafite"][data-skin]{
-  --bg:#0C0D0F; --panel:#141518; --panel2:#1C1E22; --band:#101114; --line:#25272B; --grid:#1B1D20; --trackbed:#232529;
-  --ink:#F2F2F0; --muted:#A6A8AD; --faint:#73767C; --hdr:#0C0D0F; --hdr-line:#25272B; --hdr-ink:#F2F2F0; --hdr-muted:#A6A8AD;
-  --pacc:#FF5A1F; --pacc2:#FF8452; --accent:#FF5A1F; --accent2:#FF8452; --accent-ink:#0C0D0F; --lapA:#8DB6FF; --lapB:#FF5A1F; --cyan:#6EC3E6;
-  --edge:#25272B; --edge2:#383B41; --r:4px; --shadow:none;
-  --pnw:0px; --ptop:64px;
-  --psel:#1F2125; --psel2:#1C1E22; --pbtn1:#FF5A1F; --pbtn2:#FF6E38; --pbtnb:#FF5A1F; --pbtnt:#0C0D0F;
-  --pg1:#141518; --pg2:#141518; --pside1:#0C0D0F; --pbody1:#0C0D0F; --pbody2:#0C0D0F;
-  --pglow:transparent; --pfocus:rgba(255,90,31,.32); --ptopbg:#0C0D0F; --psideglow:transparent;
-  --psil:#C9CACD; --psil2:#E4E5E6; --psil3:#A6A8AD; --pinput:#0F1012; --pth:#141518; --pline2:#1B1D20; --pbrand:#F2F2F0;
-  --pcar1:#1C1E22; --pcar2:#383B41; --pcar3:#26282C; --pwarn:#F2C230; --pwarnbg:rgba(242,194,48,.10);
-  --good:#4CC38A; --bad:#E5484D; --warn:#F2C230; --best:#B07CFF;
+  --bg:#0C0D0F; --panel:#151619; --panel2:#1C1E22; --band:#111215; --line:#26282D; --grid:#1B1D21; --trackbed:#24262B;
+  --ink:#F4F5F7; --muted:#A9AEB6; --faint:#757A83; --hdr:#0C0D0F; --hdr-line:#26282D; --hdr-ink:#F4F5F7; --hdr-muted:#A9AEB6;
+  --pacc:#BD3957; --pacc2:#E0566F; --accent:#BD3957; --accent2:#E0566F; --accent-ink:#F4F5F7; --lapA:#E0566F; --lapB:#BEC3CB; --cyan:#BEC3CB;
+  --bord0:#590D22; --bord1:#8C1934; --ruby:#BD3957; --silver:#BEC3CB; --ice:#F4F5F7;
+  --metal:linear-gradient(180deg,#A3243F 0%,#8C1934 48%,#6E1229 100%); --metal-s:linear-gradient(180deg,#D5D9DF 0%,#BEC3CB 50%,#9EA4AD 100%);
+  --edge:#26282D; --edge2:#3A3D44; --r:4px; --shadow:none;
+  --pnw:0px; --ptop:48px;
+  --psel:#1F2126; --psel2:#1C1E22; --pbtn1:#8C1934; --pbtn2:#A3243F; --pbtnb:#8C1934; --pbtnt:#F4F5F7;
+  --pg1:#151619; --pg2:#151619; --pside1:#0C0D0F; --pbody1:#0C0D0F; --pbody2:#0C0D0F;
+  --pglow:transparent; --pfocus:rgba(189,57,87,.38); --ptopbg:#0C0D0F; --psideglow:transparent;
+  --psil:#BEC3CB; --psil2:#DDE0E5; --psil3:#A9AEB6; --pinput:#101114; --pth:#151619; --pline2:#1B1D21; --pbrand:#F4F5F7;
+  --pcar1:#1C1E22; --pcar2:#3A3D44; --pcar3:#26282C; --pwarn:#F2C230; --pwarnbg:rgba(242,194,48,.10);
+  /* functional colours: improvement, worsening, record, alarm (kept apart from the bordeaux identity) */
+  --good:#3DD68C; --bad:#FF5A5F; --warn:#F2C230; --best:#B57BFF; --alarm:#FF3B30;
 }
 html[data-look="pro"][data-pal="grafite"] body{background:var(--bg)}
 
@@ -1670,19 +1585,7 @@ html[data-look="pro"][data-pal="grafite"] .pstrip .pt.ok{color:var(--good)}
 
 /* ---------- narrow screens ---------- */
 @media (max-width:1100px){html[data-look="pro"][data-pal="grafite"] #proNav .pinv span{display:none}}
-@media (max-width:760px){
-  html[data-look="pro"][data-pal="grafite"] .brand{padding:0;border:0}
-  html[data-look="pro"][data-pal="grafite"] #proNav{position:relative;top:0;padding:0 6px;height:auto;flex-wrap:wrap}
-  html[data-look="pro"][data-pal="grafite"] #proNav nav{height:48px}
-  html[data-look="pro"][data-pal="grafite"] #proNav .psectabs:not([hidden]){flex:1 1 100%;margin:0 -6px;padding:0 6px;height:44px;border-top:1px solid var(--line);overflow-x:auto}
-  html[data-look="pro"][data-pal="grafite"] #proNav .psectabs::before{display:none}
-  html[data-look="pro"][data-pal="grafite"] #proNav nav{width:100%;justify-content:space-between}
-  html[data-look="pro"][data-pal="grafite"] #proNav .psec{display:contents}
-  html[data-look="pro"][data-pal="grafite"] #proNav .pmain{flex:1 1 0;justify-content:center;padding:0 6px}
-  html[data-look="pro"][data-pal="grafite"] #proNav .pmain b{font-size:.95rem}
-  html[data-look="pro"][data-pal="grafite"] .psectabs:not([hidden]){margin:-12px -10px 12px;padding:0 6px;flex-wrap:nowrap;overflow-x:auto}
-  html[data-look="pro"][data-pal="grafite"] .psectabs .pst{white-space:nowrap;padding:10px 12px 8px}
-}
+
 
 /* ---------- one orange action per place: the rest are plain outlined buttons ---------- */
 html[data-look="pro"][data-pal="grafite"] .btn{text-transform:none;letter-spacing:0;font-family:var(--f-body)}
@@ -1748,13 +1651,11 @@ html[data-look="pro"][data-pal="grafite"] .hero::after{display:none!important}
 html[data-look="pro"][data-pal="grafite"] .sxmini .sx{font-size:.72rem;letter-spacing:-.02em;padding-left:2px;padding-right:2px}
 html[data-look="pro"][data-pal="grafite"] .stgantt .stint{overflow:hidden}
 html[data-look="pro"][data-pal="grafite"] .stgantt .stint b{overflow:hidden;text-overflow:clip}
-@media (max-width:760px){
-  html[data-look="pro"][data-pal="grafite"] .dsecs .dv{font-size:1.15rem}
-}
+
 html[data-look="pro"][data-pal="grafite"] .wcard h3{font:600 1.1rem var(--f-body);letter-spacing:0;text-transform:none}
 html[data-look="pro"][data-pal="grafite"] .wcard{background:var(--panel)}
 /* phone: the stint bar shows only the stint number (the laps are in the table right below) */
-@media (max-width:760px){html[data-look="pro"][data-pal="grafite"] .stgantt .stint{font-size:0!important;justify-content:center;text-align:center}html[data-look="pro"][data-pal="grafite"] .stgantt .stint b{font-size:.78rem;margin:0}}
+
 html[data-look="pro"][data-pal="grafite"] :is(.ecount span,.card .fix){border-radius:3px!important}
 html[data-look="pro"][data-pal="grafite"] #rcBar .rcs span.info b{color:var(--psil)}
 html[data-look="pro"][data-pal="grafite"] .badge{font-family:var(--f-body);text-transform:none;letter-spacing:.02em!important}
@@ -1770,7 +1671,7 @@ html[data-look="pro"][data-pal="grafite"] .badge.off{background:transparent}
 :root{--carbon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cdefs%3E%3ClinearGradient id='a' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%231a1b1e'/%3E%3Cstop offset='1' stop-color='%23141518'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23141518'/%3E%3Cstop offset='1' stop-color='%230d0e10'/%3E%3C/linearGradient%3E%3ClinearGradient id='c'%3E%3Cstop offset='0' stop-color='%230b0c0e'/%3E%3Cstop offset='1' stop-color='%23101114'/%3E%3C/linearGradient%3E%3ClinearGradient id='d'%3E%3Cstop offset='0' stop-color='%23101114'/%3E%3Cstop offset='1' stop-color='%23090a0b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='0' y='0' width='3' height='3' fill='url(%23a)'/%3E%3Crect x='0' y='3' width='3' height='3' fill='url(%23b)'/%3E%3Crect x='0' y='6' width='3' height='3' fill='url(%23c)'/%3E%3Crect x='0' y='9' width='3' height='3' fill='url(%23d)'/%3E%3Crect x='3' y='0' width='3' height='3' fill='url(%23b)'/%3E%3Crect x='3' y='3' width='3' height='3' fill='url(%23c)'/%3E%3Crect x='3' y='6' width='3' height='3' fill='url(%23d)'/%3E%3Crect x='3' y='9' width='3' height='3' fill='url(%23a)'/%3E%3Crect x='6' y='0' width='3' height='3' fill='url(%23c)'/%3E%3Crect x='6' y='3' width='3' height='3' fill='url(%23d)'/%3E%3Crect x='6' y='6' width='3' height='3' fill='url(%23a)'/%3E%3Crect x='6' y='9' width='3' height='3' fill='url(%23b)'/%3E%3Crect x='9' y='0' width='3' height='3' fill='url(%23d)'/%3E%3Crect x='9' y='3' width='3' height='3' fill='url(%23a)'/%3E%3Crect x='9' y='6' width='3' height='3' fill='url(%23b)'/%3E%3Crect x='9' y='9' width='3' height='3' fill='url(%23c)'/%3E%3C/svg%3E")}
 html[data-pal="grafite"]{color-scheme:dark;
   --ease:cubic-bezier(.22,1,.36,1)}
-html[data-pal="grafite"] ::selection{background:rgba(255,90,31,.32);color:#fff}
+html[data-pal="grafite"] ::selection{background:rgba(189,57,87,.32);color:#fff}
 html[data-pal="grafite"] body{-webkit-font-smoothing:antialiased}
 
 /* ---------- carbon: top bar + section row (one band), session strip ---------- */
@@ -1821,7 +1722,7 @@ html[data-look="pro"][data-pal="grafite"] .btn:hover{background:#1C1E22;border-c
 html[data-look="pro"][data-pal="grafite"] .btn:active{transform:scale(.98)}
 html[data-look="pro"][data-pal="grafite"] #btnLoad{box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
 html[data-look="pro"][data-pal="grafite"] #btnLoad:hover{background:var(--pbtn2);border-color:var(--pbtn2)}
-html[data-look="pro"][data-pal="grafite"] main .btn.primary,html[data-look="pro"][data-pal="grafite"] .modal .btn.primary{color:var(--pacc2);border-color:rgba(255,90,31,.6)}
+html[data-look="pro"][data-pal="grafite"] main .btn.primary,html[data-look="pro"][data-pal="grafite"] .modal .btn.primary{color:var(--pacc2);border-color:rgba(189,57,87,.6)}
 html[data-look="pro"][data-pal="grafite"] :is(select,input[type=number],input[type=text],input:not([type]),textarea){background-color:var(--pinput);border-color:#2C2F34}
 html[data-look="pro"][data-pal="grafite"] :is(button,a,select,input,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--pacc);outline-offset:2px}
 html[data-look="pro"][data-pal="grafite"] tbody tr:hover td{background:rgba(255,255,255,.03)}
@@ -1888,6 +1789,129 @@ html[data-app="muretto"] label.chk:has(#liveOn){display:none}
 html[data-app="muretto"] .mubadge{align-self:center;margin-left:4px;padding-left:14px;border-left:1px solid var(--edge2);font:400 1.12rem/1 var(--f-body);color:var(--muted);white-space:nowrap}
 html[data-app="muretto"] main{padding-top:16px}
 html[data-app="muretto"] #muNew{border-color:var(--pacc);color:var(--pacc2)}
+/* ================= WORKSTATION (2.28): Carbonio, Bordeaux metallizzato e Argento =================
+   Desktop only (1024 px and up): a collapsible side menu with the eight sections, a thin top bar with the open
+   session (car, track, session) and the link to the bridge, the pages of a section as a slim row of tabs on top
+   of the page. Loaded after grafite.css; only looks change here. The Muretto page keeps its own frame. */
+html[data-look="pro"][data-pal="grafite"]{min-width:1024px}
+html[data-look="pro"][data-pal="grafite"]:not([data-app="muretto"]){--pnw:212px}
+html[data-look="pro"][data-pal="grafite"].navmini:not([data-app="muretto"]){--pnw:56px}
+@media (max-width:1180px){html[data-look="pro"][data-pal="grafite"]:not([data-app="muretto"]){--pnw:56px}}
+
+/* ---------- side menu ---------- */
+html[data-look="pro"][data-pal="grafite"]:not([data-app="muretto"]) #proNav{position:fixed;top:var(--ptop);left:0;bottom:0;width:var(--pnw);height:auto;
+  flex-direction:column;align-items:stretch;padding:6px 6px 10px;border-right:1px solid var(--line);border-bottom:0;box-shadow:none;overflow-x:hidden;overflow-y:auto;
+  background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.4)),var(--carbon) 0 0/16px 16px,#0C0D0F;transition:width .18s var(--ease,ease)}
+html[data-look="pro"][data-pal="grafite"] #proNav nav{flex-direction:column;gap:2px;height:auto;width:100%}
+html[data-look="pro"][data-pal="grafite"] #proNav .psec{display:block}
+html[data-look="pro"][data-pal="grafite"] #proNav .pmain{width:100%;height:40px;padding:0 10px;gap:12px;border:0;border-left:3px solid transparent;border-radius:3px;justify-content:flex-start}
+html[data-look="pro"][data-pal="grafite"] #proNav .pmain svg{display:block;width:20px;height:20px;opacity:.8}
+html[data-look="pro"][data-pal="grafite"] #proNav .pmain span{display:block;min-width:0}
+html[data-look="pro"][data-pal="grafite"] #proNav .pmain b{font:500 .95rem var(--f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-look="pro"][data-pal="grafite"] #proNav .pmain:hover{background:rgba(244,245,247,.04)!important}
+html[data-look="pro"][data-pal="grafite"] #proNav .pmain[aria-current="true"]{border-bottom:0;border-left-color:var(--ruby);background:linear-gradient(90deg,rgba(140,25,52,.42),rgba(89,13,34,.12))!important}
+html[data-look="pro"][data-pal="grafite"] #proNav .pmain[aria-current="true"] svg{opacity:1;stroke:var(--ice)}
+html[data-look="pro"][data-pal="grafite"] #proNav .wsmini{display:flex;align-items:center;justify-content:flex-start;height:34px;margin:0 0 6px;padding:0 13px;border:0;border-radius:3px;background:none;color:var(--muted);cursor:pointer}
+html[data-look="pro"][data-pal="grafite"] #proNav .wsmini:hover{color:var(--ice);background:rgba(244,245,247,.04)}
+html[data-look="pro"][data-pal="grafite"] #proNav .wsmini svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+html[data-look="pro"][data-pal="grafite"] #proNav .pinv{margin:auto 0 0;padding:8px 10px;border:1px dashed var(--edge2);border-radius:3px;font-size:.85rem}
+html[data-look="pro"][data-pal="grafite"].navmini #proNav .pmain,html[data-look="pro"][data-pal="grafite"] #proNav .pmain:only-child{justify-content:flex-start}
+html[data-look="pro"][data-pal="grafite"].navmini #proNav .pmain span,html[data-look="pro"][data-pal="grafite"].navmini #proNav .pinv span{display:none}
+html[data-look="pro"][data-pal="grafite"].navmini #proNav .pmain{padding:0 0 0 15px}
+html[data-look="pro"][data-pal="grafite"].navmini #proNav .pinv{justify-content:center;padding:8px 0}
+@media (max-width:1180px){html[data-look="pro"][data-pal="grafite"] #proNav .pmain span,html[data-look="pro"][data-pal="grafite"] #proNav .pinv span{display:none}
+  html[data-look="pro"][data-pal="grafite"] #proNav .pmain{padding:0 0 0 15px}html[data-look="pro"][data-pal="grafite"] #proNav .wsmini{display:none}}
+html[data-look="pro"][data-pal="grafite"]:not([data-app="muretto"]) main{margin-left:var(--pnw);padding:14px 18px 48px;transition:margin-left .18s var(--ease,ease)}
+html[data-look="pro"][data-pal="grafite"]:not([data-app="muretto"]) .drawer{margin-left:var(--pnw)}
+html[data-look="pro"][data-pal="grafite"]:not([data-app="muretto"]) #rcBar{left:var(--pnw)}
+html[data-app="muretto"] #wsMini,html[data-app="muretto"] #wsCtx{display:none!important}
+
+/* ---------- thin top bar ---------- */
+html[data-look="pro"][data-pal="grafite"] .brand{width:calc(var(--pnw) - 1px);flex:0 0 auto;min-width:56px;padding:0 14px;box-sizing:border-box}
+html[data-look="pro"][data-pal="grafite"].navmini .brand .bt{display:none}
+@media (max-width:1180px){html[data-look="pro"][data-pal="grafite"] .brand .bt{display:none}}
+html[data-look="pro"][data-pal="grafite"] .brand .logo{width:28px;height:28px}
+html[data-look="pro"][data-pal="grafite"] .brand b{font-size:1.02rem}
+html[data-look="pro"][data-pal="grafite"] .wsctx{display:flex;align-items:center;gap:0;min-width:0;flex:0 1 auto;overflow:hidden;font-size:.86rem;color:var(--muted);white-space:nowrap}
+html[data-look="pro"][data-pal="grafite"] .wsctx span{overflow:hidden;text-overflow:ellipsis;padding:0 10px;border-left:1px solid var(--edge2)}
+html[data-look="pro"][data-pal="grafite"] .wsctx span:first-child{border-left:0;padding-left:0}
+html[data-look="pro"][data-pal="grafite"] .wsctx .w0{color:var(--ice);font-weight:600;max-width:240px}
+html[data-look="pro"][data-pal="grafite"] .wsctx .w1{max-width:220px}html[data-look="pro"][data-pal="grafite"] .wsctx .w2{max-width:180px}
+@media (max-width:1500px){html[data-look="pro"][data-pal="grafite"] .wsctx .w2{display:none}}
+@media (max-width:1280px){html[data-look="pro"][data-pal="grafite"] .wsctx{display:none}}
+html[data-look="pro"][data-pal="grafite"] #wsFull[aria-pressed="true"]{border-color:var(--ruby);color:var(--ice)}
+html[data-look="pro"][data-pal="grafite"] .verchip.fresh{position:relative;color:var(--ice)}
+html[data-look="pro"][data-pal="grafite"] .verchip.fresh::after{content:"";position:absolute;top:4px;right:0;width:6px;height:6px;border-radius:50%;background:var(--ruby)}
+
+/* ---------- metallic bordeaux: primary actions only ---------- */
+html[data-look="pro"][data-pal="grafite"] :is(.btn.primary,#btnLoad){background:var(--metal);border-color:#6E1229;color:var(--ice);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+html[data-look="pro"][data-pal="grafite"] :is(.btn.primary,#btnLoad):hover{background:linear-gradient(180deg,#B32C4B 0%,#9A1D3A 48%,#7A1530 100%)}
+html[data-look="pro"][data-pal="grafite"] :is(.btn.primary,#btnLoad) svg{stroke:var(--ice)}
+
+/* ---------- pages of a section and views of a page: one slim row of tabs on top ---------- */
+html[data-look="pro"][data-pal="grafite"] main>.psectabs:not([hidden]),html[data-look="pro"][data-pal="grafite"] main>.tabs.subtabs:not([hidden]){display:flex;flex-wrap:nowrap;gap:0;margin:-14px -18px 12px;padding:0 18px;border-bottom:1px solid var(--line);background:var(--band)}
+html[data-look="pro"][data-pal="grafite"] main>.psectabs .pst,html[data-look="pro"][data-pal="grafite"] main>.tabs.subtabs .tab{min-height:0;padding:9px 14px 6px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;box-shadow:none;color:var(--muted);font:500 .92rem var(--f-body)}
+html[data-look="pro"][data-pal="grafite"] main>.psectabs .pst:hover,html[data-look="pro"][data-pal="grafite"] main>.tabs.subtabs .tab:hover{color:var(--ice)}
+html[data-look="pro"][data-pal="grafite"] main>.psectabs .pst[aria-current="page"],html[data-look="pro"][data-pal="grafite"] main>.tabs.subtabs:not([hidden]) .tab[aria-selected="true"]{border:0;border-bottom:3px solid var(--ruby);background:none;box-shadow:none;color:var(--ice);font-weight:600}
+
+/* ---------- the session strip: full on the Dashboard, one line elsewhere, hidden in Telemetria (the top bar says
+   car, track and session; the page needs the height for charts and map) ---------- */
+html[data-look="pro"][data-pal="grafite"][data-pnav]:not([data-pnav="dash"]) .hero.pstrip .pmain{display:none}
+html[data-look="pro"][data-pal="grafite"][data-pnav]:not([data-pnav="dash"]) .hero.pstrip{margin-bottom:10px}
+html[data-look="pro"][data-pal="grafite"][data-pnav]:not([data-pnav="dash"]) .hero.pstrip .pline{padding-top:6px;padding-bottom:6px}
+html[data-look="pro"][data-pal="grafite"][data-pnav="tel"] .hero.pstrip,html[data-look="pro"][data-pal="grafite"][data-pnav="coach"] .hero.pstrip,html[data-look="pro"][data-pal="grafite"][data-pnav="live"] .hero.pstrip{display:none}
+
+/* ---------- charts: personal lap ruby, reference silver dashed (colours come from --lapA/--lapB) ---------- */
+html[data-look="pro"][data-pal="grafite"] .lgA{color:var(--lapA)}html[data-look="pro"][data-pal="grafite"] .lgB{color:var(--lapB)}
+
+@media (prefers-reduced-motion:reduce){html[data-look="pro"][data-pal="grafite"] #proNav,html[data-look="pro"][data-pal="grafite"] main{transition:none}}
+
+/* ---------- top bar: the session menu stays in sight; the car and track filters open from their button ---------- */
+html[data-look="pro"][data-pal="grafite"] .top .psel{position:relative;flex:0 1 auto;gap:6px;align-items:center}
+html[data-look="pro"][data-pal="grafite"] .top .psel .pf:not(.pfs){display:none}
+html[data-look="pro"][data-pal="grafite"] .top .psel .pfs{min-width:200px;max-width:340px}
+html[data-look="pro"][data-pal="grafite"] .top .psel .pfbtn{display:inline-flex;position:relative}
+html[data-look="pro"][data-pal="grafite"] .top .psel .pfbtn.pfon::after{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--ruby)}
+html[data-look="pro"][data-pal="grafite"] .top .psel.pfopen .pf:not(.pfs){display:flex;position:absolute;left:0;width:280px;z-index:40;box-shadow:0 8px 24px rgba(0,0,0,.5);border:1px solid var(--edge2)}
+html[data-look="pro"][data-pal="grafite"] .top .psel.pfopen .pf:nth-child(1){top:calc(100% + 6px)}
+html[data-look="pro"][data-pal="grafite"] .top .psel.pfopen .pf:nth-child(2){top:calc(100% + 50px)}
+
+/* ---------- Telemetria: one compact header (A = reference, B = your lap), map and charts right below ---------- */
+html[data-look="pro"][data-pal="grafite"] .twhead{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;padding:8px 10px;margin-bottom:10px}
+html[data-look="pro"][data-pal="grafite"] .twhead .twlaps{display:flex;align-items:center;gap:8px;margin:0;padding:4px 6px;min-width:0;border:1px solid var(--line);border-radius:3px;flex-wrap:nowrap}
+html[data-look="pro"][data-pal="grafite"] .twhead .twlaps .tag{flex:none;width:22px;height:22px;font-size:.9rem;color:#0C0D0F}
+html[data-look="pro"][data-pal="grafite"] .twhead .twlaps .f{flex:0 1 180px;min-width:130px;max-width:220px;font-size:.72rem;gap:1px}
+html[data-look="pro"][data-pal="grafite"] .twhead .twlaps select{height:28px;padding:0 6px;font-size:.84rem;width:100%}
+html[data-look="pro"][data-pal="grafite"] .twhead .twlaprow{flex:1;display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;max-height:none;padding:0 0 2px;scrollbar-width:thin}
+html[data-look="pro"][data-pal="grafite"] .twhead .twlap{flex:none;min-width:0;padding:3px 7px;gap:0}
+html[data-look="pro"][data-pal="grafite"] .twhead .twlap .n{font-size:.66rem}
+html[data-look="pro"][data-pal="grafite"] .twhead .twlap b{font-size:.86rem}
+html[data-look="pro"][data-pal="grafite"] .twhead .twlap .ss{font-size:.6rem;gap:4px}
+html[data-look="pro"][data-pal="grafite"] .twhead .twref .twlap.on{border-color:var(--lapB);box-shadow:inset 0 0 0 1px var(--lapB)}
+html[data-look="pro"][data-pal="grafite"] .twhead .twme .twlap.on{border-color:var(--lapA);box-shadow:inset 0 0 0 1px var(--lapA)}
+html[data-look="pro"][data-pal="grafite"] .twhead .twmeta{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:2px 14px;min-height:22px;font-size:.8rem}
+html[data-look="pro"][data-pal="grafite"] .twpace{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 14px;color:var(--muted)}
+html[data-look="pro"][data-pal="grafite"] .twpace small{display:none}
+html[data-look="pro"][data-pal="grafite"] .twpace b{font:600 .86rem var(--f-mono);color:var(--ice)}html[data-look="pro"][data-pal="grafite"] .twpace b.best{color:var(--best)}
+html[data-look="pro"][data-pal="grafite"] .pcomp.pcline{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin:0 0 0 auto;padding:0;border:0;background:none}
+html[data-look="pro"][data-pal="grafite"] .pcline .pcw2{padding:2px 8px;border-radius:3px;font-size:.82rem}html[data-look="pro"][data-pal="grafite"] .pcline .pcw2 span{margin:0 6px 0 2px}
+html[data-look="pro"][data-pal="grafite"] .pcline .pcok{font-size:.84rem;color:var(--good)}
+html[data-look="pro"][data-pal="grafite"] .pcline .psug{margin:0;gap:4px}html[data-look="pro"][data-pal="grafite"] .pcline .psb{flex-direction:row;height:24px!important;padding:0 8px;font:500 .78rem var(--f-mono)}
+html[data-look="pro"][data-pal="grafite"] .pcline .psb.on{border-color:var(--lapB)}
+/* map and replay share one row whose height leaves the first chart in sight (1366x768: the delta trace) */
+html[data-look="pro"][data-pal="grafite"] .twmain:not(.twfs):not(:fullscreen){height:clamp(250px,calc(50vh - 120px),820px)}
+html[data-look="pro"][data-pal="grafite"] .twtr>.twbar{padding-top:5px;padding-bottom:5px}
+html[data-look="pro"][data-pal="grafite"] .twhead .twmeta{flex-wrap:nowrap;overflow:hidden}
+html[data-look="pro"][data-pal="grafite"] .twpace{flex-wrap:nowrap;white-space:nowrap}
+html[data-look="pro"][data-pal="grafite"] .twmain:not(.twfs):not(:fullscreen) .twmapp{min-height:0;height:100%}
+html[data-look="pro"][data-pal="grafite"] .twmain:not(.twfs):not(:fullscreen) .twmapw{min-height:0}
+html[data-look="pro"][data-pal="grafite"] .twmain:not(.twfs):not(:fullscreen) .twins{min-height:0;max-height:none;height:100%;overflow:auto}
+html[data-look="pro"][data-pal="grafite"] .twmapp .twbar{padding-top:6px;padding-bottom:6px}
+html[data-look="pro"][data-pal="grafite"] .tw2{gap:10px}
+
+html[data-look="pro"][data-pal="grafite"] .top .psel .pfbtn{width:34px;height:34px;padding:0;justify-content:center;align-items:center;border:1px solid #383B41;border-radius:3px;background:transparent;color:var(--muted)}
+html[data-look="pro"][data-pal="grafite"] .top .psel .pfbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+html[data-look="pro"][data-pal="grafite"] .top .psel .pfbtn:hover,html[data-look="pro"][data-pal="grafite"] .top .psel .pfbtn[aria-expanded="true"]{color:var(--ice);border-color:var(--edge2)}
 /* ================= WAITS: start screen, spinner, busy controls (code in wait.js) =================
    What makes us wait is often the reading of a .ld, which keeps the page busy: everything that moves here is an
    animation of transform or opacity, which the browser keeps running by itself while the page works, so a spinner
@@ -1896,7 +1920,7 @@ html[data-app="muretto"] #muNew{border-color:var(--pacc);color:var(--pacc2)}
 
 /* ---------- spinner: a ring with one flame quarter; same period everywhere (SPIN_MS in wait.js) ---------- */
 .spin{display:inline-block;flex:none;width:12px;height:12px;border-radius:50%;box-sizing:border-box;
-  border:2px solid var(--line,#25272B);border-top-color:var(--accent,#FF5A1F);animation:wtSpin 800ms linear infinite}
+  border:2px solid var(--line,#25272B);border-top-color:var(--accent,#BD3957);animation:wtSpin 800ms linear infinite}
 @keyframes wtSpin{to{transform:rotate(1turn)}}
 
 /* ---------- a button that started a wait: after 100 ms the label gives way to the spinner, same size ---------- */
@@ -1921,7 +1945,7 @@ html[data-app="muretto"] #muNew{border-color:var(--pacc);color:var(--pacc2)}
 #boot .bt-bed{fill:none;stroke:#1C1E22;stroke-width:12;stroke-linejoin:round}
 /* no transition: the stroke is drawn by the page itself, so a transition would stop half way while the next file is read
    and show less than what is done; the line moves by one session at a time */
-#boot .bt-line{fill:none;stroke:#FF5A1F;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1000;stroke-dashoffset:1000}
+#boot .bt-line{fill:none;stroke:#BD3957;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1000;stroke-dashoffset:1000}
 #boot .bt-name{display:flex;align-items:center;gap:12px}
 #boot .bt-mark{width:32px;height:32px}
 #boot .bt-name b{font:600 1.5rem/1 var(--f-body,system-ui);color:#F2F2F0}
@@ -1934,7 +1958,7 @@ html[data-app="muretto"] #muNew{border-color:var(--pacc);color:var(--pacc2)}
 html.ovmode #boot{display:none}
 
 @media (prefers-reduced-motion:reduce){
-  .spin{border-color:var(--accent,#FF5A1F);animation:wtPulse 1.6s ease-in-out infinite}
+  .spin{border-color:var(--accent,#BD3957);animation:wtPulse 1.6s ease-in-out infinite}
   .bz-s .spin{border-color:currentColor}
   @keyframes wtPulse{50%{opacity:.35}}
 }
@@ -1944,7 +1968,7 @@ html.ovmode #boot{display:none}
      sessions open (bootStep, wait.js) and the screen fades when the app is ready (bootEnd). Styles in wait.css. -->
 <div id="boot" aria-busy="true">
   <svg class="bt-trk" viewBox="0 0 600 260" aria-hidden="true"><path class="bt-bed"/><path class="bt-line" pathLength="1000"/></svg>
-  <div class="bt-name"><svg class="bt-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="8" fill="#FF5A1F"/><path d="M9 31 L15 31 L18 21 L22 35 L26 15 L30 29 L33 25 L39 25" fill="none" stroke="#0C0D0F" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Data Engineer</b></div>
+  <div class="bt-name"><svg class="bt-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="8" fill="#8C1934"/><path d="M9 31 L15 31 L18 21 L22 35 L26 15 L30 29 L33 25 L39 25" fill="none" stroke="#F4F5F7" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Data Engineer</b></div>
   <p class="bt-msg" role="status"><i class="spin" aria-hidden="true"></i><span>Avvio</span></p>
 </div>
 <script>/* the track of the last session (kept by intro.js), else a made-up circuit; none in the OBS overlays. If the app
@@ -1959,7 +1983,7 @@ html.ovmode #boot{display:none}
   <div class="top-in">
     <div class="brand" aria-label="Data Engineer">
       <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
-        <rect x="3" y="3" width="42" height="42" rx="8" fill="var(--pacc)"/>
+        <rect x="3" y="3" width="42" height="42" rx="8" fill="var(--bord1,#8C1934)"/>
         <path d="M9 31 L15 31 L18 21 L22 35 L26 15 L30 29 L33 25 L39 25" fill="none" stroke="var(--accent-ink,#0C0D0F)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
         <g fill="var(--accent-ink,#0C0D0F)"><rect x="31" y="8" width="3.5" height="3.5"/><rect x="34.5" y="11.5" width="3.5" height="3.5"/><rect x="38" y="8" width="3.5" height="3.5" opacity=".45"/><rect x="31" y="15" width="3.5" height="3.5" opacity=".45"/></g></svg>
       <div class="bt" data-noi18n><b>Data <span>Engineer</span></b><small>race telemetry</small></div>
@@ -2035,13 +2059,13 @@ html.ovmode #boot{display:none}
 <section class="view" id="v-cmp" hidden>
   <div class="panel">
     <div class="panel-h"><h2>Confronto giri</h2>
-      <div class="toolbar"><label class="f" style="flex-direction:row;align-items:center;gap:6px">Colore A <input type="color" id="colA"></label><label class="f" style="flex-direction:row;align-items:center;gap:6px">Colore B <input type="color" id="colB"></label><button class="btn" type="button" id="swapAB">Scambia A ↔ B</button><button class="btn primary" type="button" id="vsRef">Io contro riferimento</button></div>
+      <div class="toolbar"><label class="f" style="flex-direction:row;align-items:center;gap:6px">Colore A <input type="color" id="colB" title="Riferimento"></label><label class="f" style="flex-direction:row;align-items:center;gap:6px">Colore B <input type="color" id="colA" title="Il tuo giro"></label><button class="btn" type="button" id="swapAB">Scambia A ↔ B</button><button class="btn primary" type="button" id="vsRef">Io contro riferimento</button></div>
     </div>
     <div class="row">
-      <label class="f" style="flex:1 1 240px">Sessione A<select id="cmpSessA"></select></label>
-      <label class="f" style="flex:1 1 220px">Giro A<select id="cmpLapA"></select></label>
-      <label class="f" style="flex:1 1 240px">Sessione B<select id="cmpSessB"></select></label>
-      <label class="f" style="flex:1 1 220px">Giro B<select id="cmpLapB"></select></label>
+      <label class="f" style="flex:1 1 240px">A · Sessione di riferimento<select id="cmpSessA"></select></label>
+      <label class="f" style="flex:1 1 220px">A · Giro di riferimento<select id="cmpLapA"></select></label>
+      <label class="f" style="flex:1 1 240px">B · La tua sessione<select id="cmpSessB"></select></label>
+      <label class="f" style="flex:1 1 220px">B · Il tuo giro<select id="cmpLapB"></select></label>
     </div>
     <div id="cmpWarn"></div>
     <div id="cmpHead" class="kpis" style="margin-top:12px"></div>
@@ -2636,6 +2660,125 @@ function bootStep(i,n){const el=document.getElementById('boot');if(!el)return;cl
   const m=el.querySelector('.bt-msg span');if(m&&n)m.innerHTML=i>=n?esc(tr('Pronto')):n===1?esc(tr('Apro la sessione salvata')):`${esc(tr('Apro le sessioni salvate'))} · <b>${i+1} ${tr('di')} ${n}</b>`;}
 function bootEnd(){clearTimeout(BOOT.t);const el=document.getElementById('boot');if(!el||el.classList.contains('bt-out'))return;
   el.classList.add('bt-out');el.removeAttribute('aria-busy');setTimeout(()=>el.remove(),220);}
+// ================= ENDURANCE STRATEGY: simulator, alternatives, traffic, rivals, drivers, decisions =================
+// Only calculations (no page): the Muretto (ui14.js, ui53.js) passes the live state and draws the results.
+// Units: seconds, litres, virtual energy as a fraction of a full allocation (0–1), laps. Nothing here invents a number:
+// a missing input gives a result marked not available (ok:false + why), never a default that looks measured.
+
+// pit settings the engineer can change (saved per track in the Muretto); refuel and energy rates are what LMU shows
+// in the pit menu of the car: set them once from a real stop
+const ST_DEF={pitLane:30,fuelRate:2.0,veRate:0,tyreTime:15,driverTime:8,repairTime:0,simult:true,tyreSets:99,tyreStints:1,marginLaps:0.3,saveMax:0.08,saveCost:0.35,
+  scLaps:0,scPace:1.6,scCons:0.5,wetFrom:-1,wetPace:1.12,wetCons:0.95,tank:NaN,deg:0};
+const ST_SET_L={pitLane:['Corsia box (s persi)','s'],fuelRate:['Rifornimento (L/s)','L/s'],veRate:['Energia (%/s, 0 = insieme al carburante)','%/s'],tyreTime:['Cambio gomme (s)','s'],
+  driverTime:['Cambio pilota (s)','s'],repairTime:['Riparazioni (s)','s'],tyreSets:['Treni di gomme disponibili',''],tyreStints:['Stint per treno di gomme',''],marginLaps:['Margine di sicurezza (giri)','giri'],
+  saveMax:['Risparmio massimo (%)','%'],saveCost:['Costo del risparmio (s/giro ogni 10%)','s'],scLaps:['Giri previsti con SC/FCY',''],wetFrom:['Pioggia dal giro (−1 = no)',''],deg:['Degrado gomme (s/giro per giro)','s']};
+
+// laps we still complete before the flag. Timed race: the leader finishes on the first crossing after the time runs out,
+// everyone else on their first crossing after the leader. leadTil/myTil = time already into the current lap.
+function stFlagLaps({kind,rem,lapsRem,leadPace,leadTil=0,myPace,myTil=0}){if(kind==='laps')return Number.isFinite(lapsRem)?{laps:lapsRem,tFin:NaN,ok:true}:{ok:false,why:'giri totali non noti'};
+  if(!(rem>=0)||!(leadPace>0)||!(myPace>0))return {ok:false,why:!(rem>=0)?'tempo rimasto non noto':'passo del leader o nostro non noto'};
+  const lFirst=Math.max(0,leadPace-leadTil);const tFin=rem<=lFirst?lFirst:lFirst+Math.ceil((rem-lFirst)/leadPace)*leadPace;
+  const mFirst=Math.max(0,myPace-myTil);const laps=tFin<=mFirst?1:Math.ceil((tFin-mFirst)/myPace)+1;return {laps,tFin,ok:true};}
+
+// the cost of a stop: lane + services (simultaneous: the longest; consecutive: the sum) + repairs
+function stStopTime(c,{fuel=0,ve=0,tyres=false,driver=false,repair=0}){const tF=c.fuelRate>0?fuel/c.fuelRate:0;const tV=c.veRate>0?ve*100/c.veRate:0;const ref=Math.max(tF,tV);
+  const parts=[ref,tyres?c.tyreTime:0,driver?c.driverTime:0];const svc=c.simult?Math.max(...parts):parts.reduce((a,b)=>a+b,0);return {lane:c.pitLane,svc:svc+(repair||c.repairTime||0),total:c.pitLane+svc+(repair||c.repairTime||0),ref};}
+
+// one plan: n more stops, saving fraction s (0–saveMax), tyres every k stints. In: c settings + live state
+// st = {laps (to the flag, from stFlagLaps), fuel, ve, fpl, vpl, pace, tank, tyreAge, drivers:[{name,pace,fpl,vpl}], order:[names], cur}
+function stPlan(c,st,{n=0,s=0,k=null}={}){const why=[];k=k||c.tyreStints||1;
+  const L=st.laps;if(!(L>0))return {ok:false,why:['giri alla bandiera non noti']};
+  const useF=st.fpl>0&&st.fuel>=0,useV=st.vpl>0&&st.ve>=0;if(!useF&&!useV)return {ok:false,why:['consumo per giro non ancora misurato']};
+  const tank=st.tank>0?st.tank:c.tank;if(useF&&!(tank>0))why.push('capacità del serbatoio non nota: carburante pieno = livello massimo visto');
+  const capF=tank>0?tank:Math.max(st.fuel,st.fuelMax||0);const capV=1;
+  const drv=i=>{const o=st.order||[];const name=o.length?o[i%o.length]:st.cur;const d=(st.drivers||[]).find(x=>x.name===name)||{};return {name:name||'',pace:d.pace>0?d.pace:st.pace,fpl:d.fpl>0?d.fpl:st.fpl,vpl:d.vpl>0?d.vpl:st.vpl};};
+  const f=1-s;const scL=Math.max(0,Math.round(c.scLaps||0));
+  // range of a stint in laps from a level (minus the safety margin)
+  const range=(F,V,d)=>Math.min(useF?F/(d.fpl*f):Infinity,useV?V/(d.vpl*f):Infinity)-c.marginLaps;
+  const r0=range(st.fuel,st.ve,drv(0)),rF=range(capF,capV,drv(1));if(!(r0>0)&&n===0)return {ok:false,why:['autonomia attuale sotto il margine di sicurezza: serve una sosta subito']};
+  if(L>Math.max(0,r0)+n*rF+1e-9)return {ok:false,why:[`${n} ${n===1?'sosta non basta':'soste non bastano'}: servono ${fxS(L,0)} giri, autonomia ${fxS(Math.max(0,r0)+n*rF,1)}`],need:L,avail:Math.max(0,r0)+n*rF};
+  // stint lengths: as even as possible within the range of each stint (the first from what is on board)
+  const lens=[];let left=L;const first=Math.max(0,Math.min(Math.floor(r0),Math.max(L-n*Math.floor(rF),Math.round(L/(n+1)))));lens.push(n?first:L);left-=lens[0];
+  for(let i=1;i<=n;i++){const rest=n-i+1;const x=i===n?left:Math.min(Math.floor(rF),Math.ceil(left/rest));lens.push(x);left-=x;}
+  if(lens.some(x=>x<0)||(n&&lens[0]>r0+1e-9)||lens.slice(1).some(x=>x>rF+1e-9))return {ok:false,why:['stint non distribuibili con queste autonomie']};
+  // simulate lap by lap: levels, stops, tyres, lap times (saving cost, tyre wear, SC/FCY, rain)
+  let F=st.fuel,V=st.ve,tAge=st.tyreAge||0,sets=c.tyreSets,lap=0,t=0,minM=Infinity,useFt=0,useVt=0;const stints=[],stops=[];
+  for(let si=0;si<lens.length;si++){const d=drv(si);const from=lap+1;
+    if(si>0){// the stop before this stint: what the stint needs + margin, capped by the tank / the full energy
+      const needF=useF?Math.min(capF,lens[si]*d.fpl*f+c.marginLaps*d.fpl):0,needV=useV?Math.min(capV,lens[si]*d.vpl*f+c.marginLaps*d.vpl):0;
+      const addF=useF?Math.max(0,needF-F):0,addV=useV?Math.max(0,needV-V):0;const tyres=(si%k===0)&&sets>0;if(tyres){sets--;tAge=0;}
+      const dch=!!(st.order&&st.order.length>1&&drv(si).name!==drv(si-1).name);const T=stStopTime(c,{fuel:addF,ve:addV,tyres,driver:dch});
+      stops.push({lap,addF,addV,tyres,driver:dch?d.name:'',svc:T.svc,total:T.total});F+=addF;V+=addV;t+=T.total;}
+    for(let j=0;j<lens[si];j++){lap++;tAge++;const sc=lap<=scL;const wet=c.wetFrom>=0&&lap>=c.wetFrom;const cf=(sc?c.scCons:1)*(wet?c.wetCons:1);
+      t+=d.pace*(sc?c.scPace:1)*(wet?c.wetPace:1)+c.saveCost*(s*10)+(c.deg||0)*Math.max(0,tAge-1);
+      if(useF){const u=d.fpl*f*cf;F-=u;useFt+=u;}if(useV){const u=d.vpl*f*cf;V-=u;useVt+=u;}}
+    const m=Math.min(useF?F/(d.fpl*f):Infinity,useV?V/(d.vpl*f):Infinity);minM=Math.min(minM,m);
+    stints.push({from,to:lap,laps:lens[si],driver:d.name,partial:si===lens.length-1&&si>0&&lens[si]<Math.floor(rF),endF:F,endV:V,margin:m});}
+  // risk: under a quarter of a lap left at the end of a stint is high (a slower lap, a neutralisation); the planned margin itself is not
+  const risk=minM<-1e-6?'impossibile':minM<0.25-1e-6||s>0.7*c.saveMax?'alto':minM<0.8||s>0||scL>0||c.wetFrom>=0?'medio':'basso';
+  return {ok:minM>=-1e-6,why,n,s,k,laps:L,time:t,stints,stops,useF:useFt,useV:useVt,margin:minM,risk,tyres:c.tyreSets-sets,lens};}
+const fxS=(v,d)=>Number.isFinite(v)?v.toFixed(d):'—';
+
+// the smallest number of stops that works without saving, and the saving that would save one stop
+function stMinStops(c,st){for(let n=0;n<=40;n++){const p=stPlan(c,st,{n});if(p.ok)return n;}return NaN;}
+function stSaveFor(c,st,n){let lo=0,hi=c.saveMax;if(!stPlan(c,st,{n,s:hi}).ok)return NaN;for(let i=0;i<20;i++){const m=(lo+hi)/2;if(stPlan(c,st,{n,s:m}).ok)hi=m;else lo=m;}return hi;}
+// at least three strategies side by side; Δ = time to cover the same number of laps against the quickest
+function stAlternatives(c,st){const n0=stMinStops(c,st);if(!Number.isFinite(n0))return {ok:false,why:stPlan(c,st,{n:0}).why||['strategia non calcolabile'],alts:[]};
+  const A=[];const add=(id,label,o)=>{const p=stPlan(c,st,o);A.push({id,label,...p});};
+  add('min','Minimo soste',{n:n0});
+  if(n0>0){const s=stSaveFor(c,st,n0-1);if(Number.isFinite(s))add('save','Una sosta in meno con risparmio',{n:n0-1,s:Math.min(c.saveMax,s+0.002)});else A.push({id:'save',label:'Una sosta in meno con risparmio',ok:false,why:[`servirebbe più del ${Math.round(c.saveMax*100)}% di risparmio`]});}
+  add('plus','Una sosta in più, senza risparmio',{n:n0+1});
+  if((c.tyreStints||1)===1)add('dbl','Gomme a doppio stint',{n:n0,k:2});else add('one','Gomme nuove a ogni sosta',{n:n0,k:1});
+  if((c.tyreStints||1)<3&&n0>=2)add('tri','Gomme a triplo stint',{n:n0,k:3});
+  const ok=A.filter(a=>a.ok);const best=ok.reduce((b,a)=>!b||a.time<b.time?a:b,null);ok.forEach(a=>{a.dt=a.time-best.time;a.best=a===best;});
+  return {ok:true,n0,alts:A,best};}
+
+// a locked plan against what is happening now: stop lap drift and resources
+function stPlanCheck(plan,now){if(!plan||!plan.stops)return null;const nx=plan.stops.find(s=>s.lap>=now.lap);if(!nx)return {next:null};
+  const drift=Number.isFinite(now.nextPit)?now.nextPit-nx.lap:NaN;return {next:nx,drift,late:drift<0,txt:Number.isFinite(drift)?(drift<0?`l'autonomia finisce ${-drift} giri prima del piano`:drift>0?`margine di ${drift} giri sul piano`:'in linea con il piano'):'autonomia non misurata'};}
+
+// ---------- traffic and rivals ----------
+// where we rejoin after a stop now and who is around (any class) within ±win seconds
+function stRejoin(cars,me,loss,win=2){if(!me||!(loss>0))return null;const g=me.g+loss;const others=cars.filter(r=>r!==me&&!r.out).map(r=>({r,dg:r.g-g}));
+  const pos=1+others.filter(o=>o.dg<0).length,pic=1+others.filter(o=>o.dg<0&&o.r.cls===me.cls).length;const traffic=others.filter(o=>Math.abs(o.dg)<=win).sort((a,b)=>Math.abs(a.dg)-Math.abs(b.dg));
+  return {g,pos,pic,traffic,ahead:others.filter(o=>o.dg<0&&o.r.cls===me.cls).sort((a,b)=>b.dg-a.dg)[0]||null,behind:others.filter(o=>o.dg>=0&&o.r.cls===me.cls).sort((a,b)=>a.dg-b.dg)[0]||null};}
+// laps to close a gap at the pace difference; NaN when it does not close
+function stCatch(gap,myPace,theirPace){const d=theirPace-myPace;return gap>0&&d>0.05?gap/d:NaN;}
+// faster classes catching us: who, in how many laps (within the horizon)
+function stApproach(cars,me,paceOf,horizon=5){if(!me)return [];const mp=paceOf(me);return cars.filter(r=>r!==me&&r.cls!==me.cls&&!r.out).map(r=>{const p=paceOf(r);let gap=me.g-r.g;if(gap<0)gap+=mp;const l=stCatch(gap,p,mp);return {r,gap,laps:l,pace:p};})
+  .filter(x=>Number.isFinite(x.laps)&&x.laps<=horizon).sort((a,b)=>a.laps-b.laps);}
+// tyre / pace degradation in a stint: least squares on clean laps; only when the slope is clear of the noise
+function stDeg(times){const y=times.filter(x=>x>0);const n=y.length;if(n<5)return {ok:false,why:`servono 5 giri puliti nello stint (${n})`};
+  const xm=(n-1)/2,ym=y.reduce((a,b)=>a+b,0)/n;let sxy=0,sxx=0;y.forEach((v,i)=>{sxy+=(i-xm)*(v-ym);sxx+=(i-xm)**2;});const b=sxy/sxx;let se=0;y.forEach((v,i)=>{se+=(v-(ym+b*(i-xm)))**2;});
+  const sb=Math.sqrt(se/(n-2)/sxx);const t=sb>0?Math.abs(b)/sb:Infinity;return {ok:t>=2,slope:b,se:sb,n,why:t>=2?'':'variazione dentro il rumore tra i giri'};}
+// when a rival will stop: from its own stint lengths (laps); confidence from how many and how similar they are
+function stRivalStop(pits,laps){if(!pits||!pits.length)return {ok:false,why:'nessuna sosta vista: non stimabile'};const L=[];let prev=0;pits.forEach(p=>{if(p.lap>prev){L.push(p.lap-prev);prev=p.lap;}});
+  const full=L.slice(1);const base=full.length?full:L;const m=base.slice().sort((a,b)=>a-b)[base.length>>1];const spread=Math.max(...base)-Math.min(...base);
+  const conf=full.length>=2&&spread<=1?'alta':full.length>=1&&spread<=3?'media':'bassa';const at=prev+m;return {ok:true,lap:at,in:at-laps,len:m,conf,n:base.length};}
+
+// ---------- drivers ----------
+// laps: [{drv, t, clean, fuel, ve}] of our car; cfg: {min, max} seconds per driver (0 = no limit)
+function stDrivers(laps,cfg={}){const by={};laps.forEach(l=>{if(!l.drv)return;const d=by[l.drv]||(by[l.drv]={name:l.drv,laps:0,time:0,clean:[],fuel:[],ve:[]});d.laps++;d.time+=l.t||0;if(l.clean&&l.t>0)d.clean.push(l.t);if(l.fuel>0)d.fuel.push(l.fuel);if(l.ve>0)d.ve.push(l.ve);});
+  const med=a=>{const s=a.slice().sort((x,y)=>x-y);return s.length?s[s.length>>1]:NaN;};const sd=a=>{if(a.length<2)return NaN;const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1));};
+  return Object.values(by).map(d=>({name:d.name,laps:d.laps,time:d.time,pace:med(d.clean),sd:sd(d.clean),fpl:med(d.fuel),vpl:med(d.ve),
+    minLeft:cfg.min>0?Math.max(0,cfg.min-d.time):NaN,maxLeft:cfg.max>0?cfg.max-d.time:NaN,over:cfg.max>0&&d.time>cfg.max}));}
+
+// ---------- decisions: short, motivated, by priority, deduplicated ----------
+// x: {age (s since the last data), conn ('on'|'off'), lap, left (laps of range), lim ('fuel'|'ve'), save (L or % per lap
+// to save one stop, with its unit), rejoin, undercut, driverIn (min), stale, plan}
+const ST_PRI={stale:0,conn:0,box:1,fuel:1,dmg:1,pen:2,save:3,under:3,traffic:4,approach:4,driver:4,plan:5};
+function stDecide(x){const out=[];const add=(k,txt,why,lvl='warn')=>{if(!out.some(o=>o.k===k))out.push({k,txt,why,lvl,pri:ST_PRI[k]??9});};
+  if(x.conn==='off'){add('conn','CONNESSIONE INTERROTTA','nessun dato dal bridge o dal server: le previsioni sono ferme','bad');}
+  else if(x.age>8){add('stale','DATI NON AGGIORNATI',`ultimo dato ${Math.round(x.age)} s fa: le previsioni non sono attendibili`,'bad');}
+  const live=x.conn!=='off'&&!(x.age>8);
+  if(live&&Number.isFinite(x.left)){const n=Math.floor(x.left);if(n<=0)add('box','BOX IN QUESTO GIRO',`${x.lim==='ve'?'energia':'carburante'} per ${x.left.toFixed(1)} giri`,'bad');else if(n<=3)add('box',`BOX TRA ${n} ${n===1?'GIRO':'GIRI'}`,`${x.lim==='ve'?'energia':'carburante'} per ${x.left.toFixed(1)} giri`,n<=1?'bad':'warn');}
+  if(live&&x.save&&x.save.v>0)add('save',`RISPARMIA ${x.save.txt} PER EVITARE UNA SOSTA`,x.save.why,'info');
+  if(live&&x.undercut)add('under','RISCHIO UNDERCUT',x.undercut,'warn');
+  if(live&&x.rejoin&&x.rejoin.traffic?.length){const o=x.rejoin.traffic[0];add('traffic','TRAFFICO PREVISTO AL RIENTRO',`rientro a ${Math.abs(o.dg).toFixed(1)} s ${o.dg<0?'dietro':'davanti'} a ${o.r.drv||o.r.veh} (${o.r.cls})`,'info');}
+  if(live&&x.approach)add('approach',x.approach.txt,x.approach.why,'info');
+  if(live&&Number.isFinite(x.driverIn)&&x.driverIn<=12)add('driver',`CAMBIO PILOTA TRA ${Math.max(1,Math.round(x.driverIn))} MINUTI`,x.driverWhy||'dal piano piloti','info');
+  (x.extra||[]).forEach(e=>add(e.k,e.txt,e.why,e.lvl));
+  return out.sort((a,b)=>a.pri-b.pri);}
 // ================= CHARTS =================
 // the workstation skin draws clean lines, the Muretto keeps the glow
 // no glow on the lines in Workspace and in Grafite
@@ -2704,7 +2847,7 @@ class Stack{
       if(p.zero){c.strokeStyle=faint;c.beginPath();c.moveTo(this.padL,Math.round(Y(0))+.5);c.lineTo(w-this.padR,Math.round(Y(0))+.5);c.stroke();}
       c.save();c.beginPath();c.rect(this.padL,top-4,w-this.padL-this.padR,bot-top+6);c.clip();
       this.marks.forEach(m=>{if(m.x<this.lo||m.x>this.hi)return;const xx=Math.round(this.xToPx(m.x))+.5;c.strokeStyle=line;c.setLineDash([2,4]);c.beginPath();c.moveTo(xx,top);c.lineTo(xx,bot);c.stroke();c.setLineDash([]);});
-      p.series.forEach(s=>{if(!s.data)return;c.strokeStyle=s.color;c.lineWidth=s.w||1.6;c.setLineDash(s.dash||(s.name==='B'&&typeof bDash==='function'&&bDash()?[6,4]:[]));c.globalAlpha=s.alpha||1;c.shadowColor=s.color;c.shadowBlur=(s.alpha||1)>=.9?6*GL():0;c.beginPath();let started=false,prevY=null;
+      p.series.forEach(s=>{if(!s.data)return;c.strokeStyle=s.color;c.lineWidth=s.w||1.6;c.setLineDash(s.dash||((s.ref||s.name==='A')&&typeof bDash==='function'&&bDash()?[6,4]:[]));c.globalAlpha=s.alpha||1;c.shadowColor=s.color;c.shadowBlur=(s.alpha||1)>=.9?6*GL():0;c.beginPath();let started=false,prevY=null;
         const stepN=Math.max(1,Math.floor((i1-i0)/(w*1.5)));
         for(let i=i0;i<=i1;i+=stepN){const v=s.data[i];if(!Number.isFinite(v)){started=false;continue;}const xx=this.xToPx(this.x[i]),yy=Y(v);
           if(!started){c.moveTo(xx,yy);started=true;}else{if(s.step&&prevY!=null)c.lineTo(xx,prevY);c.lineTo(xx,yy);}prevY=yy;}
@@ -2804,13 +2947,15 @@ class TrackMap{
     const path=(Q,lw,col,alpha=1,dash)=>{c.globalAlpha=alpha;c.strokeStyle=col;c.lineWidth=lw;c.setLineDash(dash||[]);c.beginPath();let st=false;Q.forEach(p=>{if(!p||!Number.isFinite(p[0])){st=false;return;}st?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]);st=true;});c.stroke();c.globalAlpha=1;};
     // the track: a real width (about 13 m) when zoomed in, a bed when far
     const bed=Math.max(zoom?26:12,13*scale);path(P,bed+4,'rgba(255,255,255,.06)');path(P,bed,tok('trackbed'));
+    // the second line is the reference A (silver, dashed) unless me2 says it is your lap B (Confronto: the main line is A)
+    const me2=!!this.me2,dsh=typeof bDash==='function'&&bDash();const c2=tok(me2?'lapA':'lapB'),c1=tok(me2?'lapB':'lapA');
     const lines=P2&&(zoom||v.k>=2.5||scale>1.5);
     if(lines){const lw=Math.max(2.5,Math.min(5,scale*1.2));
-      c.save();c.shadowBlur=10*GL();c.shadowColor=tok('lapB');path(P2,lw,tok('lapB'),1,typeof bDash==='function'&&bDash()?[8,5]:null);c.shadowColor=tok('lapA');path(P,lw,tok('lapA'));c.restore();
+      c.save();c.shadowBlur=10*GL();c.shadowColor=c2;path(P2,lw,c2,1,!me2&&dsh?[8,5]:null);c.shadowColor=c1;path(P,lw,c1,1,me2&&dsh?[8,5]:null);c.restore();
       c.fillStyle=tok('muted');c.font='11px "JetBrains Mono",monospace';c.textAlign='left';c.textBaseline='top';}
     else{const W0=this.win?this.win[0]:-1,W1=this.win?this.win[1]:n;const lw=Math.max(4,Math.min(8,scale*1.4));c.lineWidth=lw;
       for(let i=1;i<n;i++){const p0=P[i-1],p1=P[i];if(!p0||!p1)continue;c.globalAlpha=(i<W0||i>W1)?0.18:1;c.strokeStyle=this.colors[i]||tok('muted');c.beginPath();c.moveTo(p0[0],p0[1]);c.lineTo(p1[0],p1[1]);c.stroke();}c.globalAlpha=1;
-      if(P2)path(P2,1.2,tok('lapB'),.55,typeof bDash==='function'&&bDash()?[5,4]:null);}
+      if(P2)path(P2,1.2,c2,.55,!me2&&dsh?[5,4]:null);}
     // start / finish: chequered block
     const p0=P.find(Boolean);if(p0){const q=6;for(let a=0;a<2;a++)for(let b=0;b<2;b++){c.fillStyle=(a+b)%2?'#000':'#fff';c.fillRect(p0[0]-q+a*q,p0[1]-q+b*q,q,q);}}
     c.font='700 11px "Barlow Condensed",sans-serif';c.textAlign='center';c.textBaseline='middle';
@@ -2819,10 +2964,10 @@ class TrackMap{
     // HUD: scale and, with a second line, the gap between the lines
     c.textAlign='left';c.textBaseline='bottom';c.font='10px "JetBrains Mono",monospace';c.fillStyle=tok('faint');const bar=gm*scale<200?gm:gm/2;c.fillRect(10,h-12,bar*scale,2);c.fillText(bar+' m',10,h-15);
     if(this.cursor!=null&&P[this.cursor]){
-      if(P2&&P2[this.cursor]){dot(P2[this.cursor],tok('lapB'));dot(P[this.cursor],tok('lapA'));
-        const g=this.lineGap(this.cursor);if(g){const txt=g.m<0.3?'stessa linea':`B ${g.m.toFixed(1)} m ${g.inside==null?(g.left?'a sinistra':'a destra'):g.inside?'più all\'interno':'più all\'esterno'}`;c.font='600 12px "JetBrains Mono",monospace';const tw=c.measureText(txt).width;c.fillStyle='rgba(5,7,10,.88)';c.fillRect(8,8,tw+16,22);c.fillStyle=tok('lapB');c.fillRect(8,8,3,22);c.fillStyle=tok('ink');c.textBaseline='middle';c.fillText(txt,16,19);}}
+      if(P2&&P2[this.cursor]){dot(P2[this.cursor],c2);dot(P[this.cursor],c1);
+        const g=this.lineGap(this.cursor);if(g){const txt=g.m<0.3?'stessa linea':`${me2?'B':'A'} ${g.m.toFixed(1)} m ${g.inside==null?(g.left?'a sinistra':'a destra'):g.inside?'più all\'interno':'più all\'esterno'}`;c.font='600 12px "JetBrains Mono",monospace';const tw=c.measureText(txt).width;c.fillStyle='rgba(5,7,10,.88)';c.fillRect(8,8,tw+16,22);c.fillStyle=c2;c.fillRect(8,8,3,22);c.fillStyle=tok('ink');c.textBaseline='middle';c.fillText(txt,16,19);}}
       else dot(P[this.cursor],tok('accent'));}
-    if(P2&&!lines&&w>=460){c.font='10px "JetBrains Mono",monospace';c.fillStyle=tok('lapB');c.textAlign='right';c.textBaseline='bottom';c.fillText('zoom su una curva per le due linee',w-46,h-8);}
+    if(P2&&!lines&&w>=460){c.font='10px "JetBrains Mono",monospace';c.fillStyle=c2;c.textAlign='right';c.textBaseline='bottom';c.fillText('zoom su una curva per le due linee',w-46,h-8);}
   }
 }
 function lerpColor(a,b,t){const pa=hex(a),pb=hex(b);return `rgb(${pa.map((v,i)=>Math.round(v+(pb[i]-v)*t)).join(',')})`;}
@@ -3119,13 +3264,13 @@ function drawCmp(SA,la,SB,lb){
   const tot=gb.t[gb.n-1]-ga.t[ga.n-1];
   const worst=[...rows].sort((a,b)=>Math.abs(b.dt)-Math.abs(a.dt)).slice(0,3);
   $('#cmpHead').innerHTML=`
-    <div class="kpi ${la.invalid?'inv':''}"><div class="l" style="color:var(--lapA)">Giro A · ${esc((SA.meta.driver||'').replace(/#\d+$/,''))}</div><div class="v">${fmtLap(la.time)}</div><div class="s">giro ${la.num}${la.invalid?' · non valido':''} · ${esc(SA.label)}</div></div>
-    <div class="kpi ${lb.invalid?'inv':''}"><div class="l" style="color:var(--lapB)">Giro B · ${esc((SB.meta.driver||'').replace(/#\d+$/,''))}</div><div class="v">${fmtLap(lb.time)}</div><div class="s">giro ${lb.num}${lb.invalid?' · non valido':''} · ${esc(SB.label)}</div></div>
-    <div class="kpi"><div class="l">Distacco B − A</div><div class="v" style="color:${tot>0?'var(--lapA)':'var(--lapB)'}">${fsign(tot,3)} s</div><div class="s">${tot>0?'A più veloce':'B più veloce'}</div></div>
-    <div class="kpi"><div class="l">Tratti decisivi</div><div class="v txt" style="font-size:1.05rem">${worst.map(r=>`T${r.k} <span class="mono" style="color:${r.dt>0?'var(--lapA)':'var(--lapB)'}">${fsign(r.dt,2)}</span>`).join(' · ')}</div></div>`;
-  $('#cmpLegend').innerHTML=`<span><i style="background:var(--lapA)"></i>A più veloce</span><span><i style="background:var(--lapB)"></i>B più veloce</span>`;
-  const step=25,colors=new Array(ga.n);for(let i=0;i<ga.n;i+=step){const j=Math.min(ga.n-1,i+step);const d=delta[j]-delta[i];const col=Math.abs(d)<0.005?tok('faint'):d>0?tok('lapA'):tok('lapB');for(let k=i;k<=j;k++)colors[k]=col;}
-  cmpMap.zoomFit=true;cmpMap.set(ga.get('GPS Latitude'),ga.get('GPS Longitude'),colors,SA.meta.venue,cr.map(c=>({i:c.apex,label:c.k})),{lat:gb.get('GPS Latitude'),lon:gb.get('GPS Longitude')});
+    <div class="kpi ${la.invalid?'inv':''}"><div class="l" style="color:var(--lapB)">A · riferimento · ${esc((SA.meta.driver||'').replace(/#\d+$/,''))}</div><div class="v">${fmtLap(la.time)}</div><div class="s">giro ${la.num}${la.invalid?' · non valido':''} · ${esc(SA.label)}</div></div>
+    <div class="kpi ${lb.invalid?'inv':''}"><div class="l" style="color:var(--lapA)">B · il tuo giro · ${esc((SB.meta.driver||'').replace(/#\d+$/,''))}</div><div class="v">${fmtLap(lb.time)}</div><div class="s">giro ${lb.num}${lb.invalid?' · non valido':''} · ${esc(SB.label)}</div></div>
+    <div class="kpi"><div class="l">Distacco B − A</div><div class="v" style="color:${tot>0?'var(--bad)':'var(--good)'}">${fsign(tot,3)} s</div><div class="s">${tot>0?'B perde (più lento di A)':'B guadagna (più veloce di A)'}</div></div>
+    <div class="kpi"><div class="l">Tratti decisivi</div><div class="v txt" style="font-size:1.05rem">${worst.map(r=>`T${r.k} <span class="mono" style="color:${r.dt>0?'var(--bad)':'var(--good)'}">${fsign(r.dt,2)}</span>`).join(' · ')}</div></div>`;
+  $('#cmpLegend').innerHTML=`<span><i style="background:var(--good)"></i>B guadagna</span><span><i style="background:var(--bad)"></i>B perde</span>`;
+  const step=25,colors=new Array(ga.n);for(let i=0;i<ga.n;i+=step){const j=Math.min(ga.n-1,i+step);const d=delta[j]-delta[i];const col=Math.abs(d)<0.005?tok('faint'):d>0?tok('bad'):tok('good');for(let k=i;k<=j;k++)colors[k]=col;}
+  cmpMap.zoomFit=true;cmpMap.me2=true;cmpMap.set(ga.get('GPS Latitude'),ga.get('GPS Longitude'),colors,SA.meta.venue,cr.map(c=>({i:c.apex,label:c.k})),{lat:gb.get('GPS Latitude'),lon:gb.get('GPS Longitude')});
   drawCmpChart(true);
   cmpReadout(null);
   $('#cmpCorners').innerHTML=rows.length?`<table><thead><tr><th>Curva</th><th>Tratto m</th><th>Frenata A</th><th>Frenata B</th><th>Vel. min A</th><th>Vel. min B</th><th>Gas pieno A</th><th>Gas pieno B</th><th>Tempo A</th><th>Tempo B</th><th>Δ</th></tr></thead><tbody>
@@ -3133,10 +3278,10 @@ function drawCmp(SA,la,SB,lb){
   $$('#cmpCorners tr.clickable').forEach(tr=>tr.onclick=()=>{const d=+tr.dataset.d;cmpChart.setRange(d-300,d+250);$('#cmpChartPanel').scrollIntoView({behavior:'smooth',block:'start'});});
 }
 function drawCmpChart(reset){
-  const {ga,gb,delta,cr}=cmpCur;if(!ga)return;const on=cmpChannels();const A=tok('lapA'),B=tok('lapB');
+  const {ga,gb,delta,cr}=cmpCur;if(!ga)return;const on=cmpChannels();const A=tok('lapB'),B=tok('lapA');   // A = reference (silver, dashed), B = your lap (ruby)
   const pair=(n,label,h,extra={})=>{const a=ga.get(n),b=gb.get(n);return a||b?{label,h,series:[{data:a,color:A,name:'A',...(extra.s||{})},{data:b,color:B,name:'B',...(extra.s||{})}],dp:extra.dp??0,...extra.p}:null;};
   const P=[];
-  if(on.includes('delta'))P.push({label:'Delta B−A s (sopra zero = A più veloce)',h:110,zero:true,series:[{data:delta,color:tok('accent'),w:2,fill:true}],dp:3});
+  if(on.includes('delta'))P.push({label:'Delta B − A s (sopra zero = B perde)',h:110,zero:true,series:[{data:delta,color:tok('accent'),w:2,fill:true}],dp:3});
   if(on.includes('speed'))P.push({...pair('Ground Speed','Velocità km/h',190),overview:true});
   if(on.includes('thr'))P.push(pair('Throttle Pos','Gas %',95,{p:{min:-3,max:103}}));
   if(on.includes('brk'))P.push(pair('Brake Pos','Freno %',95,{p:{min:-3,max:103}}));
@@ -3152,7 +3297,8 @@ function drawCmpChart(reset){
 function cmpReadout(i){const {ga,gb,delta}=cmpCur;const el=$('#cmpReadout');if(!ga)return;if(i==null){el.innerHTML='<span class="hint" style="grid-column:1/-1">Passa sopra mappa o grafici per leggere i valori</span>';return;}
   const r=(g,n,d=0)=>{const a=g.get(n);return a?fx(a[i],d):'—';};
   el.innerHTML=`<span>Dist <b>${fx(ga.d[i],0)} m</b></span><span>Δ <b>${fsign(delta[i],3)} s</b></span><span>Vel <b>${r(ga,'Ground Speed')}/${r(gb,'Ground Speed')}</b></span><span>Marcia <b>${r(ga,'Gear')}/${r(gb,'Gear')}</b></span><span>Gas <b>${r(ga,'Throttle Pos')}/${r(gb,'Throttle Pos')}</b></span><span>Freno <b>${r(ga,'Brake Pos')}/${r(gb,'Brake Pos')}</b></span>`;}
-function applyColors(){const c=LS.get('colors',{});const r=document.documentElement.style;if(c.A)r.setProperty('--lapA',c.A);else r.removeProperty('--lapA');if(c.B)r.setProperty('--lapB',c.B);else r.removeProperty('--lapB');}
+// 2.28: colours saved with the old orange/blue identity are dropped once (the palette now gives reference and your lap their colours)
+function applyColors(){if(!LS.get('colors:28',false)){LS.set('colors',{});LS.set('colors:28',true);}const c=LS.get('colors',{});const r=document.documentElement.style;if(c.A)r.setProperty('--lapA',c.A);else r.removeProperty('--lapA');if(c.B)r.setProperty('--lapB',c.B);else r.removeProperty('--lapB');}
 function toHex(c){if(c.startsWith('#'))return c.length===4?'#'+[...c.slice(1)].map(x=>x+x).join(''):c.slice(0,7);const m=c.match(/\d+/g);return m?'#'+m.slice(0,3).map(x=>(+x).toString(16).padStart(2,'0')).join(''):'#888888';}
 // ================= SESSION (timing-screen style) =================
 function tHeat(t){const lo=+cfg().tmin||75,hi=+cfg().tmax||95;if(!Number.isFinite(t))return tok('panel2');
@@ -3382,8 +3528,8 @@ async function syncLMU(){
   toast((n?`Caricati ${n} file nuovi dalla cartella LMU`:'Nessun file nuovo')+(older?` · ${older} telemetrie meno recenti non caricate (puoi aggiungerle a mano)`:'')+(!n&&skipped?` (ignorati ${skipped} più vecchi di una settimana)`:''));
 }
 // ================= THEME / SETTINGS =================
-// Grafite is the only look: its accent (orange) is written here so the older rules that read --accent follow it
-const ACCENT=['#F2722B','#FF9A5C','#ffffff','#8A3E14'];
+// one look: its accent (ruby on bordeaux) is written here so the older rules that read --accent follow it
+const ACCENT=['#BD3957','#E0566F','#F4F5F7','#590D22'];
 function applyUI(){const u=LS.get('ui',{});const r=document.documentElement.style;
   ['--accent','--accent2','--accent-ink','--accent-soft'].forEach((k,i)=>r.setProperty(k,ACCENT[i]));
   document.body.classList.remove('d-compact','d-large');if(u.density&&u.density!=='normal')document.body.classList.add('d-'+u.density);}
@@ -3672,17 +3818,20 @@ function liveNewTeam(){openModal('#mLive');const sel=$('#lvBroker');sel.innerHTM
       bridgeTeam(code).then(()=>toast(tr('Codice salvato nel bridge: riavvio in corso…'))).catch(e=>toast(tr('Il bridge non ha accettato il codice')+': '+e.message));},500);}};}
 
 function liveTile(l,v,s,cls=''){return `<div class="kpi ${cls}"><div class="l">${l}</div><div class="v">${v}</div>${s?`<div class="s">${s}</div>`:''}</div>`;}
-function drawLiveMap(sc,ours){const cv=$('#lvMap');if(!cv)return;const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(!r.width)return;cv.width=r.width*dpr;cv.height=r.height*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);
-  const pts=[...LIVE.trail.values()];const cars=(sc?.v||[]).filter(v=>!v[30]&&(v[21]||v[22]));const all=pts.length>30?pts:cars.map(v=>[v[21],v[22]]);
-  if(!all.length){c.fillStyle=tok('muted');c.font='12px "Titillium Web",sans-serif';c.fillText(tr('La pista si disegna dai dati dopo qualche giro'),10,20);return;}
+function drawLiveMap(sc,ours){const pts=liveMapPaint($('#lvMap'),sc,ours);if(pts!=null)$('#lvMapNote').textContent=pts<200?tr('pista in costruzione…'):'';}
+// o.cls: only the cars of these classes are drawn (ours always); returns the number of track points, null without a canvas
+function liveMapPaint(cv,sc,ours,o={}){if(!cv)return null;const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(!r.width)return null;cv.width=r.width*dpr;cv.height=r.height*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);
+  const pts=[...LIVE.trail.values()];const cars=(sc?.v||[]).filter(v=>!v[30]&&(v[21]||v[22])&&(!o.cls||o.cls.includes(v[3])||ours.includes(v[2])));const all=pts.length>30?pts:cars.map(v=>[v[21],v[22]]);
+  if(!all.length){c.fillStyle=tok('muted');c.font='12px "Titillium Web",sans-serif';c.fillText(tr('La pista si disegna dai dati dopo qualche giro'),10,20);return 0;}
   let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;all.forEach(([x,z])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);});
   const pad=16,s=Math.min((r.width-2*pad)/((x1-x0)||1),(r.height-2*pad)/((z1-z0)||1));const ox=(r.width-(x1-x0)*s)/2,oz=(r.height-(z1-z0)*s)/2;
   const T=(x,z)=>[ox+(x-x0)*s,r.height-(oz+(z-z0)*s)];
   c.fillStyle=tok('trackbed');pts.forEach(([x,z])=>{const [a,b]=T(x,z);c.fillRect(a-1.5,b-1.5,3,3);});
   const focus=LIVE.focus;cars.sort((a,b)=>(ours.includes(a[2])?1:0)-(ours.includes(b[2])?1:0));
   cars.forEach(v=>{const [a,b]=T(v[21],v[22]);const mine=ours.includes(v[2]);c.beginPath();c.arc(a,b,mine?7:4.5,0,7);c.fillStyle=LV_CLS(v[3]);c.fill();
-    if(mine){c.lineWidth=2.5;c.strokeStyle=v[2]===focus?tok('accent')||'#fff':'#fff';c.stroke();c.fillStyle=tok('ink');c.font='600 11px "Titillium Web",sans-serif';c.fillText((v[1]||'').split(' ').pop()+' P'+v[4],a+10,b+4);}});
-  $('#lvMapNote').textContent=pts.length<200?tr('pista in costruzione…'):'';}
+    if(mine){c.lineWidth=2.5;c.strokeStyle=v[2]===focus?tok('accent')||'#fff':'#fff';c.stroke();c.fillStyle=tok('ink');c.font='600 11px "Titillium Web",sans-serif';c.fillText((v[1]||'').split(' ').pop()+' P'+v[4],a+10,b+4);}
+    else if(o.riv&&o.riv.includes(v[2])){c.lineWidth=1.5;c.strokeStyle=tok('ink');c.stroke();}});
+  return pts.length;}
 function drawLiveInputs(B){const cv=$('#lvIn');if(!cv)return;const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(!r.width)return;cv.width=r.width*dpr;cv.height=r.height*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);
   if(B.length<2){c.fillStyle=tok('muted');c.font='12px "Titillium Web",sans-serif';c.fillText(tr('Nessun dato: l\'auto non è in pista.'),10,20);return;}
   const t1=B[B.length-1][0],t0=t1-60,L=34,W=r.width-L-6,H=r.height;const X=t=>L+(t-t0)/60*W;const h1=H*0.58,h2=H-h1-14;
@@ -3785,7 +3934,7 @@ function liveHistory(it){try{const j=it.data;const L=(j.laps||[]).filter(l=>!l.p
 })();
 function sesName_(k){const s=+String(k||'').split('|')[1];return !Number.isFinite(s)?'Sessione':s===0?'Test':s<=4?'Prove':s<=8?'Qualifica':s===9?'Warmup':'Gara';}
 // ================= MURETTO: vista a schede (Panoramica, Classifica, Auto, Strategia, Rivali, Meteo, Eventi) =================
-const LV_SUBS=[['ov','Panoramica'],['lb','Classifica'],['car','Auto'],['str','Strategia'],['riv','Rivali'],['wx','Meteo'],['ev','Eventi']];
+const LV_SUBS=[['ops','Postazione'],['ov','Panoramica'],['lb','Classifica'],['car','Auto'],['str','Strategia'],['riv','Rivali'],['wx','Meteo'],['ev','Eventi']];
 const sesKind=I=>I&&I.ses>=10?'race':I&&I.ses>=5&&I.ses<=8?'qual':I&&I.ses===9?'warm':'prac';
 const SES_BADGE={race:'Gara',qual:'Qualifica',prac:'Prove',warm:'Warmup'};
 const COMP_COL={S:'#F4F4F4',M:'#F5C518',H:'#FF3B3B',W:'#35B6FF','?':'#5B6573'};
@@ -3872,7 +4021,7 @@ function liveNotify(kind,veh,d){const mode=LS.get('live:notif','class');if(mode=
   while(box.children.length>3)box.lastChild.remove();setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),400);},6000);}
 
 // ---------- skeleton ----------
-function liveSkeleton(){const v=$('#v-live');if(v.dataset.ok)return;v.dataset.ok=1;const sub=LS.get('live:sub','ov');
+function liveSkeleton(){const v=$('#v-live');if(v.dataset.ok)return;v.dataset.ok=1;const sub=LS.get('live:sub','ops');
   v.innerHTML=`<div class="panel lvtop"><div class="panel-h lvhdr"><h2>Muretto</h2><span id="lvBadge" class="sesbadge"></span><span id="lvStat" class="lvstat"></span><span class="sp"></span>
       <label class="f lvsel" style="min-width:180px">Sorgente<select id="lvSrc"></select></label><label class="f lvsel" style="min-width:230px">Nostra auto<select id="lvCar"></select></label>
       <div class="lvbtns"><button class="btn" type="button" id="lvDeb">Debrief</button><details class="menu"><summary class="btn">Squadra ▾</summary><div class="menu-list"><button type="button" id="lvNew">Crea squadra</button><button type="button" id="lvJoin">Entra con codice</button><button type="button" id="lvCode">Codice squadra</button><button type="button" id="lvSave">Salva dati</button>
@@ -3880,6 +4029,7 @@ function liveSkeleton(){const v=$('#v-live');if(v.dataset.ok)return;v.dataset.ok
     <div id="lvHelp"></div><div id="lvSess" class="lvsess"></div>
     <nav class="lvtabs" role="tablist">${LV_SUBS.map(([k,l])=>`<button type="button" role="tab" data-sub="${k}" aria-selected="${k===sub}">${l}</button>`).join('')}</nav></div>
   <div id="lvRace"></div><div id="lvAlerts"></div>
+  <div class="lvsub" data-p="ops"${sub!=='ops'?' hidden':''}><div id="lvOps" class="lvops"></div></div>
   <div class="lvsub" data-p="ov"${sub!=='ov'?' hidden':''}>
     <div class="lvone">
       <div class="lvo-l panel"><div class="panel-h"><h3 id="lvNearT">Intorno a noi</h3></div><div id="lvNear" class="tw"></div>
@@ -3943,7 +4093,7 @@ function liveSkeleton(){const v=$('#v-live');if(v.dataset.ok)return;v.dataset.ok
 // ---------- main render ----------
 function renderLive(force){
   if(curView()!=='live'||(!force&&document.hidden))return;liveSkeleton();const now=Date.now();if(!force&&(now-LIVE.lastRender<700||(!LIVE.dirty&&now-LIVE.lastRender<1000)))return;LIVE.dirty=false;LIVE.lastRender=now;LIVE.memo=new Map();
-  const sub=LS.get('live:sub','ov');const team=teamParse(LS.get('live:team',''));const S=LIVE.status;const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const sub=LS.get('live:sub','ops');const team=teamParse(LS.get('live:team',''));const S=LIVE.status;const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   liveSrcSel();const rec=LIVE.rec;$('#v-live').classList.toggle('rec',!!rec);
   // while a connection is being made the pill turns a spinner (wait.js) instead of saying «non attivo»
   const st=[];if(local)st.push(`<span class="pill ${S.local==='on'?'on':''}">${S.local==='on'?'● Bridge di questo PC':S.local==='connecting'?`<span class="waitnow">${spinHTML()}Collego il bridge…</span>`:'○ Bridge non attivo'}</span>`);
@@ -3979,7 +4129,9 @@ function renderLive(force){
   const Ds=Object.values(LIVE.drivers).filter(D=>D.hi).sort((a,b)=>(a.hi.name||'').localeCompare(b.hi.name||''));
   $('#lvTeam').innerHTML=`<div class="muted small" style="margin-top:6px">${tr('Bridge della squadra')}</div>`+(Ds.length?Ds.map(D=>{const h=D.hi;const age=Math.round((now-D.seen)/1000);const on=h.on!==false&&age<75;
     return `<div class="lvrow"><span><span class="dot ${on?(h.drv?'good':'warn'):'bad'}"></span> ${esc(h.name||'pilota')}</span><b class="small">${!on?'offline':h.drv?'in auto':h.lmu?'LMU aperto':'LMU chiuso'}</b></div>`;}).join(''):`<div class="muted small">${tr('Nessun bridge collegato')}</div>`);
-  const fns={ov:lvOverview,lb:lvBoard,car:lvCar,str:lvStrategy,riv:lvRivals,wx:lvWeather,ev:lvEvents,tv:()=>{}};
+  // connected and receiving: the configuration shrinks to one line (CSS: .lvtop.lvok)
+  $('#v-live .lvtop')?.classList.toggle('lvok',!!sc&&(S.local==='on'||S.team==='on'||!!rec));document.documentElement.dataset.lvsub=sub;
+  const fns={ops:typeof lvOps==='function'?lvOps:()=>{},ov:lvOverview,lb:lvBoard,car:lvCar,str:lvStrategy,riv:lvRivals,wx:lvWeather,ev:lvEvents,tv:()=>{}};
   try{fns[sub](ctx);}catch(e){console.error(e);}
 }
 
@@ -4507,9 +4659,10 @@ const tr=s=>s;
 document.documentElement.lang='it';
 const AI_LANG=()=>'';
 // ================= VERSIONE, NOVITÀ E AGGIORNAMENTI =================
-const APP_VERSION='2.27.1';
+const APP_VERSION='2.28.0';
 const DEFAULT_UPD='https://raw.githubusercontent.com/KubaMovitech/Race-Engineer/main/';   // update channel (folder with version.json), set when the team repository exists
 const CHANGELOG=[
+{v:'2.28.0',d:'17/12/2026',items:['Nuova grafica Carbonio, Bordeaux metallizzato e Argento: menu laterale riducibile con 8 sezioni (Dashboard, Telemetria, Driver Coach, Race Engineer, Setup Builder, Muretto, Sessioni e progressi, Libreria e BOP), barra in alto sottile con auto, pista e sessione, filtri a comparsa e schermo intero. Le novità non si aprono più all\'avvio: un punto sulla versione le segnala. Pensata per PC da 1366×768 a ultrawide; le schermate per telefono sono state tolte.','Delta uguale in tutta l\'app: A è il riferimento (argento tratteggiato), B è il tuo giro (rubino), Delta = B − A, positivo vuol dire che perdi. Vale per Telemetria, replay, Confronto, Coach e mappe.','Telemetria più compatta: a 1366×768 delta e velocità si vedono subito sotto la mappa. Passo medio, passo mediano, giro ideale per settori e potenziale per tratti sono mostrati separati. Nuovo pannello «Dove nasce il distacco»: curve in 9 fasi e rettilinei divisi in uscita, cambiate, accelerazione e velocità massima.','Muretto › Postazione: una sola schermata senza scorrere con la prossima decisione sempre in alto (box, risparmio per evitare una sosta, undercut, traffico al rientro, auto più veloci in arrivo, cambio pilota, limiti di pista, dati vecchi o connessione persa), classifica di classe o assoluta con colonne a scelta e variazione degli intervalli, mappa con filtro per classe, la nostra auto, i piloti, i rivali con passo, degrado e sosta prevista, meteo ed eventi.','Strategia endurance nella Postazione: almeno tre alternative confrontate per tempo finale, soste, gomme, risparmio e rischio, ricalcolate durante la gara; un piano si può bloccare e viene confrontato con la gara. Impostazioni per corsia box, servizi in contemporanea o in sequenza, gomme, margini, risparmio, neutralizzazioni, pioggia e piloti. Senza 3 giri di consumi misurati non fa previsioni.','Race Engineer › Bilanciamento per fase: sotto e sovrasterzo per fase (ingresso, centro curva, uscita) e per curve lente, medie e veloci. Ogni sintomo è classificato come guida, setup, misto, esterno o dati insufficienti, con una scheda in 10 punti: problema, curva e velocità, evidenza, frequenza, causa, affidabilità, valore attuale nel .svm, modifica consigliata (solo la direzione), benefici e compromessi, come verificare. Il profilo pilota salvato riordina le modifiche.','L\'affidabilità usa ovunque la stessa regola: «alta» solo con almeno 5 giri confrontabili e un risultato ripetibile.']},
 {v:'2.27.1',d:'15/12/2026',items:['Avvio senza lampo bianco: una schermata scura con la linea arancione sul tracciato che avanza a ogni sessione salvata letta («Apro le sessioni salvate · 2 di 4»), poi l\'app. Prima per qualche istante compariva «File 0» come se non ci fosse niente.','Attese più chiare: «Apri» sui file del PC e «Apri l\'ultima» mostrano una rotellina senza cambiare misura e non si possono premere due volte; scegliendo un riferimento dal PC in Telemetria compare «Apro il riferimento…» dove arriveranno i giri.','Collegamenti: mentre il bridge o la squadra si collegano, Muretto e barra in alto dicono «Collego…» con la rotellina invece di dare subito errore; «Bridge non risponde» in rosso solo quando è davvero spento. Dopo un aggiornamento compare «Riapro l\'app con la nuova versione…».','Corretti: l\'animazione d\'apertura del giorno non si ferma più a metà mentre l\'app legge le sessioni salvate, e l\'overlay per OBS non dà più errore sul cerchio G-G se l\'ultima scheda aperta era Telemetria.']},
 {v:'2.27.0',d:'15/12/2026',items:['Telemetria › replay: una barra sopra la mappa con inizio giro, play e pausa (anche con la barra spaziatrice), il cursore del giro con i settori, la velocità da 0,5× a 8× e lo schermo intero. A fine giro si ferma.','Accanto alla mappa il pannello «Replay» mostra i due giri affiancati: velocità, giri motore, marcia, gas, freno, volante, gomme (temperatura, pressione, battistrada), carburante e batteria. In alto il distacco A − B nel punto in cui sei, quello nel settore e quanti metri B è davanti o dietro.','I settori S1, S2, S3 e il giro con il distacco, con evidenziato quello in cui sei. Puoi confrontare B nello stesso punto della pista o nello stesso istante del giro, anche sulla mappa. La vista di prima è nella scheda «Dettagli al cursore».']},
 {v:'2.26.1',d:'10/12/2026',items:['Apertura: la prima volta del giorno il tracciato dell\'ultima sessione si disegna in arancione sul carbonio, poi compare l\'app (circa un secondo). Si salta con un clic o un tasto e non compare se il sistema chiede di ridurre il movimento.']},
@@ -4637,7 +4790,8 @@ function openNews(tab){let m=$('#mNews');if(!m){m=document.createElement('div');
 
 (function(){const tools=$('.hdr-tools');if(tools&&!$('#verChip')){const b=document.createElement('button');b.type='button';b.id='verChip';b.className='verchip';b.textContent='v'+APP_VERSION;b.onclick=()=>openNews();tools.insertBefore(b,$('#btnSettings'));}
   // after an update (or on first run of a new version) show what changed
-  const seen=LS.get('seenVer','');if(seen!==APP_VERSION&&!window.MURETTO_PAGE&&!document.documentElement.classList.contains('ovmode')&&!/^#(ov|tv)/.test(location.hash)){setTimeout(()=>openNews(),800);}LS.set('seenVer',APP_VERSION);
+  // 2.28: no window on start; a new version only marks the chip, the notes open when you click it
+  const seen=LS.get('seenVer','');if(seen&&seen!==APP_VERSION&&!window.MURETTO_PAGE){const c=$('#verChip');if(c){c.classList.add('fresh');c.title=tr('Novità di questa versione');}}LS.set('seenVer',APP_VERSION);
   // arrived from the HTML file to update: check and update straight away
   if(isBridgeHost()&&location.hash==='#upd'){history.replaceState(null,'',location.pathname);updCheck().then(()=>{if(UPD.state==='available')updApply();else openNews();});}
   else if(!isHosted()&&(UPD.base||isBridgeHost()))setTimeout(updCheck,3000);
@@ -5642,7 +5796,7 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 #raceMode .rmgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;flex:1;align-content:start}
 #raceMode .kpi{min-height:150px;padding:18px 20px}#raceMode .kpi .l{font-size:1rem}#raceMode .kpi .v{font-size:clamp(2.4rem,4.6vw,4.2rem);margin-top:10px}#raceMode .kpi .s{font-size:1rem}
 #raceMode .rmalert:empty{display:none}#raceMode .rmalert{font-size:1.2rem}
-@media (max-width:760px){#raceMode .rmgrid{grid-template-columns:1fr 1fr}#raceMode .kpi{min-height:110px}#raceMode .kpi .v{font-size:2rem}#raceMode .rmclock{font-size:1.4rem}}`;document.head.appendChild(st);})();
+`;document.head.appendChild(st);})();
 // ================= SKINS: workstation for the analysis, timing wall for the Muretto =================
 // The look follows the section (see skin.css); nothing is moved or hidden, so every number stays where it was.
 document.documentElement.dataset.look='pro';document.documentElement.dataset.pal='grafite';
@@ -5799,7 +5953,7 @@ function teamInvite(){inviteFriend();}
   if(!teamParse(code)){setTimeout(()=>toast(tr('Link della squadra non valido')),900);return;}
   LS.set('live:team',code);LS.set('tab','live');
   // engineer link: only this page joins (a bridge on this PC, if any, is left as it is), engineer profile, Muretto on
-  if(eng){LS.set('live:off',false);LS.set('mu:prof','ingegnere');LS.set('live:notif','all');LS.set('live:sub','ov');liveStart();setTimeout(()=>toast(tr('Sei nel Muretto della squadra')),900);return;}
+  if(eng){LS.set('live:off',false);LS.set('mu:prof','ingegnere');LS.set('live:notif','all');LS.set('live:sub','ops');liveStart();setTimeout(()=>toast(tr('Sei nel Muretto della squadra')),900);return;}
   if(isBridgeHost())bridgeTeam(code).then(()=>{toast(tr('Sei nella squadra: il bridge si riavvia con il nuovo collegamento'));setTimeout(()=>location.reload(),4000);}).catch(()=>{toast(tr('Sei nella squadra'));liveStart();});
   else{liveStart();setTimeout(()=>toast(tr('Sei nella squadra')),900);}})();
 // the page knows the team but the bridge of this PC does not (first start, reinstall): give it the same team, once
@@ -5866,7 +6020,7 @@ const PRO_ICONS={
 // [id, title, subtitle, views, setup tab]
 const PRO_NAV=[['dash','Dashboard','Analisi e panoramica',['stint']],
   ['tel','Telemetria','Giri e confronti',['tele','lap','cmp']],
-  ['coach','Coach','Guida curva per curva',['coach']],
+  ['coach','Driver Coach','Guida curva per curva',['coach']],
   ['ses','Sessioni','Diario delle uscite',['diary']],
   ['prog','Progressi','Stagione e statistiche',['prog']],
   ['eng','Race Engineer','Diagnosi e piano di lavoro',['setup'],'eng'],
@@ -5874,13 +6028,17 @@ const PRO_NAV=[['dash','Dashboard','Analisi e panoramica',['stint']],
   ['setb','Setup Builder','Setup, confronto e generatore',['setup'],'set'],
   ['bop','BOP','Bilanciamento prestazioni',['bop']],
   ['live','Muretto','Live con la squadra',['live']]];
-// four sections in the side menu (2.22); the pages of the open section are listed under it, and on narrow screens
-// in a row of tabs at the top of the page. Every page keeps its own button (data-n), so code that opens a page by
+// the side menu (2.28): eight sections in the order of the work, top to bottom. A section with more than one page shows
+// them as a slim row of tabs on top of the page. Every page keeps its own button (data-n), so code that opens a page by
 // clicking it keeps working.
-const PRO_SEC=[['sess','Sessione','Dati, telemetria e coach',['dash','tel','coach','ses','prog']],
-  ['setup','Setup','Ingegnere, analisi e builder',['eng','tech','setb','bop']],
-  ['live','Muretto','Live con la squadra',['live']],
-  ['libr','Libreria','Setup e telemetrie del PC',['libr']]];
+const PRO_SEC=[['dash','Dashboard','Panoramica della sessione',['dash']],
+  ['tel','Telemetria','Giri, confronti e replay',['tel']],
+  ['coach','Driver Coach','Guida curva per curva',['coach']],
+  ['eng','Race Engineer','Diagnosi e analisi tecnica',['eng','tech']],
+  ['setb','Setup Builder','Setup, confronto e generatore',['setb']],
+  ['live','Muretto','Gara live con la squadra',['live']],
+  ['ses','Sessioni e progressi','Diario e statistiche',['ses','prog']],
+  ['libr','Libreria e BOP','File del PC e bilanciamento',['libr','bop']]];
 const proSecOf=id=>PRO_SEC.find(s=>s[3].includes(id))||PRO_SEC[0];
 // open a page by its id (dash, tel, eng, tech, setb, live, libr …)
 function proGo(id){const b=$(`#proNav .pn[data-n="${id}"]`);if(b)b.click();}
@@ -5898,9 +6056,9 @@ function proSync(){if(!proLook())return;const v=curView(),id=proNavOf(v);const g
 function proBuild(){if($('#proNav'))return;
   const side=document.createElement('aside');side.id='proNav';side.setAttribute('aria-label',tr('Sezioni'));
   const page=id=>{const n=PRO_NAV.find(x=>x[0]===id);return n?`<button type="button" class="pn psb" data-n="${id}"><span><b>${tr(n[1])}</b></span></button>`:'';};
-  const icon={sess:PRO_ICONS.dash,setup:PRO_ICONS.setb,live:PRO_ICONS.live,libr:PRO_ICONS.libr};
+  const icon=PRO_ICONS;
   side.innerHTML=`<nav>${PRO_SEC.map(([s,t,d,ids])=>`<div class="psec" data-s="${s}"><button type="button" class="pn pmain" data-s="${s}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon[s]||''}</svg><span><b>${s==='live'?'<i class="livedot"></i>':''}${tr(t)}</b><small>${tr(d)}</small></span></button>
-      <div class="psub"${ids.length>1?'':' hidden'}>${ids.map(page).join('')}</div></div>`).join('')}</nav>
+      <div class="psub" hidden>${ids.map(page).join('')}</div></div>`).join('')}</nav>
     <div class="pfoot" data-noi18n>DATA<br>DRIVES<br>PERFORMANCE</div>`;
   $('header.top').after(side);
   // a section opens on the page used last in it
@@ -5919,6 +6077,9 @@ function proBuild(){if($('#proNav'))return;
     $('.top-in .brand').after(w);w.querySelector('.pfs').append(g);
     w.insertAdjacentHTML('beforeend',`<button type="button" class="btn icon pfbtn" aria-expanded="false" title="${esc(tr('Filtri auto e pista'))}" aria-label="${esc(tr('Filtri auto e pista'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg></button>`);
     w.querySelector('.pfbtn').onclick=e=>{const o=!w.classList.contains('pfopen');w.classList.toggle('pfopen',o);e.currentTarget.setAttribute('aria-expanded',o);};
+    const shut=()=>{w.classList.remove('pfopen');w.querySelector('.pfbtn').setAttribute('aria-expanded','false');};
+    document.addEventListener('pointerdown',e=>{if(w.classList.contains('pfopen')&&!w.contains(e.target))shut();});
+    w.addEventListener('keydown',e=>{if(e.key==='Escape'&&w.classList.contains('pfopen')){shut();w.querySelector('.pfbtn').focus();}});
     $('#proCar').onchange=$('#proTrack').onchange=()=>{LS.set('pro:car',$('#proCar').value);LS.set('pro:track',$('#proTrack').value);proFilter(true);};}
   const st=document.createElement('div');st.id='proSync';st.className='psync';$('.hdr-tools').append(st);
   const lb=$('#btnLoad');if(lb)lb.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v5h16v-5"/></svg>${tr('Carica dati')}`;}
@@ -5931,6 +6092,7 @@ function proFilter(pick){const g=$('#gSess'),c=$('#proCar'),t=$('#proTrack');if(
   keep(c,cars,LS.get('pro:car',''));keep(t,tracks,LS.get('pro:track',''));
   const ok=o=>{if(o.value.startsWith('xml:')||!o.value)return !c.value&&!t.value;const S=byId(o.value);return !S||(!c.value||proCarOf(S)===c.value)&&(!t.value||proTrackOf(S)===t.value);};
   [...g.options].forEach(o=>o.hidden=!ok(o));
+  $('.psel .pfbtn')?.classList.toggle('pfon',!!(c.value||t.value));
   if(pick&&g.selectedOptions[0]?.hidden){const f=[...g.options].find(o=>!o.hidden);if(f){g.value=f.value;g.onchange&&g.onchange();}}}
 // the link to the bridge: collegato, being made (spinner) or lost. Checked every second, redrawn only when it changes,
 // so the spinner keeps turning
@@ -5973,7 +6135,7 @@ function proStrip(){const h=$('#hero'),a=active();if(!proLook()||!h||!a?.S)retur
      <span title="${esc(Q.why.join(' · '))}">${tr('Dati')} <b class="pq q${Q.lv}">${Q.label}</b></span><span class="pbtn"></span></div>`;
   const pb=h.querySelector('.pbtn');keep.forEach(b=>pb.append(b));
   const pp=h.querySelector('.pprob');if(pp)pp.onclick=pp.onkeydown=e=>{if(e.type==='keydown'&&e.key!=='Enter')return;$('#proNav .pn[data-n="eng"]')?.click();};}
-(function(){const rh=renderHero;window.renderHero=renderHero=function(){const h=$('#hero');h&&h.classList.remove('pstrip');rh();try{proStrip();}catch(e){console.error(e);}};})();
+(function(){const rh=renderHero;window.renderHero=renderHero=function(){const h=$('#hero');h&&h.classList.remove('pstrip');rh();try{proStrip();wsCtx();}catch(e){console.error(e);}};})();
 (function(){const sv=showView;window.showView=showView=function(v){sv(v);const id=proNavOf(v);LS.set('pgrp:'+id,v);proSync();};})();
 (function(){const fs=fillSelects;window.fillSelects=fillSelects=function(){fs();try{proFilter(false);}catch(e){}};})();
 (function(){const sa=window.suTabsApply;if(typeof sa==='function')window.suTabsApply=suTabsApply=function(){sa();proSync();};})();
@@ -5987,8 +6149,29 @@ function proDens(){const u=LS.get('ui',{});const old=LS.get('dens',null);if(old&
 (function(){const au=window.applyUI;if(typeof au==='function')window.applyUI=applyUI=function(){au();proDens();};})();
 function proApply(){document.documentElement.dataset.look='pro';document.documentElement.dataset.pal='grafite';proBuild();proSync();proSyncChip();proFilter(false);proDens();
   const n=$('#proNav');if(n)n.hidden=false;
-  // Grafite: the pages of the section sit in the same row as the four sections (one row of menu, more room for the page)
-  const st=$('#proSecTabs');if(st&&n){if(st.parentNode!==n)n.querySelector('nav').after(st);}const sub=$('.tabs.subtabs');if(sub&&!$('main').contains(sub))$('main').prepend(sub);}
+  // 2.28: the pages of the section are a slim row of tabs on top of the page, next to the views of the page
+  const st=$('#proSecTabs');if(st&&st.parentNode!==$('main'))$('main').prepend(st);const sub=$('.tabs.subtabs');if(sub&&!$('main').contains(sub))$('main').prepend(sub);
+  wsChrome();}
+// ---------- workstation frame (2.28): collapsible side menu, fullscreen, context of the open session in the top bar ----------
+function wsMini(on){document.documentElement.classList.toggle('navmini',on);LS.set('nav:mini',on);const b=$('#wsMini');if(b){b.setAttribute('aria-expanded',String(!on));b.title=tr(on?'Apri il menu':'Riduci il menu');b.setAttribute('aria-label',b.title);}}
+function wsFullSync(){const b=$('#wsFull');if(b)b.setAttribute('aria-pressed',String(!!document.fullscreenElement));}
+function wsChrome(){const nav=$('#proNav');
+  if(nav&&!$('#wsMini')){const b=document.createElement('button');b.type='button';b.id='wsMini';b.className='wsmini';
+    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';b.onclick=()=>wsMini(!document.documentElement.classList.contains('navmini'));nav.prepend(b);}
+  if(nav)nav.querySelectorAll('.pmain').forEach(b=>{if(!b.title)b.title=b.querySelector('b')?.textContent.trim()||'';});
+  wsMini(LS.get('nav:mini',false)===true);
+  const tools=$('.hdr-tools');
+  if(tools&&!$('#wsCtx')){const c=document.createElement('div');c.id='wsCtx';c.className='wsctx';c.setAttribute('aria-live','polite');$('.top-in .brand').after(c);}
+  if(tools&&!$('#wsFull')&&document.documentElement.requestFullscreen){const b=document.createElement('button');b.type='button';b.id='wsFull';b.className='btn dark icon';
+    b.title=tr('Schermo intero');b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed','false');
+    b.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+    b.onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}catch(e){}};
+    const set=$('#btnSettings');set?set.before(b):tools.append(b);document.addEventListener('fullscreenchange',wsFullSync);}
+  wsCtx();}
+// car · track · session of the open session, always in sight
+function wsCtx(){const el=$('#wsCtx');if(!el)return;const S=typeof active==='function'?active()?.S:null;
+  const h=S?[proCarOf(S),proTrackOf(S),S.merged?.sess?.name||tr('Telemetria MoTeC')].map((x,i)=>`<span class="w${i}">${esc(x)}</span>`).join(''):`<span class="dmiss">${tr('Nessuna sessione aperta')}</span>`;
+  if(el.dataset.k!==h){el.dataset.k=h;el.innerHTML=h;}}
 setTimeout(()=>{proApply();renderHero();setInterval(proSyncChip,1000);},0);
 
 // ---------- Personalizza: the row where later files add their switches (live on/off, invite) ----------
@@ -6026,7 +6209,7 @@ setTimeout(()=>{const m=$('main');if(!m)return;let q=0;new MutationObserver(()=>
   const cap=muretto?tr('Muretto'):saved&&saved.v?esc(saved.v):'';
   const el=document.createElement('div');el.id='intro';el.setAttribute('aria-hidden','true');
   el.innerHTML=`<svg class="in-trk" viewBox="0 0 600 260"><path class="in-bed" d="${d}"/><path class="in-line" d="${d}" pathLength="1000"/></svg>
-    <div class="in-name"><svg class="in-mark" viewBox="0 0 48 48"><rect x="3" y="3" width="42" height="42" rx="8" fill="#FF5A1F"/><path d="M9 31 L15 31 L18 21 L22 35 L26 15 L30 29 L33 25 L39 25" fill="none" stroke="#0C0D0F" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Data Engineer</b></div>
+    <div class="in-name"><svg class="in-mark" viewBox="0 0 48 48"><rect x="3" y="3" width="42" height="42" rx="8" fill="#BD3957"/><path d="M9 31 L15 31 L18 21 L22 35 L26 15 L30 29 L33 25 L39 25" fill="none" stroke="#0C0D0F" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Data Engineer</b></div>
     ${cap?`<div class="in-cap">${cap}</div>`:''}`;
   document.body.appendChild(el);
   let gone=false,done;window.INTRO_GONE=new Promise(r=>done=r);
@@ -6045,7 +6228,7 @@ setTimeout(()=>{const m=$('main');if(!m)return;let q=0;new MutationObserver(()=>
   background:var(--carbon,none) 0 0/16px 16px,#0C0D0F;cursor:default}
 #intro .in-trk{position:relative;width:min(560px,82vw);height:auto;overflow:visible}
 #intro .in-bed{fill:none;stroke:#1C1E22;stroke-width:12;stroke-linejoin:round}
-#intro .in-line{fill:none;stroke:#FF5A1F;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1000;stroke-dashoffset:1000;
+#intro .in-line{fill:none;stroke:#BD3957;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1000;stroke-dashoffset:1000;
   animation:inDraw 900ms cubic-bezier(0.77,0,0.175,1) forwards}
 #intro .in-name{position:relative;display:flex;align-items:center;gap:12px;opacity:0;transform:translateY(8px);animation:inRise 300ms cubic-bezier(0.23,1,0.32,1) 480ms forwards}
 #intro .in-mark{width:32px;height:32px}
@@ -6061,8 +6244,10 @@ setTimeout(()=>{const m=$('main');if(!m)return;let q=0;new MutationObserver(()=>
 // Libreria: every MoTeC telemetry and every setup the game keeps on this PC, read by the bridge, sorted by track
 // and car. Pick a telemetry and a setup and open them together: nothing to look for in the folders by hand.
 
-// ---------- A and B: two clearly different colours; dashes only if asked for in Personalizza ----------
-function bDash(){return LS.get('bdash',false)===true;}
+// ---------- the reference lap: silver and dashed unless switched off in Personalizza ----------
+// Internal names: lap «A» of the code is the lap you analyse (shown as B, ruby, --lapA), lap «B» of the code is the
+// reference (shown as A, silver, --lapB). Delta shown = your lap − reference: positive = time lost.
+function bDash(){return LS.get('bdash',true)!==false;}
 
 // ---------- the Muretto can be switched off (Personalizza): no menu entry and no live connections ----------
 const liveOff=()=>LS.get('live:off',false)===true;
@@ -6295,7 +6480,7 @@ html[data-look="pro"] .pinv:hover{border-color:var(--pacc);color:#fff}
 html[data-look="pro"] .pinv svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;flex:none}
 html[data-look="pro"] #proNav .pinv{margin-top:auto}html[data-look="pro"] #proNav .pinv+#proLogo{margin-top:12px}
 @media (max-width:1100px){html[data-look="pro"] .pinv span{display:none}html[data-look="pro"] .pinv{justify-content:center}}
-@media (max-width:760px){html[data-look="pro"] #proNav .pinv{display:none}}
+
 `;document.head.appendChild(st);})();
 // ================= MURETTO: guided start for teammates, clear state, profiles, server check =================
 // On top of the Muretto: three steps (program running → team → link working) with the state of app, game, team and
@@ -6304,7 +6489,7 @@ html[data-look="pro"] #proNav .pinv{margin-top:auto}html[data-look="pro"] #proNa
 // code sees all the team's data). Codes and invite links are never written to the console or to logs.
 
 const MU_PROF={pilota:{l:'Pilota',sub:'ov',notif:'class',d:'Panoramica della tua auto, avvisi su di te e i rivali di classe'},
-  ingegnere:{l:'Ingegnere',sub:'str',notif:'all',d:'Strategia e classifica, avvisi su tutte le auto'}};
+  ingegnere:{l:'Ingegnere',sub:'ops',notif:'all',d:'Postazione di gara: classifica, strategia e decisioni, avvisi su tutte le auto'}};
 const muLocal=()=>/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&!!location.port;
 // the freshest car data received, from this PC or from the team
 function muAge(){let t=0;Object.values(LIVE.drivers||{}).forEach(D=>{if(D.carAt>t)t=D.carAt;});return t?(Date.now()-t)/1000:null;}
@@ -6409,6 +6594,309 @@ td.egc{text-align:left}
 @media (max-width:900px){.lvone{grid-template-columns:1fr}.lvo-r{grid-template-columns:1fr}}
 .muadv{margin:10px 0}.muadv summary{cursor:pointer;color:var(--psil,#C9CDD3)}#lvProbeR{align-self:center;margin:0 8px}
 `;document.head.appendChild(st);})();
+// ================= 2.28: Muretto › Postazione =================
+// One operating screen for the race engineer, without scrolling from 1366×768 up:
+//  · the next decision, always on top (stDecide in strat.js: short, motivated, deduplicated; nothing precise without data);
+//  · the standings, class or overall, with the columns you choose; our car and the team's cars marked, rivals starred;
+//  · the map with a class filter; our car: gaps, laps, live sectors, pace on 3/5/10 laps, fuel and virtual energy,
+//    consumption and range, tyres, stint, stops, box, penalties, track limits, flags;
+//  · strategy: at least three alternatives (strat.js) compared on final time, stops, tyres, consumption and risk,
+//    recalculated as the race goes; one can be locked as the plan and checked against the race; settings editable;
+//  · drivers (time driven and left, pace, consistency, consumption), traffic at the rejoin, faster classes arriving,
+//    rivals (pace, degradation, predicted stop with its reliability), weather and track, events.
+// The renderer is called by renderLive (ui14.js) for the sub-tab «ops». Each block is rewritten only when it changes,
+// so scroll positions and open menus stay put. Nothing here wraps other functions.
+
+const OPS={gh:new Map(),h:{},alt:null,altK:'',altAt:0};
+const OPS_COLS=[['pos','Pos.'],['pic','Cl.'],['drv','Pilota'],['gap','Distacco'],['int','Intervallo'],['dint','Δ int./giro'],['last','Ultimo'],['best','Migliore'],
+  ['sec','Settori'],['p3','Passo 3'],['p5','Passo 5'],['p10','Passo 10'],['tyre','Gomme'],['stint','Stint'],['pits','Soste'],['box','Box'],['pen','Pen. / limiti']];
+const OPS_COLS_DEF=['pic','drv','gap','int','dint','last','best','sec','p5','tyre','pits','box','pen'];
+const OPS_PIT=['','sosta chiesta','entra ai box','ferma ai box','esce dai box'];
+const OPS_COLS_NARROW=['pic','drv','gap','int','dint','last','tyre','pits','box'];
+const opsCols=()=>{const c=LS.get('ops:cols',null);return Array.isArray(c)&&c.length?c.filter(k=>OPS_COLS.some(x=>x[0]===k)):innerWidth<1700?OPS_COLS_NARROW:innerWidth<2300?OPS_COLS_DEF.filter(k=>k!=='p5'):OPS_COLS_DEF;};
+const opsNum=v=>{const m=/#\s*\d+/.exec(v||'');return m?m[0].replace(/\s/g,''):v;};
+const opsCfg=()=>Object.assign({},ST_DEF,LS.get('st:cfg',{}));
+const opsDrvCfg=()=>Object.assign({min:0,max:0,stint:0},LS.get('st:drv',{}));
+const opsPlanKey=()=>'st:plan:'+(LIVE.sc?.i?.trk||'');
+const opsSet=(id,h)=>{const e=$('#'+id);if(!e)return null;if(OPS.h[id]!==h){e.innerHTML=h;OPS.h[id]=h;}return e;};
+const opsSg=(v,d=1)=>Number.isFinite(v)?(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d):'—';
+// pace on the last n laps run (out: lap 1, laps in or out of the box, laps 10% slower than the median: a spin, an off)
+function opsPace(veh,n){const L=fLaps(veh).filter(l=>l[0]>1&&!l[3]&&l[1]>0).slice(-n).map(l=>l[1]);if(L.length<Math.min(n,3))return NaN;const m=med_(L);return avg_(L.filter(x=>x<=m*1.1));}
+
+function lvOps(x){const host=$('#lvOps');if(!host)return;
+  if(!host.dataset.ok){host.dataset.ok=1;OPS.h={};host.innerHTML=`<div class="op-dec" id="opDec"></div>
+    <section class="op-lb opb"><header><h3>${tr('Classifica')}</h3><span class="seg" id="opScope"><button type="button" data-s="cls">${tr('Classe')}</button><button type="button" data-s="all">${tr('Assoluta')}</button></span>
+      <details class="menu opcols"><summary class="btn">${tr('Colonne')}</summary><div class="menu-list" id="opColsL"></div></details></header><div class="opsc" id="opLb"></div></section>
+    <div class="op-mid"><section class="opb op-map"><header><h3 id="opWxT">${tr('Pista')}</h3><span id="opMapF" class="opchips"></span></header><canvas id="opMap"></canvas><div id="opWx"></div></section>
+      <section class="opb"><header><h3>${tr('Traffico e rivali')}</h3><span class="muted small">${tr('☆ in classifica per scegliere i rivali')}</span></header><div class="opsc" id="opRiv"></div></section>
+      <section class="opb op-ev"><header><h3>${tr('Eventi')}</h3></header><div class="opsc" id="opEv"></div></section></div>
+    <div class="op-right"><section class="opb"><header><h3 id="opCarT" class="opct">${tr('Nostra auto')}</h3><span id="opBox"></span></header><div id="opCar"></div></section>
+      <section class="opb op-str"><header><h3>${tr('Strategia')}</h3><span class="sp"></span><button type="button" class="btn sm" id="opSetB">${tr('Impostazioni')}</button></header><div class="opsc" id="opStr"></div></section>
+      <section class="opb"><header><h3>${tr('Piloti')}</h3></header><div class="opsc" id="opDrv"></div></section></div>`;
+    host.querySelectorAll('#opScope button').forEach(b=>b.onclick=()=>{LS.set('ops:scope',b.dataset.s);OPS.h={};renderLive(true);});
+    $('#opSetB').onclick=opsSettings;
+    host.addEventListener('click',e=>{const k=e.target.closest('[data-lock]');if(k){opsLock(k.dataset.lock);return;}if(e.target.closest('#opUnlock')){LS.set(opsPlanKey(),null);OPS.h={};renderLive(true);return;}
+      const f=e.target.closest('[data-mcls]');if(f){const c=f.dataset.mcls;let L=LS.get('ops:mapcls',[]);L=L.includes(c)?L.filter(z=>z!==c):[...L,c];LS.set('ops:mapcls',L);OPS.h.opMapF='';renderLive(true);}});
+    window.addEventListener('resize',()=>{if(curView()==='live'&&LS.get('live:sub','ops')==='ops'){opsFit();OPS.h={};renderLive(true);}});}
+  opsFit();
+  const scope=LS.get('ops:scope','cls');host.querySelectorAll('#opScope button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===scope));
+  const D=opsData(x);
+  try{opsDecision(x,D);}catch(e){console.error(e);}
+  try{opsBoard(x,D,scope);}catch(e){console.error(e);}
+  try{opsMap(x,D);}catch(e){console.error(e);}
+  try{opsCar(x,D);}catch(e){console.error(e);}
+  try{opsStrategy(x,D);}catch(e){console.error(e);}
+  try{opsDrivers(x,D);}catch(e){console.error(e);}
+  try{opsRivals(x,D);}catch(e){console.error(e);}
+  try{opsWeather(x);}catch(e){console.error(e);}
+  try{opsSet('opEv',lvEventList(x,'cls').slice(0,8).join('')||`<div class="muted small">${tr('Nessun evento per ora')}</div>`);}catch(e){console.error(e);}}
+// the grid fills the window below the Muretto header (and above the race-control ticker): the page does not scroll
+function opsFit(){const host=$('#lvOps');if(!host)return;const top=host.getBoundingClientRect().top+scrollY;const rc=$('#rcBar');const rb=rc&&getComputedStyle(rc).display!=='none'?rc.getBoundingClientRect().height:0;
+  host.style.height=Math.max(460,innerHeight-top-rb-8)+'px';}
+
+// ---------- the numbers every block shares ----------
+function opsData(x){const {sc,I,kind,stt,c,S2,rows,me,now,rec}=x;const lead=rows.find(r=>r.pos===1);const lt=lead?(carStats(lead.veh,lead).pace5||lead.estL):NaN;
+  const G=r=>r.gapL+r.lapsL*(lt>0?lt:100);const cars=rows.filter(r=>!r.gar&&r.fin===0).map(r=>Object.assign(Object.create(r),{g:G(r),out:false,veh:r.veh,cls:r.cls,drv:r.drv}));
+  const meC=me?cars.find(z=>z.veh===me.veh):null;const cs=me?carStats(me.veh,me):null;const fl=me&&kind==='race'?finishLaps(rows,me,sc):NaN;
+  const loss=kind==='race'?liveLoss(stt):NaN;const paceOf=r=>{const s=carStats(r.veh,r);return s.pace5||r.estL;};
+  const enough=!!(S2&&S2.n>=3&&S2.fpl>0);
+  const conn=rec?'on':(LIVE.status?.local==='on'||LIVE.status?.team==='on')?'on':'off';const age=rec||!sc?0:(now-(LIVE.scAt||now))/1000;
+  return {lead,lt,G,cars,meC,cs,fl,loss,paceOf,enough,conn,age};}
+
+// ---------- 1. the next decision ----------
+function opsDecision(x,D){const {c,S2,me,kind,stt}=x;const out={conn:D.conn,age:D.age,extra:[]};
+  if(kind==='race'&&me&&D.enough){out.left=S2.left;out.lim=S2.lim;
+    const alt=OPS.alt;const sv=alt?.alts?.find(a=>a.id==='save'&&a.ok);if(sv&&sv.s>0&&sv.risk!=='alto'){const lpl=(S2.lim==='ve'?`${(sv.s*S2.vpl*100).toFixed(2)}% VE/GIRO`:`${(sv.s*S2.fpl).toFixed(2)} L/GIRO`).replace('.',',');
+      out.save={v:sv.s,txt:lpl,why:`${tr('una sosta in meno')}: ${sv.n} ${tr('invece di')} ${sv.n+1}, ${tr('rischio')} ${tr(sv.risk)}`};}
+    const rj=D.meC&&D.loss>0?stRejoin(D.cars,D.meC,D.loss,2):null;if(rj&&Number.isFinite(S2.left)&&S2.left<=4)out.rejoin=rj;
+    // undercut: the class car right behind, within 3 s, whose own stint pattern says it stops before us
+    const cl=D.cars.filter(z=>z.cls===me.cls).sort((a,b)=>a.g-b.g);const i=cl.findIndex(z=>z.veh===me.veh);const bh=cl[i+1];
+    if(bh&&bh.g-D.meC.g<3){const rs=stRivalStop(fCar(bh.veh)?.pits||[],bh.laps);const ourIn=Number.isFinite(S2.left)?Math.floor(S2.left):NaN;
+      if(rs.ok&&rs.conf!=='bassa'&&Number.isFinite(ourIn)&&rs.in>=0&&rs.in<ourIn)out.undercut=`${bh.drv} ${tr('dietro di')} ${(bh.g-D.meC.g).toFixed(1)} s, ${tr('sosta prevista tra')} ${rs.in} ${tr('giri')} (${tr('affidabilità')} ${tr(rs.conf)})`;}
+    const ap=D.meC?stApproach(D.cars,D.meC,D.paceOf,3)[0]:null;if(ap)out.approach={txt:tr('AUTO PIÙ VELOCE IN ARRIVO'),why:`${ap.r.cls} · ${ap.r.drv} ${tr('ti raggiunge tra')} ${Math.max(1,Math.round(ap.laps))} ${tr('giri')}`};}
+  const dIn=opsDriverIn(x);if(Number.isFinite(dIn.min)){out.driverIn=dIn.min;out.driverWhy=dIn.why;}
+  if(c){(c.w||[]).forEach((w,i)=>{if(w.flat)out.extra.push({k:'dmg',txt:tr('FORATURA')+' '+tr(WN[i]).toUpperCase(),why:tr('rientra ai box'),lvl:'bad'});});
+    if(c.pen>0)out.extra.push({k:'pen',txt:tr('PENALITÀ DA SCONTARE'),why:`${c.pen} ${tr('in sospeso')}`,lvl:'warn'});
+    if(c.tl>0&&c.tlPen>0&&c.tl>=c.tlPen-1)out.extra.push({k:'pen',txt:tr('LIMITI DI PISTA AL LIMITE'),why:`${c.tl}/${c.tlPen}: ${tr('il prossimo è penalità')}`,lvl:'warn'});}
+  const L=stDecide(out);
+  // nothing urgent: the next strategic step stays in sight
+  let next='';const plan=LS.get(opsPlanKey(),null);
+  if(kind==='race'&&me&&D.enough){const nx=Number.isFinite(S2.lastLap)?S2.lastLap:NaN;const pc=plan?stPlanCheck(plan,{lap:me.laps,nextPit:nx}):null;
+    next=pc?.next?`${tr('Piano')}: ${tr('sosta al giro')} ${pc.next.lap} (${tr('tra')} ${pc.next.lap-me.laps}) · ${tr(pc.txt)}`:Number.isFinite(nx)?`${tr('Prossima sosta entro il giro')} ${nx} (${tr('tra')} ${Math.max(0,nx-me.laps)}) · ${S2.lim==='ve'?tr('limite: energia'):tr('limite: carburante')}`:'';}
+  else if(kind==='race'&&me)next=`${tr('Consumi: servono 3 giri senza soste per le previsioni')} (${tr('ora')} ${S2?.n||0})`;
+  const top=L[0];const rest=L.slice(1,4);
+  opsSet('opDec',top?`<div class="opd ${top.lvl}"><b>${esc(top.txt)}</b><span>${esc(top.why||'')}</span></div>${rest.map(o=>`<div class="opd2 ${o.lvl}" title="${esc(o.why||'')}"><b>${esc(o.txt)}</b><small>${esc(o.why||'')}</small></div>`).join('')}${next?`<div class="opnext">${esc(next)}</div>`:''}`
+    :`<div class="opd ok"><b>${tr('NESSUNA DECISIONE URGENTE')}</b><span>${esc(next||tr('in attesa dei dati della gara'))}</span></div>`);}
+// minutes to the next driver change: the driving limits set in Impostazioni (per driver and per stint)
+function opsDriverIn(x){const cfg=opsDrvCfg();const st=x.stt;const c=x.c;if(!c||!st?.laps?.length||!(cfg.max>0||cfg.stint>0))return {min:NaN};
+  const drv=c.drv||st.laps[st.laps.length-1].drv;const D=stDrivers(st.laps.map(l=>({drv:l.drv,t:l.t,clean:!l.pit&&!l.inv,fuel:l.fuel,ve:l.ve})),{max:cfg.max*60});
+  const me=D.find(d=>d.name===drv);let m=Infinity,why='';if(me&&cfg.max>0){const v=me.maxLeft/60;if(v<m){m=v;why=`${drv}: ${tr('tempo massimo di guida')}`;}}
+  if(cfg.stint>0){let t=0;for(let i=st.laps.length-1;i>=0;i--){const l=st.laps[i];if(l.drv!==drv)break;t+=l.t||0;if(l.pit&&i<st.laps.length-1)break;}const v=cfg.stint-t/60;if(v<m){m=v;why=`${drv}: ${tr('durata massima dello stint')}`;}}
+  return {min:Number.isFinite(m)?m:NaN,why};}
+
+// ---------- 2. standings ----------
+function opsBoard(x,D,scope){const {rows,me,names,kind}=x;const riv=liveRivals();const cols0=opsCols();const cols=scope==='all'&&!cols0.includes('pos')?['pos',...cols0]:cols0;
+  opsSet('opColsL',OPS_COLS.map(([k,l])=>`<label class="chk"><input type="checkbox" data-col="${k}"${cols0.includes(k)?' checked':''}> ${tr(l)}</label>`).join(''));
+  $$('#opColsL [data-col]').forEach(i=>i.onchange=()=>{const C=OPS_COLS.map(z=>z[0]).filter(k=>k===i.dataset.col?i.checked:opsCols().includes(k));LS.set('ops:cols',C.length?C:OPS_COLS_DEF);OPS.h.opLb='';renderLive(true);});
+  if(!rows.length){opsSet('opLb',`<div class="muted small">${tr('In attesa dei dati…')}</div>`);return;}
+  const L=(scope==='cls'&&me?rows.filter(r=>r.cls===me.cls):rows.slice()).sort((a,b)=>kind==='race'?a.pos-b.pos:((a.best>0?a.best:1e9)-(b.best>0?b.best:1e9)));
+  const cb=secClassBest(rows);const g0=L[0]?D.G(L[0]):0;
+  const lapsBehind=(r,o)=>o?r.lapsL-o.lapsL:0;
+  const H={pos:'Pos.',pic:'Cl.',drv:'Pilota',gap:'Dist.',int:'Int.',dint:'Δ int.',last:'Ultimo',best:'Migliore',sec:'S1 · S2 · S3',p3:'Passo 3',p5:'Passo 5',p10:'Passo 10',tyre:'Gomme',stint:'Stint',pits:'Soste',box:'Box',pen:'Pen.'};
+  const body=L.map((r,i)=>{const cs=carStats(r.veh,r);const prev=L[i-1];const g=D.G(r);let int=NaN;if(prev)int=g-D.G(prev);
+    // interval history: the value seen when the car starts each lap; Δ = this lap against the lap before
+    const hk=scope+'|'+r.veh;let H_=OPS.gh.get(hk);if(!H_){H_=new Map();OPS.gh.set(hk,H_);}if(Number.isFinite(int)&&!H_.has(r.laps))H_.set(r.laps,int);
+    const dint=H_.has(r.laps)&&H_.has(r.laps-1)?H_.get(r.laps)-H_.get(r.laps-1):NaN;
+    const lb=kind==='race'?lapsBehind(r,L[0]):0,li=kind==='race'&&prev?lapsBehind(r,prev):0;
+    const cell={pos:`<td>${kind==='race'?r.pos:i+1}</td>`,pic:`<td>${r.pic}</td>`,
+      drv:`<td class="l"><button type="button" class="rvst" data-rv="${esc(r.veh)}" title="${esc(tr('Rivale'))}" aria-pressed="${riv.includes(r.veh)}">${riv.includes(r.veh)?'★':'☆'}</button><i class="clsdot" style="background:${LV_CLS(r.cls)}"></i>${esc(r.drv)}<small class="muted" title="${esc(r.veh)}"> ${esc(opsNum(r.veh))}</small></td>`,
+      gap:`<td>${i===0?'—':kind!=='race'?(r.best>0&&L[0].best>0?'+'+(r.best-L[0].best).toFixed(3):'—'):lb>0?`+${lb} ${tr('g')}`:'+'+(g-g0).toFixed(1)}</td>`,
+      int:`<td>${i===0||kind!=='race'?'—':li>0?`+${li} ${tr('g')}`:'+'+int.toFixed(1)}</td>`,
+      dint:`<td class="${dint<-0.05?'dn':dint>0.05?'up':''}">${kind==='race'&&Number.isFinite(dint)?opsSg(dint,1):'—'}</td>`,
+      last:`<td class="${cs.lastInv?'neg':''}">${fmtLap(cs.lastT>0?cs.lastT:r.last)}</td>`,best:`<td>${fmtLap(r.best)}</td>`,sec:secCells(r,cb,'td'),
+      p3:`<td>${fmtLap(opsPace(r.veh,3))}</td>`,p5:`<td>${fmtLap(cs.pace5)}</td>`,p10:`<td>${fmtLap(cs.pace10)}</td>`,tyre:`<td>${compHTML(r.comp,r.cf,r.cr)}</td>`,
+      stint:`<td>${cs.stintLaps}</td>`,pits:`<td>${r.pits}</td>`,box:`<td>${r.inPit?`<b class="warnc">${tr('BOX')}</b>`:r.pitSt>0?`<small>${tr(OPS_PIT[r.pitSt]||'')}</small>`:''}</td>`,
+      pen:`<td>${r.pen>0?`<b class="neg">${r.pen}</b>`:''}${r.tl>0?`<small class="muted"> ${tr('lim.')} ${r.tl}</small>`:''}</td>`};
+    const cl=[r===me?'ours':'',names.includes(r.veh)&&r!==me?'team':'',riv.includes(r.veh)?'riv':''].filter(Boolean).join(' ');
+    return `<tr class="${cl}" data-car="${esc(r.veh)}">${cols.map(k=>k==='sec'?cell.sec:cell[k]).join('')}</tr>`;}).join('');
+  opsSet('opLb',`<table class="optab"><thead><tr>${cols.map(k=>k==='sec'?`<th colspan="3">${tr(H.sec)}</th>`:`<th class="${k==='drv'?'l':''}" title="${esc(tr((OPS_COLS.find(z=>z[0]===k)||[])[1]||''))}">${tr(H[k])}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`);
+  // our car stays in sight in a long list
+  const ours=$('#opLb tr.ours');const box=$('#opLb');if(ours&&box&&!box.dataset.u){box.dataset.u=1;box.scrollTop=Math.max(0,ours.offsetTop-box.clientHeight/2);}}
+
+// ---------- 3. map with class filter ----------
+function opsMap(x,D){const {sc,rows,names}=x;const cls=[...new Set(rows.map(r=>r.cls))].sort();const sel=LS.get('ops:mapcls',[]).filter(c=>cls.includes(c));
+  opsSet('opMapF',cls.map(c=>`<button type="button" class="opchip" data-mcls="${esc(c)}" aria-pressed="${!sel.length||sel.includes(c)}"><i style="background:${LV_CLS(c)}"></i>${esc(c)}</button>`).join(''));
+  liveMapPaint($('#opMap'),sc,names,{cls:sel.length?sel:null,riv:liveRivals()});}
+
+// ---------- 4. our car ----------
+function opsCar(x,D){const {c,S2,me,kind,stt,rows,I}=x;
+  if(!me&&!c){opsSet('opCar',`<div class="muted small">${tr('Scegli la nostra auto in alto, o aspetta che un pilota scenda in pista.')}</div>`);opsSet('opBox','');return;}
+  const cs=D.cs;const cl=me?rows.filter(r=>r.cls===me.cls).sort((a,b)=>a.pos-b.pos):[];const i=me?cl.indexOf(me):-1;const ah=cl[i-1],bh=cl[i+1];
+  const gp=o=>o&&me?Math.abs(D.G(me)-D.G(o)):NaN;
+  const pen=[me?.pen>0?`${me.pen} ${tr('penalità')}`:'',me?.tl>0?`${tr('limiti')} ${me.tl}${c?.tlPen>0?'/'+c.tlPen:''}`:'',me?.flag===6?tr('bandiera blu'):'',I.yel>0?`FCY: ${FCY[I.yel]||''}`:''].filter(Boolean).join(' · ');
+  opsSet('opBox',bigStatus(stt,c,me)+(pen?`<b class="oppen">${esc(pen)}</b>`:''));
+  opsSet('opCarT',`${kind==='race'&&me?`<b class="oppos">P${me.pic}</b><small class="muted">P${me.pos} ${tr('ass.')}</small> `:''}${esc(me?me.cls+' · ':'')}${esc(me?.drv||c?.drv||'')}`);
+  const T=(l,v,s='',k='')=>`<div class="opk ${k}"><span>${tr(l)}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`;
+  const fuelS=c&&c.fuelCap>0?`${fx(c.fuel,1)}<small>/${fx(c.fuelCap,0)} L</small>`:c?fx(c.fuel,1)+' L':me&&me.fuel>=0?Math.round(me.fuel*100)+'%':'—';
+  const veS=c&&c.ve>0?fx(c.ve*100,1)+'%':me&&me.ve>=0?Math.round(me.ve*100)+'%':'—';
+  opsSet('opCar',`<div class="opks">
+    ${kind!=='race'?T('Miglior giro',fmtLap(me?.best)):''}
+    ${kind==='race'?T('Davanti · dietro',`${ah?'+'+fx(gp(ah),1):'—'} <i class="muted">/</i> ${bh?'−'+fx(gp(bh),1):'—'}`,[ah?esc(ah.drv):tr('in testa'),bh?esc(bh.drv):''].filter(Boolean).join(' · ')):''}
+    ${T('Ultimo',fmtLap(c?.last??me?.last),cs?.lastInv?`<span class="neg">${tr('invalidato')}</span>`:`${tr('migliore')} ${fmtLap(me?.best)}`,cs?.lastInv?'inv':'')}
+    ${T('Settori',me?secMini(me,rows):'—','','sec')}
+    ${T('Passo 3 · 5 · 10',`${fmtLap(me?opsPace(me.veh,3):NaN)}`,`${fmtLap(cs?.pace5)} · ${fmtLap(cs?.pace10)}${cs&&Number.isFinite(cs.sd)?' · ±'+fx(cs.sd,2):''}`)}
+    ${T('Carburante',fuelS,S2&&S2.fpl>0?`${fx(S2.fpl,2)} L/${tr('giro')} · ${fx(S2.lf,1)} ${tr('giri')}`:tr('consumo non ancora misurato'))}
+    ${T('Energia virtuale',veS,S2&&S2.vpl>0?`${fx(S2.vpl*100,2)}%/${tr('giro')} · ${fx(S2.lv,1)} ${tr('giri')}`:'')}
+    ${T('Autonomia',S2&&Number.isFinite(S2.left)?fx(S2.left,1)+' '+tr('giri'):'—',S2&&Number.isFinite(S2.left)?(S2.lim==='ve'?tr('limite: energia'):tr('limite: carburante')):'',S2&&S2.left<2.2?'bad':'')}
+    ${T('Gomme · stint',`${compHTML(me?.comp,me?.cf,me?.cr)}`,`${cs?cs.stintLaps:0} ${tr('giri')} · ${me?me.pits:0} ${tr('soste')}`)}
+    ${kind==='race'?T('Alla bandiera',Number.isFinite(D.fl)?'≈ '+D.fl+' '+tr('giri'):'—',S2&&Number.isFinite(S2.stops)?`${S2.stops} ${S2.stops===1?tr('sosta'):tr('soste')} ${tr('ancora')}`:''):T('Tempo rimasto',hms(I.rem))}
+</div>`);}
+
+// ---------- 5. strategy ----------
+function opsStInput(x,D){const {c,S2,me}=x;if(!c||!me||!D.enough||!Number.isFinite(D.fl))return null;
+  const dr=stDrivers((x.stt.laps||[]).map(l=>({drv:l.drv,t:l.t,clean:!l.pit&&!l.inv,fuel:l.fuel,ve:l.ve})));
+  return {laps:D.fl,fuel:c.fuel,ve:c.ve>0?c.ve:-1,fpl:S2.fpl,vpl:S2.vpl>0?S2.vpl:0,pace:S2.lt>0?S2.lt:D.cs?.pace5,tank:c.fuelCap>0?c.fuelCap:NaN,tyreAge:D.cs?.stintLaps||0,
+    drivers:dr.map(d=>({name:d.name,pace:d.pace,fpl:d.fpl,vpl:d.vpl})),order:LS.get('st:order',[]),cur:c.drv};}
+function opsStrategy(x,D){const {kind,me,S2,I}=x;
+  if(kind!=='race'){opsSet('opStr',`<div class="muted small">${tr('La strategia si calcola in gara.')}</div>`);return;}
+  const cfg=opsCfg();const st=opsStInput(x,D);
+  if(!st){opsSet('opStr',`<div class="muted small">${!me?tr('Nessuna auto seguita.'):!D.enough?`${tr('Servono almeno 3 giri senza soste per misurare i consumi')} (${tr('ora')} ${S2?.n||0}).`:tr('Giri alla bandiera non ancora noti.')}</div>`);return;}
+  // recalculated when the inputs move (rounded), at most every 4 s
+  const k=JSON.stringify([st.laps,Math.round(st.fuel),Math.round(st.ve*200),Math.round(st.fpl*100),Math.round(st.vpl*1e4),Math.round(st.pace*10),cfg]);
+  if(k!==OPS.altK||Date.now()-OPS.altAt>4000){OPS.alt=stAlternatives(cfg,st);OPS.altK=k;OPS.altAt=Date.now();}
+  const A=OPS.alt;const plan=LS.get(opsPlanKey(),null);
+  if(!A.ok){opsSet('opStr',`<div class="muted small">${esc((A.why||[]).map(w=>tr(w)).join(' · '))}</div>`);return;}
+  const notes=[];if(I.yel>0)notes.push(tr('FCY/SC in corso: inserisci i giri previsti in Impostazioni'));if((I.rain||0)>0.1)notes.push(tr('pioggia in pista: imposta il giro da cui è bagnato'));if(!(cfg.deg>0))notes.push(tr('degrado gomme non impostato: i doppi stint non costano tempo'));
+  const unit=st.vpl>0&&S2.lim==='ve'?'ve':'fuel';
+  const row=a=>`<tr class="${a.best?'best':''}${plan&&plan.id===a.id?' locked':''}"><td class="l"><b>${tr(a.label)}</b></td>
+    ${a.ok?`<td>${a.n}<small class="muted" title="${esc(tr('treni di gomme'))}"> · ${a.tyres}🛞</small></td><td>${a.best?hms(a.time):'+'+a.dt.toFixed(1)+' s'}</td>
+      <td title="${esc(unit==='ve'?fx(st.vpl*(1-a.s)*100,2)+'% VE/'+tr('giro'):fx(st.fpl*(1-a.s),2)+' L/'+tr('giro'))}">${a.s>0?`−${Math.round(a.s*100)}%`:tr('normale')}</td>
+      <td class="r-${a.risk}">${tr(a.risk)}</td><td><button type="button" class="btn sm" data-lock="${a.id}">${plan&&plan.id===a.id?tr('Bloccata'):tr('Blocca')}</button></td>`
+      :`<td colspan="5" class="muted small">${esc((a.why||[]).map(w=>tr(w)).join(' · '))}</td>`}</tr>`;
+  const pc=plan?stPlanCheck(plan,{lap:me.laps,nextPit:S2.lastLap}):null;
+  opsSet('opStr',`<table class="optab ops"><thead><tr><th class="l">${tr('Strategia')}</th><th>${tr('Soste')}</th><th>${tr('Tempo')}</th><th>${tr('Risparmio')}</th><th>${tr('Rischio')}</th><th></th></tr></thead><tbody>${A.alts.map(row).join('')}</tbody></table>
+    ${plan?`<div class="opplan"><b>${tr('Piano bloccato')}: ${esc(tr(plan.label))}</b> · ${plan.stops.map(s=>`${tr('giro')} ${s.lap}${s.tyres?' 🛞':''}${s.addF>0?' +'+Math.round(s.addF)+' L':''}`).join(' · ')||tr('nessuna sosta')}
+      ${pc?`<small class="${pc.late?'neg':''}">${esc(tr(pc.txt||''))}</small>`:''}<button type="button" class="btn sm" id="opUnlock">${tr('Sblocca')}</button></div>`:''}
+    <p class="muted small">${tr('Bandiera')}: ${st.laps} ${tr('giri')} ${tr('(dal passo del leader)')} · ${tr('corsia box')} ${cfg.pitLane} s + ${tr('servizi')}${Number.isFinite(D.loss)?` (${tr('sosta misurata')} ≈ ${D.loss.toFixed(0)} s)`:''} · ${cfg.simult?tr('servizi in contemporanea'):tr('servizi in sequenza')}${notes.length?' · '+esc(notes.join(' · ')):''}</p>`);}
+function opsLock(id){const a=OPS.alt?.alts?.find(z=>z.id===id&&z.ok);const me=liveRows(LIVE.sc).find(r=>r.veh===LIVE.focus);if(!a||!me)return;const k=opsPlanKey();
+  if(LS.get(k,null)?.id===id){LS.set(k,null);}else LS.set(k,{id,label:a.label,n:a.n,s:a.s,k:a.k,at:Date.now(),stops:a.stops.map(s=>({lap:me.laps+s.lap,addF:s.addF,addV:s.addV,tyres:s.tyres,driver:s.driver}))});
+  OPS.h.opStr='';renderLive(true);toast(tr(LS.get(k,null)?'Piano bloccato':'Piano sbloccato'));}
+function opsSettings(){let m=$('#mOpsSet');if(!m){m=document.createElement('div');m.className='modal';m.id='mOpsSet';m.hidden=true;document.body.append(m);}
+  const c=opsCfg(),d=opsDrvCfg();const num=(k,v,step)=>`<label class="f">${tr(ST_SET_L[k][0])}<input type="number" data-k="${k}" step="${step}" value="${k==='saveMax'?Math.round(v*100):v}"></label>`;
+  m.innerHTML=`<div class="mbox"><div class="panel-h"><h2>${tr('Impostazioni della strategia')}</h2><button class="btn" type="button" data-close>${tr('Chiudi')}</button></div>
+    <div class="opset">${Object.keys(ST_SET_L).map(k=>num(k,c[k],k==='deg'?0.01:k==='saveCost'||k==='marginLaps'?0.05:1)).join('')}
+      <label class="chk"><input type="checkbox" data-k="simult"${c.simult?' checked':''}> ${tr('Rifornimento e gomme in contemporanea')}</label>
+      <label class="f">${tr('Guida massima per pilota (min, 0 = nessuna)')}<input type="number" data-d="max" value="${d.max}"></label>
+      <label class="f">${tr('Guida minima per pilota (min)')}<input type="number" data-d="min" value="${d.min}"></label>
+      <label class="f">${tr('Stint massimo (min, 0 = nessuno)')}<input type="number" data-d="stint" value="${d.stint}"></label>
+      <label class="f">${tr('Ordine dei piloti (nomi separati da virgola)')}<input type="text" data-o="1" value="${esc(LS.get('st:order',[]).join(', '))}"></label></div>
+    <div class="row"><button class="btn primary" type="button" id="opSetOk">${tr('Salva')}</button><button class="btn" type="button" id="opSetRe">${tr('Valori predefiniti')}</button></div></div>`;
+  openModal('#mOpsSet');
+  m.querySelector('#opSetOk').onclick=()=>{const o={};m.querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k;if(i.type==='checkbox')o[k]=i.checked;else{const v=parseFloat(i.value);if(Number.isFinite(v))o[k]=k==='saveMax'?v/100:v;}});
+    const dd={};m.querySelectorAll('[data-d]').forEach(i=>{const v=parseFloat(i.value);dd[i.dataset.d]=Number.isFinite(v)&&v>0?v:0;});
+    LS.set('st:cfg',o);LS.set('st:drv',dd);LS.set('st:order',m.querySelector('[data-o]').value.split(',').map(s=>s.trim()).filter(Boolean));OPS.altK='';OPS.h={};m.hidden=true;renderLive(true);toast(tr('Impostazioni salvate'));};
+  m.querySelector('#opSetRe').onclick=()=>{LS.set('st:cfg',{});LS.set('st:drv',{});OPS.altK='';m.hidden=true;opsSettings();};}
+
+// ---------- 6. drivers ----------
+function opsDrivers(x,D){const {stt,c}=x;const L=(stt?.laps||[]);if(!L.length){opsSet('opDrv',`<div class="muted small">${tr('Nessun giro della nostra auto ancora.')}</div>`);return;}
+  const cfg=opsDrvCfg();const Dr=stDrivers(L.map(l=>({drv:l.drv,t:l.t,clean:!l.pit&&!l.inv,fuel:l.fuel,ve:l.ve})),{min:cfg.min*60,max:cfg.max*60});const cur=c?.drv;
+  const mm=s=>Number.isFinite(s)?`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`:'—';
+  opsSet('opDrv',`<table class="optab"><thead><tr><th class="l">${tr('Pilota')}</th><th>${tr('Giri')}</th><th>${tr('Guidato')}</th><th>${tr('Passo')}</th><th>${tr('Costanza')}</th><th>L/${tr('g')}</th><th>VE/${tr('g')}</th><th>${tr('Residuo')}</th></tr></thead><tbody>
+    ${Dr.map(d=>`<tr class="${d.name===cur?'ours':''}"><td class="l">${esc(d.name)}${d.name===cur?` <small class="muted">${tr('in auto')}</small>`:''}</td><td>${d.laps}</td><td>${mm(d.time)}</td><td>${fmtLap(d.pace)}</td><td>${Number.isFinite(d.sd)?'±'+d.sd.toFixed(2):'—'}</td>
+      <td>${Number.isFinite(d.fpl)?d.fpl.toFixed(2):'—'}</td><td>${Number.isFinite(d.vpl)?(d.vpl*100).toFixed(2)+'%':'—'}</td>
+      <td class="${d.over?'neg':''}">${cfg.max>0?mm(Math.max(0,d.maxLeft)):'—'}${cfg.min>0&&d.minLeft>0?`<small class="warnc"> ${tr('min')} ${mm(d.minLeft)}</small>`:''}</td></tr>`).join('')}</tbody></table>`);}
+
+// ---------- 7. traffic and rivals ----------
+function opsRivals(x,D){const {me,kind,rows}=x;if(!me||kind!=='race'){opsSet('opRiv',`<div class="muted small">${tr('Traffico e rivali in gara, con la nostra auto in pista.')}</div>`);return;}
+  const out=[];const rj=D.meC&&D.loss>0?stRejoin(D.cars,D.meC,D.loss,2):null;
+  if(rj)out.push(`<div class="oprow"><span>${tr('Se ti fermi ora')}</span><b>P${rj.pic} ${tr('di classe')}${rj.ahead?` · ${tr('dietro a')} ${esc(rj.ahead.r.drv)} (${Math.abs(rj.ahead.dg).toFixed(1)} s)`:''}</b>
+    <small>${rj.traffic.length?`${tr('traffico al rientro')}: ${rj.traffic.slice(0,3).map(o=>`${esc(o.r.drv)} ${o.r.cls} ${opsSg(o.dg,1)} s`).join(' · ')}`:tr('nessuna auto entro 2 s al rientro')}</small></div>`);
+  const ap=D.meC?stApproach(D.cars,D.meC,D.paceOf,5):[];
+  if(ap.length)out.push(`<div class="oprow"><span>${tr('Classi più veloci in arrivo')}</span><b>${ap.slice(0,3).map(a=>`${esc(a.r.drv)} ${a.r.cls} ${tr('tra')} ${Math.max(1,Math.round(a.laps))} ${tr('g')}`).join(' · ')}</b></div>`);
+  let R=liveRivals().filter(v=>v!==me.veh&&rows.some(r=>r.veh===v));
+  if(!R.length){const cl=rows.filter(r=>r.cls===me.cls).sort((a,b)=>a.pos-b.pos);const i=cl.indexOf(me);R=[cl[i-1],cl[i+1]].filter(Boolean).map(r=>r.veh);}
+  const mp=D.cs?.pace5;
+  const body=R.slice(0,6).map(v=>{const r=rows.find(z=>z.veh===v);const cs=carStats(r.veh,r);const gap=D.G(r)-D.G(me);const dp=cs.pace5-mp;
+    const st=fLaps(r.veh).filter(l=>l[0]>cs.lastPit?.lap+1&&!l[3]&&l[1]>0).map(l=>l[1]);const dg=stDeg(st);const rs=stRivalStop(fCar(r.veh)?.pits||[],r.laps);
+    const meet=gap>0?stCatch(gap,mp,cs.pace5):gap<0?stCatch(-gap,cs.pace5,mp):NaN;
+    return `<tr data-car="${esc(r.veh)}"><td class="l">${esc(r.drv)} <small class="muted">P${r.pic}</small></td><td>${opsSg(gap,1)}${Number.isFinite(meet)&&meet<30?`<small class="muted"> ${gap>0?tr('lo prendi'):tr('ti prende')} ${tr('in')} ${Math.round(meet)} ${tr('g')}</small>`:''}</td><td class="${dp<0?'neg':dp>0?'pos':''}">${opsSg(dp,2)}</td>
+      <td>${dg.ok?opsSg(dg.slope,2)+' s/g':`<small class="muted" title="${esc(tr(dg.why||''))}">${tr('non chiaro')}</small>`}</td>
+      <td>${rs.ok?`${tr('giro')} ${rs.lap} <small class="muted">${tr(rs.conf)}</small>`:`<small class="muted" title="${esc(tr(rs.why||''))}">—</small>`}</td></tr>`;}).join('');
+  out.push(`<table class="optab"><thead><tr><th class="l">${tr('Rivale')}</th><th>${tr('Distacco')}</th><th>${tr('Δ passo 5')}</th><th>${tr('Degrado')}</th><th>${tr('Sosta prev.')}</th></tr></thead><tbody>${body}</tbody></table>`);
+  opsSet('opRiv',out.join(''));}
+
+// ---------- 8. weather and track ----------
+function opsWeather(x){const {I}=x;const t=$('#opWxT');if(t)t.textContent=[I.trk||tr('Pista'),SESN(I.ses)].filter(Boolean).join(' · ');const n=LIVE.wx?.nodes||[];const nx=n.find((z,i)=>i>0&&(z.rain>1?z.rain:z.rain*100)>=40);
+  const C=[['Aria',fx(I.air,1)+' °C'],['Asfalto',fx(I.tt,1)+' °C'],['Pioggia',Math.round((I.rain||0)*100)+'%'],['Bagnato',Math.round((I.wavg||0)*100)+'%'],['Grip',['verde','basso','medio','alto','gommata'][I.grip]||'—'],
+    ['Previsione',n.length?(nx?`${tr('pioggia')} ${fx(nx.rain>1?nx.rain:nx.rain*100,0)}%`:tr('asciutto')):'—'],['Tempo',hms(I.rem)],...(I.yel>0?[['Bandiera',`<span class="neg">FCY ${FCY[I.yel]||''}</span>`]]:[])];
+  opsSet('opWx',`<div class="opwx">${C.map(([l,v])=>`<span>${tr(l)} <b>${v}</b></span>`).join('')}</div>`);}
+
+(function(){const st=document.createElement('style');st.textContent=`
+html[data-lvsub="ops"] #lvRace,html[data-lvsub="ops"] #lvAlerts{display:none}
+.lvtop.lvok #lvHelp{display:none}
+html[data-lvsub="ops"] .lvtop.lvok #lvSess,html[data-lvsub="ops"] .lvtop.lvok #lvStrip{display:none!important}
+html[data-lvsub="ops"] .lvtop.lvok{padding-top:6px;padding-bottom:0;margin-bottom:8px}
+html[data-lvsub="ops"] body,html[data-lvsub="ops"] main{padding-bottom:0!important}
+html[data-lvsub="ops"] .lvtabs button{padding-top:8px;padding-bottom:8px}
+html[data-lvsub="ops"] .lvtop.lvok .lvhdr{min-height:0;padding-bottom:4px;row-gap:6px}
+.lvops{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto minmax(0,1fr);gap:8px;min-height:0}
+.op-dec{grid-column:1/-1;display:flex;align-items:stretch;gap:8px;min-height:46px}
+.opd{display:flex;align-items:center;gap:14px;padding:6px 14px;border-radius:3px;border:1px solid var(--line);background:var(--panel);flex:1 1 auto;min-width:0}
+.opd b{font:700 1.15rem var(--f-display,inherit);letter-spacing:.04em;white-space:nowrap}.opd span{color:var(--muted);font-size:.86rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opd.bad{border-color:var(--alarm,#FF3B30);background:rgba(255,59,48,.12)}.opd.bad b{color:#FF7A72}
+.opd.warn{border-color:var(--warn);background:rgba(242,194,48,.08)}.opd.warn b{color:var(--warn)}
+.opd.info{border-color:var(--edge2)}.opd.ok b{color:var(--good)}
+.opd2{display:flex;flex-direction:column;justify-content:center;padding:4px 10px;border:1px solid var(--line);border-radius:3px;max-width:240px;min-width:0}
+.opd2 b{font-size:.8rem;white-space:nowrap}.opd2 small{color:var(--muted);font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opd2.bad b{color:#FF7A72}.opd2.warn b{color:var(--warn)}
+.opnext{display:flex;align-items:center;padding:4px 10px;border-left:2px solid var(--ruby,#BD3957);color:var(--ink);font-size:.82rem;max-width:420px}
+.op-lb,.op-mid,.op-right{min-height:0}
+.op-mid,.op-right{display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.opsc>.muted,#opCar>.muted{display:block;padding:8px 10px}
+.optab .tyc svg,.opk .tyc svg{height:17px;width:auto}.optab .tyc small{font-size:.66rem}
+#opBox .bigst,#opBox>*{transform:none;font-size:.78rem;padding:2px 8px;min-height:0;height:auto}
+.opb{display:flex;flex-direction:column;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.opb>header{display:flex;align-items:center;gap:8px;padding:5px 10px;border-bottom:1px solid var(--line);min-height:32px;background:var(--panel2)}
+.opb>header .muted{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.opb>header h3{margin:0;font:600 .86rem var(--f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opb>header .sp{flex:1}
+.opb>header .seg button{padding:2px 8px;font-size:.76rem}.opb .btn.sm{height:24px;padding:0 8px;font-size:.76rem}
+.opsc{overflow:auto;min-height:0;flex:1}
+.op-lb{grid-row:2}.op-map{flex:1.15}.op-map canvas{flex:1;width:100%;min-height:120px}
+.op-mid>.opb:nth-child(2){flex:1}.op-ev{flex:.7}.op-right>.opb:first-child{flex:none}.op-str{flex:1.7;min-height:120px}.op-right>.opb:nth-child(3){flex:.8;min-height:80px}
+.opcols{margin-left:auto}.opcols .menu-list{right:0;left:auto;max-height:320px;overflow:auto}
+table.optab{width:100%;border-collapse:collapse;font-size:.78rem}
+table.optab th{position:sticky;top:0;background:var(--panel);font:600 .68rem var(--f-body);color:var(--muted);padding:4px 5px;text-align:right;white-space:nowrap;z-index:1}
+table.optab td{padding:3px 5px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--grid);font-family:var(--f-mono)}
+table.optab .l{text-align:left;font-family:var(--f-body)}table.optab td.sxc{padding:2px 1px}
+table.optab tr[data-car]{cursor:pointer}table.optab tr:hover td{background:rgba(244,245,247,.03)}
+table.optab tr.ours td{background:rgba(140,25,52,.28)}table.optab tr.ours td:first-child{box-shadow:inset 3px 0 0 var(--ruby,#BD3957)}
+table.optab tr.team td{background:rgba(190,195,203,.07)}table.optab tr.team td:first-child{box-shadow:inset 3px 0 0 var(--silver,#BEC3CB)}
+table.optab tr.riv td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
+table.optab .dn{color:var(--good)}table.optab .up{color:var(--bad)}.warnc{color:var(--warn)}
+table.optab tr.best td{color:var(--ink)}table.optab tr.best td:first-child b{color:var(--good)}table.optab tr.locked td{background:rgba(140,25,52,.2)}
+.r-basso{color:var(--good)}.r-medio{color:var(--warn)}.r-alto,.r-impossibile{color:var(--bad)}
+.rvst{border:0;background:none;color:var(--faint);cursor:pointer;padding:0 4px 0 0;font-size:.9rem}.rvst[aria-pressed="true"]{color:var(--warn)}
+.clsdot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.opchips{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.opchip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border:1px solid var(--line);border-radius:3px;background:none;color:var(--muted);font-size:.72rem;cursor:pointer}
+.opchip i{width:7px;height:7px;border-radius:50%}.opchip[aria-pressed="true"]{color:var(--ink);border-color:var(--edge2)}
+.opks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line)}.opk.sec{grid-column:span 2}.opk b i{font-style:normal}
+.opct{display:flex;align-items:baseline;gap:6px;min-width:0}.oppos{font:700 1.2rem var(--f-mono);color:var(--ink)}.opct small{font-size:.7rem}
+.optab .sx{min-width:40px;font-size:11px;padding:2px 3px}
+.oppen{font-size:.74rem;color:var(--bad);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table.optab.ops td.l{white-space:normal;line-height:1.2}
+.opk{background:var(--panel);padding:4px 7px;min-width:0}.opk .tyq i{width:13px;height:13px;font-size:.55rem;line-height:13px}.opk span{display:block;font-size:.66rem;color:var(--muted);white-space:nowrap}
+.opk b{display:block;font:600 1rem var(--f-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opk b small{font-size:.7rem;color:var(--muted)}
+.opk small{display:block;font-size:.68rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opk.bad b{color:var(--bad)}.opk.inv b{color:var(--bad)}
+.opk .sxmini{display:flex;gap:2px}.opk .sxmini .sx{font-size:.66rem;padding:0 2px}
+.oprow{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:5px 10px;border-bottom:1px solid var(--grid);font-size:.8rem}.oprow span{color:var(--muted)}.oprow small{grid-column:1/-1;color:var(--muted)}
+.opplan{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 10px;border-top:1px solid var(--line);font-size:.8rem}.opplan small{color:var(--muted)}.opplan .btn{margin-left:auto}
+.op-str p{margin:4px 10px}
+.opwx{display:flex;flex-wrap:wrap;gap:2px 12px;padding:5px 10px;border-top:1px solid var(--line);font-size:.72rem;color:var(--muted)}.opwx b{font:600 .78rem var(--f-mono);color:var(--ink)}
+#opEv .lvevi,#opEv>div{font-size:.76rem}
+.opset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:10px 0 14px}
+@media (max-width:1500px){.lvops{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr) minmax(0,1.3fr)}.opk b{font-size:.88rem}}
+@media (max-height:820px){.opk small{font-size:.64rem}.opk span{font-size:.62rem}.op-dec{min-height:40px}.opd b{font-size:1rem}}
+`;document.head.append(st);})();
 // ================= SETUP =================
 let DIAG=null;
 RENDER.setup=()=>{

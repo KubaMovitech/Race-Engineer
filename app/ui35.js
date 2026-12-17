@@ -45,9 +45,8 @@ const TW_PREL={pil:'Pilota',gom:'Gomme',tel:'Telaio',fre:'Freni',mot:'Motore e i
 
 // ---------- data for the two laps ----------
 function twSessions(){return lds().filter(S=>!S.sample&&S.laps.some(l=>l.complete));}
-function twLapSectors(S,lap){const k='tws'+lap.i;if(S.cache.has(k))return S.cache.get(k);const c=S.ch['Current Sector'];let out=null;
-  if(c){const b=[];let prev=sampleStep(c,lap.t0+0.05);for(let t=lap.t0+0.05;t<lap.t1;t+=0.01){const v=sampleStep(c,t);if(v!==prev){b.push(t-lap.t0);prev=v;}}if(b.length>=2)out=[b[0],b[1]-b[0],lap.time-b[1]];}
-  S.cache.set(k,out);return out;}
+// sector times of a lap: one implementation, in engine.js
+const twLapSectors=(S,lap)=>enLapSectors(S,lap);
 function twXY(g,o){const la=g.get('GPS Latitude'),lo=g.get('GPS Longitude');if(!la||!lo)return null;const c=Math.cos(o.lat*Math.PI/180);const n=g.n,x=new Float32Array(n),y=new Float32Array(n);
   for(let i=0;i<n;i++){x[i]=(lo[i]-o.lon)*c*111320;y[i]=(la[i]-o.lat)*110574;}return {x:smooth(x,5),y:smooth(y,5)};}
 function twPrep(){const SA=TW.SA,SB=TW.SB;const lA=SA.laps.find(l=>l.i===TW.a),lB=SB&&SB.laps.find(l=>l.i===TW.b);
@@ -59,13 +58,14 @@ function twPrep(){const SA=TW.SA,SB=TW.SB;const lA=SA.laps.find(l=>l.i===TW.a),l
     const PL=gA.get('Path Lateral'),TE=gA.get('Track Edge');if(PL&&TE){const w=smooth(Float32Array.from(TE,Math.abs),15);const pl=smooth(PL,9);L={x:new Float32Array(n),y:new Float32Array(n)};Rr={x:new Float32Array(n),y:new Float32Array(n)};
       for(let i=0;i<n;i++){const cx=A.x[i]+pl[i]*nx[i],cy=A.y[i]+pl[i]*ny[i];const hw=Math.max(4,w[i]);L.x[i]=cx+hw*nx[i];L.y[i]=cy+hw*ny[i];Rr.x[i]=cx-hw*nx[i];Rr.y[i]=cy-hw*ny[i];}
       L.x=smooth(L.x,9);L.y=smooth(L.y,9);Rr.x=smooth(Rr.x,9);Rr.y=smooth(Rr.y,9);}}
-  const delta=gB?Float32Array.from(gA.t,(t,i)=>gB.t[i]-t):null;
+  // 2.28, one rule in the whole app: A = reference (internal gB), B = your lap (internal gA), Delta = B − A, + = you lose
+  const delta=gB?Float32Array.from(gA.t,(t,i)=>t-gB.t[i]):null;
   const sec=[];const cs=gA.get('Current Sector');if(cs)for(let i=30;i<n-30;i++)if(cs[i]!==cs[i-1])sec.push(i);
   const cA=detectCorners(gA),cB=gB?detectCorners(gB):[];const step=gA.d[1]-gA.d[0];
-  const corners=cA.map(c=>{const b=cB.reduce((best,x)=>!best||Math.abs(x.dApex-c.dApex)<Math.abs(best.dApex-c.dApex)?x:best,null);const B=b&&Math.abs(b.dApex-c.dApex)<90?b:null;return {...c,B,dt:B&&gB?(gB.t[c.e]-gA.t[c.e])-(gB.t[c.s]-gA.t[c.s]):null};});
+  const corners=cA.map(c=>{const b=cB.reduce((best,x)=>!best||Math.abs(x.dApex-c.dApex)<Math.abs(best.dApex-c.dApex)?x:best,null);const B=b&&Math.abs(b.dApex-c.dApex)<90?b:null;return {...c,B,dt:B&&gB?(gA.t[c.e]-gB.t[c.e])-(gA.t[c.s]-gB.t[c.s]):null};});
   // B's position at A's time (ghost) and the gap between the lines (signed: + = B to the left of A)
   let gap=null;if(A&&B){gap=new Float32Array(n);for(let i=0;i<n;i++){let bd=Infinity,bj=i;for(let j=Math.max(0,i-25);j<Math.min(n,i+26);j++){const d=(B.x[j]-A.x[i])**2+(B.y[j]-A.y[i])**2;if(d<bd){bd=d;bj=j;}}gap[i]=Math.sqrt(bd)*Math.sign((B.x[bj]-A.x[i])*nx[i]+(B.y[bj]-A.y[i])*ny[i]||1);}}
-  gA._c['tw:@delta']=delta;if(gB){const sa=gA.get('Ground Speed'),sb=gB.get('Ground Speed');gA._c['tw:@speedD']=Float32Array.from(sa,(v,i)=>sb[i]-v);}
+  gA._c['tw:@delta']=delta;if(gB){const sa=gA.get('Ground Speed'),sb=gB.get('Ground Speed');gA._c['tw:@speedD']=Float32Array.from(sa,(v,i)=>v-sb[i]);}
   return {gA,gB,lA,lB,n,A,B,L,R:Rr,nx,ny,delta,sec,corners,gap,step};}
 
 // ---------- the map ----------
@@ -113,7 +113,7 @@ class TWMap{
     const cols=(g,kind)=>{if(kind==='speed'){const v=g.get('Ground Speed');let lo=Infinity,hi=-Infinity;for(const x of v){lo=Math.min(lo,x);hi=Math.max(hi,x);}return Array.from(v,x=>TWSPD[Math.min(9,Math.floor((x-lo)/(hi-lo+1e-6)*10))]);}
       if(kind==='inputs'){const th=g.get('Throttle Pos'),br=g.get('Brake Pos');return Array.from(th,(t,i)=>br[i]>5?(br[i]>60?'#FF2D55':'#FF8A9B'):t>95?'#22E58B':t>30?'#9BE8B9':'#8A93A3');}
       if(kind==='gear'){const ge=g.get('Gear');return Array.from(ge,x=>TWGEAR[Math.max(0,Math.min(8,Math.round(x)))]);}
-      if(kind==='delta'){const d=D.delta;const out=new Array(D.n);const W=12;for(let i=0;i<D.n;i++){const a=d[Math.max(0,i-W)],b=d[Math.min(D.n-1,i+W)];const r=(b-a)/(2*W*D.step)*1000;out[i]=r>0.15?'#22E58B':r<-0.15?'#FF2D55':r>0.04?'#7FD8A6':r<-0.04?'#E88A9A':'#6B7585';}return out;}return null;};
+      if(kind==='delta'){const d=D.delta;const out=new Array(D.n);const W=12;for(let i=0;i<D.n;i++){const a=d[Math.max(0,i-W)],b=d[Math.min(D.n-1,i+W)];const r=(b-a)/(2*W*D.step)*1000;out[i]=r>0.15?'#FF5A5F':r<-0.15?'#3DD68C':r>0.04?'#E88A9A':r<-0.04?'#8FD9B0':'#6B7080';}return out;}return null;};
     if(D.B){const cb=m==='inputs'?cols(D.gB,'inputs'):null;if(cb)this.colored(c,D.B,cb,lw*0.75,[6,4]);else this.line(c,D.B,0,n-1,tB,lw*0.8,typeof bDash==='function'&&bDash()?[6,4]:null);}
     const ca=m==='line'?null:cols(D.gA,m);if(ca)this.colored(c,D.A,ca,lw);else this.line(c,D.A,0,n-1,tA,lw);
     // brake and throttle points of each corner
@@ -131,7 +131,7 @@ class TWMap{
     const i=this.cursor;if(i!=null&&i<n){const [ax,ay]=this.P(D.A.x[i],D.A.y[i]);
       if(D.B){const jb=this.ghost!=null?Math.max(0,Math.min(n-1,this.ghost)):i;const [bx,by]=this.P(D.B.x[jb],D.B.y[jb]);c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=1;c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.stroke();
         c.fillStyle=tB;c.beginPath();c.arc(bx,by,5.5,0,7);c.fill();
-        if(this.ghost!=null){c.strokeStyle=tB;c.lineWidth=2;c.beginPath();c.arc(bx,by,9,0,7);c.stroke();c.font='700 11px "Barlow Condensed",sans-serif';c.fillText('B',bx+12,by-9);}}
+        if(this.ghost!=null){c.strokeStyle=tB;c.lineWidth=2;c.beginPath();c.arc(bx,by,9,0,7);c.stroke();c.font='700 11px "Barlow Condensed",sans-serif';c.fillText('A',bx+12,by-9);}}
       c.fillStyle=tA;c.shadowColor=tA;c.shadowBlur=12;c.beginPath();c.arc(ax,ay,6.5,0,7);c.fill();c.shadowBlur=0;c.strokeStyle='#05070A';c.lineWidth=2;c.stroke();}
     // scale bar
     c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=2;c.beginPath();c.moveTo(14,26);c.lineTo(14+gs*s,26);c.stroke();c.fillStyle='rgba(255,255,255,.7)';c.font='10px "JetBrains Mono",monospace';c.fillText(gs+' m',14,20);}
@@ -200,7 +200,7 @@ function twPanels(D,list){const tA=tok('lapA'),tB=tok('lapB');const out=[];
     if(id.startsWith('4:')){const k=id.slice(2);const m=TWW[k];const ss=TW4.map((w,j)=>({a:twArr(D.gA,k.replace('#',w)),col:TW4C[j],tag:w,w:1.3})).filter(s=>s.a);if(ss.length)out.push({label:tr(m[0])+' · A',unit:m[1],dec:m[2],h:104,series:ss});continue;}
     const m=twMeta(id);const a=twArr(D.gA,id);if(!a)continue;const b=D.gB?twArr(D.gB,id):null;const step=STEP_CH.test(id);
     out.push({label:tr(m[0]),unit:m[1],dec:m[2],h:id==='Ground Speed'?130:id==='Gear'?60:84,step,zero:id==='Path Lateral'||id==='Steering'||/G Force (Lat|Long)/.test(id),fix:/Throttle|Brake Pos/.test(id)?[0,100]:null,
-      series:[...(b?[{a:b,col:tB,w:1.4,tag:'B',dash:typeof bDash==='function'&&bDash()?[6,4]:null}]:[]),{a,col:tA,w:1.7,tag:'A'}]});}
+      series:[...(b?[{a:b,col:tB,w:1.4,tag:'A',dash:typeof bDash==='function'&&bDash()?[6,4]:null}]:[]),{a,col:tA,w:1.7,tag:'B'}]});}
   return out;}
 
 // ---------- inspector: every value under the cursor ----------
@@ -209,10 +209,10 @@ const TW_INS=[['Pilota',['Ground Speed','Throttle Pos','Brake Pos','Steering','G
   ['Motore e ibrido',['@power','Engine Torque','Motor Torque','Battery Charge Level','Fuel Level','Eng Water Temp','Eng Oil Temp']],
   ['Telaio',['Front 3rd Pos','Rear 3rd Pos','Brake Bias Rear']]];
 function twInspect(D,i){if(i==null)return `<div class="muted small">${tr('Passa sopra la mappa o i grafici')}</div>`;const gA=D.gA,gB=D.gB;
-  const row=n=>{const m=twMeta(n);const a=twArr(gA,n),b=gB?twArr(gB,n):null;if(!a)return '';const va=a[i],vb=b?b[i]:NaN;const d=vb-va;
-    return `<tr><td>${tr(m[0])}</td><td class="a">${twFmt(va,m[2])}</td><td class="b">${b?twFmt(vb,m[2]):''}</td><td class="${d>0?'up':d<0?'dn':''}">${b&&Number.isFinite(d)&&Math.abs(d)>=Math.pow(10,-m[2])/2?(d>0?'+':'')+d.toFixed(m[2]):''}</td><td class="u">${m[1]}</td></tr>`;};
-  const head=`<div class="twih"><div><span>${tr('Distanza')}</span><b>${Math.round(gA.d[i])} m</b></div><div><span>${tr('Tempo')} A</span><b>${gA.t[i].toFixed(2)} s</b></div>${D.delta?`<div><span>Delta</span><b class="${D.delta[i]>0?'up':'dn'}">${D.delta[i]>0?'+':''}${D.delta[i].toFixed(3)} s</b></div>`:''}${D.gap?`<div><span>${tr('Linea B')}</span><b>${Math.abs(D.gap[i]).toFixed(1)} m ${D.gap[i]>0?tr('a sinistra'):tr('a destra')}</b></div>`:''}</div>`;
-  return head+TW_INS.map(([g,L])=>`<table class="twit"><thead><tr><th>${tr(g)}</th><th class="a">A</th><th class="b">${gB?'B':''}</th><th>${gB?'Δ':''}</th><th></th></tr></thead><tbody>${L.map(row).join('')}</tbody></table>`).join('');}
+  const row=n=>{const m=twMeta(n);const a=twArr(gA,n),b=gB?twArr(gB,n):null;if(!a)return '';const va=a[i],vb=b?b[i]:NaN;const d=va-vb;
+    return `<tr><td>${tr(m[0])}</td><td class="b">${b?twFmt(vb,m[2]):''}</td><td class="a">${twFmt(va,m[2])}</td><td class="${d>0?'up':d<0?'dn':''}">${b&&Number.isFinite(d)&&Math.abs(d)>=Math.pow(10,-m[2])/2?(d>0?'+':'')+d.toFixed(m[2]):''}</td><td class="u">${m[1]}</td></tr>`;};
+  const head=`<div class="twih"><div><span>${tr('Distanza')}</span><b>${Math.round(gA.d[i])} m</b></div><div><span>${tr('Tempo')} B</span><b>${gA.t[i].toFixed(2)} s</b></div>${D.delta?`<div><span>Delta</span><b class="${D.delta[i]>0?'up':'dn'}">${D.delta[i]>0?'+':''}${D.delta[i].toFixed(3)} s</b></div>`:''}${D.gap?`<div><span>${tr('Linea A')}</span><b>${Math.abs(D.gap[i]).toFixed(1)} m ${D.gap[i]>0?tr('a sinistra'):tr('a destra')}</b></div>`:''}</div>`;
+  return head+TW_INS.map(([g,L])=>`<table class="twit"><thead><tr><th>${tr(g)}</th><th class="b">${gB?'A':''}</th><th class="a">B</th><th>${gB?'Δ':''}</th><th></th></tr></thead><tbody>${L.map(row).join('')}</tbody></table>`).join('');}
 // the four tyres of A (or B) under the cursor
 function twWheels(D,i,useB){const g=useB&&D.gB?D.gB:D.gA;if(i==null)return '';const v=n=>{const a=twArr(g,n);return a?a[i]:NaN;};
   const tcol=t=>!Number.isFinite(t)?'#2C2F34':t<70?'#5B8DEF':t<80?'#4FB3C8':t<95?'#4CC38A':t<105?'#F2C230':'#E5484D';
@@ -223,13 +223,14 @@ function twWheels(D,i,useB){const g=useB&&D.gB?D.gB:D.gA;if(i==null)return '';co
   return `<div class="twcar">${tyre('FL')}${tyre('FR')}<div class="body"></div>${tyre('RL')}${tyre('RR')}</div>`;}
 
 // ---------- corner by corner ----------
-function twCornerHint(c){const b=c.B;if(!b)return '';const out=[];const dt=c.dt;
-  if(c.brake!=null&&b.brake!=null&&Math.abs(b.brake-c.brake)>=4)out.push(`${tr('B frena')} ${Math.abs(Math.round(b.brake-c.brake))} m ${b.brake>c.brake?tr('dopo'):tr('prima')}`);
-  if(Math.abs(b.vMin-c.vMin)>=2)out.push(`${tr('in centro curva')} ${b.vMin>c.vMin?'+':''}${Math.round(b.vMin-c.vMin)} km/h`);
-  if(c.fullThr!=null&&b.fullThr!=null&&Math.abs(b.fullThr-c.fullThr)>=5)out.push(`${tr('gas pieno')} ${Math.abs(Math.round(b.fullThr-c.fullThr))} m ${b.fullThr<c.fullThr?tr('prima'):tr('dopo')}`);
-  if(Math.abs(b.vExit-c.vExit)>=2)out.push(`${tr('uscita')} ${b.vExit>c.vExit?'+':''}${Math.round(b.vExit-c.vExit)} km/h`);
-  return out.length?`${out.join(' · ')} → B ${dt<0?tr('guadagna'):tr('perde')} ${Math.abs(dt).toFixed(2)} s`:'';}
-function twCornersHTML(D){const hasB=!!D.gB;const f=(v,d=0)=>v==null||!Number.isFinite(v)?'—':v.toFixed(d);const df=(a,b,d=0,inv)=>a==null||b==null?'':`<small class="${(b-a)*(inv?-1:1)>0?'up':'dn'}">${b-a>0?'+':''}${(b-a).toFixed(d)}</small>`;
+// what your lap (B) does differently from the reference (A) in this corner, and what it costs (Δ = B − A)
+function twCornerHint(c){const r=c.B;if(!r)return '';const out=[];const dt=c.dt;
+  if(c.brake!=null&&r.brake!=null&&Math.abs(c.brake-r.brake)>=4)out.push(`${tr('B frena')} ${Math.abs(Math.round(c.brake-r.brake))} m ${c.brake>r.brake?tr('dopo'):tr('prima')}`);
+  if(Math.abs(c.vMin-r.vMin)>=2)out.push(`${tr('in centro curva')} ${c.vMin>r.vMin?'+':''}${Math.round(c.vMin-r.vMin)} km/h`);
+  if(c.fullThr!=null&&r.fullThr!=null&&Math.abs(c.fullThr-r.fullThr)>=5)out.push(`${tr('gas pieno')} ${Math.abs(Math.round(c.fullThr-r.fullThr))} m ${c.fullThr<r.fullThr?tr('prima'):tr('dopo')}`);
+  if(Math.abs(c.vExit-r.vExit)>=2)out.push(`${tr('uscita')} ${c.vExit>r.vExit?'+':''}${Math.round(c.vExit-r.vExit)} km/h`);
+  return out.length&&dt!=null?`${out.join(' · ')} → B ${dt<0?tr('guadagna'):tr('perde')} ${Math.abs(dt).toFixed(2)} s`:'';}
+function twCornersHTML(D){const hasB=!!D.gB;const f=(v,d=0)=>v==null||!Number.isFinite(v)?'—':v.toFixed(d);const df=(m,r,d=0,inv)=>m==null||r==null?'':`<small class="${(m-r)*(inv?-1:1)>0?'up':'dn'}">${m-r>0?'+':''}${(m-r).toFixed(d)}</small>`;
   return `<table class="twct"><thead><tr><th>${tr('Curva')}</th><th>${tr('Frenata')} m</th><th>${tr('Vel. frenata')}</th><th>${tr('Freno max')}</th><th>${tr('Vel. min')}</th><th>${tr('Marcia')}</th><th>${tr('Gas pieno')} m</th><th>${tr('Uscita')}</th><th>${tr('Tempo')}</th>${hasB?`<th>Δ B</th><th class="l">${tr('Cosa cambia')}</th>`:''}</tr></thead><tbody>${D.corners.map(c=>{const b=c.B||{};const dt=c.dt;
     return `<tr data-c="${c.k}"><td><b>T${c.k}</b><div class="muted small">${Math.round(c.dApex)} m</div></td><td>${f(c.brake)}${hasB?df(c.brake,b.brake):''}</td><td>${f(c.brakeV)}${hasB?df(c.brakeV,b.brakeV):''}</td><td>${f(c.brakePeak)}%</td><td><b>${f(c.vMin)}</b>${hasB?df(c.vMin,b.vMin):''}</td><td>${f(c.gear)}</td><td>${f(c.fullThr)}${hasB?df(c.fullThr,b.fullThr,0,true):''}</td><td>${f(c.vExit)}${hasB?df(c.vExit,b.vExit):''}</td><td>${f(c.time,2)}</td>
       ${hasB?`<td><b class="${dt>0?'up':'dn'}">${dt==null?'—':(dt>0?'+':'')+dt.toFixed(3)}</b></td><td class="l small">${esc(twCornerHint(c))}</td>`:''}</tr>`;}).join('')}</tbody></table>`;}
@@ -266,14 +267,14 @@ RENDER.tele=()=>{const el=$('#twBody');const SS=twSessions();if(TW.play)twPlay(f
   const theo=secsA.length?[0,1,2].reduce((s,k)=>s+Math.min(...secsA.map(x=>x[k])),0):null;
   const mode=LS.get('tw:mode','line'),pre=LS.get('tw:pre','pil'),list=LS.get('tw:list',null)||TW_PRE[pre];
   el.innerHTML=`<div class="tw2">
-   <div class="panel twhead"><div class="twtitle"><div><div class="ey">${tr('Telemetria')} · ${esc(TW.SA.meta?.venue||'')}</div><h2>${esc(TW.SA.meta?.driver||'')}<span> · ${esc(TW.SA.meta?.date||'')} ${esc(TW.SA.meta?.time||'')}</span></h2></div>
-     <div class="twbest">${theo?`<span>${tr('Giro ideale')}</span><b>${fmtLap(theo)}</b><small>${tr('somma dei migliori settori')} · ${(TW.SA.best.time-theo>0?'−':'')}${Math.abs(TW.SA.best.time-theo).toFixed(3)} s</small>`:''}</div></div>
-     <div class="twlaps"><div class="tag a">A</div><label class="f">${tr('Sessione')}<select id="twSA">${SS.map(S=>`<option value="${esc(S.id)}"${S===TW.SA?' selected':''}>${esc(S.label)}</option>`).join('')}</select></label><div class="twlaprow">${twLapBtns(TW.SA,'A')}</div></div>
-     <div class="twlaps"><div class="tag b">B</div><label class="f">${tr('Confronta con')}<select id="twSB"><option value="">${tr('— nessun confronto —')}</option>${sameVenue.map(S=>`<option value="${esc(S.id)}"${S===TW.SB?' selected':''}>${esc(S.label)}</option>`).join('')}</select></label><div class="twlaprow">${TW.SB?twLapBtns(TW.SB,'B'):''}</div></div></div>
+   <div class="panel twhead">
+     <div class="twlaps twref"><div class="tag b" title="${esc(tr('Riferimento'))}">A</div><label class="f">${tr('Riferimento')}<select id="twSB"><option value="">${tr('— nessun riferimento —')}</option>${sameVenue.map(S=>`<option value="${esc(S.id)}"${S===TW.SB?' selected':''}>${esc(S.label)}</option>`).join('')}</select></label><div class="twlaprow">${TW.SB?twLapBtns(TW.SB,'B'):''}</div></div>
+     <div class="twlaps twme"><div class="tag a" title="${esc(tr('Il tuo giro'))}">B</div><label class="f">${tr('Il tuo giro')}<select id="twSA">${SS.map(S=>`<option value="${esc(S.id)}"${S===TW.SA?' selected':''}>${esc(S.label)}</option>`).join('')}</select></label><div class="twlaprow">${twLapBtns(TW.SA,'A')}</div></div>
+     <div class="twmeta"><div class="twpace" id="twPace">${theo?`<span title="${esc(tr('somma dei migliori settori della sessione B'))}">${tr('Giro ideale per settori')} <b class="best">${fmtLap(theo)}</b></span>`:''}</div></div></div>
    <div class="twmain"><div class="panel twmapp"><div class="twbar"><span class="seg" id="twMode">${[['line','Traiettoria'],['inputs','Comandi'],['delta','Delta'],['speed','Velocità'],['gear','Marce']].map(([k,l])=>`<button type="button" data-m="${k}" aria-pressed="${k===mode}">${tr(l)}</button>`).join('')}</span><span class="sp"></span>
        <label class="chk small"><input type="checkbox" id="twFollow"${LS.get('tw:follow',true)?' checked':''}> ${tr('segui lo zoom')}</label></div>
      <div class="twmapw"><canvas id="twMap"></canvas>${twBarHTML()}</div><div class="twfoot"><div class="twleg" id="twLeg"></div></div></div>
-     <div class="panel twins"><div class="panel-h"><span class="seg" id="twSide"><button type="button" data-v="rp" aria-pressed="${twSide()==='rp'}">${tr('Replay')}</button><button type="button" data-v="det" aria-pressed="${twSide()==='det'}">${tr('Dettagli al cursore')}</button></span><span class="sp"></span><span class="seg" id="twWh"${twSide()==='det'?'':' hidden'}><button type="button" data-w="A" aria-pressed="${!TW.whB}">A</button>${TW.SB?`<button type="button" data-w="B" aria-pressed="${!!TW.whB}">B</button>`:''}</span></div>
+     <div class="panel twins"><div class="panel-h"><span class="seg" id="twSide"><button type="button" data-v="rp" aria-pressed="${twSide()==='rp'}">${tr('Replay')}</button><button type="button" data-v="det" aria-pressed="${twSide()==='det'}">${tr('Dettagli al cursore')}</button></span><span class="sp"></span><span class="seg" id="twWh"${twSide()==='det'?'':' hidden'}>${TW.SB?`<button type="button" data-w="B" aria-pressed="${!!TW.whB}" title="${esc(tr('Riferimento'))}">A</button>`:''}<button type="button" data-w="A" aria-pressed="${!TW.whB}" title="${esc(tr('Il tuo giro'))}">B</button></span></div>
        <div id="twCk"${twSide()==='rp'?'':' hidden'}></div><div id="twDet"${twSide()==='det'?'':' hidden'}><div id="twWheels"></div><div id="twIns"></div></div></div></div>
    <div class="panel twtr"><div class="twbar"><span class="seg" id="twPre">${Object.entries(TW_PREL).map(([k,l])=>`<button type="button" data-p="${k}" aria-pressed="${k===pre&&!LS.get('tw:list',null)}">${tr(l)}</button>`).join('')}</span>
        <details class="menu twadd"><summary class="btn">＋ ${tr('Canali')}</summary><div class="menu-list"><input type="text" id="twQ" placeholder="${esc(tr('Cerca tra i canali…'))}"><div id="twChList"></div></div></details><span class="sp"></span>
@@ -300,14 +301,26 @@ RENDER.tele=()=>{const el=$('#twBody');const SS=twSessions();if(TW.play)twPlay(f
   $('#twZin').onclick=()=>{const [lo,hi]=trc.lohi();const c=TW.cur!=null?D.gA.d[TW.cur]:(lo+hi)/2;trc.setRange(c-(c-lo)*0.6,c+(hi-c)*0.6,true);};$('#twZout').onclick=()=>{const [lo,hi]=trc.lohi();const c=(lo+hi)/2;trc.setRange(c-(c-lo)*1.6,c+(hi-c)*1.6,true);};
   $$('#twCor tr[data-c]').forEach(r=>r.onclick=()=>twZoomCorner(D.corners.find(c=>c.k===+r.dataset.c)));
   twChannelPicker(D,list);
+  $$('.twlaprow .twlap.on').forEach(b=>{const r=b.parentNode;r.scrollLeft=Math.max(0,b.offsetLeft-r.offsetLeft-(r.clientWidth-b.offsetWidth)/2);});
+  setTimeout(()=>{try{twPaceFill(TW.SA);}catch(e){console.error(e);}try{if(typeof twEngine==='function'&&TW.D===D)twEngine(D);}catch(e){console.error(e);}},0);
 };
-function twLegend(m,hasB){const A=`<span><i style="background:var(--lapA)"></i>A</span>`,B=hasB?`<span><i style="background:${typeof bDash==='function'&&bDash()?'repeating-linear-gradient(90deg,var(--lapB) 0 5px,transparent 5px 8px)':'var(--lapB)'}"></i>B</span>`:'';
+// the four pace numbers of your session, each with its own name (engine.js): mean, median, ideal by sectors,
+// potential by compatible pieces. Filled after the page is drawn: the potential reads every comparable lap.
+function twPaceFill(S){const el=$('#twPace');if(!el||!S)return;const L=enLaps(S);const P=enPace(S,L);
+  const best=L.reduce((x,l)=>!x||l.time<x.time?l:x,null);let pot=null;try{pot=best&&L.length>=2?enPotential(S,L,best):null;}catch(e){}
+  const it=(k,v,t,c='')=>`<span title="${esc(t)}">${tr(EN_PACE_L[k])} <b class="${c}">${Number.isFinite(v)?fmtLap(v):'—'}</b></span>`;
+  el.innerHTML=!P.n?`<span class="muted">${tr('Nessun giro confrontabile nella sessione B: passo non calcolato')}</span>`:
+    it('mean',P.mean,`${P.n} ${tr('giri confrontabili')}`)+it('median',P.median,`${P.n} ${tr('giri confrontabili')}`)
+    +it('ideal',P.ideal,tr('somma dei migliori settori: settori di giri diversi, non sempre realizzabile'),'best')
+    +(pot?it('pot',pot.pot,tr('tratti tra le uscite di curva, presi solo da giri entrati a velocità simile: nessun tratto contato due volte'),'best'):`<span class="muted" title="${esc(tr('servono almeno 2 giri confrontabili'))}">${tr(EN_PACE_L.pot)} —</span>`)
+    +`<small class="muted">${P.n} ${P.n===1?tr('giro confrontabile'):tr('giri confrontabili')}</small>`;}
+function twLegend(m,hasB){const A=`<span><i style="background:var(--lapA)"></i>B · ${tr('il tuo giro')}</span>`,B=hasB?`<span><i style="background:${typeof bDash==='function'&&bDash()?'repeating-linear-gradient(90deg,var(--lapB) 0 5px,transparent 5px 8px)':'var(--lapB)'}"></i>A · ${tr('riferimento')}</span>`:'';
   const pts=`<span>● ${tr('frenata')}</span><span>▲ ${tr('gas pieno')}</span>`;
-  if(m==='inputs')return `<span><i style="background:#FF2D55"></i>${tr('freno')}</span><span><i style="background:#22E58B"></i>${tr('gas pieno')}</span><span><i style="background:#9BE8B9"></i>${tr('gas parziale')}</span><span><i style="background:#8A93A3"></i>${tr('senza pedali')}</span>${hasB?`<span>- - B</span>`:''}`;
-  if(m==='delta')return hasB?`<span><i style="background:#22E58B"></i>${tr('A guadagna')}</span><span><i style="background:#FF2D55"></i>${tr('A perde')}</span>${B}`:`<span>${tr('Scegli un giro B per il delta')}</span>`;
+  if(m==='inputs')return `<span><i style="background:#FF2D55"></i>${tr('freno')}</span><span><i style="background:#22E58B"></i>${tr('gas pieno')}</span><span><i style="background:#9BE8B9"></i>${tr('gas parziale')}</span><span><i style="background:#8A93A3"></i>${tr('senza pedali')}</span>${hasB?`<span>- - A</span>`:''}`;
+  if(m==='delta')return hasB?`<span><i style="background:#3DD68C"></i>${tr('B guadagna')}</span><span><i style="background:#FF5A5F"></i>${tr('B perde')}</span>${B}`:`<span>${tr('Scegli un riferimento A per il delta')}</span>`;
   if(m==='speed')return `<span><i style="background:linear-gradient(90deg,${TWSPD.join(',')})"></i>${tr('lento → veloce')}</span>${B}`;
   if(m==='gear')return TWGEAR.slice(1,8).map((c,i)=>`<span><i style="background:${c}"></i>${i+1}ª</span>`).join('');
-  return A+B+pts;}
+  return B+A+pts;}
 function twZoomCorner(c){if(!c)return;const D=TW.D;const st=Math.min(c.brake??c.dApex-150,c.B?.brake??Infinity,c.dApex-120);const a=Math.max(0,st-60),b=Math.min(D.gA.d[D.n-1],Math.max(c.fullThr??0,c.dApex+120)+90);TW.tr.setRange(a,b,true);TW.map.fitRange(Math.round(a/D.step),Math.round(b/D.step));twCursor(c.apex,'corner');}
 // the cursor drives everything: map markers, traces, the replay panel (A and B, see replay.js) or the details, the bar
 function twCursor(i,src){const D=TW.D;if(!D||i==null)return;i=Math.max(0,Math.min(D.n-1,i));TW.cur=i;const j=twBIdx(D,i);
@@ -362,4 +375,4 @@ table.twct small{margin-left:4px;font-size:.7rem}table.twct small.up,table.twct 
 .twsum{display:grid;grid-template-columns:1fr;gap:0}.twsum div{display:grid;grid-template-columns:1fr auto auto 64px;gap:10px;align-items:baseline;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04);font:12px var(--f-mono)}.twsum span{font-family:inherit;color:#C9D1DA}
 .twsum b.a{color:var(--lapA);font-weight:600}.twsum b.b{color:var(--lapB);font-weight:600}.twsum small{color:var(--muted);margin-left:3px;font-size:.66rem}.twsum em{font-style:normal;text-align:right}
 @media (max-width:1100px){.twmain,.twlow{grid-template-columns:1fr}.twins{max-height:none}}
-@media (max-width:760px){.twmapp{min-height:420px}.twmapw{min-height:380px}.twlaps .f{min-width:0;max-width:none;width:100%}.twtitle h2{font-size:1.3rem}.twbest{margin-left:0;text-align:left}}`;document.head.appendChild(st);})();
+`;document.head.appendChild(st);})();

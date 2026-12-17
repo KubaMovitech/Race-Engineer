@@ -272,13 +272,13 @@ function drawCmp(SA,la,SB,lb){
   const tot=gb.t[gb.n-1]-ga.t[ga.n-1];
   const worst=[...rows].sort((a,b)=>Math.abs(b.dt)-Math.abs(a.dt)).slice(0,3);
   $('#cmpHead').innerHTML=`
-    <div class="kpi ${la.invalid?'inv':''}"><div class="l" style="color:var(--lapA)">Giro A · ${esc((SA.meta.driver||'').replace(/#\d+$/,''))}</div><div class="v">${fmtLap(la.time)}</div><div class="s">giro ${la.num}${la.invalid?' · non valido':''} · ${esc(SA.label)}</div></div>
-    <div class="kpi ${lb.invalid?'inv':''}"><div class="l" style="color:var(--lapB)">Giro B · ${esc((SB.meta.driver||'').replace(/#\d+$/,''))}</div><div class="v">${fmtLap(lb.time)}</div><div class="s">giro ${lb.num}${lb.invalid?' · non valido':''} · ${esc(SB.label)}</div></div>
-    <div class="kpi"><div class="l">Distacco B − A</div><div class="v" style="color:${tot>0?'var(--lapA)':'var(--lapB)'}">${fsign(tot,3)} s</div><div class="s">${tot>0?'A più veloce':'B più veloce'}</div></div>
-    <div class="kpi"><div class="l">Tratti decisivi</div><div class="v txt" style="font-size:1.05rem">${worst.map(r=>`T${r.k} <span class="mono" style="color:${r.dt>0?'var(--lapA)':'var(--lapB)'}">${fsign(r.dt,2)}</span>`).join(' · ')}</div></div>`;
-  $('#cmpLegend').innerHTML=`<span><i style="background:var(--lapA)"></i>A più veloce</span><span><i style="background:var(--lapB)"></i>B più veloce</span>`;
-  const step=25,colors=new Array(ga.n);for(let i=0;i<ga.n;i+=step){const j=Math.min(ga.n-1,i+step);const d=delta[j]-delta[i];const col=Math.abs(d)<0.005?tok('faint'):d>0?tok('lapA'):tok('lapB');for(let k=i;k<=j;k++)colors[k]=col;}
-  cmpMap.zoomFit=true;cmpMap.set(ga.get('GPS Latitude'),ga.get('GPS Longitude'),colors,SA.meta.venue,cr.map(c=>({i:c.apex,label:c.k})),{lat:gb.get('GPS Latitude'),lon:gb.get('GPS Longitude')});
+    <div class="kpi ${la.invalid?'inv':''}"><div class="l" style="color:var(--lapB)">A · riferimento · ${esc((SA.meta.driver||'').replace(/#\d+$/,''))}</div><div class="v">${fmtLap(la.time)}</div><div class="s">giro ${la.num}${la.invalid?' · non valido':''} · ${esc(SA.label)}</div></div>
+    <div class="kpi ${lb.invalid?'inv':''}"><div class="l" style="color:var(--lapA)">B · il tuo giro · ${esc((SB.meta.driver||'').replace(/#\d+$/,''))}</div><div class="v">${fmtLap(lb.time)}</div><div class="s">giro ${lb.num}${lb.invalid?' · non valido':''} · ${esc(SB.label)}</div></div>
+    <div class="kpi"><div class="l">Distacco B − A</div><div class="v" style="color:${tot>0?'var(--bad)':'var(--good)'}">${fsign(tot,3)} s</div><div class="s">${tot>0?'B perde (più lento di A)':'B guadagna (più veloce di A)'}</div></div>
+    <div class="kpi"><div class="l">Tratti decisivi</div><div class="v txt" style="font-size:1.05rem">${worst.map(r=>`T${r.k} <span class="mono" style="color:${r.dt>0?'var(--bad)':'var(--good)'}">${fsign(r.dt,2)}</span>`).join(' · ')}</div></div>`;
+  $('#cmpLegend').innerHTML=`<span><i style="background:var(--good)"></i>B guadagna</span><span><i style="background:var(--bad)"></i>B perde</span>`;
+  const step=25,colors=new Array(ga.n);for(let i=0;i<ga.n;i+=step){const j=Math.min(ga.n-1,i+step);const d=delta[j]-delta[i];const col=Math.abs(d)<0.005?tok('faint'):d>0?tok('bad'):tok('good');for(let k=i;k<=j;k++)colors[k]=col;}
+  cmpMap.zoomFit=true;cmpMap.me2=true;cmpMap.set(ga.get('GPS Latitude'),ga.get('GPS Longitude'),colors,SA.meta.venue,cr.map(c=>({i:c.apex,label:c.k})),{lat:gb.get('GPS Latitude'),lon:gb.get('GPS Longitude')});
   drawCmpChart(true);
   cmpReadout(null);
   $('#cmpCorners').innerHTML=rows.length?`<table><thead><tr><th>Curva</th><th>Tratto m</th><th>Frenata A</th><th>Frenata B</th><th>Vel. min A</th><th>Vel. min B</th><th>Gas pieno A</th><th>Gas pieno B</th><th>Tempo A</th><th>Tempo B</th><th>Δ</th></tr></thead><tbody>
@@ -286,10 +286,10 @@ function drawCmp(SA,la,SB,lb){
   $$('#cmpCorners tr.clickable').forEach(tr=>tr.onclick=()=>{const d=+tr.dataset.d;cmpChart.setRange(d-300,d+250);$('#cmpChartPanel').scrollIntoView({behavior:'smooth',block:'start'});});
 }
 function drawCmpChart(reset){
-  const {ga,gb,delta,cr}=cmpCur;if(!ga)return;const on=cmpChannels();const A=tok('lapA'),B=tok('lapB');
+  const {ga,gb,delta,cr}=cmpCur;if(!ga)return;const on=cmpChannels();const A=tok('lapB'),B=tok('lapA');   // A = reference (silver, dashed), B = your lap (ruby)
   const pair=(n,label,h,extra={})=>{const a=ga.get(n),b=gb.get(n);return a||b?{label,h,series:[{data:a,color:A,name:'A',...(extra.s||{})},{data:b,color:B,name:'B',...(extra.s||{})}],dp:extra.dp??0,...extra.p}:null;};
   const P=[];
-  if(on.includes('delta'))P.push({label:'Delta B−A s (sopra zero = A più veloce)',h:110,zero:true,series:[{data:delta,color:tok('accent'),w:2,fill:true}],dp:3});
+  if(on.includes('delta'))P.push({label:'Delta B − A s (sopra zero = B perde)',h:110,zero:true,series:[{data:delta,color:tok('accent'),w:2,fill:true}],dp:3});
   if(on.includes('speed'))P.push({...pair('Ground Speed','Velocità km/h',190),overview:true});
   if(on.includes('thr'))P.push(pair('Throttle Pos','Gas %',95,{p:{min:-3,max:103}}));
   if(on.includes('brk'))P.push(pair('Brake Pos','Freno %',95,{p:{min:-3,max:103}}));
@@ -305,5 +305,6 @@ function drawCmpChart(reset){
 function cmpReadout(i){const {ga,gb,delta}=cmpCur;const el=$('#cmpReadout');if(!ga)return;if(i==null){el.innerHTML='<span class="hint" style="grid-column:1/-1">Passa sopra mappa o grafici per leggere i valori</span>';return;}
   const r=(g,n,d=0)=>{const a=g.get(n);return a?fx(a[i],d):'—';};
   el.innerHTML=`<span>Dist <b>${fx(ga.d[i],0)} m</b></span><span>Δ <b>${fsign(delta[i],3)} s</b></span><span>Vel <b>${r(ga,'Ground Speed')}/${r(gb,'Ground Speed')}</b></span><span>Marcia <b>${r(ga,'Gear')}/${r(gb,'Gear')}</b></span><span>Gas <b>${r(ga,'Throttle Pos')}/${r(gb,'Throttle Pos')}</b></span><span>Freno <b>${r(ga,'Brake Pos')}/${r(gb,'Brake Pos')}</b></span>`;}
-function applyColors(){const c=LS.get('colors',{});const r=document.documentElement.style;if(c.A)r.setProperty('--lapA',c.A);else r.removeProperty('--lapA');if(c.B)r.setProperty('--lapB',c.B);else r.removeProperty('--lapB');}
+// 2.28: colours saved with the old orange/blue identity are dropped once (the palette now gives reference and your lap their colours)
+function applyColors(){if(!LS.get('colors:28',false)){LS.set('colors',{});LS.set('colors:28',true);}const c=LS.get('colors',{});const r=document.documentElement.style;if(c.A)r.setProperty('--lapA',c.A);else r.removeProperty('--lapA');if(c.B)r.setProperty('--lapB',c.B);else r.removeProperty('--lapB');}
 function toHex(c){if(c.startsWith('#'))return c.length===4?'#'+[...c.slice(1)].map(x=>x+x).join(''):c.slice(0,7);const m=c.match(/\d+/g);return m?'#'+m.slice(0,3).map(x=>(+x).toString(16).padStart(2,'0')).join(''):'#888888';}

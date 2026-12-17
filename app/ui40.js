@@ -36,7 +36,7 @@ setTimeout(()=>{ldSync();setInterval(ldSync,30000);},4000);
   const own=fs.filter(f=>!ldIsRef(f.p)).slice(0,30),refs=fs.filter(f=>ldIsRef(f.p));
   el.insertAdjacentHTML('beforeend',`<div class="lbcard ldpc"><div class="lbh"><b>${tr('Telemetrie nel PC')}</b><span class="mono">.ld · ${own.length}</span></div>
     <p class="muted small">${LDSYNC.err?esc(LDSYNC.err):tr('Dalla cartella Telemetry di LMU: le sessioni nuove si aprono da sole appena il gioco finisce di scriverle.')}</p><div class="lblist">${own.map(row).join('')||`<div class="muted small">${tr('Nessun file')}</div>`}</div>
-    <div class="lbh" style="margin-top:12px"><b>★ ${tr('Riferimenti')}</b><span class="mono">${refs.length}</span></div><p class="muted small">${tr('Metti nella sottocartella «Riferimenti» le telemetrie dei piloti veloci (per esempio quelle dei pacchetti setup): le trovi come giro B in Telemetria e come riferimento nel Coach.')}</p>
+    <div class="lbh" style="margin-top:12px"><b>★ ${tr('Riferimenti')}</b><span class="mono">${refs.length}</span></div><p class="muted small">${tr('Metti nella sottocartella «Riferimenti» le telemetrie dei piloti veloci (per esempio quelle dei pacchetti setup): le trovi come riferimento A in Telemetria e nel Coach.')}</p>
     <div class="lblist">${refs.map(row).join('')||`<div class="muted small">${tr('Nessun riferimento')}</div>`}</div>${LDSYNC.dir?`<p class="small" style="color:var(--faint)"><span class="mono">${esc(LDSYNC.dir)}</span></p>`:''}</div>`);
   el.querySelectorAll('[data-ldp]').forEach(b=>b.onclick=()=>withBusy(b,()=>ldOpen(b.dataset.ldp,{ref:!!b.dataset.ref})).then(()=>renderLib()));};})();
 

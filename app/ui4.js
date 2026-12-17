@@ -84,12 +84,12 @@ function drawGG(gm,g0,same){
   c.strokeStyle=tok('grid');c.lineWidth=1;for(let r=0.5;r<=mx;r+=0.5){c.beginPath();c.arc(cx,cy,r*sc,0,7);c.stroke();}
   c.strokeStyle=tok('line');c.beginPath();c.moveTo(cx,10);c.lineTo(cx,h-10);c.moveTo(10,cy);c.lineTo(w-10,cy);c.stroke();
   c.fillStyle=tok('faint');c.font='11px "IBM Plex Mono",monospace';c.textAlign='center';c.fillText('frenata',cx,14);c.fillText('trazione',cx,h-6);c.textAlign='left';c.fillText('1 G',cx+sc+3,cy-4);
-  c.fillStyle=tok('lapB');c.globalAlpha=.25;for(let i=0;i<la.length;i+=2){c.fillRect(cx+la[i]*sc-1,cy-lo[i]*sc-1,2,2);}c.globalAlpha=1;
+  c.fillStyle=tok('lapA');c.globalAlpha=.25;for(let i=0;i<la.length;i+=2){c.fillRect(cx+la[i]*sc-1,cy-lo[i]*sc-1,2,2);}c.globalAlpha=1;
   const env=(E,col,dash)=>{c.strokeStyle=col;c.lineWidth=2;c.setLineDash(dash?[5,4]:[]);c.beginPath();let st=false;for(let k=0;k<=36;k++){const b=k%36,r=E[b];if(!Number.isFinite(r)){st=false;continue;}const a=(b+0.5)/36*2*Math.PI-Math.PI;const x=cx+Math.cos(a)*r*sc,y=cy-Math.sin(a)*r*sc;st?c.lineTo(x,y):c.moveTo(x,y);st=true;}c.stroke();c.setLineDash([]);};
-  const Em=envelope(la,lo),Er=envelope(ra,ro);env(Er,tok('lapA'),true);env(Em,tok('lapB'),false);
+  const Em=envelope(la,lo),Er=envelope(ra,ro);env(Er,tok('lapB'),true);env(Em,tok('lapA'),false);
   const q=(E,from,to)=>mean(E.filter((_,b)=>{const a=((b+0.5)/36*360-180+360)%360;return from<to?a>=from&&a<to:a>=from||a<to;}));
   const comb=(q(Em,30,60)+q(Em,120,150))/(q(Er,30,60)+q(Er,120,150)),lat=(q(Em,345,15)+q(Em,165,195))/(q(Er,345,15)+q(Er,165,195)),brk=q(Em,75,105)/q(Er,75,105);
-  $('#coGGtxt').innerHTML=`<div class="legend" style="justify-content:center"><span><i style="background:var(--lapB)"></i>tuo giro</span><span><i style="background:var(--lapA)"></i>riferimento (tratteggio)</span></div>${same?'':`<p class="small" style="text-align:center;margin:6px 0 0">Aderenza usata rispetto al riferimento: frenata <b>${fx(brk*100,0)}%</b> · curva pura <b>${fx(lat*100,0)}%</b> · frenata + curva insieme <b>${fx(comb*100,0)}%</b></p><p class="muted small" style="text-align:center">Se il valore combinato è il più basso, stai separando troppo frenata e sterzata: prova a rilasciare il freno più gradualmente mentre inserisci.</p>`}`;
+  $('#coGGtxt').innerHTML=`<div class="legend" style="justify-content:center"><span><i style="background:var(--lapB)"></i>A · riferimento (tratteggio)</span><span><i style="background:var(--lapA)"></i>B · tuo giro</span></div>${same?'':`<p class="small" style="text-align:center;margin:6px 0 0">Aderenza usata rispetto al riferimento: frenata <b>${fx(brk*100,0)}%</b> · curva pura <b>${fx(lat*100,0)}%</b> · frenata + curva insieme <b>${fx(comb*100,0)}%</b></p><p class="muted small" style="text-align:center">Se il valore combinato è il più basso, stai separando troppo frenata e sterzata: prova a rilasciare il freno più gradualmente mentre inserisci.</p>`}`;
 }
 
 // ================= DIARY =================

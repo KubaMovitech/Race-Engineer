@@ -73,5 +73,5 @@ html[data-look="pro"] .pinv:hover{border-color:var(--pacc);color:#fff}
 html[data-look="pro"] .pinv svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;flex:none}
 html[data-look="pro"] #proNav .pinv{margin-top:auto}html[data-look="pro"] #proNav .pinv+#proLogo{margin-top:12px}
 @media (max-width:1100px){html[data-look="pro"] .pinv span{display:none}html[data-look="pro"] .pinv{justify-content:center}}
-@media (max-width:760px){html[data-look="pro"] #proNav .pinv{display:none}}
+
 `;document.head.appendChild(st);})();

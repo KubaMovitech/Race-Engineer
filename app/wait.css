@@ -6,7 +6,7 @@
 
 /* ---------- spinner: a ring with one flame quarter; same period everywhere (SPIN_MS in wait.js) ---------- */
 .spin{display:inline-block;flex:none;width:12px;height:12px;border-radius:50%;box-sizing:border-box;
-  border:2px solid var(--line,#25272B);border-top-color:var(--accent,#FF5A1F);animation:wtSpin 800ms linear infinite}
+  border:2px solid var(--line,#25272B);border-top-color:var(--accent,#BD3957);animation:wtSpin 800ms linear infinite}
 @keyframes wtSpin{to{transform:rotate(1turn)}}
 
 /* ---------- a button that started a wait: after 100 ms the label gives way to the spinner, same size ---------- */
@@ -31,7 +31,7 @@
 #boot .bt-bed{fill:none;stroke:#1C1E22;stroke-width:12;stroke-linejoin:round}
 /* no transition: the stroke is drawn by the page itself, so a transition would stop half way while the next file is read
    and show less than what is done; the line moves by one session at a time */
-#boot .bt-line{fill:none;stroke:#FF5A1F;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1000;stroke-dashoffset:1000}
+#boot .bt-line{fill:none;stroke:#BD3957;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1000;stroke-dashoffset:1000}
 #boot .bt-name{display:flex;align-items:center;gap:12px}
 #boot .bt-mark{width:32px;height:32px}
 #boot .bt-name b{font:600 1.5rem/1 var(--f-body,system-ui);color:#F2F2F0}
@@ -44,7 +44,7 @@
 html.ovmode #boot{display:none}
 
 @media (prefers-reduced-motion:reduce){
-  .spin{border-color:var(--accent,#FF5A1F);animation:wtPulse 1.6s ease-in-out infinite}
+  .spin{border-color:var(--accent,#BD3957);animation:wtPulse 1.6s ease-in-out infinite}
   .bz-s .spin{border-color:currentColor}
   @keyframes wtPulse{50%{opacity:.35}}
 }

@@ -19,7 +19,7 @@ import (
 	"time"
 )
 
-const VERSION = "2.27.1"
+const VERSION = "2.28.0"
 
 //go:embed app.html
 var appHTML []byte

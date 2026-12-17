@@ -96,5 +96,5 @@ html[data-look="pro"] .dash.pdash .dlaps,html[data-look="pro"] .dash.pdash .den{
 html[data-look="pro"] #stBody .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
 .pvmax .v small{font-size:.8rem;color:var(--muted)}
 @media (max-width:1100px){html[data-look="pro"] .dmap.pmapx{grid-template-columns:1fr}html[data-look="pro"] .dmap.pmapx svg{height:400px}.pinfo{display:grid;grid-template-columns:repeat(4,1fr)}}
-@media (max-width:760px){.pinfo{grid-template-columns:repeat(2,1fr)}html[data-look="pro"] .dmap.pmapx svg{height:300px}.ptel .plap{position:static;margin:8px 0;flex-wrap:wrap}.ptel .plap b{flex:1 1 auto;text-align:center}}
+
 `;document.head.appendChild(st);})();

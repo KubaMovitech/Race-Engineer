@@ -134,3 +134,31 @@ I test sintetici verificano gli algoritmi, non la correttezza delle diagnosi su 
 - Invito unificato nel Muretto e nel menu: link squadra, messaggio completo con download/avvio, stato
   senza squadra e copia manuale quando gli appunti non sono disponibili. Nessun invito viene inviato dall'app.
 - Restano necessari la taratura con coppie `.ld`/`.svm` reali e il collaudo del Muretto fra due PC.
+
+## Postazione professionale · pubblicata nella 2.28.0 (17/12/2026)
+
+Fatto:
+- Grafica Carbonio/Bordeaux/Argento, menu laterale riducibile in 8 sezioni, barra in alto sottile, filtri a comparsa,
+  schermo intero; niente changelog all'avvio (solo un punto sulla versione). Interfacce per telefono tolte.
+- Delta B − A unificato (Telemetria, replay, Confronto, Coach, G-G, mappe); affidabilità unica (`chqReliability`).
+- Telemetria: intestazione compatta A/B, mappa più bassa (a 1366×768 delta e velocità visibili subito), passo medio /
+  mediano / ideale per settori / potenziale per tratti distinti, «Dove nasce il distacco» (curve in 9 fasi, rettilinei:
+  uscita, cambiate, accelerazione, velocità massima).
+- Muretto › Postazione: una schermata senza scorrere (1366→3440 px) con decisione sempre visibile, classifica di classe o
+  assoluta a colonne scelte, Δ intervallo per giro, mappa con filtro classi, nostra auto (settori, passo 3/5/10, carburante,
+  energia, autonomia, gomme, bandiera, penalità), strategia (≥3 alternative, blocco del piano e confronto con la gara,
+  impostazioni di corsia box, servizi, gomme, margini, risparmio, SC/FCY e pioggia, piloti), piloti, traffico al rientro,
+  classi più veloci in arrivo, rivali (passo, degrado, sosta prevista con attendibilità), meteo, eventi.
+- Race Engineer › Bilanciamento per fase: sotto/sovrasterzo per fase e velocità di curva, classificazione
+  guida/setup/misto/esterno/dati insufficienti, schede in 10 punti con valore attuale dal .svm, profilo pilota salvato.
+
+Non fatto in questa versione:
+- pannelli ridimensionabili con disposizione salvata; colonne configurabili fuori dalla classifica del Muretto;
+- mappa colorata per bilanciamento e problemi; degrado e passo corretto per il carburante nell'analisi della sessione;
+  debrief automatico 3+3 priorità; rapporto esportabile e dashboard modulare nuovi;
+- analisi dei giri non validi in una vista a parte (oggi sono esclusi da passo, ideale e potenziale, non analizzati separatamente);
+- modifica delle singole soste di un piano bloccato (si cambiano le impostazioni e si ricalcola);
+- SC/FCY e pioggia entrano nella strategia solo dalle impostazioni (la diretta mostra una nota, non li stima da sola).
+
+Da validare con dati reali: soglie di sotto/sovrasterzo (`EN_OS`, `EN_US`) e verdetti su più auto; previsioni di sosta dei
+rivali e consumi in una gara vera multiclasse; Postazione con la squadra collegata fra due PC.
