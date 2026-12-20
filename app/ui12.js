@@ -240,6 +240,8 @@ function liveMapPaint(cv,sc,ours,o={}){if(!cv)return null;const r=cv.getBounding
   cars.forEach(v=>{const [a,b]=T(v[21],v[22]);const mine=ours.includes(v[2]);c.beginPath();c.arc(a,b,mine?7:4.5,0,7);c.fillStyle=LV_CLS(v[3]);c.fill();
     if(mine){c.lineWidth=2.5;c.strokeStyle=v[2]===focus?tok('accent')||'#fff':'#fff';c.stroke();c.fillStyle=tok('ink');c.font='600 11px "Titillium Web",sans-serif';c.fillText((v[1]||'').split(' ').pop()+' P'+v[4],a+10,b+4);}
     else if(o.riv&&o.riv.includes(v[2])){c.lineWidth=1.5;c.strokeStyle=tok('ink');c.stroke();}});
+  // overlays from the caller (the Muretto: rejoin after a stop, where the traffic meets us) with the same projection
+  if(o.over)try{o.over(c,T,LN);}catch(e){console.error(e);}
   return pts.length;}
 function drawLiveInputs(B){const cv=$('#lvIn');if(!cv)return;const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(!r.width)return;cv.width=r.width*dpr;cv.height=r.height*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);
   if(B.length<2){c.fillStyle=tok('muted');c.font='12px "Titillium Web",sans-serif';c.fillText(tr('Nessun dato: l\'auto non è in pista.'),10,20);return;}

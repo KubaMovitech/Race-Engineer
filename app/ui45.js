@@ -3,9 +3,9 @@
 // ---------- 1. comparable laps: what can make two laps differ apart from the driving and the setup ----------
 function lapComp(S,lap){const k='lc'+lap.i;if(S.cache.has(k))return S.cache.get(k);const at=(n,t)=>S.ch[n]?sampleAt(S.ch[n],t):NaN;
   const W=['FL','FR','RL','RR'];let wear=W.map(w=>at('Tyre Wear '+w,lap.t0+0.5)).filter(Number.isFinite);wear=wear.length?wear.reduce((a,b)=>a+b,0)/wear.length:NaN;
-  if(Number.isFinite(wear)&&wear<=1.0001)wear*=100;   // the channel is a fraction in some files, a percentage in others
+  // 2.33: «Tyre Wear» is always the share used in % (chqSemantics turns the life left and fractions into it)
   const c=lapConditions(S,lap);
-  const o={S,lap,fuel:at('Fuel Level',lap.t0+0.5),wear,track:c.track,wet:Math.max(c.rain||0,c.wet||0)>0.05,car:typeof proCarOf==='function'?proCarOf(S):(S.meta?.car||'')};
+  const o={S,lap,fuel:at('Fuel Level',lap.t0+0.5),wear,track:c.track,wet:Math.max(c.rain||0,c.wet||0)>0.05,car:(S.merged?.d?.car||S.meta?.car||S.meta?.carTwin||'').trim()};   // empty = unknown («Auto non indicata» is a label, not a car)
   S.cache.set(k,o);return o;}
 // the differences that matter, in words; empty = comparable
 function compDiffs(a,b){const D=[];const f=(x,d)=>(x>0?'+':'−')+Math.abs(x).toFixed(d);
@@ -15,7 +15,7 @@ function compDiffs(a,b){const D=[];const f=(x,d)=>(x>0?'+':'−')+Math.abs(x).to
   if(a.wet!==b.wet)D.push({k:'wet',w:4,t:b.wet?tr('A sul bagnato'):tr('A sull\'asciutto')});
   if(b.lap.type!=='lanciato')D.push({k:'type',w:3,t:`A: ${tr(b.lap.type)}`});
   if(b.lap.invalid)D.push({k:'inv',w:1,t:tr('A non valido')});
-  if(a.car&&b.car&&a.car!==b.car)D.push({k:'car',w:2,t:`${tr('auto diversa')} (${esc(b.car)})`});
+  if(carSame(a.car,b.car)===false)D.push({k:'car',w:2,t:`${tr('auto diversa')} (${esc(b.car)})`});
   return D;}
 // the laps of this track that are closest in conditions to A, among the reasonably fast ones
 function compSuggest(SA,lA,n=3){const a=lapComp(SA,lA);const ven=SA.meta?.venue;const out=[];

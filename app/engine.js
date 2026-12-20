@@ -230,7 +230,8 @@ function enHandling(S,laps,ref){const key='en:hand:'+ref.i+':'+laps.map(l=>l.i).
         const cc=p.cs.find(x=>x.k===m.k);const M=cc?enCorner(p.g,cc):null;inp.push(gk==='usc'?M?.to100?.v:M?.brakeV?.v);});
       if(vals.length<1)continue;const lim=kind==='os'?EN_OS:EN_US;const hit=vals.filter(v=>v>lim).length;if(!hit)continue;
       const freq=hit/vals.length;const size=vdMedSafe(vals);let corr=NaN;const pr=vals.map((v,i)=>[v,inp[i]]).filter(([,x])=>Number.isFinite(x));
-      if(pr.length>=4){const mx=pr.reduce((s,[,x])=>s+x,0)/pr.length,my=pr.reduce((s,[y])=>s+y,0)/pr.length;let sxy=0,sxx=0,syy=0;pr.forEach(([y,x])=>{sxy+=(x-mx)*(y-my);sxx+=(x-mx)**2;syy+=(y-my)**2;});corr=sxx>0&&syy>0?sxy/Math.sqrt(sxx*syy):NaN;}
+      if(pr.length>=4){const mx=pr.reduce((s,[,x])=>s+x,0)/pr.length,my=pr.reduce((s,[y])=>s+y,0)/pr.length;let sxy=0,sxx=0,syy=0;pr.forEach(([y,x])=>{sxy+=(x-mx)*(y-my);sxx+=(x-mx)**2;syy+=(y-my)**2;});const sdx=Math.sqrt(sxx/pr.length),sdy=Math.sqrt(syy/pr.length);   // equal commands (spread below 0.5%) have no correlation: rounding noise is not a driver input
+        corr=sdx>Math.max(1e-3,0.005*Math.abs(mx))&&sdy>Math.max(1e-4,0.005*Math.abs(my))?sxy/Math.sqrt(sxx*syy):NaN;}
       // how much the driver's input changed from lap to lap (coefficient of variation): steady inputs with the symptom
       // every lap point to the car; inputs that vary and follow the symptom point to the driving
       const iv=inp.filter(Number.isFinite);const im=iv.length?iv.reduce((a,b)=>a+b,0)/iv.length:NaN;

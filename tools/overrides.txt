@@ -125,6 +125,8 @@ RENDER.coach
     ui4.js     define
 RENDER.diary
     ui4.js     define
+RENDER.lab
+    lab.js     define
 RENDER.lap
     ui1.js     define
 RENDER.lib

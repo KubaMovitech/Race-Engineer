@@ -205,3 +205,27 @@ function chqReliability(S,laps,id,opts={}){const a=ANA.find(x=>x.id===id);const 
   else if(lv>2){lv=2;why.push(tr('ripetibilità non verificata'));}
   if(lv<=0)return {lv:0,label:'non analizzabile',why,A,C};
   const label=lv>=3?'alta':lv>=2?'media':'bassa';return {lv,label,why,A,C};}
+
+// ---- meaning of the signals (2.33): run once the laps are known (buildSession) ----
+// · «Tyre Wear #» in the app is always the share used, in %, growing during a lap. Some exports write the life left:
+//   decided from the trend inside the laps (a tyre change between laps does not matter), then turned into the share used
+//   and the original kept as «Tyre Life #».
+// · a channel whose scale or sign is not credible keeps its values but gets `doubt`: the calculations that would use it
+//   leave it out and say why (Regen Rate in kW with values far above any hybrid).
+function chqSemantics(S){const ch=S.ch;S.sem=[];
+  CHQ_W.forEach(w=>{const c=ch['Tyre Wear '+w];if(!c||c.sem)return;let mx=-Infinity,dn=0,up=0;for(const x of c.v)if(x>mx)mx=x;
+    for(const l of S.laps){if(l.time<30)continue;const a=sampleAt(c,l.t0+0.5),b=sampleAt(c,l.t1-0.5);if(!Number.isFinite(a)||!Number.isFinite(b)||Math.abs(b-a)<1e-6)continue;if(b<a)dn++;else up++;}
+    const k=mx<=1.0001?100:1;
+    if(dn>up){const life=c,v=Float32Array.from(life.v,x=>Number.isFinite(x)?100-x*k:NaN);life.sem='vita residua';ch['Tyre Life '+w]=life;
+      ch['Tyre Wear '+w]={...life,v,_v:v,_k:1,_nil:null,src:'derivato',sem:'usura consumata = 100 − vita residua',alias:life.alias||'Tyre Wear '+w,
+        conv:[{from:'residuo',to:'% consumato',k:-k,cert:'probabile',why:`il canale scende in ${dn} giri su ${dn+up}: è la vita residua`}]};
+      if(w==='FL')S.sem.push({ch:'Tyre Wear',t:`Usura gomme: il file scrive la vita residua (scende in ${dn} giri su ${dn+up}); usura = 100 − residuo`});}
+    else if(k===100){const v=Float32Array.from(c.v,x=>x*100);Object.assign(c,{v,_v:v,_k:1,sem:'usura consumata'});c.conv=[...(c.conv||[]),{from:'0–1',to:'%',k:100,cert:'certa',why:'frazione portata in %'}];}
+    else c.sem='usura consumata';});
+  const rr=ch['Regen Rate'];if(rr&&!rr.doubt){let lo=Infinity,hi=-Infinity;for(const x of rr.v)if(Number.isFinite(x)){if(x<lo)lo=x;if(x>hi)hi=x;}
+    if(Math.max(Math.abs(lo),Math.abs(hi))>2000){rr.doubt=`valori da ${Math.round(lo).toLocaleString('it-IT')} a ${Math.round(hi).toLocaleString('it-IT')} ${rr.u||''}: scala e segno da verificare, escluso dal bilancio energia`;S.sem.push({ch:'Regen Rate',t:'Regen Rate: '+rr.doubt});}}
+  for(const [p,g] of [['Throttle Pos','Throttle Pos Game'],['Brake Pos','Brake Pos Game']])if(ch[g]&&ch[p]&&ch[p]!==ch[g])S.sem.push({ch:p,t:`${p==='Throttle Pos'?'Gas':'Freno'}: pedale del pilota e valore del gioco sono due canali distinti`});
+  if(ch['TC Active'])S.sem.push({ch:'TC Active',t:'TC: lo stato attivo (sì/no) è separato da livello e impostazioni Cut e Slip, che non misurano il taglio'});
+  return S.sem;}
+// the same car? null = unknown (an empty name is not a different car). Numbers (#397) and punctuation do not count
+function carSame(a,b){const k=x=>String(x||'').toLowerCase().replace(/#\s*\d+/g,'').replace(/[^a-z0-9]+/g,'');const x=k(a),y=k(b);if(!x||!y)return null;return x===y||x.includes(y)||y.includes(x);}

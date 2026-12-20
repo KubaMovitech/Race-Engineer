@@ -6,8 +6,8 @@
 // pit settings the engineer can change (saved per track in the Muretto); refuel and energy rates are what LMU shows
 // in the pit menu of the car: set them once from a real stop
 const ST_DEF={pitLane:30,fuelRate:2.0,veRate:0,tyreTime:15,driverTime:8,repairTime:0,simult:true,tyreSets:99,tyreStints:1,marginLaps:0.3,saveMax:0.08,saveCost:0.35,
-  scLaps:0,scAuto:2,scPace:1.6,scCons:0.5,wetFrom:-1,wetPace:1.12,wetCons:0.95,tank:NaN,deg:0,fuelK:0.03,warm:1.5};
-const ST_SET_L={pitLane:['Corsia box (s persi)','s'],fuelRate:['Rifornimento (L/s)','L/s'],veRate:['Energia (%/s, 0 = insieme al carburante)','%/s'],tyreTime:['Cambio gomme (s)','s'],
+  scLaps:0,scAuto:2,scPace:1.6,scCons:0.5,wetFrom:-1,wetPace:1.12,wetCons:0.95,tank:NaN,deg:0,fuelK:0.03,warm:1.5,tyre2Time:0};
+const ST_SET_L={pitLane:['Corsia box (s persi)','s'],fuelRate:['Rifornimento (L/s)','L/s'],veRate:['Energia (%/s, 0 = insieme al carburante)','%/s'],tyreTime:['Cambio gomme (s)','s'],tyre2Time:['Cambio di 2 gomme (s, 0 = metà di 4)','s'],
   driverTime:['Cambio pilota (s)','s'],repairTime:['Riparazioni (s)','s'],tyreSets:['Treni di gomme disponibili',''],tyreStints:['Stint per treno di gomme',''],marginLaps:['Margine di sicurezza (giri)','giri'],
   saveMax:['Risparmio massimo (%)','%'],saveCost:['Costo del risparmio (s/giro ogni 10%)','s'],scLaps:['Giri previsti con SC/FCY',''],scAuto:['Giri stimati quando una SC/FCY è in corso',''],fuelK:['Effetto della benzina sul giro (s per litro)','s/L'],warm:['Giro di uscita su gomme fredde (s persi)','s'],wetFrom:['Pioggia dal giro (−1 = no)',''],deg:['Degrado gomme (s/giro per giro)','s']};
 
@@ -217,3 +217,64 @@ function stDecide(x){const out=[];const add=(k,txt,why,lvl='warn')=>{if(!out.som
   if(live&&Number.isFinite(x.driverIn)&&x.driverIn<=12)add('driver',`CAMBIO PILOTA TRA ${Math.max(1,Math.round(x.driverIn))} MINUTI`,x.driverWhy||'dal piano piloti','info');
   (x.extra||[]).forEach(e=>add(e.k,e.txt,e.why,e.lvl));
   return out.sort((a,b)=>a.pri-b.pri);}
+
+// ---------- endurance (2.33): traffic in time, stop options, resources apart ----------
+// a car's lap as time against lap fraction: uniform at pace p, or per sector when its sector times and the sector ends
+// (lap fractions, learned on track) are known; the sectors keep their proportions and are scaled to the pace
+function stProf(p,sec,cut){if(!(p>0))return null;const ok=Array.isArray(sec)&&sec.length===3&&sec.every(v=>v>0)&&Array.isArray(cut)&&cut.length===2&&cut[0]>0&&cut[1]>cut[0]&&cut[1]<1;
+  const F=ok?[0,cut[0],cut[1],1]:[0,1],T=ok?[0,sec[0],sec[0]+sec[1],sec[0]+sec[1]+sec[2]]:[0,p];const k=p/T[T.length-1];return {p,F,T:T.map(t=>t*k),sec:ok};}
+// lap fraction reached t seconds after being at fraction f0 (laps count: 2.3 = two laps and 30%)
+function stPos(P,f0,t){const n0=Math.floor(f0),fm=f0-n0;let tau=P.p;for(let i=1;i<P.F.length;i++)if(fm<=P.F[i]){tau=P.T[i-1]+(fm-P.F[i-1])/(P.F[i]-P.F[i-1])*(P.T[i]-P.T[i-1]);break;}
+  const x=tau+t,n=Math.floor(x/P.p),r=x-n*P.p;for(let i=1;i<P.T.length;i++)if(r<=P.T[i])return n0+n+P.F[i-1]+(r-P.T[i-1])/(P.T[i]-P.T[i-1])*(P.F[i]-P.F[i-1]);return n0+n+1;}
+// on-track encounters in the next hor seconds, both ways: slower cars we reach ahead, faster cars that reach us from
+// behind (any class). Distance on track (ld, L metres), not the race gap. prof(r) → {p, sd, sec, cut}. A car within
+// minRate s/lap of our pace is not closing: filtered and counted. at = our lap fraction when we meet (the corner);
+// sd = ± seconds from the pace spread of both cars (est = spread not measured, 0.3 s/lap assumed).
+function stTraffic(cars,me,prof,L,o={}){const H=o.hor||[30,60,90],hmax=Math.max(...H),minRate=o.minRate??0.05,dt=o.dt||0.5;const out={list:[],flat:0,n:{}};H.forEach(h=>out.n[h]=0);
+  if(!me||!(L>0)||!Number.isFinite(me.ld))return out;const mk=r=>{const x=prof(r);if(!x)return null;const P=stProf(x.p,x.sec,x.cut);if(P)P.sd=x.sd;return P;};const pm=mk(me);if(!pm||!(pm.p>0))return out;const f0=me.ld/L;
+  cars.forEach(r=>{if(r===me||r.veh===me.veh||r.out||r.inPit||r.gar||!Number.isFinite(r.ld))return;const pr=mk(r);if(!pr||!(pr.p>0))return;
+    const rate=pr.p-pm.p;if(Math.abs(rate)<minRate){out.flat++;return;}
+    const f=((((r.ld-me.ld)/L)%1)+1)%1,ahead=rate>0,r0=ahead?f:f-1;let prev=r0,hit=NaN;
+    for(let t=dt;t<=hmax+1e-9;t+=dt){const rel=stPos(pr,f0+r0,t)-stPos(pm,f0,t);if(Math.sign(rel)!==Math.sign(prev)||rel===0){hit=t-dt+dt*Math.abs(prev)/(Math.abs(prev)+Math.abs(rel)||1);break;}prev=rel;}
+    if(!Number.isFinite(hit))return;const est=!(pm.sd>0&&pr.sd>0);const sr=Math.sqrt((pm.sd>0?pm.sd:0.3)**2+(pr.sd>0?pr.sd:0.3)**2);
+    out.list.push({r,dir:ahead?'ahead':'behind',t:hit,sd:Math.min(hit,hit*sr/Math.abs(rate)),est,rate,at:((stPos(pm,f0,hit)%1)+1)%1,sec:pm.sec&&pr.sec});});
+  out.list.sort((a,b)=>a.t-b.t);out.list.forEach(e=>H.forEach(h=>{if(e.t<=h)out.n[h]++;}));return out;}
+// box at the end of this lap (k = 0) or k laps later × fuel only / 2 tyres / 4 tyres. s = {fuel, fpl, ve, vpl, tank,
+// lapDone, need (laps to the flag from here), lap (laps done)}. Fuel and energy added: what the rest needs plus the
+// margin, within the tank. o = {sc (SC/FCY now: the lane costs pitLane/scPace for a stop now, as stScBox), drvLeft (laps
+// the driver in the car may still drive, NaN = no limit), plan (locked plan, stops with lap = laps done + at), wet (rain
+// on slicks)}. Each option: time lost, class position and gaps after the stop with the others at their pace, cars within
+// ±2 s at the rejoin, why it is not possible. The others' own stops in between are not known (note).
+function stStopOptions(c,s,cars,me,paceOf,o={}){const K=o.at||[0,1,2],mp=paceOf(me),out=[];if(!me||!(mp>0)||!(s.fpl>0))return out;
+  const tank=s.tank>0?s.tank:Infinity,useV=s.ve>=0&&s.vpl>0,mg=c.marginLaps>=0?c.marginLaps:0.3;
+  const nx=o.plan&&o.plan.stops?o.plan.stops.find(z=>z.lap>=s.lap):null;
+  [['fuel','Solo benzina'],['t2','2 gomme'],['t4','4 gomme']].forEach(([sv,lab])=>K.forEach(k=>{const why=[],note=[];const run=(1-(s.lapDone||0))+k;
+    const fAt=s.fuel-s.fpl*run,vAt=useV?s.ve-s.vpl*run:NaN;if(fAt<0)why.push('carburante finito prima della sosta');if(vAt<0)why.push('energia finita prima della sosta');
+    const rest=Math.max(0,(s.need||0)-run);const addF=Math.max(0,Math.min(tank-Math.max(0,fAt),(rest+mg)*s.fpl-Math.max(0,fAt)));const addV=useV?Math.max(0,Math.min(1-Math.max(0,vAt),(rest+mg)*s.vpl-Math.max(0,vAt))):0;
+    if(Number.isFinite(tank)&&(rest+mg)*s.fpl>tank+1e-9)note.push('serve un\'altra sosta dopo questa');
+    const tyT=sv==='t4'?c.tyreTime:sv==='t2'?(c.tyre2Time>0?c.tyre2Time:c.tyreTime/2):0;if(sv==='t2'&&!(c.tyre2Time>0))note.push('2 gomme: metà del tempo di 4 (impostabile)');
+    const dl=o.drvLeft;const driver=Number.isFinite(dl)&&dl<run+rest;if(Number.isFinite(dl)&&dl<run)why.push('oltre il limite di guida del pilota');if(driver)note.push('cambio pilota');
+    const T=stStopTime({...c,tyreTime:tyT},{fuel:addF,ve:addV,tyres:sv!=='fuel',driver});let lane=T.lane;if(o.sc&&k===0){lane=c.pitLane/(c.scPace>1?c.scPace:1);note.push('con SC/FCY in corso');}else if(o.sc)note.push('la neutralizzazione potrebbe finire prima');
+    const total=lane+T.svc;if(o.wet&&sv!=='t4')note.push('pioggia: valuta le gomme da bagnato');
+    const oth=cars.filter(r=>r!==me&&r.veh!==me.veh&&!r.out).map(r=>{const p=paceOf(r);return {r,dg:(r.g-me.g)+run*((p>0?p:mp)-mp)-total};});
+    const cl=oth.filter(z=>z.r.cls===me.cls);const ah=cl.filter(z=>z.dg<0).sort((a,b)=>b.dg-a.dg)[0]||null,bh=cl.filter(z=>z.dg>=0).sort((a,b)=>a.dg-b.dg)[0]||null;
+    const plan=!!(nx&&nx.lap===s.lap+k&&(!!nx.tyres===(sv!=='fuel')));
+    out.push({k,sv,label:lab,ok:!why.length,why,note,total,lane,svc:T.svc,addF,addV,driver,pic:1+cl.filter(z=>z.dg<0).length,pos:1+oth.filter(z=>z.dg<0).length,ahead:ah,behind:bh,
+      traffic:oth.filter(z=>Math.abs(z.dg)<=2).sort((a,b)=>Math.abs(a.dg)-Math.abs(b.dg)),plan});}));
+  const ok=out.filter(x=>x.ok);if(ok.length){const b=ok.reduce((a,x)=>x.pic<a.pic||x.pic===a.pic&&x.total<a.total?x:a);b.best=true;}return out;}
+// fuel, virtual energy and battery apart. Each: laps it allows, margin against `need` laps (the flag or the next stop),
+// the per-lap target that reaches need + margin, the saving asked and its time cost (saveCost s/lap every 10%).
+// Battery: bpl = net change per lap (it recharges in the lap); limiting only when it drains.
+function stResources({fuel,fpl,ve,vpl,bat,bpl,need,margin=ST_DEF.marginLaps,saveMax=ST_DEF.saveMax,saveCost=ST_DEF.saveCost}){
+  const one=(k,amt,per)=>{if(!(amt>=0))return {k,ok:false,why:'non letto dal gioco'};if(!(per>0))return {k,amt,ok:false,why:'consumo non ancora misurato'};
+    const laps=amt/per,m=Number.isFinite(need)?laps-need:NaN,tgt=Number.isFinite(need)&&need>0?amt/(need+margin):NaN,save=Number.isFinite(tgt)&&tgt<per?1-tgt/per:0;
+    return {k,ok:true,amt,per,laps,margin:m,target:tgt,save,can:save<=saveMax+1e-9,cost:save*10*saveCost};};
+  const F=one('fuel',fuel,fpl),V=ve>=0&&vpl>0?one('ve',ve,vpl):{k:'ve',ok:false,why:ve>=0?'consumo non ancora misurato':'non usata da questa auto'};
+  let B;if(!(bat>=0))B={k:'bat',ok:false,why:'non letta dal gioco'};else if(!Number.isFinite(bpl))B={k:'bat',ok:false,amt:bat,why:'bilancio nel giro non ancora misurato'};
+  else if(bpl>-0.002)B={k:'bat',ok:false,amt:bat,per:bpl,why:'si ricarica nel giro: non limita',rech:true};else B=one('bat',bat,-bpl);
+  const all=[F,V,B].filter(x=>x.ok);const lim=all.length?all.reduce((a,x)=>x.laps<a.laps?x:a).k:'';return {F,V,B,lim,need};}
+// lift-and-coast: the braking zones with the highest approach speed share the saving; time cost from saveCost.
+// Z = [{n, at (lap fraction), v (km/h)}]; q = consumption at full throttle per second (same unit as per), NaN = unknown.
+function stLiftCoast(Z,save,per,q,o={}){if(!(save>0)||!Array.isArray(Z)||!Z.length)return null;const N=Math.min(o.max||3,Z.length);const pts=[...Z].sort((a,b)=>b.v-a.v).slice(0,N);
+  const amt=save*per,tl=q>0?amt/q:NaN,cost=save*10*(o.saveCost??ST_DEF.saveCost),w=pts.reduce((a,z)=>a+z.v,0);
+  return {amt,tl,cost,pts:pts.map(z=>({...z,lift:Number.isFinite(tl)?tl*z.v/w:NaN,cost:cost*z.v/w}))};}

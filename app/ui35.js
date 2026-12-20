@@ -51,8 +51,10 @@ function twXY(g,o){const la=g.get('GPS Latitude'),lo=g.get('GPS Longitude');if(!
   for(let i=0;i<n;i++){x[i]=(lo[i]-o.lon)*c*111320;y[i]=(la[i]-o.lat)*110574;}return {x:smooth(x,5),y:smooth(y,5)};}
 function twPrep(){const SA=TW.SA,SB=TW.SB;const lA=SA.laps.find(l=>l.i===TW.a),lB=SB&&SB.laps.find(l=>l.i===TW.b);
   const gA=lapGrid(SA,lA,1),gB=lB?lapGrid(SB,lB,1,gA.len):null;const n=gA.n;
-  const la=gA.get('GPS Latitude'),lo=gA.get('GPS Longitude');const o={lat:la?la[0]:0,lon:lo?lo[0]:0};
-  const A=twXY(gA,o),B=gB?twXY(gB,o):null;
+  // 2.33: one validated frame for the two laps (geoAlign, srcmatch.js): files with different GPS origins are fitted, and
+  // when they do not coincide B is not drawn on the map (the traces by distance stay)
+  const G=typeof geoAlign==='function'?geoAlign(gA,gB):null;const o0=(()=>{const la=gA.get('GPS Latitude'),lo=gA.get('GPS Longitude');return {lat:la?la[0]:0,lon:lo?lo[0]:0};})();
+  const A=G?G.A:twXY(gA,o0),B=G?(G.ok?G.B:null):(gB?twXY(gB,o0):null);
   // left normal of A's line, the track centre (Path Lateral > 0 = right of centre) and the two edges (Track Edge = edge on the car's side)
   let L=null,Rr=null,nx=null,ny=null;if(A){nx=new Float32Array(n);ny=new Float32Array(n);for(let i=0;i<n;i++){const j0=Math.max(0,i-4),j1=Math.min(n-1,i+4);const dx=A.x[j1]-A.x[j0],dy=A.y[j1]-A.y[j0],d=Math.hypot(dx,dy)||1;nx[i]=-dy/d;ny[i]=dx/d;}
     const PL=gA.get('Path Lateral'),TE=gA.get('Track Edge');if(PL&&TE){const w=smooth(Float32Array.from(TE,Math.abs),15);const pl=smooth(PL,9);L={x:new Float32Array(n),y:new Float32Array(n)};Rr={x:new Float32Array(n),y:new Float32Array(n)};
@@ -66,7 +68,7 @@ function twPrep(){const SA=TW.SA,SB=TW.SB;const lA=SA.laps.find(l=>l.i===TW.a),l
   // B's position at A's time (ghost) and the gap between the lines (signed: + = B to the left of A)
   let gap=null;if(A&&B){gap=new Float32Array(n);for(let i=0;i<n;i++){let bd=Infinity,bj=i;for(let j=Math.max(0,i-25);j<Math.min(n,i+26);j++){const d=(B.x[j]-A.x[i])**2+(B.y[j]-A.y[i])**2;if(d<bd){bd=d;bj=j;}}gap[i]=Math.sqrt(bd)*Math.sign((B.x[bj]-A.x[i])*nx[i]+(B.y[bj]-A.y[i])*ny[i]||1);}}
   gA._c['tw:@delta']=delta;if(gB){const sa=gA.get('Ground Speed'),sb=gB.get('Ground Speed');gA._c['tw:@speedD']=Float32Array.from(sa,(v,i)=>v-sb[i]);}
-  return {gA,gB,lA,lB,n,A,B,L,R:Rr,nx,ny,delta,sec,corners,gap,step};}
+  return {gA,gB,lA,lB,n,A,B,L,R:Rr,nx,ny,delta,sec,corners,gap,step,geo:G};}
 
 // ---------- the map ----------
 class TWMap{
@@ -74,10 +76,12 @@ class TWMap{
     cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();this.zoomAt(e.clientX-r.left,e.clientY-r.top,e.deltaY<0?1.25:0.8);},{passive:false});
     cv.addEventListener('pointerdown',e=>{this.drag={x:e.clientX,y:e.clientY,moved:false};cv.setPointerCapture(e.pointerId);});
     cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
-      if(this.drag&&(e.buttons&1)){const dx=e.clientX-this.drag.x,dy=e.clientY-this.drag.y;if(Math.abs(dx)+Math.abs(dy)>3)this.drag.moved=true;if(this.drag.moved){this.vz.cx-=dx/this.s();this.vz.cy+=dy/this.s();this.drag.x=e.clientX;this.drag.y=e.clientY;this.draw();}return;}
-      const i=this.nearest(px,py);if(i!=null&&this.onCursor)this.onCursor(i);});
-    cv.addEventListener('pointerup',e=>{const r=cv.getBoundingClientRect();if(this.drag&&!this.drag.moved){const c=this.hitCorner(e.clientX-r.left,e.clientY-r.top);if(c)this.onCorner?.(c);}this.drag=null;});
-    cv.addEventListener('dblclick',()=>this.reset());new ResizeObserver(()=>this.draw()).observe(cv);}
+      if(this.drag&&(e.buttons&1)){const dx=e.clientX-this.drag.x,dy=e.clientY-this.drag.y;if(Math.abs(dx)+Math.abs(dy)>3)this.drag.moved=true;// 2.33: the world point under the mouse stays under the mouse at every rotation (inverse transform of the two points)
+        if(this.drag.moved){const [x0,y0]=this.unP(this.drag.x-r.left,this.drag.y-r.top),[x1,y1]=this.unP(px,py);this.vz.cx+=x0-x1;this.vz.cy+=y0-y1;this.drag.x=e.clientX;this.drag.y=e.clientY;this.draw();}return;}
+      if(TW.lock)return;const i=this.nearest(px,py);if(i!=null&&this.onCursor)this.onCursor(i);});
+    // a click on a corner number zooms on it; elsewhere it fixes the cursor (Esc or double click releases it)
+    cv.addEventListener('pointerup',e=>{const r=cv.getBoundingClientRect();if(this.drag&&!this.drag.moved){const px=e.clientX-r.left,py=e.clientY-r.top,c=this.hitCorner(px,py);if(c)this.onCorner?.(c);else{const i=this.nearest(px,py);if(i!=null){TW.lock=true;this.onCursor?.(i);}}}this.drag=null;});
+    cv.addEventListener('dblclick',()=>{TW.lock=false;this.reset();});new ResizeObserver(()=>this.draw()).observe(cv);}
   set(D,mode){this.D=D;this.mode=mode;if(!this.bb||this.bbKey!==D.gA.lap.i+'|'+D.n){const xs=[...(D.L?.x||D.A.x),...(D.R?.x||[])],ys=[...(D.L?.y||D.A.y),...(D.R?.y||[])];
       this.bb=[Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)];this.bbKey=D.gA.lap.i+'|'+D.n;if(this.rotUser==null){this.vz={k:1,cx:0,cy:0};this.rot=0;const s0=this.s();this.rot=Math.PI/2;const s1=this.s();this.rot=s1>s0*1.08?Math.PI/2:0;}this.vz={k:1,cx:(this.bb[0]+this.bb[1])/2,cy:(this.bb[2]+this.bb[3])/2};}this.draw();}
   s(){const w=this.cv.clientWidth,h=this.cv.clientHeight,[x0,x1,y0,y1]=this.bb;const c=Math.cos(this.rot),sn=Math.sin(this.rot);const W=Math.abs((x1-x0)*c)+Math.abs((y1-y0)*sn),H=Math.abs((x1-x0)*sn)+Math.abs((y1-y0)*c);return Math.min((w-40)/W,(h-40-TW_BARH)/H)*this.vz.k;}
@@ -93,7 +97,7 @@ class TWMap{
   hitCorner(px,py){return (this.lbl||[]).find(l=>Math.hypot(l.x-px,l.y-py)<13)?.c||null;}
   line(c,S,i0,i1,col,w,dash){c.beginPath();for(let i=i0;i<=i1;i++){const [x,y]=this.P(S.x[i],S.y[i]);i===i0?c.moveTo(x,y):c.lineTo(x,y);}c.strokeStyle=col;c.lineWidth=w;c.setLineDash(dash||[]);c.stroke();c.setLineDash([]);}
   colored(c,S,cols,w,dash){const n=cols.length;let i=0;while(i<n-1){const col=cols[i];let j=i+1;while(j<n-1&&cols[j]===col)j++;this.line(c,S,i,j,col,w,dash);i=j;}}
-  draw(){const cv=this.cv,D=this.D;if(!D||!this.bb)return;const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;cv.width=w*dpr;cv.height=h*dpr;const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+  draw(){const cv=this.cv,D=this.D;if(!D||!this.bb)return;const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(!(w>0&&h>0)||!(this.s()>0))return;cv.width=w*dpr;cv.height=h*dpr;const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
     const k=this.vz.k,lw=Math.max(1.6,Math.min(5,1.2*Math.sqrt(k)));const n=D.n;
     // grid with a 100 m scale
     const s=this.s();let gs=100;while(gs*s<60)gs*=2;while(gs*s>220&&gs>10)gs/=2;c.strokeStyle='rgba(255,255,255,.035)';c.lineWidth=1;const [ox,oy]=this.unP(0,0);
@@ -345,6 +349,7 @@ document.addEventListener('keydown',e=>{const D=TW.D;if(!D||curView()!=='tele'||
   // space: play / pause, also when a control of the replay has the focus (it does not press that control again)
   if(e.key===' '&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(rp&&tag!=='SELECT'||!/^(INPUT|SELECT|TEXTAREA|BUTTON|SUMMARY|A|LABEL)$/.test(tag))){e.preventDefault();twPlay();return;}
   if(e.key==='Escape'&&$('.twmain.twfs')){$('.twmain').classList.remove('twfs');twFsBtn();return;}
+  if(e.key==='Escape'&&TW.lock){TW.lock=false;return;}
   if(/^(INPUT|SELECT|TEXTAREA)$/.test(tag))return;
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();twCursor(Math.max(0,Math.min(D.n-1,(TW.cur||0)+(e.key==='ArrowRight'?1:-1)*(e.shiftKey?50:5))),'key');}});
 

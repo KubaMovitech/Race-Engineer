@@ -303,3 +303,90 @@ su piste vere (la pista di prova ha fasi di curva di pochi metri).
 - Il formato dei nomi dei file in `LOG` e `Log\Results` non è stato visto su un PC reale: elenco e abbinamento non
   dipendono dal nome ma da contenuto e data dei file.
 - I risultati si uniscono quando pista, pilota e tempi di sessione coincidono, come per i file caricati a mano.
+
+## Analisi curva, fonti unite e Muretto endurance · pubblicata nella 2.33.0 (20/12/2026)
+
+Nuova pagina **Analisi curva** (menu Telemetria, prima voce) nella grafica approvata (Monza): schede **Confronto**,
+**Assetto** e **Fonti**, disposizione 72/28, A argento tratteggiato, B rubino pieno, Δ B−A positivo = B perde.
+
+**Dati**
+- Una sessione logica: MoTeC + DuckDB (+ risultati .xml e setup) della stessa uscita si uniscono da soli
+  (`app/srcmatch.js`): ora e pista normalizzate, abbinamento su più giri, scarto e deriva dell'orologio stimati.
+  - Casi dubbi: motivi scritti, «Abbina» e «Separa» a mano. Ogni giro conta una volta (Libreria: «stessa sessione di …»).
+- Scheda Fonti: tempi dei giri delle due registrazioni, verifica in 3 punti, frequenza effettiva di ogni canale,
+  significato dei segnali. Un valore assente resta assente, mai zero.
+- Corretti: totale del giro esatto (ultimo campione), confronto tra due auto (stessa auto anche con nomi diversi),
+  tracciati sovrapposti solo dopo il controllo della geometria (rotazione e scala), risultati uniti solo con ≥ 2 giri in comune.
+
+**Mappa, microsettori, grafici**
+- Una sola mappa con stato condiviso tra le pagine: trascinamento 1:1 a ogni rotazione, rotella, +/−, Centra,
+  Ripristina, doppio clic, schermo intero.
+  - Clic fissa il cursore, frecce lo spostano (Maiusc 20 m), Esc lo rilascia. «Segui» nei due sensi, lente indipendente.
+- Curve con nome (Monza: Prima variante … Parabolica), rinominabili e spostabili con note; etichette trascinabili;
+  delta per fase (ingresso, centro, uscita).
+- Passaggio migliore → «Usa come A». Picchi sui campioni originali, decimazione min/max.
+
+**Ingegnere e setup**
+- Le 3 perdite più grandi, il percorso del pilota con nota libera («sottosterzo ad Ascari a centro curva…»).
+- Schede del problema: cosa, dove, giri, valori, ipotesi, affidabilità, prima prova, compromesso, metrica.
+  Causa «non determinata» quando i dati non bastano.
+- «Genera copia setup»: un solo intervento, solo se la direzione del passo è nota dalla Libreria (nessun click inventato).
+- «Salva prova» e «Verifica run»: storico per pilota, auto, pista, fisica e configurazione.
+
+**Muretto endurance** (Postazione, in tutte le versioni: app e pagina web)
+- Pannelli a dock: ogni cella tiene uno o più pannelli a schede.
+  - Trascina un'intestazione su un'altra: scambio di posto o, sull'intestazione, unione come scheda.
+  - Maniglia per ridimensionare, ⋯ per espandere (Esc torna), staccare dal gruppo o nascondere.
+  - Blocca, Ripristina, pannelli nascosti da rimostrare.
+- 4 profili con disposizione propria salvata da sola: Race Engineer (predefinito, come prima),
+  Performance Engineer, Driver Coach, Setup Engineer.
+- **Traffico** a 30/60/90 s nei due sensi:
+  - per ogni incontro: classe, curva dell'incontro (nomi di Analisi curva, altrimenti settore) e incertezza ±;
+  - le auto con passo simile, che non si avvicinano, sono escluse e contate;
+  - passo per settore quando i confini dei settori sono appresi in pista.
+- **Confronto soste**: a fine giro, +1 e +2 giri, per solo benzina, 2 gomme e 4 gomme.
+  - Per ogni opzione: tempo perso, posizione di classe, distacchi, auto vicine al rientro.
+    Il punto di rientro si vede sulla mappa.
+  - Vincoli rispettati: servizi in contemporanea o in sequenza, limiti di guida, pioggia, SC/FCY, piano bloccato.
+- **Risorse**: carburante, energia virtuale e batteria separati.
+  - Per ognuna: chi limita, obiettivo per giro, margine e costo del risparmio.
+  - Se serve comunque una sosta, l'obiettivo diventa un giro in più nello stint.
+  - Punti di lift-and-coast dalle frenate di Analisi curva, con durata del rilascio e costo stimato.
+- Rivali: passo pulito, degrado, finestra di sosta, «dati vecchi» quando i giri arrivano in ritardo.
+- Banda della decisione: motivo e alternativa (altra sosta o secondo piano); gli altri avvisi sono raggruppati
+  per urgenza (Urgenti, Attenzione, Da valutare).
+
+**Verifiche fatte**
+- Controlli e test:
+  - `tools/test_analysis.js` **209/209**: sezioni 30–32 nuove;
+  - traffico confrontato con il calcolo esatto;
+  - soste, risorse e lift-and-coast;
+  - `check_overrides` OK;
+  - `check_release --allow-unreleased` OK;
+  - `go test` OK.
+- Smoke in browser:
+  - app: tutte le schermate a 4 dimensioni;
+  - desktop: 89 controlli;
+  - Muretto: 128 controlli.
+- Playwright sull'Analisi curva:
+  - dimensioni: 1366×768, 1920×1080, 125% e 3440×1440;
+  - trascinamento 55/25 px alle 4 rotazioni: errore 0,0000 m;
+  - scambio A/B: il delta si inverte (+0,044 / −0,044 s);
+  - totale del giro entro 1 ms;
+  - Fonti: errore 0,000 km/h allineato contro 3,358 km/h col solo orologio.
+- Playwright sul Muretto (bridge demo):
+  - dimensioni: 1366×768, 1920×1080, 125% e 3440×1440, senza scorrimento;
+  - azioni del dock: scambio, unione a schede, ridimensiona, espandi/Esc, nascondi/mostra, blocca, 4 profili, ripristina.
+
+**Limiti**
+- Dati reali e simulati:
+  - i file reali del 13/12 e 12/12 di Monza non erano disponibili;
+  - le prove dell'Analisi curva usano `monza1.duckdb`, `monza2.duckdb` e una copia MoTeC sintetica
+    (100 ms di scarto, +1 h, senza canali del gioco);
+  - il Muretto è provato con il bridge in modalità demo (dati simulati), non in una gara vera.
+- Il DuckDB di LMU non ha imbardata né carico gomme: le analisi che li usano lo dicono e non stimano.
+- Le soste degli altri tra ora e la nostra sosta non sono note: le posizioni dopo la sosta usano il loro passo attuale.
+- Il cambio di 2 gomme vale metà di 4 finché non si imposta il tempo vero (Impostazioni).
+- Lift-and-coast:
+  - la durata del rilascio serve il consumo a gas pieno del file;
+  - il costo in tempo usa «Costo del risparmio» delle Impostazioni.
