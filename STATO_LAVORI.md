@@ -304,7 +304,7 @@ su piste vere (la pista di prova ha fasi di curva di pochi metri).
   dipendono dal nome ma da contenuto e data dei file.
 - I risultati si uniscono quando pista, pilota e tempi di sessione coincidono, come per i file caricati a mano.
 
-## Analisi curva, fonti unite e Muretto endurance · da pubblicare (2.33.0)
+## Analisi curva, fonti unite e Muretto endurance · pubblicata nella 2.33.0 (20/12/2026)
 
 Nuova pagina **Analisi curva** (menu Telemetria, prima voce) nella grafica approvata (Monza): schede **Confronto**,
 **Assetto** e **Fonti**, disposizione 72/28, A argento tratteggiato, B rubino pieno, Δ B−A positivo = B perde.

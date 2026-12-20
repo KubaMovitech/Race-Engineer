@@ -1,18 +1,18 @@
 {
- "version": "2.32.0",
- "date": "2026-12-17",
+ "version": "2.33.0",
+ "date": "2026-12-20",
  "notes": [
-  "Libreria: tutte le cartelle del gioco in automatico (LOG MoTeC, Telemetry .duckdb, setup, risultati)",
-  "Risultati della sessione uniti da soli alla telemetria",
-  "Sincronizzazione: si aprono da soli solo i file delle ultime 12 ore",
-  "BOP 1.5.0.2 ufficiale con Indianapolis e Watkins Glen"
+  "Nuova pagina Analisi curva: Confronto, Assetto e Fonti",
+  "MoTeC e DuckDB della stessa uscita uniti in una sessione, ogni giro conta una volta",
+  "Percorso del pilota, schede del problema, copia setup con un solo intervento, Salva prova e Verifica run",
+  "Muretto a pannelli con 4 profili, traffico a 30/60/90 s, confronto soste, risorse e lift-and-coast"
  ],
  "bridge": {
   "file": "DataEngineerBridge.exe",
-  "sha256": "87a9e67d2584a3d371a99d4d6073c266d33d9fc24ea0ab188cfcb1c5a743ba76"
+  "sha256": "c12c7b4b7715e9fa82298c8489a3d8d5a73e8e21b68c1b5dd0b2664569986d5a"
  },
  "app": {
   "file": "Data_Engineer.html",
-  "sha256": "0273f2fd68382eeb44615c0eca9c0ed5f582f1a5e260a92509c71e4b16c89d7c"
+  "sha256": "53259193bc7156f8e48c825784f232d317767609bad1164e8138d47b39bf63ba"
  }
 }
