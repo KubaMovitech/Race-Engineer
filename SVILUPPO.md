@@ -290,3 +290,24 @@ pezzo di comportamento che dipende dall'ordine.
 - App: `resList`, `resAttach` e la regola delle 12 ore in `ldSync` sono in `ui40.js`; l'elenco «3. Risultati» e `libOpenRes` in `ui48.js`.
 - BOP: `python3 tools/bop_pdf.py <PDF di LMU>` rigenera `app/bop_data.js` (versione nuova + precedente). Una pista nuova va aggiunta
   anche a `BOP_TRK` (`ui34.js`) e `LIB_TRACKS` (`ui26.js`); la 1.5.0.2 ha aggiunto Indianapolis e Watkins Glen.
+
+## Analisi curva, fonti unite e Muretto a dock (dalla 2.33)
+- File nuovi:
+  - `app/srcmatch.js` (dopo `duck.js`): `srcOf`, `srcSet`, `srcCands`, `geoAlign`, `lapsOnce`;
+  - `app/lab.js` (prima di `ui2.js`, **solo** nella build principale, non nel Muretto web):
+    `RENDER.lab`, `labData`, `labTestCheck`, `labSvmPlan`, `labLcSave`.
+- Chiavi locali:
+  - Analisi curva: `lab:focus`, `lab:cp:<pista>` (curve e note), `lab:lbl:<pista>`, `lab:cus`;
+  - frenate e consumo a gas pieno per il Muretto: `lc:<pista>`;
+  - Muretto: `ops:prof`, `ops:lay:<profilo>` (celle `{p:[pannelli],a,w,h}` su 12×6), `ops:lock`, `ops:trfh`,
+    `ops:stsel`, `ops:cut:<pista>` (confini dei settori appresi);
+  - `ops:tab` (prima della 2.33) resta e apre la stessa scheda nel profilo Race Engineer.
+- Funzioni di strategia pure in `strat.js`, provate nella sezione 32 dei test:
+  - `stProf`/`stPos` (passo per settore), `stTraffic`, `stStopOptions`, `stResources`, `stLiftCoast`;
+  - nuova impostazione `tyre2Time`.
+- `liveMapPaint(cv,sc,ours,{over})`: `over(ctx,T,LN)` disegna sopra la mappa con la stessa proiezione
+  (rientro, incontri del traffico).
+- Muretto (`muops.js`):
+  - i pannelli hanno `data-pid`; `opsApply` li dispone in celle da `OPS_DEF` o dal profilo salvato;
+  - `#opTool` (profilo, pannelli, blocca, ripristina) sta nella seconda riga dell'intestazione;
+  - l'attributo di blocco è `data-dlock`, perché `data-lock` è dei piani di sosta.

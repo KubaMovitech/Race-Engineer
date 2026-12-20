@@ -57,10 +57,14 @@ async function parseDuck(buf){
 const DUCK_NAME={'Steering Pos':'Steering','Lap Dist':'Lap Distance','SoC':'Battery Charge Level','OverheatingState':'Overheating State',
   'FrontRideHeight':'Front Ride Height','RearRideHeight':'Rear Ride Height','Front3rdDeflection':'Front 3rd Pos','Rear3rdDeflection':'Rear 3rd Pos',
   'Engine Water Temp':'Eng Water Temp','Engine Oil Temp':'Eng Oil Temp','Lap':'Lap Number','Lap Time':'Last Laptime',
-  'Minimum Path Wetness':'Min Path Wetness','OffpathWetness':'Off Path Wetness','CloudDarkness':'Cloud Darkness'};
+  'Minimum Path Wetness':'Min Path Wetness','OffpathWetness':'Off Path Wetness','CloudDarkness':'Cloud Darkness',
+  // pedal and game (2.33): «Throttle Pos Unfiltered» is the pedal (the MoTeC «Throttle Pos»), «Throttle Pos» is the throttle
+  // the game applies after TC and limiter. Same for the brake. Driver aids: the flag (active now) apart from level and settings
+  'Throttle Pos Unfiltered':'Throttle Pos','Throttle Pos':'Throttle Pos Game','Brake Pos Unfiltered':'Brake Pos','Brake Pos':'Brake Pos Game',
+  'TC':'TC Active','ABS':'ABS Active','TCLevel':'TC Level','TCCut':'TC Cut','TCSlipAngle':'TC Slip','ABSLevel':'ABS Level'};
 // four-wheel tables (value1..4 = FL FR RL RR): # = wheel
 const DUCK_WHEEL={'Susp Pos':'Susp Pos #','RideHeights':'Ride Height #','Brakes Temp':'Brake Temp #','Brakes Air Temp':'Brake Air Temp #',
-  'Brakes Force':'Brake Force #','Brake Thickness':'Brake Thickness #','TyresPressure':'Tyre Pressure #','Tyres Wear':'Tyre Wear #',
+  'Brakes Force':'Brake Force #','Brake Thickness':'Brake Thickness #','TyresPressure':'Tyre Pressure #','Tyres Wear':'Tyre Life #',
   'TyresCarcassTemp':'Tyre Carcass Temp #','TyresRubberTemp':'Tyre Rubber Temp #','TyresRimTemp':'Tyre Rim Temp #','SurfaceTypes':'Surface Type #',
   'Wheel Speed':'Wheel Speed #','TyresCompound':'Tyre Compound #'};
 // surface temperature by side of the car: on the left wheels the left side is the outer one, on the right wheels the inner one
@@ -102,6 +106,16 @@ function duckBuild(raw){
       for(let i=0;i<n;i++){const t=t0+i/f+1e-6;while(j+1<ts.length&&ts[j+1]<=t)j++;o[i]=d[j];}
       const base=DUCK_NAME[E.name]||E.name,name=w?(DUCK_WHEEL[E.name]||base+' #').replace('#',w):base;
       add(name,w?E.name+' '+w:E.name,E.unit,f,o,'evento');}}
+  // tyres: LMU writes the life left (100 → down); the app's «Tyre Wear» is the share used, as in the MoTeC export
+  CHQ_W.forEach(w=>{const l=ch['Tyre Life '+w];if(!l||ch['Tyre Wear '+w])return;l.sem='vita residua';
+    const c=add('Tyre Wear '+w,'Tyres Wear '+w,'%',l.f,Array.from(l.v,x=>Number.isFinite(x)?100-x:NaN),'float32',{src:'derivato',sem:'usura consumata = 100 − vita residua'});
+    c.conv=[{from:'% residuo',to:'% consumato',k:-1,cert:'certa',why:'Tyres Wear del DuckDB è la vita residua (scende durante il giro): usura = 100 − residuo'}];});
+  // pedals: a file without the unfiltered channel has only the game's throttle, kept under its own name and used as the pedal
+  for(const [p,g] of [['Throttle Pos','Throttle Pos Game'],['Brake Pos','Brake Pos Game']]){const P=ch[p],G=ch[g];
+    if(!P&&G){Object.defineProperty(ch,p,{value:G,enumerable:false,configurable:true});G.sem='pedale non registrato: si usa il valore del gioco';continue;}
+    // the unfiltered pedal can be a fraction (0–1) while the game's value is in %
+    if(P&&G){let mp=0,mg=0;for(const x of P.v)if(x>mp)mp=x;for(const x of G.v)if(x>mg)mg=x;if(mp<=1.05&&mg>2){P.v=P._v=P.v.map(x=>x*100);P.conv=[...(P.conv||[]),{from:'0–1',to:'%',k:100,cert:'certa',why:'il pedale non filtrato è una frazione, il valore del gioco è in %'}];}
+      P.sem='richiesta del pilota (pedale)';G.sem='valore applicato dal gioco (dopo TC e limitatore)';}}
   // the compound by axle, as the MoTeC export names it (the same channel, not listed twice)
   [['Front','FL'],['Rear','RL']].forEach(([a,w])=>{const c=ch['Tyre Compound '+w];if(c&&!ch[a+' Tyre Compound'])Object.defineProperty(ch,a+' Tyre Compound',{value:c,enumerable:false,configurable:true});});
   // session time of each sample, for the results and the history (the MoTeC export has it as a channel)

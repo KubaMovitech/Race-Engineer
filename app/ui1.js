@@ -46,9 +46,10 @@ async function addFile(name,buf,{persist=false,sample=false}={}){
   return item;
 }
 function sessLabel(S){const m=S.meta;return `${m.venue||'Pista'}${m.car?' · '+m.car:''} · ${m.date?m.date.slice(0,5):''} ${m.time?m.time.slice(0,5):''}`.trim();}
-const lds=()=>store.items.filter(x=>x.kind==='ld'),xmls=()=>store.items.filter(x=>x.kind==='xml'),svms=()=>store.items.filter(x=>x.kind==='svm');
+const lds=()=>store.items.filter(x=>x.kind==='ld'&&!x.dupOf),   // 2.33: a file joined to another (srcmatch.js) is counted once
+      xmls=()=>store.items.filter(x=>x.kind==='xml'),svms=()=>store.items.filter(x=>x.kind==='svm');
 const byId=id=>store.items.find(x=>x.id===id);
-function relink(){lds().forEach(S=>{mergeResults(S,xmls());});}
+function relink(){if(typeof srcLink==='function')srcLink();lds().forEach(S=>{mergeResults(S,xmls());});}
 const active=()=>{const v=$('#gSess').value;if(!v)return null;if(v.startsWith('xml:')){const [id,si]=v.split('|');return {xml:byId(id),si:+si};}return {S:byId(v)};};
 
 // ---------- the files panel: three groups, what each one is for, where LMU saves them ----------
@@ -62,9 +63,9 @@ function renderLib(){
   const el=$('#lib');$('#nFiles').textContent=store.items.filter(x=>!x.sample).length;const cur=$('#gSess')?.value||'';
   const card=([k,title,ext,what,where])=>{const its=store.items.filter(x=>x.kind===k).sort((a,b)=>(a.sample?1:0)-(b.sample?1:0));
     const row=it=>{const on=k==='ld'?it.id===cur:k==='xml'?cur.startsWith(it.id+'|')||lds().some(S=>S.merged?.R===it&&S.id===cur):false;
-      const info=k==='ld'?`${it.laps.filter(l=>l.complete).length} ${tr('giri')}${it.merged?' · '+tr('con risultati'):''}`:k==='xml'?(lds().some(S=>S.merged?.R===it)?tr('unito alla telemetria'):tr('solo risultati')):'';
+      const tw=k==='ld'&&typeof srcOf==='function'?srcOf(it):null;const info=k==='ld'?(it.dupOf&&tw?`${tr('stessa sessione di')} ${esc(tw.P.label)} · ${tr('i giri contano una volta')}`:`${(tw?it.src.pairs.length+' '+tr('giri unici')+' · MoTeC + DuckDB':it.laps.filter(l=>l.complete).length+' '+tr('giri'))}${it.merged?' · '+tr('con risultati'):''}`):k==='xml'?(lds().some(S=>S.merged?.R===it)?tr('unito alla telemetria'):tr('solo risultati')):'';
       return `<div class="lbrow${on?' on':''}" data-id="${esc(it.id)}"><div class="lbn"><b title="${esc(it.file)}">${esc(it.label)}</b><small>${[info,mb(it.size),it.sample?tr('esempio'):''].filter(Boolean).join(' · ')}</small></div>
-        ${k!=='svm'?`<button type="button" class="btn" data-a="open">${tr('Apri')}</button>`:''}${k==='ld'?`<button type="button" class="btn${isRef(it)?' on':''}" data-a="ref" title="${esc(tr('Giro di riferimento nel Coach'))}">${isRef(it)?'★':'☆'}</button>`:''}<button type="button" class="btn" data-a="del" aria-label="${esc(tr('Rimuovi'))}">×</button></div>`;};
+        ${tw&&!it.dupOf?`<button type="button" class="btn" data-a="split" title="${esc(tr('Torna a due sessioni distinte'))}">${tr('Separa')}</button>`:''}${k!=='svm'&&!it.dupOf?`<button type="button" class="btn" data-a="open">${tr('Apri')}</button>`:''}${k==='ld'?`<button type="button" class="btn${isRef(it)?' on':''}" data-a="ref" title="${esc(tr('Giro di riferimento nel Coach'))}">${isRef(it)?'★':'☆'}</button>`:''}<button type="button" class="btn" data-a="del" aria-label="${esc(tr('Rimuovi'))}">×</button></div>`;};
     return `<div class="lbcard" data-k="${k}"><div class="lbh"><b>${tr(title)}</b><span class="mono">${ext} · ${its.length}</span></div><p class="muted small">${tr(what)}</p>
       <div class="lblist">${its.map(row).join('')||`<div class="muted small">${tr('Nessun file')}</div>`}</div><p class="small" style="color:var(--faint)">${tr('In LMU di solito in')}: <span class="mono">${esc(where)}</span></p></div>`;};
   const nLd=lds().filter(x=>!x.sample).length;const samples=store.items.filter(x=>x.sample);
@@ -79,6 +80,7 @@ function renderLib(){
   el.querySelectorAll('.lbrow').forEach(r=>{const it=byId(r.dataset.id);if(!it)return;
     r.querySelectorAll('button').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
       if(a==='del')libRemove([it]);
+      else if(a==='split'){const o=srcOf(it);if(o&&confirm(tr('Separare MoTeC e DuckDB? Torneranno due sessioni distinte.'))){srcSet(o.P,o.D,'split');relink();refreshAll();}}
       else if(a==='ref'){LS.set('ref:'+it.id,!isRef(it));$('#coRef').dataset.sess='';renderLib();if(curView()==='coach')RENDER.coach();}
       else if(a==='open'){const v=it.kind==='ld'?it.id:(lds().find(S=>S.merged?.R===it)?.id||it.id+'|0');$('#gSess').value=v;LS.set('sess',v);renderHero();RENDER[curView()]();renderLib();}});});
 }
@@ -271,7 +273,7 @@ function drawCmp(SA,la,SB,lb){
     let ftB=null;if(tb){for(let j=iMin;j<=c.e;j++)if(tb[j]>=95){ftB=gb.d[j];break;}}
     return {...c,tA,tB,dt:tB-tA,vMinB:minB,brakeB:bsB,fullB:ftB};});
   cmpCur={SA,SB,la,lb,ga,gb,rows,delta,cr};
-  const tot=gb.t[gb.n-1]-ga.t[ga.n-1];
+  const tot=la.complete&&lb.complete?lb.time-la.time:gb.t[gb.n-1]-ga.t[ga.n-1];   // complete laps: from the lap times (exact), not from the last point of the 2 m grid
   const worst=[...rows].sort((a,b)=>Math.abs(b.dt)-Math.abs(a.dt)).slice(0,3);
   $('#cmpHead').innerHTML=`
     <div class="kpi ${la.invalid?'inv':''}"><div class="l" style="color:var(--lapB)">A · riferimento · ${esc((SA.meta.driver||'').replace(/#\d+$/,''))}</div><div class="v">${fmtLap(la.time)}</div><div class="s">giro ${la.num}${la.invalid?' · non valido':''} · ${esc(SA.label)}</div></div>

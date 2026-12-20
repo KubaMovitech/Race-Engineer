@@ -11,8 +11,8 @@ const ctx={TextDecoder,TextEncoder,console,Float32Array,Float64Array,Int8Array,I
   document:{head:{appendChild(){}},createElement:()=>({}),documentElement:{classList:{add(){},toggle(){}}},addEventListener(){}},
   LS:{get:(k,d)=>k in mem?JSON.parse(mem[k]):d,set:(k,v)=>{mem[k]=JSON.stringify(v);}}};
 ctx.window=ctx;vm.createContext(ctx);
-vm.runInContext("var tr=s=>s;var fx=(v,d=1,u='')=>Number.isFinite(v)?v.toFixed(d)+(u?' '+u:''):'—';var esc=s=>String(s);var $=()=>null;var $$=()=>[];var cfg=()=>({rh:3});",ctx);
-for(const f of ['core.js','chq.js','duck.js','vdyn.js','engine.js','strat.js','ui51.js'])vm.runInContext(fs.readFileSync(path.join(A,f),'utf8'),ctx,{filename:f});
+vm.runInContext("var tr=s=>s;var fx=(v,d=1,u='')=>Number.isFinite(v)?v.toFixed(d)+(u?' '+u:''):'—';var esc=s=>String(s);var $=()=>null;var $$=()=>[];var cfg=()=>({rh:3});var store={items:[]};var byId=id=>store.items.find(x=>x.id===id);var lds=()=>store.items.filter(x=>x.kind==='ld'&&!x.dupOf);",ctx);
+for(const f of ['core.js','chq.js','duck.js','srcmatch.js','vdyn.js','engine.js','strat.js','ui51.js'])vm.runInContext(fs.readFileSync(path.join(A,f),'utf8'),ctx,{filename:f});
 vm.runInContext('this.ANA=ANA;this.VD_EV=VD_EV;this.EN_FIX=EN_FIX;this.EN_PROF_DEF=EN_PROF_DEF;this.EN_PH=EN_PH;this.ST_DEF=ST_DEF;',ctx);
 const C=ctx;let fails=0,n=0;
 const ok=(c,msg)=>{n++;if(!c){fails++;console.log('  ✗ '+msg);}else console.log('  ✓ '+msg);};
@@ -410,4 +410,96 @@ console.log('29. Risparmio dello stint: obiettivi per +1 e +2 giri, controllo de
   ok(T.chk.ok&&near(T.chk.d,2.95/3-1,1e-9),'ultimo giro a 2,95 L: già dentro l\'obiettivo per un giro in più');
   const U=C.stSaveTargets({amount:0.42,cur:0.045,last:0.046});ok(U.n===9&&!U.chk.ok&&U.chk.d>0,'energia virtuale (frazione): ultimo giro sopra l\'obiettivo');
   ok(C.stSaveTargets({amount:0,cur:3})===null&&C.stSaveTargets({amount:20,cur:0})===null,'senza consumo o senza carburante nessun obiettivo');}
+console.log('30. Fonti: segnali, totale del giro, abbinamento MoTeC + DuckDB');
+{// the same run written twice: a MoTeC-like file (local time, empty car) and a DuckDB-like one (UTC, car, TC flag, 100 ms later)
+  const base=circuit(()=>({}));const names=['Ground Speed','Lap Number','Throttle Pos','Brake Pos','G Force Lat','G Force Long','Steering','Local Rotation Y','Gear','Engine RPM','Current Sector'];
+  const remake=(src,{shift=0,meta={},fmt,extra,name,warp})=>{const f=50,k=Math.round(shift*f);const chs=names.map(nm=>{const c=src.ch[nm];const v=Array.from(c.v);const o=new Array(v.length+k).fill(v[0]);v.forEach((x,i)=>o[i+k]=warp?warp(nm,x,i):x);return {name:nm,unit:{'Ground Speed':'km/h','Throttle Pos':'%','Brake Pos':'%','G Force Lat':'G','G Force Long':'G','Steering':'%','Local Rotation Y':'rad/s','Engine RPM':'rpm'}[nm]||'',f,v:o};});
+    if(extra)chs.push(...extra(chs[0].v.length));const P=C.parseLD(ldWrite(chs,{venue:'Circuito Test',driver:'Pilota Prova',...meta}));if(fmt)P.meta.fmt=fmt;return C.buildSession(P,name);};
+  const lap=flying(base)[1],tr=C.lapTrace(base,lap);ok(Math.abs(tr.t[tr.t.length-1]-lap.time)<1e-6,'la traccia del giro finisce esattamente sul tempo del giro');
+  const N=base.ch['Ground Speed'].v.length;
+  const wearS=remake(base,{name:'wear.ld',extra:n=>['FL','FR','RL','RR'].map(w=>({name:'Tyre Wear '+w,unit:'%',f:50,v:Array.from({length:n},(_,i)=>100-i/n*12)})).concat([{name:'Regen Rate',unit:'kW',f:50,v:Array.from({length:n},(_,i)=>i%2?160000:-180000)}])});
+  const wl=flying(wearS)[2];ok(wearS.ch['Tyre Life FL']&&C.sampleAt(wearS.ch['Tyre Wear FL'],wl.t1-1)>C.sampleAt(wearS.ch['Tyre Wear FL'],wl.t0+1)&&near(C.sampleAt(wearS.ch['Tyre Wear FL'],wl.t0+1)+C.sampleAt(wearS.ch['Tyre Life FL'],wl.t0+1),100,1e-3),'vita residua riconosciuta: usura = 100 − residuo, cresce nel giro');
+  ok(!!wearS.ch['Regen Rate'].doubt&&wearS.sem.some(x=>x.ch==='Regen Rate'),'Regen Rate con valori impossibili: escluso e spiegato');
+  ok(C.carSame('Genesis #397','')===null&&C.carSame('Genesis GMR-001 #397','Genesis #397')===true&&C.carSame('Ferrari 499P','Genesis #397')===false,'auto: nome vuoto = sconosciuta, numero di gara ignorato');
+  const Mo=remake(base,{name:'run.ld',meta:{date:'13/12/2026',time:'23:16:15',car:''}});
+  const Dk=remake(base,{name:'run.duckdb',shift:0.10,fmt:'duckdb',meta:{date:'13/12/2026',time:'22:16:15',car:'Genesis #397'},extra:n=>[{name:'TC Active',unit:'',f:50,v:Array.from({length:n},(_,i)=>i%500<20?1:0)}]});
+  const Late=remake(base,{name:'late.ld',meta:{date:'18/12/2026',time:'23:33:00',car:''}});
+  const Other=remake(circuit(k=>({late:k===2?40:k===4?25:0})),{name:'other.duckdb',fmt:'duckdb',meta:{date:'13/12/2026',time:'22:40:00'}});
+  C.store.items.push(Mo,Dk,Late,Other);const out=C.srcLink();const r=out.find(x=>x.P===Mo&&x.D===Dk);
+  ok(out.length===1&&r&&r.pairs.length===flying(Mo).length,'stessa sessione in due formati: abbinata, tutti i giri completi in coppia');
+  ok(r&&near(r.off,-0.10,0.011)&&Math.abs(r.drift)<1e-4&&r.tz===1,'scarto di 100 ms trovato dai segnali, nessuna deriva, fuso di 1 ora');
+  ok(r&&r.ev<0.05&&r.ev0>r.ev,'velocità: scarto medio quasi nullo dopo l\'allineamento, più alto senza');
+  ok(!!Mo.ch['TC Active']&&Mo.meta.carTwin==='Genesis #397'&&!Mo.meta.car,'canali mancanti e nome auto presi dal DuckDB, il nome del file MoTeC resta vuoto');
+  ok(!C.lds().includes(Dk)&&C.lds().includes(Mo)&&Dk.laps.filter(l=>l.complete).every(l=>l.dup===Mo.id),'ogni giro contato una volta: il DuckDB esce dalle sessioni');
+  const rl=C.srcMatch(...C.srcMain(Mo,Late));ok(rl.st==='no'&&rl.why.some(w=>/date/.test(w)),'MoTeC di 5 giorni dopo escluso');
+  ok(C.srcMatch(...C.srcMain(Mo,Other)).st!=='ok','un\'altra uscita con tempi diversi non si abbina');
+  const one=remake(base,{name:'one.duckdb',fmt:'duckdb',meta:{date:'13/12/2026',time:'22:16:15'},warp:(nm,x,i)=>nm==='Lap Number'&&i>N*0.45?x+50:x});
+  const r1=C.srcMatch(...C.srcMain(Mo,one));ok(r1.st!=='ok'||r1.pairs.length>=2,'un solo tempo simile non basta');
+  C.srcSet(Mo,Dk,'split');C.srcLink();ok(!Mo.src&&C.lds().includes(Dk),'Separa: i due file tornano distinti');
+  C.srcSet(Mo,Dk,null);C.srcLink();ok(!!Mo.src,'annullata la scelta: di nuovo abbinati');
+  // results: one lap with a similar time is not enough
+  const R={venue:'Circuito Test',sessions:[{drivers:[{name:'Pilota Prova',laps:[{et:flying(Mo)[1].et,time:flying(Mo)[1].time,s1:1,s2:1,s3:1,flags:[]}]}]}]};
+  ok(C.mergeResults(Mo,[R])===null,'risultati: un solo giro in comune non basta per unirli');}
+
+console.log('\n31. Laboratorio: nota del pilota, segni, frequenza effettiva, geometria, verifica della prova, copia setup');
+{vm.runInContext("var RENDER={};var PRO_ICONS={};var PRO_NAV=[['tel']];var PRO_SEC=[['tel','','',['tel']]];var TW={};var addEventListener=()=>0;var curView=()=>'';",ctx);
+  vm.runInContext(fs.readFileSync(path.join(A,'lab.js'),'utf8'),ctx,{filename:'lab.js'});const run=x=>vm.runInContext(x,ctx);
+  const Z=[{n:'Roggia'},{n:'Ascari'},{n:'Parabolica'}];const q=run('labParse')('Sottosterzo ad Ascari a centro curva, voglio mantenere stabile il posteriore',Z);
+  ok(q.sym==='us'&&q.ph==='cen'&&q.z===1&&q.keep.includes('rear'),'nota libera: sintomo, curva, fase e vincolo letti sul PC');
+  ok(run('labSg')(0.00004,3)==='±0,000'&&run('labSg')(-0.0127,3)==='−0,013'&&run('labSg')(NaN)==='—','segno sempre esplicito, arrotondato prima del segno, assente = trattino');
+  const v=new Float32Array(1000);for(let i=0;i<1000;i++)v[i]=Math.floor(i/2)*0.1;ok(near(run('labEffHz')({f:100,v},{t0:0,time:9.9},'Ground Speed'),50,0.01),'frequenza effettiva: canale a 100 Hz aggiornato a 50 Hz');
+  // GPS: the same lap in another frame (rotated 30°, moved) is fitted; a lap 10% larger is not drawn on top
+  const gps=(rot,sc,dx)=>{const n=400,la=new Float32Array(n),lo=new Float32Array(n);for(let i=0;i<n;i++){const a=i/n*2*Math.PI,x=sc*(800*Math.cos(a)+200*Math.cos(3*a)),y=sc*500*Math.sin(a),r=rot*Math.PI/180;
+    lo[i]=9.28+(x*Math.cos(r)-y*Math.sin(r)+dx)/(111320*Math.cos(45.6*Math.PI/180));la[i]=45.6+(x*Math.sin(r)+y*Math.cos(r))/110574;}return {n,get:k=>k==='GPS Latitude'?la:k==='GPS Longitude'?lo:null};};
+  const G1=C.geoAlign(gps(0,1,0),gps(30,1,150)),G2=C.geoAlign(gps(0,1,0),gps(0,1.1,0));
+  ok(G1.ok&&G1.rms<2&&near(Math.abs(G1.rot),30,0.5),'mappa: stesso giro in un altro riferimento allineato (rotazione trovata)');
+  ok(!G2.ok&&!G2.B&&/scala/.test(G2.why),'mappa: scala diversa → sovrapposizione spenta, confronto per distanza resta');
+  // the check of a saved test at the next run: zone time, median, spread, sample
+  const base=circuit(()=>({})),slow=circuit(()=>({late:30})),same=circuit(()=>({}));[base,slow,same].forEach((S,i)=>{S.id='lab'+i;S.meta.venue='Circuito Test';S.meta.car='';});
+  const ref=base.best||flying(base)[1],zs=run('labAuto')(base,ref),z=zs.find(q=>q.s<=1000&&q.h>=1000);
+  const L=C.lapGrid(base,ref,2).len,before=flying(base).map(l=>run('labMet')(base,l,z,L).dt);
+  const t={sid:base.id,trk:'Circuito Test',car:'',lab:{n:z.n,fs:z.s/L,fh:z.h/L,before}};
+  const r1=run('labTestCheck')(t,slow),r2=run('labTestCheck')(t,same),r0=run('labTestCheck')(t,base);
+  ok(z&&r1&&r1.status==='peggiorata'&&/mediana/.test(r1.why),'verifica run: tratto più lento su tutti i giri puliti → peggiorata, con mediana e campione');
+  ok(r2&&r2.status==='inconcludente'&&r0===null,'verifica run: nessuna differenza → inconcludente; stessa sessione → non si verifica');
+  // a copy of the setup: one step, only when the direction of the index is known
+  run("var analysisSetup=()=>({name:'base.svm',car:'Test GT3',sec:{FRONTLEFT:[],SUSPENSION:[{key:'FrontAntiSwaySetting',raw:'5',disp:'20 N/mm'}]},text:'[SUSPENSION]\\r\\nFrontAntiSwaySetting=5//20 N/mm\\r\\n[UNKNOWN]\\r\\nX=1'});var suCarMatch=()=>null;var genDisp=(K,i)=>K.disp.get(i)||null;var LIBK=null;var libLearn=()=>LIBK?{'Test GT3':{keys:{'SUSPENSION|FrontAntiSwaySetting':LIBK}}}:{};");
+  const fix={key:'FrontAntiSwaySetting',label:'barra antirollio anteriore',dir:'più morbida'};
+  const p0=run('labSvmPlan')(base,fix);run("LIBK={disp:new Map([[4,'15 N/mm'],[5,'20 N/mm'],[6,'25 N/mm']]),sign:1,min:0,max:10};");const p1=run('labSvmPlan')(base,fix);
+  ok(!p0.su&&/nessun click inventato/.test(p0.why),'copia setup: senza il passo noto nessun indice inventato');
+  ok(p1.su&&p1.ix===5&&p1.nx===4&&p1.to==='15 N/mm'&&p1.known,'copia setup: un solo passo nella direzione giusta, valore noto dalla Libreria');}
+
+console.log('\n32. Muretto endurance: traffico in 30/60/90 s, soste ora/+1/+2, risorse separate, lift-and-coast');
+{const run=x=>vm.runInContext(x,ctx);const L=5000,me={veh:'m',cls:'H',ld:1000,g:100};const pc={m:100,a:104,b:97,c:100.02,d:110};
+  // a slower car 2% of the lap ahead is reached in 0.02/(1/100 − 1/104) = 52 s; a faster one 2% behind reaches us in 64.7 s
+  const cars=[me,{veh:'a',cls:'G',ld:1100,g:50},{veh:'b',cls:'H',ld:900,g:120},{veh:'c',cls:'H',ld:1300,g:80},{veh:'d',cls:'G',ld:3000,g:300}];
+  const T=run('stTraffic')(cars,me,r=>({p:pc[r.veh],sd:0.2}),L);const ea=T.list.find(e=>e.r.veh==='a'),eb=T.list.find(e=>e.r.veh==='b');
+  ok(ea&&ea.dir==='ahead'&&near(ea.t,52,0.3)&&eb&&eb.dir==='behind'&&near(eb.t,64.67,0.3),'traffico: incontri nei due sensi, tempi come il calcolo esatto');
+  ok(T.flat===1&&!T.list.some(e=>e.r.veh==='c')&&!T.list.some(e=>e.r.veh==='d')&&T.n[30]===0&&T.n[60]===1&&T.n[90]===2,'traffico: auto con passo uguale filtrata, fuori orizzonte esclusa, conteggi 30/60/90 s');
+  ok(ea.sd>0&&ea.sd<ea.t&&near(ea.at,(0.2+52/100)%1,0.002),'traffico: incertezza dalla costanza, curva dell\'incontro dalla nostra posizione nel giro');
+  // per-sector pace: a car slow only in sector 1 is met earlier than with its uniform pace
+  const P=run('stProf')(100,[30,40,30],[0.3,0.7]);ok(near(run('stPos')(P,0,30),0.3,1e-9)&&near(run('stPos')(P,0.95,10),1.05,1e-9),'passo per settore: posizione nel giro esatta ai confini');
+  // both at the start of sector 1, the other 1% ahead and 4 s slower in sector 1 only: met in 0.01/(1/100 − 0.3/34) = 8.5 s (uniform 26 s)
+  const cut=[0.3,0.7],m0={veh:'m',cls:'H',ld:0},a0={veh:'a',cls:'G',ld:50},Tu=run('stTraffic')([m0,a0],m0,r=>({p:r.veh==='m'?100:104,sd:0.2,cut}),L),Ts=run('stTraffic')([m0,a0],m0,r=>({p:r.veh==='m'?100:104,sd:0.2,cut,sec:r.veh==='m'?[30,40,30]:[34,40,30]}),L);
+  ok(Tu.list[0]&&Ts.list[0]&&near(Tu.list[0].t,26,0.2)&&near(Ts.list[0].t,0.01/(0.01-0.3/34),0.2)&&Ts.list[0].sec,'passo per settore: più lento nel settore 1 → lo raggiungi prima (8,5 s invece di 26 s)');
+  // stops: now / +1 / +2 × fuel / 2 / 4 tyres
+  const c={...run('ST_DEF'),pitLane:30,fuelRate:2,tyreTime:15,simult:false};const st={fuel:20,fpl:3,ve:-1,vpl:0,tank:100,lapDone:0.5,need:30,lap:20};
+  const others=[me,{veh:'x',cls:'H',g:120},{veh:'y',cls:'H',g:135},{veh:'z',cls:'G',g:131},{veh:'w',cls:'G',g:166}];const O=run('stStopOptions')(c,st,others,me,()=>100,{});
+  const f0=O.find(o=>o.sv==='fuel'&&o.k===0),t4=O.find(o=>o.sv==='t4'&&o.k===0),t2=O.find(o=>o.sv==='t2'&&o.k===0);
+  ok(O.length===9&&near(f0.addF,(30-0.5+0.3)*3-(20-1.5),0.01)&&near(f0.total,30+f0.addF/2,0.01),'soste: 9 opzioni, benzina per arrivare con margine, tempo corsia + rifornimento');
+  ok(near(t4.total-f0.total,15,0.01)&&near(t2.total-f0.total,7.5,0.01)&&t2.note.some(n=>/metà/.test(n)),'soste: 4 gomme +15 s, 2 gomme metà (detto), servizi in sequenza');
+  // total 65,45 s: both class cars x (+20 s) and y (+35 s) end up ahead; w (+66 s, another class) is 0,55 s behind at the rejoin
+  ok(f0.pic===3&&f0.ahead.r.veh==='y'&&near(-f0.ahead.dg,f0.total-35,0.01)&&f0.behind===null&&f0.traffic.length===1&&f0.traffic[0].r.veh==='w'&&near(f0.traffic[0].dg,66-f0.total,0.01),'soste: posizione di classe, distacco davanti, traffico al rientro');
+  const dry=run('stStopOptions')(c,{...st,fuel:7},others,me,()=>100,{}).find(o=>o.k===2);ok(dry&&!dry.ok&&/finito/.test(dry.why[0]),'soste: una sosta che il carburante non raggiunge non è proposta');
+  const drv=run('stStopOptions')(c,st,others,me,()=>100,{drvLeft:1.2});ok(!drv.find(o=>o.k===1).ok&&drv.find(o=>o.k===0).driver,'soste: limite di guida rispettato, cambio pilota incluso');
+  const sc=run('stStopOptions')(c,st,others,me,()=>100,{sc:true});ok(near(sc.find(o=>o.k===0).lane,30/c.scPace,0.01)&&sc.find(o=>o.k===1).lane===30,'soste: con SC/FCY la corsia costa meno solo per la sosta adesso');
+  const pl=run('stStopOptions')(c,st,others,me,()=>100,{plan:{stops:[{lap:21,tyres:true}]}});ok(pl.find(o=>o.sv==='t4'&&o.k===1).plan&&!pl.find(o=>o.sv==='fuel'&&o.k===1).plan,'soste: l\'opzione del piano bloccato è segnata');
+  // resources apart
+  const R=run('stResources')({fuel:30,fpl:3,ve:0.4,vpl:0.045,bat:0.6,bpl:0.01,need:9,margin:0.3});
+  ok(R.lim==='ve'&&near(R.V.laps,8.889,0.001)&&near(R.V.target,0.4/9.3,1e-6)&&R.V.can&&near(R.V.cost,R.V.save*10*run('ST_DEF').saveCost,1e-9),'risorse: energia limita, obiettivo per giro, risparmio e costo');
+  ok(!R.B.ok&&R.B.rech&&R.F.ok&&R.F.save===0,'risorse: batteria che si ricarica non limita; benzina già sufficiente = nessun risparmio');
+  const R2=run('stResources')({fuel:30,fpl:3,ve:-1,vpl:0,bat:-1,need:9});ok(R2.lim==='fuel'&&!R2.V.ok&&!R2.B.ok&&!Number.isFinite(R2.B.per),'risorse: valori assenti restano assenti, mai zero');
+  const lc=run('stLiftCoast')([{n:'A',v:300},{n:'B',v:200},{n:'C',v:250},{n:'D',v:100}],0.03,3,0.06,{saveCost:0.35});
+  ok(lc.pts.length===3&&lc.pts[0].n==='A'&&near(lc.tl,1.5,1e-9)&&near(lc.cost,0.105,1e-9)&&near(lc.pts.reduce((a,z)=>a+z.lift,0),1.5,1e-9),'lift-and-coast: le 3 frenate più veloci, rilascio e costo ripartiti');
+  ok(!Number.isFinite(run('stLiftCoast')([{n:'A',v:300}],0.03,3,NaN).tl),'lift-and-coast: senza consumo a gas pieno la durata del rilascio non è inventata');}
 console.log(`\n${n-fails}/${n} controlli superati`);process.exit(fails?1:0);

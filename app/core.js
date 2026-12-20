@@ -37,7 +37,7 @@ function parseLD(buf){
 
 function sampleAt(c,t){const x=t*c.f,v=c.v,n=v.length;if(x<=0)return v[0];if(x>=n-1)return v[n-1];const i=x|0,a=x-i;return v[i]+(v[i+1]-v[i])*a;}
 function sampleStep(c,t){const n=c.v.length;let i=Math.round(t*c.f);if(i<0)i=0;if(i>n-1)i=n-1;return c.v[i];}
-const STEP_CH=/Gear|Lap Number|Current Sector|In Pits|Flag|State|Compound|Activated/;
+const STEP_CH=/Gear|Lap Number|Current Sector|In Pits|Flag|State|Compound|Activated|TC Active|ABS Active|TC Level|TC Cut|TC Slip|ABS Level|Speed Limiter/;
 
 function buildSession(parsed,name){
   const ch=parsed.ch,sp=ch['Ground Speed'];
@@ -74,6 +74,7 @@ function buildSession(parsed,name){
   full.forEach(l=>{if(l.len<med*0.85){l.complete=false;l.type='incompleto';}});
   S.trackLen=med||0;
   pickBest(S);
+  chqSemantics(S);
   S.cond=conditions(S);
   return S;
 }
@@ -86,7 +87,8 @@ function has(S,n){return !!S.ch[n];}
 // time-domain trace at 50 Hz, with cumulative distance
 function lapTrace(S,lap){
   const key='tr'+lap.i;if(S.cache.has(key))return S.cache.get(key);
-  const dt=0.02,n=Math.max(2,Math.floor(lap.time/dt)+1),sp=S.ch['Ground Speed'];
+  // the last sample is the exact end of the lap (lap.time is rarely a multiple of 20 ms): the trace ends on the lap time
+  const dt=0.02,m=Math.floor(lap.time/dt+1e-9),n=Math.max(2,m+1+(lap.time-m*dt>1e-6?1:0)),sp=S.ch['Ground Speed'];
   const t=new Float32Array(n),d=new Float32Array(n),v=new Float32Array(n);
   for(let i=0;i<n;i++){t[i]=Math.min(i*dt,lap.time);v[i]=Math.max(0,sampleAt(sp,lap.t0+t[i]));if(i)d[i]=d[i-1]+(v[i]+v[i-1])/2/3.6*(t[i]-t[i-1]);}
   const tr={t,d,v,len:d[n-1]};S.cache.set(key,tr);return tr;
@@ -369,7 +371,9 @@ function mergeResults(S,xmls){
       if(S.meta.driver&&norm(d.name)!==norm(S.meta.driver))continue;
       let hits=0;
       for(const l of S.laps){const x=d.laps.find(q=>Number.isFinite(q.et)&&Math.abs(q.et-l.et)<2.5);if(x){l.x=x;hits++;}}
-      if(hits){S.merged={R,sess,d,hits};
+      // 2.33: never on one similar time — at least 2 laps (when the file has 2), and their times must agree
+      const nc=S.laps.filter(l=>l.complete).length,timed=S.laps.filter(l=>l.x&&l.complete&&Number.isFinite(l.x.time)),agree=timed.filter(l=>Math.abs(l.x.time-l.time)<0.3).length;
+      if(hits>=Math.min(2,Math.max(1,nc))&&agree>=Math.min(2,timed.length)){S.merged={R,sess,d,hits};
         stintAnalysis(d.laps);
         for(const l of S.laps){const x=l.x;if(!x)continue;
           if(Number.isFinite(x.time)){l.time=x.time;l.official=true;}

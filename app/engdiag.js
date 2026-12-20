@@ -42,7 +42,7 @@ function engDiag(el,S,D,laps){const old=el.querySelector('#engPh');if(old)old.re
   const sel=Math.min(+LS.get('eng:sel',0)||0,Math.max(0,real.length-1));
   const fban=focus?`<div class="engfocus"><span class="deeb">${tr('Da Telemetria')} · ${tr('curva')} ${focus.k} · ${focus.d} m</span><p>${fi>=0?tr('La diagnosi di questa curva è selezionata qui sotto.')
     :fw?`${tr(ENGD_K[fw.kind])} ${tr('in')} ${tr(ENGD_PH[fw.grp][0]).toLowerCase()} ${tr('da confermare')}: ${esc(tr(fw.why||''))}.`
-    :`${tr('In questa curva non c\'è sotto o sovrasterzo oltre le soglie nei giri analizzati')} (${esc(engLapsText(laps))}): ${tr('la perdita')}${focus.ph?' '+tr('in')+' '+esc(tr(focus.ph).toLowerCase()):''} ${tr('viene dalla guida (frenata, linea, gas): vedi Driver Coach.')}`}</p><button type="button" class="btn sm" data-unfocus>${tr('Chiudi')}</button></div>`:'';
+    :`${tr('In questa curva non c\'è sotto o sovrasterzo oltre le soglie nei giri analizzati')} (${esc(engLapsText(laps))}): ${tr('la causa della perdita')}${focus.ph?' '+tr('in')+' '+esc(tr(focus.ph).toLowerCase()):''} ${tr('resta indeterminata: nessuna prova la attribuisce alla guida o al setup. Confronta frenata, linea e gas in Driver Coach e ripeti tre passaggi comparabili.')}`}</p><button type="button" class="btn sm" data-unfocus>${tr('Chiudi')}</button></div>`:'';
   const tests=engTestsSync(S,H,laps,su);
   box.innerHTML=`<div class="panel-h"><h3>${tr('Bilanciamento per fase')}</h3><span class="muted small">${tr('sottosterzo da sterzo e G laterale, sovrasterzo da imbardata e G laterale')} · ${esc(engLapsText(laps))} · ${tr('affidabilità')} <span title="${esc(RL.why.join(' · '))}">${tr(RL.label)}</span></span></div>
     <div class="engsum">${Object.keys(ENGD_V).map(k=>`<span class="ev-${k}" title="${esc(tr(ENGD_V[k][1]))}"><b>${cnt[k]||0}</b>${tr(ENGD_V[k][0])}</span>`).join('')}</div>
@@ -70,13 +70,13 @@ function engDiag(el,S,D,laps){const old=el.querySelector('#engPh');if(old)old.re
 // the test program: checked against this session (another session of the same car and track), saved with the result
 const ENGT_ST={'da provare':['Da provare','info'],migliorata:['Migliorata','good'],peggiorata:['Peggiorata','bad'],inconcludente:['Inconcludente','warn']};
 function engTestsSync(S,H,laps,su){const T=LS.get('eng:tests',[]);let ch=false;
-  T.forEach(t=>{if(t.status!=='da provare')return;const r=enTestCheck(t,S,H,laps,su);if(r&&laps.length>=3){t.status=r.status;t.res={...r,at:Date.now()};ch=true;}});
+  T.forEach(t=>{if(t.status!=='da provare')return;const r=t.lab&&typeof labTestCheck==='function'?labTestCheck(t,S):t.lab?null:enTestCheck(t,S,H,laps,su);if(r&&laps.length>=3){t.status=r.status;t.res={...r,at:Date.now()};ch=true;}});
   if(ch)LS.set('eng:tests',T);return T.filter(t=>(!t.car||t.car===(S.meta?.car||''))&&(!t.trk||t.trk===(S.meta?.venue||'')));}
 function engTestsHTML(T,S){if(!T.length)return '';const d=ms=>new Date(ms).toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'});
   return `<div class="engtests"><div class="engpri-h"><b>${tr('Programma prove')}</b><span class="muted small">${tr('si controllano da sole alla prossima sessione con questa auto e pista')}</span></div>
     ${T.slice().reverse().map(t=>{const [sl,sc]=ENGT_ST[t.status]||[t.status,''];const r=t.res;
-      return `<div class="engt"><em class="engts ${sc}">${tr(sl)}</em><div><b>${tr(ENGD_K[t.kind])} · ${tr(ENGD_PH[t.grp][0]).toLowerCase()} · ${tr('curva')} ${t.k}</b>
-        <small>${t.fix?`${esc(tr(t.fix.label))}: ${esc(tr(t.fix.dir))}${t.fix.now!=null?` (${tr('era')} ${esc(t.fix.now)})`:''}`:tr('prova di guida')} · ${tr('prima')} ${Math.round(t.before.size*100)}% ${tr('in')} ${Math.round(t.before.freq*100)}% ${tr('dei giri')} · ${tr('pianificata il')} ${d(t.at)}</small>
+      return `<div class="engt"><em class="engts ${sc}">${tr(sl)}</em><div><b>${t.lab?esc(t.title||t.k):`${tr(ENGD_K[t.kind])} · ${tr(ENGD_PH[t.grp][0]).toLowerCase()} · ${tr('curva')} ${t.k}`}</b>
+        <small>${t.fix?`${esc(tr(t.fix.label))}: ${esc(tr(t.fix.dir))}${t.fix.now!=null?` (${tr('era')} ${esc(t.fix.now)})`:''}`:tr('prova di guida')} · ${t.lab?`${tr('prima')}: ${tr('mediana')} ${fx(median(t.lab.before||[]),3)} s ${tr('su')} ${(t.lab.before||[]).length} ${tr('giri')}`:`${tr('prima')} ${Math.round(t.before.size*100)}% ${tr('in')} ${Math.round(t.before.freq*100)}% ${tr('dei giri')}`} · ${tr('pianificata il')} ${d(t.at)}</small>
         ${r?`<small>${tr('Controllata il')} ${d(r.at)}: ${esc(tr(r.why||''))}${r.after?` · ${tr('ora')} ${Math.round(r.after.size*100)}%`:''}${r.applied===false?` · <span class="warnc">${tr('il valore risulta ancora')} ${esc(r.value)}: ${tr('modifica non applicata?')}</span>`:r.applied?` · ${tr('valore')} ${esc(t.fix.now)} → ${esc(r.value)}`:''}</small>`
           :t.sid===S.id?`<small class="muted">${tr('Applica la modifica, fai 3–5 giri puliti e carica la nuova telemetria con il suo setup.')}</small>`:''}</div>
         <button type="button" class="btn icon sm" data-tdel="${esc(t.id)}" title="${esc(tr('Rimuovi dal programma'))}" aria-label="${esc(tr('Rimuovi dal programma'))}">✕</button></div>`;}).join('')}</div>`;}
