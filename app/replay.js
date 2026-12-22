@@ -19,8 +19,8 @@ function twSecOf(D,i){let k=0;while(k<D.sec.length&&i>=D.sec[k])k++;return k;}
 function twSecTimes(D){const n=D.sec.length+1,b=twSecB(D);const grid=g=>Array.from({length:n},(_,k)=>g.t[b[k+1]]-g.t[b[k]]);
   const off=(S,l)=>{const s=S&&l?twLapSectors(S,l):null;return s&&s.length===n?s:null;};
   return {A:off(TW.SA,D.lA)||grid(D.gA),B:D.gB?(off(TW.SB,D.lB)||grid(D.gB)):null};}
-const twSecFmt=s=>!Number.isFinite(s)?'—':s>=60?fmtLap(s):s.toFixed(3);
-const twSgn=(d,dec=3)=>!Number.isFinite(d)?'—':Math.abs(d)<0.5*Math.pow(10,-dec)?(0).toFixed(dec):(d>0?'+':'−')+Math.abs(d).toFixed(dec);
+const twSecFmt=s=>!Number.isFinite(s)?'—':s>=60?twTm(s):twFmt(s,3);
+const twSgn=(d,dec=3)=>twSg(d,dec);
 const twDcls=d=>!Number.isFinite(d)||Math.abs(d)<0.0005?'':d>0?'bad':'good';
 
 // ---------- steering: degrees of the wheel when the file has them, else % of lock drawn on a 540° wheel ----------
@@ -51,7 +51,7 @@ function twBarBind(D){const sc=$('#twScrub');if(!sc)return;sc.max=D.n-1;
   $('#twPlay').onclick=()=>twPlay();$('#twHome').onclick=()=>{const on=!!TW.play;twPlay(false);twCursor(0,'home');if(on)twPlay(true);};
   $('#twSpd').onchange=e=>LS.set('tw:spd',+e.target.value);$('#twFs').onclick=twFs;twPlayBtn();twFsBtn();}
 function twBarSync(D,i){const sc=$('#twScrub');if(!sc)return;if(+sc.value!==i)sc.value=i;sc.style.setProperty('--p',(i/Math.max(1,D.n-1)*100).toFixed(2)+'%');
-  const t=$('#twT');if(t)t.innerHTML=`${fmtLap(D.gA.t[i])}<small> / ${fmtLap(D.lA.time)}</small>`;}
+  const t=$('#twT');if(t)t.innerHTML=`${twTm(D.gA.t[i])}<small> / ${twTm(D.lA.time)}</small>`;}
 
 // play / pause: real time × speed, stops at the end of the lap (play again starts from the beginning)
 function twPlay(force){const D=TW.D;const on=force??!TW.play;if(TW.play){cancelAnimationFrame(TW.play);TW.play=null;}
@@ -74,7 +74,7 @@ document.addEventListener('fullscreenchange',twFsBtn);
 const TWG_ARC='M 23.13 76.87 A 38 38 0 1 1 76.87 76.87';   // 270° from bottom left to bottom right, centre 50 50
 function twCkSide(D,w){const g=w==='A'?D.gA:D.gB,l=w==='A'?D.lA:D.lB;const st=twSteer(g);
   return `<div class="ck ${w==='A'?'a':'b'}" data-s="${w}">
-    <div class="ckn"><b>${w==='A'?'B':'A'}</b><span>${tr('G')}${l?.num??''}</span><em>${fmtLap(l?.time)}</em></div>
+    <div class="ckn"><b>${w==='A'?'B':'A'}</b><span>${tr('G')}${l?.num??''}</span><em>${twTm(l?.time)}</em></div>
     <div class="ckm"><svg class="ckg" viewBox="0 0 100 92" role="img" aria-label="${esc(tr('Velocità, giri motore e marcia'))}"><path class="trk" d="${TWG_ARC}"/><path class="val" d="${TWG_ARC}" pathLength="100" stroke-dasharray="0 100"/>
       <text class="v" x="50" y="50">—</text><text class="u" x="50" y="60">km/h</text><text class="r" x="50" y="71">—</text><text class="g" x="50" y="90">—</text></svg>
       <div class="ckp"><span title="${esc(tr('Gas'))}"><i class="thr"></i></span><span title="${esc(tr('Freno'))}"><i class="brk"></i></span><small>${tr('gas')}</small><small>${tr('freno')}</small></div>
@@ -110,8 +110,8 @@ function twCkFill(C,s,k){if(!s)return;const g=s.g;const v=n=>{const a=twArr(g,n)
   s.thr.style.transform=`scaleY(${Math.max(0,Math.min(100,v('Throttle Pos')||0))/100})`;s.brk.style.transform=`scaleY(${Math.max(0,Math.min(100,v('Brake Pos')||0))/100})`;
   if(s.st){const a=s.st.a[k];const deg=Math.max(-540,Math.min(540,a*(s.st.k||1)));s.rot.setAttribute('transform',`rotate(${deg.toFixed(1)} 30 20)`);s.ang.textContent=Number.isFinite(a)?Math.round(a)+(s.st.deg?'°':'%'):'—';}
   for(const t of s.ty){const tc=v(`Tyre Temp ${t.w} Centre`);t.c.style.setProperty('--c',twTcol(tc));t.b.textContent=Number.isFinite(tc)?Math.round(tc)+'°':'—';
-    const p=v(`Tyre Pressure ${t.w}`);t.s.textContent=Number.isFinite(p)?p.toFixed(1):'—';const w=v(`Tyre Wear ${t.w}`);t.e.textContent=Number.isFinite(w)?Math.round(w)+'%':'—';}
-  const fu=v('Fuel Level');s.fu.textContent=Number.isFinite(fu)?fu.toFixed(1)+' L':'—';s.fub.style.transform=`scaleX(${Math.max(0,Math.min(1,(fu||0)/C.fuelMax))})`;
+    const p=v(`Tyre Pressure ${t.w}`);t.s.textContent=Number.isFinite(p)?twFmt(p,1):'—';const w=v(`Tyre Wear ${t.w}`);t.e.textContent=Number.isFinite(w)?Math.round(w)+'%':'—';}
+  const fu=v('Fuel Level');s.fu.textContent=Number.isFinite(fu)?twFmt(fu,1)+' L':'—';s.fub.style.transform=`scaleX(${Math.max(0,Math.min(1,(fu||0)/C.fuelMax))})`;
   if(s.ba){const ba=v('Battery Charge Level');s.ba.textContent=Number.isFinite(ba)?Math.round(ba)+'%':'—';s.bab.style.transform=`scaleX(${Math.max(0,Math.min(1,(ba||0)/100))})`;}}
 function twCockpit(D,i,j){const C=TW.ck;if(!C||C.D!==D||!C.root.isConnected)return;
   twCkFill(C,C.A,i);if(C.B&&j!=null)twCkFill(C,C.B,j);
@@ -119,7 +119,7 @@ function twCockpit(D,i,j){const C=TW.ck;if(!C||C.D!==D||!C.root.isConnected)retu
   if(D.gB){const s0=twSecB(D)[k];const d=D.gA.t[i]-D.gB.t[i],ds=(D.gA.t[i]-D.gA.t[s0])-(D.gB.t[i]-D.gB.t[s0]);
     C.d.textContent=twSgn(d)+' s';C.d.className=twDcls(d);C.ds.textContent=D.sec.length?`S${k+1} ${twSgn(ds)}`:'';C.ds.className=twDcls(ds);
     const gm=D.gA.d[twTimeIdx(D,i)]-D.gA.d[i];C.gap.textContent=Math.abs(gm)<1?tr('affiancati'):`A ${Math.round(Math.abs(gm))} m ${gm>0?tr('davanti'):tr('dietro')}`;}
-  else{C.d.textContent=fmtLap(D.gA.t[i]);C.ds.textContent=D.sec.length?`S${k+1} ${twSecFmt(D.gA.t[i]-D.gA.t[twSecB(D)[k]])}`:'';}}
+  else{C.d.textContent=twTm(D.gA.t[i]);C.ds.textContent=D.sec.length?`S${k+1} ${twSecFmt(D.gA.t[i]-D.gA.t[twSecB(D)[k]])}`:'';}}
 
 (function(){const st=document.createElement('style');st.textContent=`
 .twrp{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(760px,calc(100% - 24px));display:flex;align-items:center;gap:6px;padding:6px 8px;background:rgba(12,13,15,.94);border:1px solid var(--line);border-radius:8px;z-index:2}

@@ -39,8 +39,8 @@ function twEngine(D){const host=$('#twBody .twtr');if(!host)return;$('#twEng')?.
 // ---------- 2.29: the hero band of the A/B header and «Dove perdi tempo» ----------
 // the lap delta B − A in big, the two laps under it (A = reference, B = your lap)
 function twHeroHTML(){const lB=TW.SA?.laps.find(l=>l.i===TW.a),lA=TW.SB?.laps.find(l=>l.i===TW.b);if(!lB)return '';const d=lA?lB.time-lA.time:NaN;
-  return `<div class="dhl"><span class="dhe">${lA?tr('Delta giro · B − A'):tr('Il tuo giro · B')}</span><b class="dht">${Number.isFinite(d)?(d>0?'+':d<0?'−':'±')+Math.abs(d).toFixed(3)+' s':fmtLap(lB.time)}</b>
-    <small class="dhs">${lA?`<span><i class="lgB"></i> A ${tr('G')}${lA.num} ${fmtLap(lA.time)}</span>`:''}<span><i class="lgA"></i> B ${tr('G')}${lB.num} ${fmtLap(lB.time)}</span></small></div><i class="dhx" aria-hidden="true"></i>`;}
+  return `<div class="dhl"><span class="dhe">${lA?tr('Delta giro · B − A'):tr('Il tuo giro · B')}</span><b class="dht${Number.isFinite(d)&&Math.abs(d)>=.0005?d>0?' bad':' good':''}">${Number.isFinite(d)?twSg(d,3)+' s':twTm(lB.time)}</b>
+    <small class="dhs">${lA?`<span><i class="lgB"></i> A ${tr('G')}${lA.num} ${twTm(lA.time)}</span>`:''}<span><i class="lgA"></i> B ${tr('G')}${lB.num} ${twTm(lB.time)}</span></small></div><i class="dhx" aria-hidden="true"></i>`;}
 // where the time goes: the corners where B loses most, the phase the channels point to and the measured difference
 // (braking point, minimum speed, full throttle point, exit speed). The cause (driving or setup) is for the Race Engineer.
 function twLossPick(c){const r=c.B;if(!r)return null;const n=v=>Number.isFinite(v)?v:null;const S=[];

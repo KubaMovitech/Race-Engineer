@@ -99,11 +99,11 @@ function archiveLapTable(r){
   const {A,B}=archivePair(S,laps),sec=laps.map(l=>enLapSectors(S,l));
   const sectors=sec.some(Boolean),best=[0,1,2].map(n=>Math.min(...sec.map((x,i)=>x&&!laps[i].invalid?x[n]:Infinity)));
   return `<div class="arPane arLapPane"><div class="arLine"><h3>Giri della sessione</h3><span>A · Riferimento &nbsp; B · Analisi</span></div>
-    <div id="arLaps"><table><thead><tr><th>Giro</th><th>Tempo</th>${sectors?'<th>S1</th><th>S2</th><th>S3</th>':''}<th>Δ su A</th><th>Scegli</th></tr></thead><tbody>
+    <div id="arLaps"><table><thead><tr><th>Giro</th><th>Tempo</th>${sectors?'<th>S1</th><th>S2</th><th>S3</th>':''}<th>Δ B − A</th><th>Scegli</th></tr></thead><tbody>
     ${laps.map((l,i)=>`<tr class="${l===A?'arOnA':l===B?'arOnB':''}">
       <td>G${l.num}${l.invalid?'<small> · invalido</small>':''}</td><td>${labTm(l.time)}</td>
       ${sectors?[0,1,2].map(k=>`<td class="${!l.invalid&&Math.abs(sec[i]?.[k]-best[k])<.0005?'arFast':''}">${labF(sec[i]?.[k],2)}</td>`).join(''):''}
-      <td>${l===A?'—':labSg(l.time-A.time)}</td>
+      <td class="${l===A?'':labCl(l.time-A.time)}">${l===A?'riferimento':labSg(l.time-A.time)+' s'}</td>
       <td>${['A','B'].map(side=>`<button type="button" aria-label="Giro ${l.num} come ${side}" aria-pressed="${l===(side==='A'?A:B)}" data-side="${side}" data-pick="${i}">${side}</button>`).join('')}</td>
       </tr>`).join('')}</tbody></table></div></div>`;
 }
@@ -157,7 +157,7 @@ function archiveDetail(r){
   const pair=s&&timed.length>1?archivePair(s,timed):null;
   const setup=s?sesSetupGet(s):null;
   const f=group[0],blocked=f.w||f.changed||f.collision;
-  const source=x=>`<div class="arSource"><b>${archiveFmt(x)}</b><small>${(x.s/1048576).toFixed(1)} MB</small>
+  const source=x=>`<div class="arSource"><b>${archiveFmt(x)}</b><small>${labF(x.s/1048576)} MB</small>
     <span>${esc(x.p)}</span></div>`;
   const text=link?`${link.P.src.pairs.length} giri in comune. I tempi vengono da MoTeC. DuckDB aggiunge ${link.P.src.filled.length} canali.`:
     s?.srcAmbiguous?'Più registrazioni compatibili. Apri Esamina fonti per scegliere la coppia.':
@@ -199,7 +199,7 @@ function archiveRender(el){
     <span class="arTime">${r.s?.best?labTm(r.s.best.time):'—'}</span><span class="arArrow" aria-hidden="true">›</span></button>`;
   const empty=rows.length?`<h2>Nessuna corrispondenza</h2><p>Cambia la ricerca o rimuovi i filtri.</p><button class="btn" type="button" id="arClear">Rimuovi filtri</button>`:
     `<h2>Apri la prima sessione</h2><p>Trascina un file MoTeC (.ld) o DuckDB. Se hai entrambi, importali insieme. I risultati XML e il setup SVM sono facoltativi.</p>${isBridgeHost()?'<button type="button" class="btn" data-archive="files">Controlla cartelle LMU</button>':'<button type="button" class="btn" id="arFirst">Scegli telemetria</button>'}`;
-  el.innerHTML=archiveHeader()+`${LIBV.err&&LIBV.err!=='nobridge'?'<p role="status" class="warnbar">Cartelle non disponibili. '+esc(LIBV.err)+'</p>':''}
+  el.innerHTML=archiveHeader()+`${LIBV.err&&LIBV.err!=='nobridge'?'<p role="status" class="warnbar"><b>Cartelle LMU non lette.</b> '+esc(LIBV.err.charAt(0).toUpperCase()+LIBV.err.slice(1))+(/[.!?]$/.test(LIBV.err)?'':'.')+'</p>':''}
     <div class="arFilters"><label>Cerca<input type="search" id="arQ" placeholder="Pista, pilota, data o file" value="${esc(ARCH.q)}"></label>
     <div class="arTabs" role="group" aria-label="Filtra sessioni">${filters.map(([id,n,p])=>`<button type="button" data-fil="${id}" aria-pressed="${ARCH.filter===id}">${n} <small>${matches.filter(p).length}</small></button>`).join('')}</div></div>
     ${cur?`<div class="arGrid"><section class="arStack" aria-label="Elenco delle sessioni">

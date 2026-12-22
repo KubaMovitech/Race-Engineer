@@ -107,7 +107,7 @@ html[data-look="pro"][data-pal="grafite"] .seg button[aria-pressed="true"]{backg
 #v-lab .labst{font-size:14px;grid-template-columns:1fr 22% 22%;padding:6px 0}
 #v-lab .labst span:not(:first-child){font-size:14px;font-weight:600}
 #v-lab .labst span:last-child{color:var(--lapA)}
-#v-lab .labtag{font-size:10px}
+#v-lab .labtag{font-size:11px}
 #v-lab .labph button{display:grid;gap:2px;text-align:left;border:1px solid var(--lbd);background:#10141b;padding:6px 8px}
 #v-lab .labph button[aria-pressed=true],#v-lab .labph button:hover{border-color:currentColor}
 #v-lab .labph button b{font:600 13px var(--f-mono)}
@@ -143,30 +143,7 @@ html[data-look="pro"][data-pal="grafite"] .seg button[aria-pressed="true"]{backg
 .hasGarage #labTr,.hasGarage .labmap .labtools>button:not(#labFs),.hasGarage .labhint{display:none}
 #v-lab .hasGarage .lableft{grid-template-rows:minmax(208px,54fr) minmax(216px,46fr)}
 #v-lab .hasGarage .labmb{grid-template-columns:26% 1fr}
-#v-lab .garage{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 32%,#293345,#10151d 74%)}
-#garModel{cursor:grab}#garModel:active{cursor:grabbing}
-#garLabels{pointer-events:none}
-#v-lab .garCam,#v-lab .garSource{position:absolute;left:8px;top:8px;display:flex;gap:3px}
-#v-lab .garSource{left:auto;right:8px}
-#v-lab .garage button,#v-lab .garChoose button{color:#c1cada;border:1px solid #374150;background:#161c26ef;font:600 13px/1.2 var(--f-body);padding:6px 10px}
-#v-lab .garage button[aria-pressed=true],#v-lab .garChoose button[aria-pressed=true]{color:white;border-color:#a14462;background:#501e33}
-#v-lab #garEmpty{position:absolute;inset:38% 12% auto;text-align:center;color:#e3e7ed}
-#v-lab .garInfo{gap:16px}
-#v-lab .garInfo h1{font-size:23px}
-#garDist{font:600 15px var(--f-mono);color:var(--lapA)}
-.garChoose{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#v-lab .garChoose button{padding:9px;font-size:15px}
-.garRow{display:grid;grid-template-columns:1.55fr 1fr 1fr 1fr;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;color:#c6d1de}
-.garRow b{text-align:right;font:600 14px var(--f-mono);color:var(--lapB)}
-.garRow b:nth-child(3){color:var(--lapA)}
-.garRow b:last-child{color:#b4bdcb}
-.garRow:first-child>*{font:600 13px var(--f-body)}
-.garTyres{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin-top:8px}
-.garTyres>div{display:grid;grid-template-columns:28px repeat(3,1fr);align-items:center;font:600 13px var(--f-mono)}
-.garTyres span{text-align:center;padding:5px 1px}
-.garTyres span:first-of-type{border-radius:4px 0 0 4px}.garTyres span:last-child{border-radius:0 4px 4px 0}
-.p3s{background:radial-gradient(ellipse,#283344,#10141b 78%)!important}
-@media(max-height:820px),(max-width:1380px){#v-lab .garage button{padding:4px 6px;font-size:12px}.garRow{padding:5px 0}#v-lab .garInfo{gap:9px}}
+.p3s{background:radial-gradient(ellipse at 50% 26%,#30353e,#1b1f26 58%,#101318)!important}
 /* Libreria */
 #libBody{max-width:1800px;margin:0 auto}
 .arTop,.arFilters,.arTabs,.arLine,.arActions{display:flex;align-items:center;gap:12px}
@@ -191,7 +168,7 @@ html[data-look="pro"][data-pal="grafite"] .seg button[aria-pressed="true"]{backg
 .arEntry small{display:block;color:var(--muted);font-size:13px;margin-top:2px;overflow:hidden;text-overflow:ellipsis}
 .arEntry[aria-pressed=true]{background:linear-gradient(90deg,#341c2b,#211c27 75%);box-shadow:inset 3px 0 var(--ruby)}
 .arEntry[aria-pressed=true] .arArrow{color:#ff88a4}
-.arEntry .arOk,.arLine strong{color:var(--good);font-weight:600}
+.arEntry .arOk,.arLine strong{color:var(--ink);font-weight:600}
 .arEntry .arFlag{color:#f9c573}
 .arArrow{font-size:22px;color:#a6b0bd}
 .arCols{font:600 13px/1.3 var(--f-body);background:#191f29;color:var(--muted);padding-block:12px;cursor:default}
@@ -214,9 +191,9 @@ html[data-look="pro"][data-pal="grafite"] .seg button[aria-pressed="true"]{backg
 .arStat b{font:600 23px/1.4 var(--f-mono);letter-spacing:-1px;color:var(--ink)}
 .arPace{display:flex;gap:6px;height:56px}
 .arPace button{display:flex;flex-direction:column;justify-content:end;align-items:stretch;gap:4px;flex:1;background:none;border:0;padding:0;cursor:pointer;min-width:0;color:var(--muted)}
-.arPace i{background:#70829b;border-radius:3px 3px 0 0}.arPace .arBest i{background:var(--good)}.arPace .arInv i{background:#a86471}
+.arPace i{background:#70829b;border-radius:3px 3px 0 0}.arPace .arBest i{background:var(--lapB)}.arPace .arInv i{background:#a86471}
 .arPace small{font-size:12px}.arPace button:hover i{background:#eef1f7}
-.arActions{margin-top:4px;flex-wrap:wrap}.arActions button{flex:1;white-space:nowrap}
+.arActions{margin-top:4px;flex-wrap:wrap}.arActions button{flex:1;white-space:nowrap;justify-content:center;text-align:center}
 .arSource{display:grid;grid-template-columns:1fr auto;gap:4px;padding-top:12px;border-top:1px solid var(--line);align-items:baseline}
 .arSource span{grid-column:1/-1;font:400 12px/1.55 var(--f-mono);color:#b6c1d1;overflow-wrap:anywhere}
 .arSource small{font-size:13px;color:var(--muted)}
@@ -236,7 +213,7 @@ html[data-look="pro"][data-pal="grafite"][data-skin][data-colour="ice"]{
 html[data-look="pro"][data-pal="grafite"][data-skin][data-colour="gold"]{
   --ruby:#efbe79;--lapA:#efbe79;--metal:linear-gradient(#855624,#64411c);--metalDim:#402e1f;--metalEdge:#916e43;--pacc:#dba859}
 html[data-look="pro"][data-pal="grafite"][data-colour]:not([data-colour="ruby"]) #proNav .pmain[aria-current=true],
-html[data-look="pro"][data-pal="grafite"][data-colour]:not([data-colour="ruby"]) :is(.labchips button.on,.arTabs button[aria-pressed=true],.arEntry[aria-pressed=true],.twhead.twhero .dhl,.twli.on,.labcall,.deJump,.garage button[aria-pressed=true],.garChoose button[aria-pressed=true],.labtools button.on){
+html[data-look="pro"][data-pal="grafite"][data-colour]:not([data-colour="ruby"]) :is(.labchips button.on,.arTabs button[aria-pressed=true],.arEntry[aria-pressed=true],.twhead.twhero .dhl,.twli.on,.labcall,.deJump,.labtools button.on){
   background:var(--metalDim)!important;box-shadow:inset 3px 0 var(--ruby);border-color:var(--metalEdge);color:#fff}
 html[data-look="pro"][data-pal="grafite"][data-colour] #proNav .pmain[aria-current=true] svg{stroke:var(--ruby)}
 html[data-look="pro"][data-pal="grafite"][data-colour]:not([data-colour="ruby"]) :is(#btnLoad,.btn.primary,.labact button.pri){background:var(--metal);border-color:var(--metalEdge)}
@@ -273,7 +250,9 @@ html[data-look="pro"][data-pal="grafite"] .tw2 .twlc p{line-height:1.35}
 #arLaps :is(td,th):first-child{text-align:left;padding-left:16px}
 #arLaps :is(td,th):last-child{padding-right:16px}
 #arLaps td:first-child small{color:var(--bad);font:600 12px var(--f-body)}
-#arLaps .arFast{color:var(--good)}
+#arLaps .arFast{color:var(--best)}
+#arLaps :is(.bad,.good){font-weight:600}
+#arLaps .bad{color:var(--bad)}#arLaps .good{color:var(--good)}
 #arLaps .arOnA td{background:#202734}
 #arLaps .arOnB td{background:color-mix(in srgb,var(--lapA) 10%,var(--panel))}
 #arLaps button{background:transparent;color:var(--muted);font:600 13px var(--f-body);width:29px;height:28px;border:1px solid #485263;border-radius:4px;cursor:pointer;margin-left:4px}
@@ -313,26 +292,66 @@ html[data-look="pro"][data-pal="grafite"][data-colour="gold"] .arEntry[aria-pres
 html[data-look="pro"][data-pal="grafite"][data-colour="gold"] .arInfo:first-child{background:linear-gradient(130deg,#23272f,#16191e 64%,#27221d)}
 html[data-look="pro"][data-pal="grafite"][data-colour="gold"] #deThemes [data-theme="gold"]{order:-1}
 html[data-look="pro"][data-pal="grafite"][data-colour="gold"] ::selection{background:#af884b;color:#050505}
-#v-lab .garage{background:radial-gradient(ellipse at 48% 32%,#303644,#171c26 63%,#10141c)}
+/* Numbers of the comparison: the unit is there, quieter than the value */
+#v-lab .labchips .mono small,#v-lab .labph b i{font:inherit;font-weight:400;opacity:.72}
+html[data-look="pro"][data-pal="grafite"] .twhead.twhero .dht.bad{color:var(--bad)}
+html[data-look="pro"][data-pal="grafite"] .twhead.twhero .dht.good{color:var(--good)}
+html[data-look="pro"][data-pal="grafite"] .twhead.twhero .dhl .lgA{border-top-color:var(--lapA)}
+html[data-look="pro"][data-pal="grafite"] :is(.twhead.twhero .dhe,#twLoss .deeb){letter-spacing:0;text-transform:none;font-size:13px;color:#d5d9e0}
+/* Ultrawide: graphs and car take the room, the readings keep a column that is comfortable to read */
+@media(min-width:2300px){#v-lab{max-width:2760px}#v-lab .labdesk{grid-template-columns:minmax(0,1fr) 520px}}
+
+/* ================= Vettura 3D (3.0) ================= */
+#v-lab .garage{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 26%,#30353e,#1b1f26 58%,#101318)}
+#v-lab #garModel{cursor:grab;touch-action:none}#v-lab #garModel:active{cursor:grabbing}
+#v-lab #garModel:focus-visible{outline:2px solid var(--ruby);outline-offset:-2px}
+#garLabels{pointer-events:none}
+.garGrp{position:absolute;display:flex;background:#12151af0;border:1px solid #3a4049;border-radius:7px;overflow:hidden}
+.garCam{left:10px;top:10px}.garSource{right:10px;top:10px}.garZoom{right:10px;bottom:10px}
+#v-lab .garGrp button{min-height:30px;padding:5px 11px;border-radius:0;border-left:1px solid #2b3038;color:#c9cfd8;font:600 13px/1.2 var(--f-body);background:transparent}
+#v-lab .garGrp button:first-child{border-left:0}
+#v-lab .garGrp button:hover{background:#262b33;color:#fff}
+#v-lab .garGrp button:focus-visible{outline-offset:-2px}
+#v-lab .garGrp button[aria-pressed=true]{background:var(--metalDim);color:#fff;box-shadow:inset 0 -2px var(--ruby)}
+#v-lab .garZoom button{min-width:32px;padding-inline:8px}#garOne{font-variant-numeric:tabular-nums}
+#garCaption{position:absolute;left:12px;bottom:10px;max-width:58%;display:flex;flex-direction:column;gap:1px;pointer-events:none;line-height:1.3;text-shadow:0 1px 2px #000,0 0 8px #0009}
+#garCaption strong{font:600 17px/1.25 var(--f-display);letter-spacing:-.2px;color:#fff}
+#garCaption span{font-size:12px;color:#c3cad4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#v-lab #garEmpty{position:absolute;inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);width:min(46ch,76%);margin:0;text-align:center;color:#e3e7ed;font-size:14px;line-height:1.5}
 #v-lab .garSel{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--muted)}
-#v-lab .garSel #garSpec{height:29px;min-width:166px;max-width:225px;color:var(--ruby);background:#10141a;font:600 14px var(--f-body);padding:2px 6px}
-#v-lab #garCaption{position:absolute;display:flex;flex-direction:column;bottom:9px;left:12px;gap:2px;pointer-events:none;color:#c6ccd6;text-shadow:0 1px 3px #000;line-height:1.24;background:#0f131dda;border-radius:4px;padding:4px 8px;max-width:52%}
-#garCaption strong{font:600 16px var(--f-body);color:#fff}
-#garCaption span{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ruby)}
-.garZoom{position:absolute;right:9px;bottom:9px;display:flex;gap:3px}
-#v-lab .garZoom button{padding:5px 8px}
-#v-lab #garModel{touch-action:none}
+#v-lab .garSel #garSpec{height:30px;min-width:168px;max-width:230px;color:var(--ink);background:#101318;border:1px solid #3a4049;font:600 14px var(--f-body);padding:2px 6px}
+#v-lab .garInfo{gap:16px}
+#v-lab .garInfo h1{font-size:23px}
+#garDist{font:600 15px var(--f-mono);color:var(--ink)}
+.garChoose{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#v-lab .garChoose button{min-height:36px;padding:8px;border:1px solid #3a4049;background:#12151a;color:#c9cfd8;font:600 15px var(--f-body)}
+#v-lab .garChoose button:hover{border-color:#6b7482;color:#fff}
+#v-lab .garChoose button[aria-pressed=true]{color:#fff;border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,#12151a);box-shadow:inset 3px 0 var(--c)}
+.garChoose [data-car=A]{--c:var(--lapB)}.garChoose [data-car=B]{--c:var(--lapA)}
+.garRow{display:grid;grid-template-columns:1.55fr 1fr 1fr 1fr;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;color:#c9cfd8}
+.garRow b{text-align:right;font:600 14px var(--f-mono);color:var(--lapB)}
+.garRow b:nth-child(3){color:var(--lapA)}
+.garRow b:last-child{color:#c9cfd8}
+.garRow:first-child>*{font:600 13px var(--f-body)}
+.garRow.garMean{background:#ffffff06}.garRow:nth-child(6){border-top:1px solid #4a515c;margin-top:-1px}
+.garTyres{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin-top:8px}
+.garTyres>div{display:grid;grid-template-columns:28px repeat(3,1fr);align-items:center;font:600 13px var(--f-mono)}
+.garTyres span{text-align:center;padding:5px 1px}
+.garTyres span:first-of-type{border-radius:4px 0 0 4px}.garTyres span:last-child{border-radius:0 4px 4px 0}
+.garTh small{font:400 12px var(--f-body);color:var(--muted);text-align:center}
+#v-lab .garNote{margin:0;font-size:13px;color:#b9c0ca}.garNote b{font-weight:600;color:#dfe4ea}
+@media(max-width:1460px){#v-lab .hasGarage .labmap .lablg{display:none}}
+@media(max-width:1240px){#v-lab .garSel>span{display:none}}
+@media(max-height:840px),(max-width:1380px){
+  #v-lab .garGrp button{min-height:28px;padding:4px 8px;font-size:12px}
+  .garCam{left:7px;top:7px}.garSource{right:7px;top:7px}.garZoom{right:7px;bottom:7px}
+  #garCaption{left:9px;bottom:7px;max-width:64%}#garCaption strong{font-size:14px}
+  .garRow{padding:4px 0}#v-lab .garInfo{gap:9px}#v-lab .garChoose button{min-height:32px;padding:5px}.garTyres{gap:4px 14px;margin-top:4px}.garTyres span{padding:3px 1px}
+}
+@media(max-width:1160px){#v-lab .garGrp button{padding:4px 6px}.garSource{top:42px}}
 #v-lab .hasGarage #labMapP:fullscreen .labmb{grid-template-columns:18% 1fr}
-#v-lab .hasGarage #labMapP:fullscreen .garage #garCaption{left:20px;bottom:24px;padding:9px 14px}
-#labMapP:fullscreen #garCaption strong{font-size:23px}
-#labMapP:fullscreen #garCaption span{font-size:16px}
-@media(max-width:1460px){#v-lab .garSel>span{display:none}#v-lab .hasGarage .labmap .lablg{display:none}}
-@media(max-height:820px),(max-width:1280px){#v-lab #garCaption{left:3px;bottom:3px;gap:0;padding:2px 5px}#garCaption strong{display:none}#garCaption span{font-size:11px}.garZoom{right:4px;bottom:3px}#v-lab .garZoom button{padding:3px 6px}}
-@media(max-width:1160px){#v-lab .garCam button{font-size:11px;padding:3px 4px}#v-lab .garSource{top:36px}}
-html[data-look="pro"][data-pal="grafite"][data-colour="gold"] #v-lab :is(.garage,.garChoose) button[aria-pressed=true]{border-color:#a78650!important;color:#ffdfa3!important;background:#3a3023!important}
-#v-lab #labMapP:fullscreen #garCaption strong{display:block}
-#v-lab #labMapP:fullscreen #garCaption{gap:4px}
-#v-lab #labMapP:fullscreen .garCam button{font-size:15px;padding:7px 12px}
-#v-lab #labMapP:fullscreen .garCam{left:16px;top:16px}
-#v-lab #labMapP:fullscreen .garSource{top:16px;right:16px}
-#v-lab #labMapP:fullscreen .garZoom{right:16px;bottom:16px}
+#v-lab #labMapP:fullscreen .garGrp button{min-height:38px;padding:8px 14px;font-size:15px}
+#labMapP:fullscreen :is(.garCam,.garSource){top:18px}#labMapP:fullscreen .garCam{left:18px}#labMapP:fullscreen :is(.garSource,.garZoom){right:18px}
+#labMapP:fullscreen .garZoom{bottom:18px}#labMapP:fullscreen #garCaption{left:22px;bottom:20px;gap:4px}
+#labMapP:fullscreen #garCaption strong{font-size:25px}#labMapP:fullscreen #garCaption span{font-size:15px}
+@media(prefers-reduced-motion:reduce){#v-lab .garGrp button,#v-lab .garChoose button{transition:none}}

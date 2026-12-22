@@ -181,7 +181,7 @@ function labUpdate(){const D=labData();if(!D)return;const z=labZ(),A=D.A,B=D.B;
   if(A.S===B.S&&A.l===B.l){$('#labTot').title='Seleziona un secondo giro per il confronto.';}
   $('#labTot').innerHTML=`<div class="ey">Δ giro · B − A</div><div class="labnum ${labCl(tot)}">${labSg(tot)} s</div>`;
   $('#labLoc').innerHTML=`<div class="ey">Δ ${esc(z.n)}</div><div class="labnum ${labCl(loc)}">${labSg(loc)} s</div>`;
-  $('#labZ').innerHTML=D.Z.map((q,j)=>{const a=labMet(A.S,A.l,q,D.len),b=labMet(B.S,B.l,q,D.len),v=b.dt-a.dt;return `<button type="button" role="option" class="${j===LAB.z?'on':''}" aria-selected="${j===LAB.z}" data-z="${j}" title="${esc(q.n)} · ${q.s}–${q.h} m${q.note?' · '+esc(q.note):''}"><span>${esc(q.n)}</span><span class="mono ${labCl(v)}">${labSg(v)}</span></button>`;}).join('')+
+  $('#labZ').innerHTML=D.Z.map((q,j)=>{const a=labMet(A.S,A.l,q,D.len),b=labMet(B.S,B.l,q,D.len),v=b.dt-a.dt;return `<button type="button" role="option" class="${j===LAB.z?'on':''}" aria-selected="${j===LAB.z}" data-z="${j}" title="${esc(q.n)} · ${q.s}–${q.h} m${q.note?' · '+esc(q.note):''}"><span>${esc(q.n)}</span><span class="mono ${labCl(v)}">${labSg(v)}<small> s</small></span></button>`;}).join('')+
     `<button type="button" class="labcpb" id="labCp" title="Rinomina, sposta, aggiungi o ripristina le curve di questa pista">Curve…</button>`;
   $('#labZ').querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>labSelZone(+b.dataset.z));$('#labCp').onclick=()=>{LAB.edit=!LAB.edit;labSide();};
   $('#labZ .on')?.scrollIntoView({block:'nearest',inline:'nearest'});
@@ -453,7 +453,7 @@ function labSide(){const D=labData(),el=$('#labSide');if(!D||!el)return;const z=
     head=`${dd>0?'Perdi':'Guadagni'} ${labF(Math.abs(worst.d),3)} s ${where}`;}
   el.innerHTML=`<div class="labin">${title}<h1>${esc(head)}</h1>
     <div class="labres">${labRow('Misure sul tratto','A · G'+A.l.num,'B · G'+B.l.num,'',0,'H')}${tbl}</div>
-    ${LAB.mode<2?`<div class="labph" role="group" aria-label="Delta per fase, B − A">${ph.map((p,j)=>`<button type="button" data-phase="${j}" class="${labCl(p.d)}" title="${p.n} ${p.a}–${p.b} m · A ${labF(p.tA,3)} s · B ${labF(p.tB,3)} s"><small>${p.n}</small><b>${labSg(p.d)}</b></button>`).join('')}</div>`:''}
+    ${LAB.mode<2?`<div class="labph" role="group" aria-label="Delta per fase, B − A">${ph.map((p,j)=>`<button type="button" data-phase="${j}" class="${labCl(p.d)}" title="${p.n} ${p.a}–${p.b} m · A ${labF(p.tA,3)} s · B ${labF(p.tB,3)} s"><small>${p.n}</small><b>${labSg(p.d)}<i> s</i></b></button>`).join('')}</div>`:''}
     ${body}${more}
     <details class="labmore"><summary>Su quanti giri, ipotesi, affidabilità</summary>
       ${labTg('Su quanti giri',dts.length?`${dts.length} giri puliti di B: mediana ${labF(median(dts),3)} s, dispersione ±${labF(sd,3)} s, migliore ${labF(dts[0],3)} s. ${dts.length<3?'Meno di tre: nessuna conclusione.':''}`:'Nessun giro pulito completo.')}

@@ -32,7 +32,10 @@ function twArr(g,name){const key='tw:'+name;if(g._c[key])return g._c[key];let o=
     if(k===R2D){const u=g.S.ch[name]?.u;if(u!=='rad'&&u!=='rad/s')k=null;}
     if(k){o=new Float32Array(n);for(let i=0;i<n;i++)o[i]=a[i]*k;}else o=a;}}
   g._c[key]=o;return o;}
-const twFmt=(v,d)=>Number.isFinite(v)?v.toFixed(d):'—';
+// Telemetria writes numbers one way: decimal comma, and differences always with their sign (twSg)
+const twFmt=(v,d)=>Number.isFinite(v)?v.toFixed(d).replace('.',',').replace('-','−'):'—';
+const twSg=(v,d)=>!Number.isFinite(v)?'—':(+v.toFixed(d)>0?'+':+v.toFixed(d)<0?'−':'±')+twFmt(Math.abs(v),d);
+const twTm=s=>fmtLap(s).replace('.',',');
 
 // ---------- presets of trace panels ----------
 const TW_PRE={
@@ -187,7 +190,7 @@ class TWTraces{
       // label and the values under the cursor
       // label and the values under the cursor, on a dark plate so the traces never run through the words
       const fL='600 13px "Titillium Web",sans-serif',fV='600 12px "JetBrains Mono",monospace';const lab=p.label+(p.unit?' ('+p.unit+')':'');
-      c.font=fL;let wT=c.measureText(lab).width;const vals=cur!=null?p.series.map(s=>({t:(s.tag?s.tag+' ':'')+twFmt(s.a[cur],p.dec),col:s.col})):[];c.font=fV;vals.forEach(v=>{v.w=c.measureText(v.t).width;wT+=12+v.w;});
+      c.font=fL;let wT=c.measureText(lab).width;const vals=cur!=null?p.series.map(s=>({t:(s.tag?s.tag+' ':'')+(p.zero&&!s.tag?twSg:twFmt)(s.a[cur],p.dec),col:s.col})):[];c.font=fV;vals.forEach(v=>{v.w=c.measureText(v.t).width;wT+=12+v.w;});
       c.fillStyle='rgba(8,8,10,.86)';c.fillRect(L+2,top+5,wT+12,19);
       c.font=fL;c.fillStyle='#C9CDD3';c.fillText(lab,L+8,top+19);let xx=L+8+c.measureText(lab).width+12;c.font=fV;vals.forEach(v=>{c.fillStyle=v.col;c.fillText(v.t,xx,top+19);xx+=v.w+12;});
       y+=h;}
@@ -219,8 +222,8 @@ const TW_INS=[['Pilota',['Ground Speed','Throttle Pos','Brake Pos','Steering','G
   ['Telaio',['Front 3rd Pos','Rear 3rd Pos','Brake Bias Rear']]];
 function twInspect(D,i){if(i==null)return `<div class="muted small">${tr('Passa sopra la mappa o i grafici')}</div>`;const gA=D.gA,gB=D.gB;
   const row=n=>{const m=twMeta(n);const a=twArr(gA,n),b=gB?twArr(gB,n):null;if(!a)return '';const va=a[i],vb=b?b[i]:NaN;const d=va-vb;
-    return `<tr><td>${tr(m[0])}</td><td class="b">${b?twFmt(vb,m[2]):''}</td><td class="a">${twFmt(va,m[2])}</td><td class="${d>0?'up':d<0?'dn':''}">${b&&Number.isFinite(d)&&Math.abs(d)>=Math.pow(10,-m[2])/2?(d>0?'+':'')+d.toFixed(m[2]):''}</td><td class="u">${m[1]}</td></tr>`;};
-  const head=`<div class="twih"><div><span>${tr('Distanza')}</span><b>${Math.round(gA.d[i])} m</b></div><div><span>${tr('Tempo')} B</span><b>${gA.t[i].toFixed(2)} s</b></div>${D.delta?`<div><span>Delta</span><b class="${D.delta[i]>0?'up':'dn'}">${D.delta[i]>0?'+':''}${D.delta[i].toFixed(3)} s</b></div>`:''}${D.gap?`<div><span>${tr('Linea A')}</span><b>${Math.abs(D.gap[i]).toFixed(1)} m ${D.gap[i]>0?tr('a sinistra'):tr('a destra')}</b></div>`:''}</div>`;
+    return `<tr><td>${tr(m[0])}</td><td class="b">${b?twFmt(vb,m[2]):''}</td><td class="a">${twFmt(va,m[2])}</td><td class="${d>0?'up':d<0?'dn':''}">${b&&Number.isFinite(d)&&Math.abs(d)>=Math.pow(10,-m[2])/2?twSg(d,m[2]):''}</td><td class="u">${m[1]}</td></tr>`;};
+  const head=`<div class="twih"><div><span>${tr('Distanza')}</span><b>${Math.round(gA.d[i])} m</b></div><div><span>${tr('Tempo')} B</span><b>${twFmt(gA.t[i],2)} s</b></div>${D.delta?`<div><span>Delta</span><b class="${D.delta[i]>0?'up':'dn'}">${twSg(D.delta[i],3)} s</b></div>`:''}${D.gap?`<div><span>${tr('Linea A')}</span><b>${twFmt(Math.abs(D.gap[i]),1)} m ${D.gap[i]>0?tr('a sinistra'):tr('a destra')}</b></div>`:''}</div>`;
   return head+TW_INS.map(([g,L])=>`<table class="twit"><thead><tr><th>${tr(g)}</th><th class="b">${gB?'A':''}</th><th class="a">B</th><th>${gB?'Δ':''}</th><th></th></tr></thead><tbody>${L.map(row).join('')}</tbody></table>`).join('');}
 // the four tyres of A (or B) under the cursor
 function twWheels(D,i,useB){const g=useB&&D.gB?D.gB:D.gA;if(i==null)return '';const v=n=>{const a=twArr(g,n);return a?a[i]:NaN;};
@@ -238,11 +241,11 @@ function twCornerHint(c){const r=c.B;if(!r)return '';const out=[];const dt=c.dt;
   if(Math.abs(c.vMin-r.vMin)>=2)out.push(`${tr('in centro curva')} ${c.vMin>r.vMin?'+':''}${Math.round(c.vMin-r.vMin)} km/h`);
   if(c.fullThr!=null&&r.fullThr!=null&&Math.abs(c.fullThr-r.fullThr)>=5)out.push(`${tr('gas pieno')} ${Math.abs(Math.round(c.fullThr-r.fullThr))} m ${c.fullThr<r.fullThr?tr('prima'):tr('dopo')}`);
   if(Math.abs(c.vExit-r.vExit)>=2)out.push(`${tr('uscita')} ${c.vExit>r.vExit?'+':''}${Math.round(c.vExit-r.vExit)} km/h`);
-  return out.length&&dt!=null?`${out.join(' · ')} → B ${dt<0?tr('guadagna'):tr('perde')} ${Math.abs(dt).toFixed(2)} s`:'';}
-function twCornersHTML(D){const hasB=!!D.gB;const f=(v,d=0)=>v==null||!Number.isFinite(v)?'—':v.toFixed(d);const df=(m,r,d=0,inv)=>m==null||r==null?'':`<small class="${(m-r)*(inv?-1:1)>0?'up':'dn'}">${m-r>0?'+':''}${(m-r).toFixed(d)}</small>`;
-  return `<table class="twct"><thead><tr><th>${tr('Curva')}</th><th>${tr('Frenata')} m</th><th>${tr('Vel. frenata')}</th><th>${tr('Freno max')}</th><th>${tr('Vel. min')}</th><th>${tr('Marcia')}</th><th>${tr('Gas pieno')} m</th><th>${tr('Uscita')}</th><th>${tr('Tempo')}</th>${hasB?`<th>Δ B</th><th class="l">${tr('Cosa cambia')}</th>`:''}</tr></thead><tbody>${D.corners.map(c=>{const b=c.B||{};const dt=c.dt;
+  return out.length&&dt!=null?`${out.join(' · ')} → B ${dt<0?tr('guadagna'):tr('perde')} ${twFmt(Math.abs(dt),2)} s`:'';}
+function twCornersHTML(D){const hasB=!!D.gB;const f=(v,d=0)=>v==null?'—':twFmt(v,d);const df=(m,r,d=0,inv)=>m==null||r==null?'':`<small class="${(m-r)*(inv?-1:1)>0?'up':'dn'}">${twSg(m-r,d)}</small>`;
+  return `<table class="twct"><thead><tr><th>${tr('Curva')}</th><th>${tr('Frenata')} m</th><th>${tr('Vel. frenata')}</th><th>${tr('Freno max')}</th><th>${tr('Vel. min')}</th><th>${tr('Marcia')}</th><th>${tr('Gas pieno')} m</th><th>${tr('Uscita')}</th><th>${tr('Tempo')}</th>${hasB?`<th>Δ B − A s</th><th class="l">${tr('Cosa cambia')}</th>`:''}</tr></thead><tbody>${D.corners.map(c=>{const b=c.B||{};const dt=c.dt;
     return `<tr data-c="${c.k}"><td><b>T${c.k}</b><div class="muted small">${Math.round(c.dApex)} m</div></td><td>${f(c.brake)}${hasB?df(c.brake,b.brake):''}</td><td>${f(c.brakeV)}${hasB?df(c.brakeV,b.brakeV):''}</td><td>${f(c.brakePeak)}%</td><td><b>${f(c.vMin)}</b>${hasB?df(c.vMin,b.vMin):''}</td><td>${f(c.gear)}</td><td>${f(c.fullThr)}${hasB?df(c.fullThr,b.fullThr,0,true):''}</td><td>${f(c.vExit)}${hasB?df(c.vExit,b.vExit):''}</td><td>${f(c.time,2)}</td>
-      ${hasB?`<td><b class="${dt>0?'up':'dn'}">${dt==null?'—':(dt>0?'+':'')+dt.toFixed(3)}</b></td><td class="l small">${esc(twCornerHint(c))}</td>`:''}</tr>`;}).join('')}</tbody></table>`;}
+      ${hasB?`<td><b class="${dt>0?'up':'dn'}">${dt==null?'—':twSg(dt,3)}</b></td><td class="l small">${esc(twCornerHint(c))}</td>`:''}</tr>`;}).join('')}</tbody></table>`;}
 
 // ---------- lap summary ----------
 function twSummary(g){const v=g.get('Ground Speed'),th=g.get('Throttle Pos'),br=g.get('Brake Pos'),ge=g.get('Gear'),gl=g.get('G Force Lat'),gx=g.get('G Force Long');const n=g.n;let full=0,brk=0,coast=0,sh=0,vs=0;
@@ -251,7 +254,7 @@ function twSummary(g){const v=g.get('Ground Speed'),th=g.get('Throttle Pos'),br=
   const bat=g.get('Battery Charge Level');
   return {time:l.time,vmax:mx(v),vavg:vs/n,vmin:mn(v),full:full/n*100,brk:brk/n*100,coast:coast/n*100,sh,glat:Math.max(mx(gl),-mn(gl)),gbrk:gx?Math.max(-mn(gx),mx(gx)):NaN,pw:mx(pw),fuel,bat:bat?bat[n-1]-bat[0]:NaN};}
 function twSummaryHTML(D){const a=twSummary(D.gA),b=D.gB?twSummary(D.gB):null;const rows=[['Tempo','time',3,'s',-1],['Velocità max','vmax',1,'km/h',1],['Velocità media','vavg',1,'km/h',1],['Velocità min','vmin',1,'km/h',1],['Gas pieno','full',1,'%',1],['In frenata','brk',1,'%',-1],['Senza pedali','coast',1,'%',-1],['Cambiate','sh',0,'',0],['G laterale max','glat',2,'g',1],['G frenata max','gbrk',2,'g',1],['Potenza max','pw',0,'kW',1],['Carburante','fuel',2,'L',-1],['Batteria','bat',1,'%',1]];
-  return `<div class="twsum">${rows.map(([l,k,d,u,good])=>{const va=a[k],vb=b?b[k]:NaN;const dd=va-vb;return `<div><span>${tr(l)}</span><b class="a">${k==='time'?fmtLap(va):twFmt(va,d)}<small>${u}</small></b>${b?`<b class="b">${k==='time'?fmtLap(vb):twFmt(vb,d)}</b><em class="${good===0||!Number.isFinite(dd)?'':dd*good>0?'up':'dn'}">${Number.isFinite(dd)?(dd>0?'+':'')+dd.toFixed(d):''}</em>`:''}</div>`;}).join('')}</div>`;}
+  return `<div class="twsum">${rows.map(([l,k,d,u,good])=>{const va=a[k],vb=b?b[k]:NaN;const dd=va-vb;return `<div><span>${tr(l)}</span><b class="a">${k==='time'?twTm(va):twFmt(va,d)}<small>${u}</small></b>${b?`<b class="b">${k==='time'?twTm(vb):twFmt(vb,d)}</b><em class="${good===0||!Number.isFinite(dd)?'':dd*good>0?'up':'dn'}">${Number.isFinite(dd)?twSg(dd,d):''}</em>`:''}</div>`;}).join('')}</div>`;}
 
 // ---------- G-G diagram of the zoomed range ----------
 function twGG(cv,D,range){const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(Math.min(W,H)<30)return;  // not on screen (OBS overlay page): nothing to draw
@@ -283,7 +286,7 @@ RENDER.tele=()=>{const el=$('#twBody');const SS=twSessions();if(TW.play)twPlay(f
    <div class="panel twhead">
      <div class="twlaps twref"><div class="tag b" title="${esc(tr('Riferimento'))}">A</div><label class="f">${tr('Riferimento')}<select id="twSB"><option value="">${tr('— nessun riferimento —')}</option>${sameVenue.map(S=>`<option title="${esc(S.label)}" value="${esc(S.id)}"${S===TW.SB?' selected':''}>${esc(twRunTitle(S))}</option>`).join('')}</select></label><div class="twlaprow">${TW.SB?twLapBtns(TW.SB,'B'):''}</div></div>
      <div class="twlaps twme"><div class="tag a" title="${esc(tr('Il tuo giro'))}">B</div><label class="f">${tr('Il tuo giro')}<select id="twSA">${SS.map(S=>`<option title="${esc(S.label)}" value="${esc(S.id)}"${S===TW.SA?' selected':''}>${esc(twRunTitle(S))}</option>`).join('')}</select></label><div class="twlaprow">${twLapBtns(TW.SA,'A')}</div></div>
-     <div class="twmeta"><div class="twpace" id="twPace">${theo?`<span title="${esc(tr('somma dei migliori settori della sessione B'))}">${tr('Giro ideale per settori')} <b class="best">${fmtLap(theo)}</b></span>`:''}</div></div></div>
+     <div class="twmeta"><div class="twpace" id="twPace">${theo?`<span title="${esc(tr('somma dei migliori settori della sessione B'))}">${tr('Giro ideale per settori')} <b class="best">${twTm(theo)}</b></span>`:''}</div></div></div>
    <div class="twmain"><div class="panel twmapp"><div class="twbar"><span class="seg" id="twMode">${[['line','Traiettoria'],['inputs','Comandi'],['delta','Delta'],['bal','Bilanciamento'],['speed','Velocità'],['gear','Marce']].map(([k,l])=>`<button type="button" data-m="${k}" aria-pressed="${k===mode}">${tr(l)}</button>`).join('')}</span><span class="sp"></span>
        <label class="chk small"><input type="checkbox" id="twFollow"${LS.get('tw:follow',true)?' checked':''}> ${tr('segui lo zoom')}</label></div>
      <div class="twmapw"><canvas id="twMap"></canvas>${twBarHTML()}</div><div class="twfoot"><div class="twleg" id="twLeg"></div></div></div>
@@ -327,7 +330,7 @@ RENDER.tele=()=>{const el=$('#twBody');const SS=twSessions();if(TW.play)twPlay(f
 // potential by compatible pieces. Filled after the page is drawn: the potential reads every comparable lap.
 function twPaceFill(S){const el=$('#twPace');if(!el||!S)return;const L=enLaps(S);const P=enPace(S,L);
   const best=L.reduce((x,l)=>!x||l.time<x.time?l:x,null);let pot=null;try{pot=best&&L.length>=2?enPotential(S,L,best):null;}catch(e){}
-  const it=(k,v,t,c='')=>`<span title="${esc(t)}">${tr(EN_PACE_L[k])} <b class="${c}">${Number.isFinite(v)?fmtLap(v):'—'}</b></span>`;
+  const it=(k,v,t,c='')=>`<span title="${esc(t)}">${tr(EN_PACE_L[k])} <b class="${c}">${Number.isFinite(v)?twTm(v):'—'}</b></span>`;
   el.innerHTML=!P.n?`<span class="muted">${tr('Nessun giro confrontabile nella sessione B: passo non calcolato')}</span>`:
     it('mean',P.mean,`${P.n} ${tr('giri confrontabili')}`)+it('median',P.median,`${P.n} ${tr('giri confrontabili')}`)
     +it('ideal',P.ideal,tr('somma dei migliori settori: settori di giri diversi, non sempre realizzabile'),'best')
