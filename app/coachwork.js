@@ -1,9 +1,10 @@
 // Original parametric display models. All lengths are illustrative and isolated
-// from analytics. Coordinates follow pose3d (front = +Z, height = +Y).
+// from analytics. Coordinates follow pose3d (front = +Z, height = +Y, left side = +X).
+// cwBuild is the fallback of the Blender models drawn by car3d.js: it is used when an asset is missing or unreadable.
 const CW_SPEC={
   proto:{title:'Prototipo generico',wb:3.15,track:1.70,r:.36},
-  f499:{title:'Ferrari 499P',wb:3.15,track:1.65,r:.35},
-  p992:{title:'Porsche 911 GT3 R (992)',wb:2.507,track:1.64,r:.345}
+  f499:{title:'Ferrari 499P',wb:3.15,track:1.655,r:.35},
+  p992:{title:'Porsche 911 GT3 R (992)',wb:2.507,track:1.70,r:.345}
 };
 function cwDetect(S){
   const m=S?.meta||{},name=String(S?.merged?.d?.car||m.car||m.carTwin||'').toLowerCase().replace(/[_-]+/g,' ');
@@ -14,7 +15,7 @@ function cwDetect(S){
 function cwWheel(model,k){
   if(model==='proto')return P3_WH[k];
   const a=CW_SPEC[model],front=k[0]==='F';
-  return {x:(k[1]==='L'?-1:1)*a.track/2,z:(front?1:-1)*a.wb/2,w:front?.30:.33};
+  return {x:(k[1]==='L'?1:-1)*a.track/2,z:(front?1:-1)*a.wb/2,w:front?.30:.33};
 }
 function cwBuild(model){
   const spec=CW_SPEC[model],gt=model==='p992',ax=spec.wb/2;

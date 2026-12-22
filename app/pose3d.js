@@ -7,9 +7,10 @@
 const P3={ph:'mid',E:5,view:'tq',yaw:2.32,el:.257,cur:null,gl:null,anim:0};
 const P3_VIEWS={tq:[2.32,.257,'3/4'],side:[Math.PI/2,0.05,'Laterale'],front:[Math.PI,0.08,'Frontale'],tail:[.72,.23,'Retro'],top:[Math.PI/2,1.52,'Dall\'alto']};
 const P3_PHN={str:'Rettilineo',brk:'Frenata',ent:'Inserimento',mid:'Appoggio',ext:'Uscita'};
-// proportions of a closed-wheel hypercar (metres): x left(−)/right(+), y up, z rear(−)/front(+)
+// proportions of a closed-wheel hypercar (metres): x right(−)/left(+), y up, z rear(−)/front(+). Right-handed, as in glTF:
+// seen from the front the left wheels are on the right of the picture, as on the real car
 const P3_WB=3.15,P3_TF=1.70,P3_TR=1.66,P3_RW=0.36;
-const P3_WH={FL:{x:-P3_TF/2,z:P3_WB/2,w:.31},FR:{x:P3_TF/2,z:P3_WB/2,w:.31},RL:{x:-P3_TR/2,z:-P3_WB/2,w:.34},RR:{x:P3_TR/2,z:-P3_WB/2,w:.34}};
+const P3_WH={FL:{x:P3_TF/2,z:P3_WB/2,w:.31},FR:{x:-P3_TF/2,z:P3_WB/2,w:.31},RL:{x:P3_TR/2,z:-P3_WB/2,w:.34},RR:{x:-P3_TR/2,z:-P3_WB/2,w:.34}};
 
 // ---------- shapes ----------
 // Each face: points, colour [r,g,b] 0–1, s = 1 when it belongs to the sprung body (moves with the ride heights), k = shine.
@@ -78,8 +79,8 @@ function p3Heat(t){if(!Number.isFinite(t))return [0.17,0.18,0.2];if(t<=P3_STOPS[
   return P3_STOPS[P3_STOPS.length-1][1].map(v=>v/255);}
 const p3Css=t=>Number.isFinite(t)?'rgb('+p3Heat(t).map(v=>Math.round(v*255)).join(',')+')':'var(--panel2)';
 // a wheel: rounded tyre (shoulders) with the three tread bands in the temperature colours, dark rim with spokes and a hub
-function p3Wheel(k,temps,model='proto'){const w=cwWheel(model,k),N=36,out=[];const left=w.x<0,o=left?-1:1;const R=CW_SPEC[model].r;
-  const [I,C,E]=temps||[NaN,NaN,NaN];const band=left?[E,C,I]:[I,C,E];
+function p3Wheel(k,temps,model='proto'){const w=cwWheel(model,k),N=36,out=[];const neg=w.x<0,o=neg?-1:1;const R=CW_SPEC[model].r;
+  const [I,C,E]=temps||[NaN,NaN,NaN];const band=neg?[E,C,I]:[I,C,E];
   const prof=[[-0.5,0.86],[-0.47,0.95],[-0.42,1],[-0.14,1],[0.14,1],[0.42,1],[0.47,0.95],[0.5,0.86]]; // across the tyre: x / half width, radius / R
   const colOf=i=>i<1||i>5?P3_COL.tyre:p3Heat(band[i<3?0:i<4?1:2]);
   for(let s=0;s<N;s++){const a0=s/N*2*Math.PI,a1=(s+1)/N*2*Math.PI;
@@ -103,7 +104,7 @@ function p3Plane(st){
   const r=st.rh,d=(r.FL+r.RR-r.FR-r.RL)*.25;
   return {FL:r.FL-d,FR:r.FR+d,RL:r.RL+d,RR:r.RR-d};
 }
-function p3Floor(st,x,z,scene=P3){const a=CW_SPEC[scene.model||'proto'],u=.5+x/a.track,v=.5+z/a.wb;const r=p3Plane(st);
+function p3Floor(st,x,z,scene=P3){const a=CW_SPEC[scene.model||'proto'],u=.5-x/a.track,v=.5+z/a.wb;const r=p3Plane(st);
   const h=(r.RL*(1-u)+r.RR*u)*(1-v)+(r.FL*(1-u)+r.FR*u)*v;return h/1000*scene.E;}
 
 // ---------- WebGL: smooth body uploaded once, the pose applied in the vertex shader ----------
@@ -111,7 +112,7 @@ const p3Sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],p3Dot=(a,b)=>a[0]*b[0]+a[1]*b
 const P3_LIGHT=p3Nrm([-0.45,0.85,0.35]),P3_TARGET=[0,0.32,0.09];
 const P3_VS=`attribute vec3 p;attribute vec3 n;attribute vec3 c;attribute float s;attribute float k;
 uniform mat4 m;uniform vec4 rh;uniform vec2 dim;varying vec3 vp;varying vec3 vn;varying vec3 vc;varying float vk;
-void main(){float u=clamp((p.x+dim.x*0.5)/dim.x,-0.5,1.5),v=(p.z+dim.y*0.5)/dim.y;float y=mix(mix(rh.x,rh.y,u),mix(rh.z,rh.w,u),v);
+void main(){float u=clamp((dim.x*0.5-p.x)/dim.x,-0.5,1.5),v=(p.z+dim.y*0.5)/dim.y;float y=mix(mix(rh.x,rh.y,u),mix(rh.z,rh.w,u),v);
 vec3 q=p+vec3(0.0,s*y,0.0);vp=q;vn=n;vc=c;vk=k;gl_Position=m*vec4(q,1.0);}`;
 const P3_FS=`precision mediump float;uniform vec3 eye;uniform vec3 L;varying vec3 vp;varying vec3 vn;varying vec3 vc;varying float vk;
 void main(){vec3 N=normalize(vn);vec3 V=normalize(eye-vp);if(dot(N,V)<0.0)N=-N;float lam=max(dot(N,L),0.0);float hemi=0.42+0.18*N.y;
@@ -140,7 +141,13 @@ function p3GL(cv){const gl=cv.getContext('webgl',{antialias:true,alpha:true});if
   const prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,P3_VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,P3_FS));gl.linkProgram(prog);
   if(!gl.getProgramParameter(prog,gl.LINK_STATUS))return null;gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);
   const o={gl,prog,a:{},u:{}};['p','n','c','s','k'].forEach(x=>{o.a[x]=gl.getAttribLocation(prog,x);gl.enableVertexAttribArray(o.a[x]);});['m','rh','dim','eye','L'].forEach(x=>o.u[x]=gl.getUniformLocation(prog,x));
+  // software rendering (no GPU): no extra samples
+  try{const x=gl.getExtension('WEBGL_debug_renderer_info');o.soft=/swiftshader|llvmpipe|basic render|software/i.test(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER));}catch(e){}
   o.dyn=null;return o;}
+// samples per CSS pixel of the car: panel gaps and spokes are thinner than a pixel, so a small view is drawn at up to twice
+// its size and scaled down; a large one (full screen, ultrawide) stays within P3_PX pixels, never below the screen's own density up to 2
+const P3_PX=3.4e6;
+const p3Scale=(o,w,h)=>{const d=Math.min(2,devicePixelRatio||1);return o.soft?d:Math.max(d,Math.min(2,Math.sqrt(P3_PX/(w*h))));};
 // Keep the WebGL context, replace only the geometry when a different car is requested.
 function p3SelectModel(o,model){
   if(o.model===model)return;
@@ -151,43 +158,65 @@ function p3SelectModel(o,model){
   P3_COL.paint=p3Hex(DE_THEMES[deTheme()].paint);const B=p3BodyMesh();const add=(M,list)=>list.forEach(q=>p3Face(M,q.p,q.c,q.s,q.k));p3Parts&&add(B,p3Parts());
   o.st=p3Upload(gl,B);}
 function p3Face(M,pts,c,s,k){const n=p3Nrm(p3Crs(p3Sub(pts[1],pts[0]),p3Sub(pts[2],pts[0])));for(let i=1;i<pts.length-1;i++)for(const p of [pts[0],pts[i],pts[i+1]]){M.P.push(...p);M.N.push(...n);M.C.push(...c);M.S.push(s);M.K.push(k);}}
-function p3Upload(gl,M,old){const b=old||{P:gl.createBuffer(),N:gl.createBuffer(),C:gl.createBuffer(),S:gl.createBuffer(),K:gl.createBuffer()};
-  for(const x of ['P','N','C','S','K']){gl.bindBuffer(gl.ARRAY_BUFFER,b[x]);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(M[x]),old?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);}b.n=M.P.length/3;return b;}
+// a buffer that has the same size as before is rewritten in place (same typed array, same GPU memory)
+function p3Upload(gl,M,old){const b=old||{};
+  for(const x of ['P','N','C','S','K']){const same=b[x]&&b['_'+x]?.length===M[x].length;b[x]||=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b[x]);
+    if(same){b['_'+x].set(M[x]);gl.bufferSubData(gl.ARRAY_BUFFER,0,b['_'+x]);}
+    else{const f=new Float32Array(M[x]);gl.bufferData(gl.ARRAY_BUFFER,f,old?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);if(old)b['_'+x]=f;}}
+  b.n=M.P.length/3;return b;}
 function p3Bind(o,b){const gl=o.gl;[['P','p',3],['N','n',3],['C','c',3],['S','s',1],['K','k',1]].forEach(([B,a,sz])=>{gl.bindBuffer(gl.ARRAY_BUFFER,b[B]);gl.vertexAttribPointer(o.a[a],sz,gl.FLOAT,false,0,0);});gl.drawArrays(gl.TRIANGLES,0,b.n);}
-function p3Eye(scene=P3){const D=(scene.E===5?8.2:7.65)*Math.max(1,1.84/(scene.aspect||3))/Math.sqrt(scene.zoom||1);return [P3_TARGET[0]+D*Math.cos(scene.el)*Math.sin(scene.yaw),P3_TARGET[1]+D*Math.sin(scene.el),P3_TARGET[2]-D*Math.cos(scene.el)*Math.cos(scene.yaw)];}
+function p3Eye(scene=P3){const D=(scene.E===5?7.7:7.05)*Math.max(1,1.84/(scene.aspect||3))/Math.sqrt(scene.zoom||1);return [P3_TARGET[0]+D*Math.cos(scene.el)*Math.sin(scene.yaw),P3_TARGET[1]+D*Math.sin(scene.el),P3_TARGET[2]-D*Math.cos(scene.el)*Math.cos(scene.yaw)];}
 function p3Matrix(w,h,scene=P3){const e=p3Eye(scene),zf=p3Nrm(p3Sub(e,P3_TARGET)),xr=p3Nrm(p3Crs([0,1,0],zf)),yu=p3Crs(zf,xr);
   const V=[xr[0],yu[0],zf[0],0, xr[1],yu[1],zf[1],0, xr[2],yu[2],zf[2],0, -p3Dot(xr,e),-p3Dot(yu,e),-p3Dot(zf,e),1];
   const f=Math.sqrt(scene.zoom||1)/Math.tan(0.21),a=w/h,n=0.5,fa=40;const P=[f/a,0,0,0, 0,f,0,0, 0,0,(fa+n)/(n-fa),-1, 0,0,2*fa*n/(n-fa),0];
   const M=new Array(16).fill(0);for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)M[j*4+i]+=P[k*4+i]*V[j*4+k];return M;}
 function p3Screen(M,p,w,h){const x=M[0]*p[0]+M[4]*p[1]+M[8]*p[2]+M[12],y=M[1]*p[0]+M[5]*p[1]+M[9]*p[2]+M[13],q=M[3]*p[0]+M[7]*p[1]+M[11]*p[2]+M[15];return [(x/q*0.5+0.5)*w,(1-(y/q*0.5+0.5))*h];}
-function p3Draw(){p3Render(P3,$('#p3cv'),$('#p3ov'));}
-function p3Render(scene,cv,ov){if(!cv||!ov||!scene.gl||!scene.cur)return;const r=cv.getBoundingClientRect();if(!r.width)return;
-  const dpr=devicePixelRatio||1,w=r.width,h=r.height;scene.aspect=w/h;const o=scene.gl,gl=o.gl;
-  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){
-    cv.width=ov.width=Math.round(w*dpr);cv.height=ov.height=Math.round(h*dpr);
-  }gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  const model=scene.model||'proto',spec=CW_SPEC[model];p3SelectModel(o,model);
-  const st=scene.cur,M=p3Matrix(w,h,scene),e=scene.E/1000,plane=p3Plane(st);
+// the generated body: static buffers, plus the parts that change with the phase (wheels in the temperature colours, struts)
+function p3DrawBuilt(o,scene,model,spec,st,M){const gl=o.gl,e=scene.E/1000,plane=p3Plane(st);p3SelectModel(o,model);
+  gl.useProgram(o.prog);for(const k in o.a)gl.enableVertexAttribArray(o.a[k]);
   gl.uniformMatrix4fv(o.u.m,false,new Float32Array(M));gl.uniform4f(o.u.rh,plane.RL*e,plane.RR*e,plane.FL*e,plane.FR*e);gl.uniform2f(o.u.dim,spec.track,spec.wb);gl.uniform3fv(o.u.eye,p3Eye(scene));gl.uniform3fv(o.u.L,P3_LIGHT);
-  // the parts that change with the phase: ground, wheels (temperatures), suspension struts (hub to body)
   const D={P:[],N:[],C:[],S:[],K:[]};
   p3Face(D,[[-3.2,-0.004,-3.6],[3.2,-0.004,-3.6],[3.2,-0.004,3.6],[-3.2,-0.004,3.6]],p3Hex('#141518'),0,0);
   VD_W.forEach(k=>p3Wheel(k,st.t[k],model).forEach(q=>p3Face(D,q.p,q.c,q.s,q.k)));
   if(model==='proto')VD_W.forEach(k=>{const wh=cwWheel(model,k);const x=wh.x+(wh.x<0?0.26:-0.26),y1=0.42+p3Floor(st,x,wh.z,scene);p3Box(x,spec.r,wh.z,0.03,Math.max(0.02,y1-spec.r),0.03,P3_COL.strut,0,0.4).forEach(q=>p3Face(D,q.p,q.c,q.s,q.k));});
-  o.dyn=p3Upload(gl,D,o.dyn);p3Bind(o,o.st);p3Bind(o,o.dyn);
-  // overlay: ground grid, the floor line (rake) in flame, ride height at the axles with the measured value
-  const ctx=ov.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.lineWidth=1;ctx.strokeStyle='rgba(255,255,255,.05)';
-  const fx=Math.sin(scene.yaw)>=0?0.99:-0.99;const fl=[[fx,p3Floor(st,fx,-2.2,scene),-2.2],[fx,p3Floor(st,fx,2.4,scene),2.4]].map(p=>p3Screen(M,p,w,h));
-  if(Math.hypot(fl[0][0]-fl[1][0],fl[0][1]-fl[1][1])>140){ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--ruby').trim()||'#BD3957';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(fl[0][0],fl[0][1]);ctx.lineTo(fl[1][0],fl[1][1]);ctx.stroke();}
-  const sx=fx*1.14,ga=p3Screen(M,[sx,0,spec.wb/2],w,h),gr=p3Screen(M,[sx,0,-spec.wb/2],w,h);
+  o.dyn=p3Upload(gl,D,o.dyn);p3Bind(o,o.st);p3Bind(o,o.dyn);}
+function p3Draw(){p3Render(P3,$('#p3cv'),$('#p3ov'));}
+// the model asked for: its Blender asset when it is in the page (read once, then kept), otherwise the generator.
+// While an asset is being read the canvas keeps what it shows; the drawing follows by itself when it is ready
+function p3Render(scene,cv,ov){if(!cv||!ov||!scene.gl||!scene.cur)return;const r=cv.getBoundingClientRect();if(!r.width)return;
+  const o=scene.gl,gl=o.gl,asset=cwAsset(scene.model||'proto',()=>{if(scene.gl!==o||!cv.isConnected)return;if(scene.redraw)scene.redraw();else p3Render(scene,cv,ov);});
+  if(asset.wait)return;
+  const dpr=Math.min(2,devicePixelRatio||1),w=r.width,h=r.height;scene.aspect=w/h;
+  const fit=(c,k)=>{const x=Math.round(w*k),y=Math.round(h*k);if(c.width!==x||c.height!==y){c.width=x;c.height=y;}};fit(cv,p3Scale(o,w,h));fit(ov,dpr);
+  gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  const model=scene.model||'proto',spec=CW_SPEC[model],st=scene.cur,M=p3Matrix(w,h,scene);
+  let built=!asset.parts;if(!built)try{cwDraw(o,scene,model,asset,M,p3Eye(scene));}catch(e){console.warn('3D',model,e);CW_LIB[model]={fail:'disegno non riuscito'};gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);built=true;}
+  if(built)p3DrawBuilt(o,scene,model,spec,st,M);
+  // overlay: the floor line (rake) in the lap colour, the ride height at the axles with the measured value, the name of each wheel in sight
+  const ctx=ov.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);const F=n=>Math.round(n*(h>700?1.35:1)),css=p3Ink(),ink=scene.ink?css.of(scene.ink):css.line;
+  const top=Math.abs(Math.sin(scene.el))>=.84,ends=Math.abs(Math.sin(scene.yaw))<.5,near=Math.sin(scene.yaw)>=0?1:-1,fx=near*.99;
+  const rake=(s,col,dash)=>{const f=[-2.2,2.4].map(z=>p3Screen(M,[fx,p3Floor(s,fx,z,scene),z],w,h));if(Math.hypot(f[0][0]-f[1][0],f[0][1]-f[1][1])<=140)return;
+    ctx.strokeStyle=col;ctx.lineWidth=2;ctx.lineCap=dash?'butt':'round';ctx.setLineDash(dash||[]);ctx.beginPath();ctx.moveTo(...f[0]);ctx.lineTo(...f[1]);ctx.stroke();ctx.setLineDash([]);};
+  rake(st,ink);
+  // the other lap of the comparison: its own floor line at the same distance, dashed like its traces
+  if(scene.ref&&!top)rake(scene.ref,css.of(scene.refInk),[7,6]);
+  // wheel names: the side in view, both ends seen from the front or the back, all four from above
+  ctx.font=`600 ${F(12)}px "Titillium Web",sans-serif`;ctx.textAlign='center';ctx.fillStyle=css.muted;
+  for(const k of VD_W){const wh=cwWheel(model,k),s=Math.sign(wh.x),front=wh.z>0;if(!top&&(ends?front!==Math.cos(scene.yaw)<0:s!==near))continue;
+    const t=p3Screen(M,[top?s*1.13:ends?wh.x:s*1.03,0,ends&&!top?Math.sign(wh.z)*2.62:wh.z],w,h);ctx.fillText(k,t[0],Math.min(h-6,t[1]+(top?s*9+4:16)));}
+  const sx=near*1.14,ga=p3Screen(M,[sx,0,spec.wb/2],w,h),gr=p3Screen(M,[sx,0,-spec.wb/2],w,h);
   const A=scene.data?.ph?.[scene.ph];
-  if(A&&h>=255&&Math.abs(Math.sin(scene.el))<.84&&Math.abs(ga[0]-gr[0])>90)[['ant.',spec.wb/2,A.rhF,ga,gr],['post.',-spec.wb/2,A.rhR,gr,ga]].forEach(([n,z,v,g,o_])=>{const t=p3Screen(M,[sx,p3Floor(st,sx,z,scene),z],w,h);
-    ctx.setLineDash([3,3]);ctx.strokeStyle='#73767C';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(g[0],g[1]);ctx.lineTo(t[0],t[1]);ctx.stroke();ctx.setLineDash([]);
-    const t1=Number.isFinite(v)?fx_(v)+' mm':'—',t2=tr('altezza')+' '+n;ctx.font='400 12px "Titillium Web",sans-serif';const tw=Math.max(ctx.measureText(t2).width,40);
+  if(A&&h>=255&&!top&&Math.abs(ga[0]-gr[0])>90)[['ant.',spec.wb/2,A.rhF,ga,gr],['post.',-spec.wb/2,A.rhR,gr,ga]].forEach(([n,z,v,g,o_])=>{const t=p3Screen(M,[sx,p3Floor(st,sx,z,scene),z],w,h);
+    if(Math.hypot(g[0]-t[0],g[1]-t[1])>9){ctx.setLineDash([3,3]);ctx.strokeStyle=css.muted;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(g[0],g[1]);ctx.lineTo(t[0],t[1]);ctx.stroke();ctx.setLineDash([]);}
+    const t1=Number.isFinite(v)?fx_(v)+' mm':'—',t2=tr('altezza')+' '+n;ctx.font=`400 ${F(12)}px "Titillium Web",sans-serif`;const tw=Math.max(ctx.measureText(t2).width,40);
     // labels stay inside the canvas: flip to the other side of the line when they would run off the edge
-    let right=g[0]>=o_[0];if(right&&g[0]+10+tw>w-4)right=false;if(!right&&g[0]-10-tw<4)right=true;const lx=g[0]+(right?16:-16),ly=Math.min(h-38,g[1]+13);ctx.textAlign=right?'left':'right';
-    ctx.font='500 15px "Barlow Condensed",sans-serif';ctx.fillStyle='#F2F2F0';ctx.fillText(t1,lx,ly+16);
-    ctx.font='400 12px "Titillium Web",sans-serif';ctx.fillStyle='#A6A8AD';ctx.fillText(t2,lx,ly+30);});}
+    let right=g[0]>=o_[0];if(right&&g[0]+10+tw>w-4)right=false;if(!right&&g[0]-10-tw<4)right=true;const lx=g[0]+(right?16:-16),ly=Math.min(h-F(38),g[1]+13);ctx.textAlign=right?'left':'right';
+    ctx.font=`500 ${F(15)}px "Barlow Condensed",sans-serif`;ctx.fillStyle=css.ink;ctx.fillText(t1,lx,ly+F(16));
+    ctx.font=`400 ${F(12)}px "Titillium Web",sans-serif`;ctx.fillStyle=css.muted;ctx.fillText(t2,lx,ly+F(30));});}
+// theme colours of the overlay, read again only when the theme changes
+let p3InkC=null;
+function p3Ink(){const d=document.documentElement,key=d.className+'|'+(d.getAttribute('style')||'')+'|'+Object.values(d.dataset).join()+'|'+(document.body?.className||'');if(p3InkC?.key===key)return p3InkC;
+  const c=getComputedStyle(d),v=(k,x)=>c.getPropertyValue(k).trim()||x;const seen={};return p3InkC={key,of:k=>seen[k]??=v(k,'#BD3957'),line:v('--ruby','#BD3957'),ink:v('--ink','#F2F2F0'),muted:v('--muted','#A6A8AD')};}
 const fx_=v=>(Math.round(v*10)/10).toFixed(1).replace('.',',');
 
 // ---------- page ----------
@@ -201,7 +230,7 @@ function p3HTML(S,X){let D;try{D=vdPose(S,X.laps);}catch(e){console.error(e);ret
       <div class="p3v" role="group" aria-label="${esc(tr('Vista'))}">${Object.entries(P3_VIEWS).map(([k,v])=>`<button type="button" class="btn" data-v="${k}" aria-pressed="${P3.view===k}">${tr(v[2])}</button>`).join('')}</div></div>
       <aside class="p3side" id="p3side" aria-live="polite"></aside></div>
     <p class="muted small p3note">${tr('Modello 3D indicativo. Le altezze e le temperature vengono dalla telemetria della vettura selezionata.')}</p></section>`;}
-function p3Side(D){const A=D.ph[P3.ph];if(!A)return '';const f=(v,d=0)=>Number.isFinite(v)?fx(v,d):'—';const sg=v=>Number.isFinite(v)?(v>0?'+':v<0?'−':'')+fx(Math.abs(v),1):'—';
+function p3Side(D){const A=D.ph[P3.ph];if(!A)return '';const f=(v,d=0)=>fx(v,d).replace('.',',').replace('-','−');const sg=v=>Number.isFinite(v)?(v>0?'+':v<0?'−':'')+f(Math.abs(v),1):'—';
 
   const wb=CW_SPEC[P3.model||'proto'].wb;
   const rakeDeg=Number.isFinite(A.rake)?Math.atan(A.rake/1000/wb)*180/Math.PI:NaN;
@@ -212,7 +241,7 @@ function p3Side(D){const A=D.ph[P3.ph];if(!A)return '';const f=(v,d=0)=>Number.i
       <div class="p3ws">${tr('sosp.')} ${D.have.susp?sg(A.comp[w])+' mm':'—'}</div></div>`;};
   return `<div class="muted small">${tr(P3_PHN[P3.ph])} · ${f(A.v)} km/h ${tr('mediana')}</div>
     <div class="p3big"><div><b>${f(A.rhF,1)}<small>mm</small></b><span>${tr('altezza ant.')}</span></div><div><b>${f(A.rhR,1)}<small>mm</small></b><span>${tr('altezza post.')}</span></div></div>
-    <div class="p3row"><div class="p3rake"><b>${f(A.rake,1)}<small>mm</small></b><span>rake${Number.isFinite(rakeDeg)?' · ≈ '+fx(rakeDeg,2)+'° ('+tr('passo ipotizzato')+' '+fx(wb,3)+' m)':''}</span></div><div>${roll}</div></div>
+    <div class="p3row"><div class="p3rake"><b>${f(A.rake,1)}<small>mm</small></b><span>rake${Number.isFinite(rakeDeg)?' · ≈ '+f(rakeDeg,2)+'° ('+tr('passo ipotizzato')+' '+f(wb,3)+' m)':''}</span></div><div>${roll}</div></div>
     <div><div class="muted small" style="margin-bottom:6px">${tr('Altezza, gomme (est · centro · int dal bordo) e sospensione rispetto alla mediana del giro (+ = più compressa)')}</div><div class="p3ws4">${['FL','FR','RL','RR'].map(wheel).join('')}</div></div>
     ${D.have.susp?'':`<div class="muted small">${tr('Sospensioni: segno di compressione non verificato su tutte le ruote, valori non mostrati')}</div>`}`;}
 function p3Mount(S,X){const host=$('#p3s');if(!host)return;let D;try{D=vdPose(S,X.laps);}catch(e){return;}P3.data=D;P3.model=cwDetect(S);
@@ -241,7 +270,7 @@ function p3Mount(S,X){const host=$('#p3s');if(!host)return;let D;try{D=vdPose(S,
 .p3h h4{margin:0}.p3h .seg{margin-left:auto}
 .p3g{display:grid;grid-template-columns:minmax(0,1fr) 320px}
 .p3s{position:relative;min-height:400px;border-right:1px solid var(--line);touch-action:none;cursor:grab}.p3s:active{cursor:grabbing}
-.p3s canvas{display:block;width:100%;height:400px}.p3s #p3ov{position:absolute;left:0;top:0;pointer-events:none}
+.p3s canvas{position:absolute;inset:0;width:100%;height:100%}.p3s #p3ov{pointer-events:none}
 .p3s.nogl{min-height:0;cursor:default;padding:16px}
 .p3v{position:absolute;left:12px;bottom:12px;display:flex;gap:4px;flex-wrap:wrap}.p3v .btn{height:30px;padding:0 10px}
 .p3v .btn[aria-pressed="true"],#p3ex[aria-pressed="true"]{background:var(--panel2);color:var(--ink)}
@@ -256,4 +285,4 @@ function p3Mount(S,X){const host=$('#p3s');if(!host)return;let D;try{D=vdPose(S,
 .p3wb{display:flex;gap:2px;margin-top:6px}.p3wb i{flex:1;height:18px;border-radius:2px;font:400 11px/18px var(--f-mono);font-style:normal;text-align:center;color:#0C0D0F}
 .p3ws{margin-top:4px;font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .p3note{margin:0;padding:10px 16px;border-top:1px solid var(--line)}
-@media (max-width:900px){.p3h .seg{flex-wrap:wrap}.p3g{grid-template-columns:1fr}.p3s{border-right:0;border-bottom:1px solid var(--line);min-height:300px}.p3s canvas{height:300px}.p3h .seg{margin-left:0}}`;document.head.appendChild(st);})();
+@media (max-width:900px){.p3h .seg{flex-wrap:wrap}.p3g{grid-template-columns:1fr}.p3s{border-right:0;border-bottom:1px solid var(--line);min-height:300px}.p3h .seg{margin-left:0}}`;document.head.appendChild(st);})();

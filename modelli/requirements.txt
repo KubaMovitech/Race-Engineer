@@ -1,0 +1,7 @@
+bpy==5.3.1
+embreex==4.4.0.post1
+mapbox_earcut==2.1.0
+numpy==2.5.5
+scikit-image==0.26.0
+scipy==1.18.1
+trimesh==5.2.6
