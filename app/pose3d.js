@@ -169,7 +169,9 @@ function p3Eye(scene=P3){const D=(scene.E===5?7.7:7.05)*Math.max(1,1.84/(scene.a
 function p3Matrix(w,h,scene=P3){const e=p3Eye(scene),zf=p3Nrm(p3Sub(e,P3_TARGET)),xr=p3Nrm(p3Crs([0,1,0],zf)),yu=p3Crs(zf,xr);
   const V=[xr[0],yu[0],zf[0],0, xr[1],yu[1],zf[1],0, xr[2],yu[2],zf[2],0, -p3Dot(xr,e),-p3Dot(yu,e),-p3Dot(zf,e),1];
   const f=Math.sqrt(scene.zoom||1)/Math.tan(0.21),a=w/h,n=0.5,fa=40;const P=[f/a,0,0,0, 0,f,0,0, 0,0,(fa+n)/(n-fa),-1, 0,0,2*fa*n/(n-fa),0];
-  const M=new Array(16).fill(0);for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)M[j*4+i]+=P[k*4+i]*V[j*4+k];return M;}
+  const M=new Array(16).fill(0);for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)M[j*4+i]+=P[k*4+i]*V[j*4+k];
+  // a caption in the corner of a low view: the car moves aside, as a share of half the width
+  if(scene.cap&&h<255)for(let j=0;j<4;j++)M[j*4]+=.09*M[j*4+3];return M;}
 function p3Screen(M,p,w,h){const x=M[0]*p[0]+M[4]*p[1]+M[8]*p[2]+M[12],y=M[1]*p[0]+M[5]*p[1]+M[9]*p[2]+M[13],q=M[3]*p[0]+M[7]*p[1]+M[11]*p[2]+M[15];return [(x/q*0.5+0.5)*w,(1-(y/q*0.5+0.5))*h];}
 // the generated body: static buffers, plus the parts that change with the phase (wheels in the temperature colours, struts)
 function p3DrawBuilt(o,scene,model,spec,st,M){const gl=o.gl,e=scene.E/1000,plane=p3Plane(st);p3SelectModel(o,model);
@@ -212,7 +214,9 @@ function p3Render(scene,cv,ov){if(!cv||!ov||!scene.gl||!scene.cur)return;const r
     // labels stay inside the canvas: flip to the other side of the line when they would run off the edge
     let right=g[0]>=o_[0];if(right&&g[0]+10+tw>w-4)right=false;if(!right&&g[0]-10-tw<4)right=true;const lx=g[0]+(right?16:-16),ly=Math.min(h-F(38),g[1]+13);ctx.textAlign=right?'left':'right';
     ctx.font=`500 ${F(15)}px "Barlow Condensed",sans-serif`;ctx.fillStyle=css.ink;ctx.fillText(t1,lx,ly+F(16));
-    ctx.font=`400 ${F(12)}px "Titillium Web",sans-serif`;ctx.fillStyle=css.muted;ctx.fillText(t2,lx,ly+F(30));});}
+    ctx.font=`400 ${F(12)}px "Titillium Web",sans-serif`;ctx.fillStyle=css.muted;ctx.fillText(t2,lx,ly+F(30));});
+  // the caption stays readable: no line or label behind it
+  if(scene.cap){const c=scene.cap.getBoundingClientRect();if(c.width)ctx.clearRect(c.left-r.left-6,c.top-r.top-2,c.width+12,c.height+4);}}
 // theme colours of the overlay, read again only when the theme changes
 let p3InkC=null;
 function p3Ink(){const d=document.documentElement,key=d.className+'|'+(d.getAttribute('style')||'')+'|'+Object.values(d.dataset).join()+'|'+(document.body?.className||'');if(p3InkC?.key===key)return p3InkC;

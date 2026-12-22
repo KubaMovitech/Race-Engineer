@@ -423,7 +423,7 @@ Parte dalla patch `Race-Engineer-Oro.patch` (Libreria, Fonti, Vettura 3D) applic
 20 cambi di vettura: nessun buffer in più, memoria JS da 7,1 a 7,2 MB, tre vetture 3,1 MB sulla GPU. A schermo intero 186 ms per fotogramma con
 WebGL software. Una versione ridotta delle vetture per le viste piccole non serve: il costo dipende dai pixel, non dai triangoli.
 
-**Verifiche**: `tools/test_coachwork.js` (asset, perni, lati, ingombri) e `tools/smoke_vettura.js` (53 controlli nel browser), entrambi nel
+**Verifiche**: `tools/test_coachwork.js` (asset, perni, lati, ingombri) e `tools/smoke_vettura.js` (56 controlli nel browser), entrambi nel
 controllo automatico.
 
 **Da verificare**

@@ -130,6 +130,8 @@ const spy=()=>{const P=WebGLRenderingContext.prototype;window.GLN={bufferData:0,
 
     // ---------- the three windows of the brief ----------
     for(const [width,height] of [[1366,768],[1920,1080],[3440,1440]]){const {ctx,p}=await open({width,height});await ready(p,'f499');await p.waitForTimeout(150);
+      ok(await p.evaluate(()=>{const cv=document.querySelector('#garLabels'),r=cv.getBoundingClientRect(),c=document.querySelector('#garCaption').getBoundingClientRect(),k=cv.width/r.width,x=cv.getContext('2d');
+        return x.getImageData(Math.max(0,(c.left-r.left)*k),(c.top-r.top)*k,c.width*k,c.height*k).data.every(v=>!v);}),'linee o etichette sotto la didascalia a '+width);
       const L=await p.evaluate(()=>{const r=q=>document.querySelector(q).getBoundingClientRect(),hit=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1,c=r('#garCaption');
         return {over:document.documentElement.scrollWidth-innerWidth,tall:document.documentElement.scrollHeight-innerHeight,zoom:hit(c,r('.garZoom')),cam:hit(r('.garCam'),r('.garSource')),name:document.querySelector('#garType').offsetHeight,small:[...document.querySelectorAll('#v-lab .garage *,#v-lab .garInfo *')].filter(e=>e.offsetParent&&e.textContent.trim()&&parseFloat(getComputedStyle(e).fontSize)<12).length};});
       ok(L.over<=0&&!L.zoom&&!L.cam&&L.name>0&&!L.small,JSON.stringify({width,...L}));

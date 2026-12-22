@@ -52,7 +52,7 @@ function garageData(D){
   if(status.hidden){
     // legacy names: --lapA is the analysed lap B (gold), --lapB the reference A (silver)
     Object.assign(GAR,{cur:p,data:{ph:{cursor:p}},ink:GAR.who==='B'?'--lapA':'--lapB',refInk:GAR.who==='B'?'--lapB':'--lapA',ref:D.A.l!==D.B.l&&four(o)?o:null});
-    p3Render(GAR,cv,$('#garLabels'));
+    GAR.cap=$('#garCaption');p3Render(GAR,cv,$('#garLabels'));
   }
   const title=CW_SPEC[GAR.model].title,car=archiveCar(proCarOf(S))||'Auto non indicata';
   const file=[garageNote(auto),'Dati '+GAR.who,car===title?'':car,srcOf(S)?'MoTeC + DuckDB':srcFmt(S)].filter(Boolean).join(' · ');
