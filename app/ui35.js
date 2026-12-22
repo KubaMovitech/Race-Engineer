@@ -97,13 +97,13 @@ class TWMap{
   hitCorner(px,py){return (this.lbl||[]).find(l=>Math.hypot(l.x-px,l.y-py)<13)?.c||null;}
   line(c,S,i0,i1,col,w,dash){c.beginPath();for(let i=i0;i<=i1;i++){const [x,y]=this.P(S.x[i],S.y[i]);i===i0?c.moveTo(x,y):c.lineTo(x,y);}c.strokeStyle=col;c.lineWidth=w;c.setLineDash(dash||[]);c.stroke();c.setLineDash([]);}
   colored(c,S,cols,w,dash){const n=cols.length;let i=0;while(i<n-1){const col=cols[i];let j=i+1;while(j<n-1&&cols[j]===col)j++;this.line(c,S,i,j,col,w,dash);i=j;}}
-  draw(){const cv=this.cv,D=this.D;if(!D||!this.bb)return;const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(!(w>0&&h>0)||!(this.s()>0))return;cv.width=w*dpr;cv.height=h*dpr;const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
-    const k=this.vz.k,lw=Math.max(1.6,Math.min(5,1.2*Math.sqrt(k)));const n=D.n;
+  draw(){const cv=this.cv,D=this.D;if(!D||!this.bb)return;const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(!(w>0&&h>0)||!(this.s()>0))return;if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+    const k=this.vz.k,lw=Math.max(2.6,Math.min(5,1.6*Math.sqrt(k)));const n=D.n;
     // grid with a 100 m scale
     const s=this.s();let gs=100;while(gs*s<60)gs*=2;while(gs*s>220&&gs>10)gs/=2;c.strokeStyle='rgba(255,255,255,.035)';c.lineWidth=1;const [ox,oy]=this.unP(0,0);
     if(this.rot===0){for(let x=Math.floor(ox/gs)*gs;;x+=gs){const [px]=this.P(x,0);if(px>w)break;c.beginPath();c.moveTo(px,0);c.lineTo(px,h);c.stroke();}for(let y=Math.ceil(oy/gs)*gs;;y-=gs){const [,py]=this.P(0,y);if(py>h)break;c.beginPath();c.moveTo(0,py);c.lineTo(w,py);c.stroke();}}
     // the track: surface between the edges, then the edges
-    const twPx=14*s;this.line(c,D.A,0,n-1,tok('trackbed'),Math.max(9,twPx+4));
+    const twPx=14*s;this.line(c,D.A,0,n-1,'#5b6370',Math.max(12,twPx+6));this.line(c,D.A,0,n-1,tok('trackbed'),Math.max(10,twPx+4));
     if(D.L&&D.R&&twPx>10){c.beginPath();for(let i=0;i<n;i+=2){const [x,y]=this.P(D.L.x[i],D.L.y[i]);i?c.lineTo(x,y):c.moveTo(x,y);}for(let i=n-1;i>=0;i-=2){const [x,y]=this.P(D.R.x[i],D.R.y[i]);c.lineTo(x,y);}c.closePath();c.fillStyle=tok('band');c.fill('evenodd');
       const ec='rgba(200,210,225,.35)';this.line(c,D.L,0,n-1,ec,1.2);this.line(c,D.R,0,n-1,ec,1.2);
 }
@@ -141,7 +141,7 @@ class TWMap{
       if(D.B){const jb=this.ghost!=null?Math.max(0,Math.min(n-1,this.ghost)):i;const [bx,by]=this.P(D.B.x[jb],D.B.y[jb]);c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=1;c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.stroke();
         c.fillStyle=tB;c.beginPath();c.arc(bx,by,5.5,0,7);c.fill();
         if(this.ghost!=null){c.strokeStyle=tB;c.lineWidth=2;c.beginPath();c.arc(bx,by,9,0,7);c.stroke();c.font='700 11px "Barlow Condensed",sans-serif';c.fillText('A',bx+12,by-9);}}
-      c.fillStyle=tA;c.shadowColor=tA;c.shadowBlur=12;c.beginPath();c.arc(ax,ay,6.5,0,7);c.fill();c.shadowBlur=0;c.strokeStyle='#05070A';c.lineWidth=2;c.stroke();}
+      c.fillStyle=tA;c.shadowColor=tA;c.shadowBlur=0;c.beginPath();c.arc(ax,ay,6.5,0,7);c.fill();c.shadowBlur=0;c.strokeStyle='#05070A';c.lineWidth=2;c.stroke();}
     // scale bar
     c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=2;c.beginPath();c.moveTo(14,26);c.lineTo(14+gs*s,26);c.stroke();c.fillStyle='rgba(255,255,255,.7)';c.font='10px "JetBrains Mono",monospace';c.fillText(gs+' m',14,20);}
 }
@@ -168,7 +168,7 @@ class TWTraces{
   setCursor(i,emit){this.cursor=i;this.draw();if(emit)this.onCursor?.(i);}
   draw(){const cv=this.cv,D=this.D;if(!D)return;const dpr=window.devicePixelRatio||1,W=cv.clientWidth;const P=this.panels;const H=P.reduce((s,p)=>s+p.h,0)+22;cv.style.height=H+'px';cv.width=W*dpr;cv.height=H*dpr;
     const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);const [lo,hi]=this.lohi();const L=this.padL,R=W-this.padR;const i0=Math.max(0,this.idx(lo)-1),i1=Math.min(D.n-1,this.idx(hi)+1);const x=D.gA.d;
-    const mono='10px "JetBrains Mono",monospace';let y=4;const cur=this.cursor;
+    const mono='12px "JetBrains Mono",monospace';let y=4;const cur=this.cursor;
     // sectors and corners as vertical guides
     const guides=()=>{c.strokeStyle='rgba(255,212,0,.25)';c.setLineDash([3,4]);D.sec.forEach(i=>{if(x[i]<lo||x[i]>hi)return;const px=this.xPx(x[i]);c.beginPath();c.moveTo(px,4);c.lineTo(px,H-20);c.stroke();});c.setLineDash([]);};
     guides();
@@ -177,28 +177,28 @@ class TWTraces{
       const Y=v=>bot-(v-mn)/(mx-mn)*(h-14);
       c.fillStyle='rgba(255,255,255,.018)';c.fillRect(L,top+8,R-L,h-14);c.strokeStyle='rgba(255,255,255,.06)';c.beginPath();c.moveTo(L,bot+.5);c.lineTo(R,bot+.5);c.stroke();
       if(p.zero){c.strokeStyle='rgba(255,255,255,.25)';c.beginPath();c.moveTo(L,Y(0));c.lineTo(R,Y(0));c.stroke();}
-      c.fillStyle='#69737F';c.font=mono;c.textAlign='right';c.fillText(twFmt(mx-pad,p.dec),L-6,top+16);c.fillText(twFmt(mn+pad,p.dec),L-6,bot);c.textAlign='left';
+      c.fillStyle='#a5afc0';c.font=mono;c.textAlign='right';c.fillText(twFmt(mx-pad,p.dec),L-6,top+16);c.fillText(twFmt(mn+pad,p.dec),L-6,bot);c.textAlign='left';
       c.save();c.beginPath();c.rect(L,top,R-L,h);c.clip();
       if(p.fill){const a=p.series[0].a;c.beginPath();c.moveTo(this.xPx(x[i0]),Y(0));for(let i=i0;i<=i1;i++)c.lineTo(this.xPx(x[i]),Y(a[i]));c.lineTo(this.xPx(x[i1]),Y(0));c.closePath();
         const gr=c.createLinearGradient(0,Y(mx),0,Y(mn));gr.addColorStop(0,'rgba(255,45,85,.35)');gr.addColorStop(0.5,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(34,229,139,.35)');c.fillStyle=gr;c.fill();}
       for(const s of p.series){c.beginPath();let st=false;c._py=undefined;for(let i=i0;i<=i1;i++){const v=s.a[i];if(!Number.isFinite(v)){st=false;continue;}const px=this.xPx(x[i]),py=Y(v);if(!st){c.moveTo(px,py);st=true;}else if(p.step){c.lineTo(px,c._py??py);c.lineTo(px,py);}else c.lineTo(px,py);c._py=py;}
-        c.strokeStyle=s.col;c.lineWidth=s.w||1.5;c.setLineDash(s.dash||[]);c.stroke();c.setLineDash([]);}
+        c.strokeStyle=s.col;c.lineWidth=s.w||1.8;c.setLineDash(s.dash||[]);c.stroke();c.setLineDash([]);}
       c.restore();
       // label and the values under the cursor
       // label and the values under the cursor, on a dark plate so the traces never run through the words
-      const fL='600 12px "Titillium Web",sans-serif',fV='600 12px "JetBrains Mono",monospace';const lab=p.label+(p.unit?' ('+p.unit+')':'');
+      const fL='600 13px "Titillium Web",sans-serif',fV='600 12px "JetBrains Mono",monospace';const lab=p.label+(p.unit?' ('+p.unit+')':'');
       c.font=fL;let wT=c.measureText(lab).width;const vals=cur!=null?p.series.map(s=>({t:(s.tag?s.tag+' ':'')+twFmt(s.a[cur],p.dec),col:s.col})):[];c.font=fV;vals.forEach(v=>{v.w=c.measureText(v.t).width;wT+=12+v.w;});
       c.fillStyle='rgba(8,8,10,.86)';c.fillRect(L+2,top+5,wT+12,19);
       c.font=fL;c.fillStyle='#C9CDD3';c.fillText(lab,L+8,top+19);let xx=L+8+c.measureText(lab).width+12;c.font=fV;vals.forEach(v=>{c.fillStyle=v.col;c.fillText(v.t,xx,top+19);xx+=v.w+12;});
       y+=h;}
     // distance axis
-    c.fillStyle='#69737F';c.font=mono;const span=hi-lo;let st=100;while(span/st>12)st*=2;for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st){const px=this.xPx(v);c.fillText(v+' m',px-12,H-6);}
+    c.fillStyle='#a5afc0';c.font=mono;const span=hi-lo;let st=100;while(span/st>12)st*=2;for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st){const px=this.xPx(v);c.fillText(v+' m',px-12,H-6);}
     D.corners.forEach(cn=>{if(cn.dApex<lo||cn.dApex>hi)return;const px=this.xPx(cn.dApex);c.fillStyle='rgba(255,255,255,.75)';c.font='700 10px "Barlow Condensed"';c.fillText('T'+cn.k,px-6,H-6);});
     if(cur!=null&&x[cur]>=lo&&x[cur]<=hi){const px=this.xPx(x[cur]);c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=1;c.beginPath();c.moveTo(px,4);c.lineTo(px,H-18);c.stroke();}
     if(this.sel){const a=Math.min(this.sel.x0,this.sel.x1),b=Math.max(this.sel.x0,this.sel.x1);c.fillStyle='rgba(0,200,255,.12)';c.fillRect(a,4,b-a,H-24);}
     this.drawOv();}
   drawOv(){const cv=this.ov,D=this.D,dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight||26;cv.width=W*dpr;cv.height=H*dpr;const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
-    const v=D.gA.get('Ground Speed'),L=D.gA.d[D.n-1];c.beginPath();for(let i=0;i<D.n;i+=4){const px=D.gA.d[i]/L*W,py=H-2-v[i]/340*(H-4);i?c.lineTo(px,py):c.moveTo(px,py);}c.strokeStyle='rgba(0,200,255,.6)';c.lineWidth=1;c.stroke();
+    const v=D.gA.get('Ground Speed'),L=D.gA.d[D.n-1];c.beginPath();for(let i=0;i<D.n;i+=4){const px=D.gA.d[i]/L*W,py=H-2-v[i]/340*(H-4);i?c.lineTo(px,py):c.moveTo(px,py);}c.strokeStyle='rgba(204,214,228,.8)';c.lineWidth=1;c.stroke();
     if(this.range){const a=this.range[0]/L*W,b=this.range[1]/L*W;c.fillStyle='rgba(255,255,255,.12)';c.fillRect(a,0,b-a,H);c.strokeStyle='rgba(255,255,255,.6)';c.strokeRect(a+.5,.5,b-a-1,H-1);}
     if(this.cursor!=null){const px=D.gA.d[this.cursor]/L*W;c.fillStyle='#fff';c.fillRect(px,0,1,H);}}
 }
@@ -251,24 +251,28 @@ function twSummary(g){const v=g.get('Ground Speed'),th=g.get('Throttle Pos'),br=
   const bat=g.get('Battery Charge Level');
   return {time:l.time,vmax:mx(v),vavg:vs/n,vmin:mn(v),full:full/n*100,brk:brk/n*100,coast:coast/n*100,sh,glat:Math.max(mx(gl),-mn(gl)),gbrk:gx?Math.max(-mn(gx),mx(gx)):NaN,pw:mx(pw),fuel,bat:bat?bat[n-1]-bat[0]:NaN};}
 function twSummaryHTML(D){const a=twSummary(D.gA),b=D.gB?twSummary(D.gB):null;const rows=[['Tempo','time',3,'s',-1],['Velocità max','vmax',1,'km/h',1],['Velocità media','vavg',1,'km/h',1],['Velocità min','vmin',1,'km/h',1],['Gas pieno','full',1,'%',1],['In frenata','brk',1,'%',-1],['Senza pedali','coast',1,'%',-1],['Cambiate','sh',0,'',0],['G laterale max','glat',2,'g',1],['G frenata max','gbrk',2,'g',1],['Potenza max','pw',0,'kW',1],['Carburante','fuel',2,'L',-1],['Batteria','bat',1,'%',1]];
-  return `<div class="twsum">${rows.map(([l,k,d,u,good])=>{const va=a[k],vb=b?b[k]:NaN;const dd=vb-va;return `<div><span>${tr(l)}</span><b class="a">${k==='time'?fmtLap(va):twFmt(va,d)}<small>${u}</small></b>${b?`<b class="b">${k==='time'?fmtLap(vb):twFmt(vb,d)}</b><em class="${good===0||!Number.isFinite(dd)?'':dd*good>0?'up':'dn'}">${Number.isFinite(dd)?(dd>0?'+':'')+dd.toFixed(d):''}</em>`:''}</div>`;}).join('')}</div>`;}
+  return `<div class="twsum">${rows.map(([l,k,d,u,good])=>{const va=a[k],vb=b?b[k]:NaN;const dd=va-vb;return `<div><span>${tr(l)}</span><b class="a">${k==='time'?fmtLap(va):twFmt(va,d)}<small>${u}</small></b>${b?`<b class="b">${k==='time'?fmtLap(vb):twFmt(vb,d)}</b><em class="${good===0||!Number.isFinite(dd)?'':dd*good>0?'up':'dn'}">${Number.isFinite(dd)?(dd>0?'+':'')+dd.toFixed(d):''}</em>`:''}</div>`;}).join('')}</div>`;}
 
 // ---------- G-G diagram of the zoomed range ----------
 function twGG(cv,D,range){const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(Math.min(W,H)<30)return;  // not on screen (OBS overlay page): nothing to draw
   cv.width=W*dpr;cv.height=H*dpr;const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
   const cx=W/2,cy=H/2,r=Math.min(W,H)/2-14,G=4;c.strokeStyle='rgba(255,255,255,.12)';for(let g=1;g<=G;g++){c.beginPath();c.arc(cx,cy,r*g/G,0,7);c.stroke();}c.beginPath();c.moveTo(cx-r,cy);c.lineTo(cx+r,cy);c.moveTo(cx,cy-r);c.lineTo(cx,cy+r);c.stroke();
-  c.fillStyle='#69737F';c.font='10px "JetBrains Mono"';for(let g=1;g<=G;g++)c.fillText(g+'g',cx+r*g/G-14,cy-3);
+  c.fillStyle='#a5afc0';c.font='10px "JetBrains Mono"';for(let g=1;g<=G;g++)c.fillText(g+'g',cx+r*g/G-14,cy-3);
   const i0=range?Math.round(range[0]/D.step):0,i1=range?Math.round(range[1]/D.step):D.n-1;
   const pts=(g,col)=>{const la=g.get('G Force Lat'),lo=g.get('G Force Long');if(!la||!lo)return;c.fillStyle=col;for(let i=i0;i<=i1;i+=2)c.fillRect(cx+la[i]/G*r-1,cy-lo[i]/G*r-1,2,2);};
   c.globalAlpha=.55;if(D.gB)pts(D.gB,tok('lapB'));c.globalAlpha=.8;pts(D.gA,tok('lapA'));c.globalAlpha=1;
   c.fillStyle='#AEB6C0';c.font='600 10px "Barlow Condensed"';c.fillText(tr('FRENATA'),cx-20,cy-r+10);c.fillText(tr('TRAZIONE'),cx-22,cy+r-2);}
 
 // ---------- the view ----------
+function twRunTitle(S){
+  const m=S.meta||{};
+  return [archiveTrack(m.venue),m.date?.slice(0,5),m.time?.slice(0,5),m.driver||archiveCar(m.car||m.carTwin)].filter(Boolean).join(' · ');
+}
 function twLapBtns(S,which){const best=S.best;const secs=S.laps.filter(l=>l.complete).map(l=>twLapSectors(S,l)).filter(Boolean);const bs=[0,1,2].map(k=>Math.min(...secs.map(s=>s[k])));
   return S.laps.filter(l=>l.complete).map(l=>{const s=twLapSectors(S,l);const on=which==='A'?(TW.SA===S&&TW.a===l.i):(TW.SB===S&&TW.b===l.i);
-    return `<button type="button" class="twlap ${on?'on':''} ${l.invalid?'inv':''}" data-s="${esc(S.id)}" data-l="${l.i}" data-w="${which}"><span class="n">${tr('G')}${l.num}${l===best?' ★':''}</span><b>${fmtLap(l.time)}</b>${s?`<span class="ss">${s.map((x,k)=>`<i class="${Math.abs(x-bs[k])<0.0005?'p':''}">${x.toFixed(2)}</i>`).join('')}</span>`:''}</button>`;}).join('');}
+    return `<button type="button" class="twlap ${on?'on':''} ${l.invalid?'inv':''}" data-s="${esc(S.id)}" data-l="${l.i}" data-w="${which}"><span class="n">${tr('G')}${l.num}${l===best?' ★':''}</span><b>${labTm(l.time)}</b>${s?`<span class="ss">${s.map((x,k)=>`<i class="${Math.abs(x-bs[k])<0.0005?'p':''}">${labF(x,2)}</i>`).join('')}</span>`:''}</button>`;}).join('');}
 RENDER.tele=()=>{const el=$('#twBody');const SS=twSessions();if(TW.play)twPlay(false);$('.twmain.twfs')?.classList.remove('twfs');
-  if(!SS.length){el.innerHTML=`<div class="panel"><div class="empty">${tr('Carica una telemetria MoTeC (.ld) con almeno un giro completo')}</div></div>`;return;}
+  if(!SS.length){el.innerHTML=`<div class="panel"><div class="empty">${tr('Importa un file MoTeC o DuckDB con almeno un giro completo.')}</div></div>`;return;}
   const act=active()?.S;if(!TW.SA||!SS.includes(TW.SA)){TW.SA=SS.includes(act)?act:SS[SS.length-1];TW.a=TW.SA.best?.i??TW.SA.laps.find(l=>l.complete).i;TW.SB=null;TW.b=null;}
   if(TW.SB===undefined||(TW.SB&&!SS.includes(TW.SB))){TW.SB=null;}
   if(TW.SB===null&&TW.auto!==false){const other=TW.SA.laps.filter(l=>l.complete&&l.i!==TW.a).sort((x,y)=>x.time-y.time)[0];if(other){TW.SB=TW.SA;TW.b=other.i;}}
@@ -277,8 +281,8 @@ RENDER.tele=()=>{const el=$('#twBody');const SS=twSessions();if(TW.play)twPlay(f
   const mode=LS.get('tw:mode','line'),pre=LS.get('tw:pre','pil'),list=LS.get('tw:list',null)||TW_PRE[pre];
   el.innerHTML=`<div class="tw2">
    <div class="panel twhead">
-     <div class="twlaps twref"><div class="tag b" title="${esc(tr('Riferimento'))}">A</div><label class="f">${tr('Riferimento')}<select id="twSB"><option value="">${tr('— nessun riferimento —')}</option>${sameVenue.map(S=>`<option value="${esc(S.id)}"${S===TW.SB?' selected':''}>${esc(S.label)}</option>`).join('')}</select></label><div class="twlaprow">${TW.SB?twLapBtns(TW.SB,'B'):''}</div></div>
-     <div class="twlaps twme"><div class="tag a" title="${esc(tr('Il tuo giro'))}">B</div><label class="f">${tr('Il tuo giro')}<select id="twSA">${SS.map(S=>`<option value="${esc(S.id)}"${S===TW.SA?' selected':''}>${esc(S.label)}</option>`).join('')}</select></label><div class="twlaprow">${twLapBtns(TW.SA,'A')}</div></div>
+     <div class="twlaps twref"><div class="tag b" title="${esc(tr('Riferimento'))}">A</div><label class="f">${tr('Riferimento')}<select id="twSB"><option value="">${tr('— nessun riferimento —')}</option>${sameVenue.map(S=>`<option title="${esc(S.label)}" value="${esc(S.id)}"${S===TW.SB?' selected':''}>${esc(twRunTitle(S))}</option>`).join('')}</select></label><div class="twlaprow">${TW.SB?twLapBtns(TW.SB,'B'):''}</div></div>
+     <div class="twlaps twme"><div class="tag a" title="${esc(tr('Il tuo giro'))}">B</div><label class="f">${tr('Il tuo giro')}<select id="twSA">${SS.map(S=>`<option title="${esc(S.label)}" value="${esc(S.id)}"${S===TW.SA?' selected':''}>${esc(twRunTitle(S))}</option>`).join('')}</select></label><div class="twlaprow">${twLapBtns(TW.SA,'A')}</div></div>
      <div class="twmeta"><div class="twpace" id="twPace">${theo?`<span title="${esc(tr('somma dei migliori settori della sessione B'))}">${tr('Giro ideale per settori')} <b class="best">${fmtLap(theo)}</b></span>`:''}</div></div></div>
    <div class="twmain"><div class="panel twmapp"><div class="twbar"><span class="seg" id="twMode">${[['line','Traiettoria'],['inputs','Comandi'],['delta','Delta'],['bal','Bilanciamento'],['speed','Velocità'],['gear','Marce']].map(([k,l])=>`<button type="button" data-m="${k}" aria-pressed="${k===mode}">${tr(l)}</button>`).join('')}</span><span class="sp"></span>
        <label class="chk small"><input type="checkbox" id="twFollow"${LS.get('tw:follow',true)?' checked':''}> ${tr('segui lo zoom')}</label></div>
@@ -287,11 +291,17 @@ RENDER.tele=()=>{const el=$('#twBody');const SS=twSessions();if(TW.play)twPlay(f
        <div id="twLoss"${twSide()==='loss'?'':' hidden'}></div><div id="twCk"${twSide()==='rp'?'':' hidden'}></div><div id="twDet"${twSide()==='det'?'':' hidden'}><div id="twWheels"></div><div id="twIns"></div></div></div></div>
    <div class="panel twtr"><div class="twbar"><span class="seg" id="twPre">${Object.entries(TW_PREL).map(([k,l])=>`<button type="button" data-p="${k}" aria-pressed="${k===pre&&!LS.get('tw:list',null)}">${tr(l)}</button>`).join('')}</span>
        <details class="menu twadd"><summary class="btn">＋ ${tr('Canali')}</summary><div class="menu-list"><input type="text" id="twQ" placeholder="${esc(tr('Cerca tra i canali…'))}"><div id="twChList"></div></div></details><span class="sp"></span>
-       <span class="muted small">${tr('trascina = zoom · rotellina · doppio clic = tutto il giro')}</span><button class="btn icon" type="button" id="twZin">＋</button><button class="btn icon" type="button" id="twZout">－</button></div>
+       <span class="muted small">${tr('trascina = zoom · rotellina · doppio clic = tutto il giro')}</span><button class="btn icon" type="button" aria-label="Ingrandisci le tracce" id="twZin">＋</button><button class="btn icon" type="button" aria-label="Riduci le tracce" id="twZout">－</button></div>
      <canvas id="twTr"></canvas><canvas id="twOv" class="twov"></canvas></div>
    <div class="twlow"><div class="panel"><div class="panel-h"><h3>${tr('Curva per curva')}</h3><span class="muted small">${tr('clic su una curva per zoomare mappa e grafici')}</span></div><div class="tw">${'<div id="twCor"></div>'}</div></div>
      <div class="twside"><div class="panel"><div class="panel-h"><h3>${tr('Riepilogo giro')}</h3></div><div id="twSum"></div></div><div class="panel"><div class="panel-h"><h3>${tr('Diagramma G-G')}</h3><span class="muted small" id="twGGt"></span></div><canvas id="twGG"></canvas></div></div></div></div>`;
   const D=twPrep();TW.D=D;
+  const jump=document.createElement('button');jump.className='btn deJump';jump.type='button';jump.textContent='Analizza curva';
+  jump.title='Apri il confronto alla distanza del cursore';
+  jump.onclick=()=>{const frac=(TW.cur||0)/Math.max(1,D.n-1);LAB.D=null;LAB.saved=null;LAB.view=null;LAB.range=null;LAB.mode=0;LAB.tab=0;LAB.garage=false;LAB.ask=null;LAB.edit=false;
+    if(labPick()){const L=labData();if(L?.Z.length){const d=frac*L.len;const gap=L.Z.map(z=>Math.max(0,z.s-d,d-z.h));LAB.z=gap.indexOf(Math.min(...gap));LAB.trk=labTrk(L.A.S);LAB.d=labCap(Math.round(d/2)*2,L.Z[LAB.z].s,L.Z[LAB.z].h);LAB.lock=true;}}
+    proGo('lab');};
+  el.querySelector('.twtr .twbar .sp').after(jump);
   const map=new TWMap($('#twMap'),{onCursor:i=>twCursor(i,'map')});map.onCorner=c=>twZoomCorner(c);TW.map=map;
   const trc=new TWTraces($('#twTr'),$('#twOv'),{onCursor:i=>twCursor(i,'tr'),onRange:r=>{TW.range=r;if($('#twFollow').checked){if(r)map.fitRange(Math.round(r[0]/D.step),Math.round(r[1]/D.step));else map.reset();}twGG($('#twGG'),D,r);$('#twGGt').textContent=r?`${Math.round(r[0])}–${Math.round(r[1])} m`:tr('tutto il giro');}});TW.tr=trc;
   if(!D.A){$('#twMap').remove();$('.twmapw').insertAdjacentHTML('afterbegin',`<div class="empty">${tr('Questa telemetria non ha la posizione GPS: la mappa non è disponibile')}</div>`);}else map.set(D,mode);

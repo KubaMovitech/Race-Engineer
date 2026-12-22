@@ -13,7 +13,7 @@ async function ldOpen(p,{ref=false,select=true}={}){toast(tr('Carico')+' '+ldNam
   if(!select){// a reference: load it without making it the session on screen
     await addFile(f.name,await f.arrayBuffer(),{persist:true});relink();const keep=[TW.SA,TW.a];refreshAll();if(keep[0]&&byId(keep[0].id)){TW.SA=keep[0];TW.a=keep[1];}}
   else await handleFiles([f]);const seen=LS.get('ld:seen',{});const e=LDSYNC.files.find(x=>x.p===p);if(e){seen[p]=e.t+':'+e.s;LS.set('ld:seen',seen);}
-  if(select&&byId(id)){$('#gSess').value=id;LS.set('sess',id);renderHero();RENDER[curView()]?.();resAttach(byId(id),(e||LIBV.ld?.find(x=>x.p===p))?.t);}return byId(id);}catch(e){toast(ldName(p)+': '+e.message);return null;}}
+  const primary=byId(byId(id)?.dupOf||id);if(select&&primary){$('#gSess').value=primary.id;LS.set('sess',primary.id);renderHero();RENDER[curView()]?.();resAttach(primary,(e||LIBV.ld?.find(x=>x.p===p))?.t);}return primary;}catch(e){toast(ldName(p)+': '+e.message);return null;}}
 // ---------- the results of the same session (UserData\Log\Results) join the telemetry by themselves ----------
 // The game writes them when the session ends: the files of the same track from half an hour before the telemetry
 // to 12 hours after it are tried, nearest first; mergeResults keeps only the one with the same laps (track, driver,
@@ -36,12 +36,13 @@ async function ldSync(){if(!isBridgeHost()||LDSYNC.busy)return;LDSYNC.busy=true;
     const seen=LS.get('ld:seen',null);const own=LDSYNC.files.filter(f=>!ldIsRef(f.p));
     if(!seen){// first time: everything already there counts as seen, apart from the latest recent session
       const S={};LDSYNC.files.forEach(f=>S[f.p]=f.t+':'+f.s);const recent=own.filter(f=>Date.now()/1000-f.t<12*3600).sort((a,b)=>b.t-a.t)[0];
-      if(recent){delete S[recent.p];LDSYNC.pend[recent.p]=recent.s;}LS.set('ld:seen',S);}
+      if(recent){const pair=typeof archiveCandidates==='function'?archiveCandidates(own).get(recent.p):null;
+        for(const f of [recent,pair].filter(Boolean)){delete S[f.p];if(!f.w)LDSYNC.pend[f.p]=f.s;}}LS.set('ld:seen',S);}
     const cur=LS.get('ld:seen',{});
     // a file already there and older than 12 hours (a folder read for the first time, the .duckdb before the 2.31) is listed
     // in the Libreria, never opened by itself
     let old=0;for(const f of own){if(cur[f.p]!==f.t+':'+f.s&&Date.now()/1000-f.t>12*3600){cur[f.p]=f.t+':'+f.s;old++;}}if(old)LS.set('ld:seen',cur);
-    for(const f of own){if(cur[f.p]===f.t+':'+f.s||store.items.some(x=>x.id==='ld:'+ldName(f.p)&&x.size===f.s))continue;
+    for(const f of own){if(f.w){delete LDSYNC.pend[f.p];continue;}if(cur[f.p]===f.t+':'+f.s||store.items.some(x=>x.id==='ld:'+ldName(f.p)&&x.size===f.s))continue;
       // still being written? wait until two lists in a row give the same size
       if(LDSYNC.pend[f.p]!==f.s){LDSYNC.pend[f.p]=f.s;continue;}delete LDSYNC.pend[f.p];
       const it=await ldOpen(f.p,{select:true});if(it)toast(tr('Nuova telemetria dal gioco')+': '+it.label);}
@@ -56,7 +57,7 @@ setTimeout(()=>{ldSync();setInterval(ldSync,30000);},4000);
   const fs=[...LDSYNC.files].sort((a,b)=>b.t-a.t);const loaded=p=>store.items.some(x=>x.id==='ld:'+ldName(p));const dt=t=>new Date(t*1000).toLocaleString([], {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
   const row=f=>`<div class="lbrow${loaded(f.p)?' on':''}"><div class="lbn"><b title="${esc(f.p)}">${esc(ldName(f.p).replace(/\.ld(\.gz)?$/i,''))}</b><small>${dt(f.t)} · ${mb(f.s)}${loaded(f.p)?' · '+tr('aperta'):''}</small></div>${loaded(f.p)?'':`<button type="button" class="btn" data-ldp="${esc(f.p)}"${ldIsRef(f.p)?' data-ref="1"':''}>${tr('Apri')}</button>`}</div>`;
   const own=fs.filter(f=>!ldIsRef(f.p)).slice(0,30),refs=fs.filter(f=>ldIsRef(f.p));
-  el.insertAdjacentHTML('beforeend',`<div class="lbcard ldpc"><div class="lbh"><b>${tr('Telemetrie nel PC')}</b><span class="mono">.ld · ${own.length}</span></div>
+  el.insertAdjacentHTML('beforeend',`<div class="lbcard ldpc"><div class="lbh"><b>${tr('Telemetrie nel PC')}</b><span class="mono">MoTeC / DuckDB · ${own.length}</span></div>
     <p class="muted small">${LDSYNC.err?esc(LDSYNC.err):tr('Dalla cartella Telemetry di LMU: le sessioni nuove si aprono da sole appena il gioco finisce di scriverle.')}</p><div class="lblist">${own.map(row).join('')||`<div class="muted small">${tr('Nessun file')}</div>`}</div>
     <div class="lbh" style="margin-top:12px"><b>★ ${tr('Riferimenti')}</b><span class="mono">${refs.length}</span></div><p class="muted small">${tr('Metti nella sottocartella «Riferimenti» le telemetrie dei piloti veloci (per esempio quelle dei pacchetti setup): le trovi come riferimento A in Telemetria e nel Coach.')}</p>
     <div class="lblist">${refs.map(row).join('')||`<div class="muted small">${tr('Nessun riferimento')}</div>`}</div>${LDSYNC.dir?`<p class="small" style="color:var(--faint)"><span class="mono">${esc(LDSYNC.dir)}</span></p>`:''}</div>`);

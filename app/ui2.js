@@ -177,7 +177,7 @@ async function boot(){
   document.addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('dragging');});
   document.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('dragging');});
   document.addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('dragging');handleFiles([...e.dataTransfer.files]);});
-  $('#gSess').onchange=()=>{LS.set('sess',$('#gSess').value);renderHero();RENDER[curView()]();};
+  $('#gSess').onchange=()=>{if(typeof archiveFocus==='function'&&active()?.S){ARCH.key='';archiveFocus(active().S);}LS.set('sess',$('#gSess').value);renderHero();RENDER[curView()]();};
   $('#lapSel').onchange=RENDER.lap;$('#lapMapCh').onchange=RENDER.lap;
   ['#cmpSessA','#cmpLapA','#cmpSessB','#cmpLapB'].forEach(id=>$(id).onchange=RENDER.cmp);
   $('#swapAB').onclick=()=>{const a=[$('#cmpSessA').value,$('#cmpLapA').value],b=[$('#cmpSessB').value,$('#cmpLapB').value];$('#cmpSessA').value=b[0];$('#cmpSessB').value=a[0];$('#cmpLapA').dataset.sess='';$('#cmpLapB').dataset.sess='';RENDER.cmp();$('#cmpLapA').value=b[1];$('#cmpLapB').value=a[1];RENDER.cmp();};
@@ -214,8 +214,8 @@ async function boot(){
   bootStep(own.length,own.length);
   store.items.sort((a,b)=>(a.sample?1:0)-(b.sample?1:0));
   relink();learnPitLoss();renderLib();fillSelects();
-  const want=LS.get('sess',null);if(want&&[...$('#gSess').options].some(o=>o.value===want))$('#gSess').value=want;
-  let tab=LS.get('tab','stint');if(location.hash&&RENDER[location.hash.slice(1)])tab=location.hash.slice(1);
+  const savedId=LS.get('sess',null),want=byId(savedId)?.dupOf||savedId;if(want&&[...$('#gSess').options].some(o=>o.value===want))$('#gSess').value=want;
+  let tab=LS.get('tab',!window.MURETTO_PAGE&&!lds().some(s=>!s.sample)?'lib':'stint');if(location.hash&&RENDER[location.hash.slice(1)])tab=location.hash.slice(1);
   showView(tab);
 }
 // the start screen goes when the app is on screen, also if the start failed (the error stays in the console)

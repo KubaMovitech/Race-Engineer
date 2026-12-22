@@ -12,10 +12,10 @@ const PRO_ICONS={
   tech:'<path d="M3 18h18"/><path d="M6 18V9l3-3 3 3v9"/><path d="M14 18v-6l3-3 3 3v6"/><path d="M9 6V3M17 9V5"/>',
   live:'<circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/>'};
 // [id, title, subtitle, views, setup tab]
-const PRO_NAV=[['dash','Dashboard','Analisi e panoramica',['stint']],
+const PRO_NAV=[['dash','Panoramica','Analisi e panoramica',['stint']],
   ['tel','Telemetria','Giri e confronti',['tele','lap','cmp']],
   ['coach','Driver Coach','Guida curva per curva',['coach']],
-  ['ses','Sessioni','Diario delle uscite',['diary']],
+  ['ses','Diario','Diario delle uscite',['diary']],
   ['prog','Progressi','Stagione e statistiche',['prog']],
   ['eng','Race Engineer','Diagnosi e piano di lavoro',['setup'],'eng'],
   ['tech','Analisi tecnica','Sospensioni, piattaforma, qualità dati',['setup'],'dyn'],
@@ -25,15 +25,15 @@ const PRO_NAV=[['dash','Dashboard','Analisi e panoramica',['stint']],
 // the side menu (2.28): eight sections in the order of the work, top to bottom. A section with more than one page shows
 // them as a slim row of tabs on top of the page. Every page keeps its own button (data-n), so code that opens a page by
 // clicking it keeps working.
-const PRO_SEC=[['dash','Dashboard','Panoramica della sessione',['dash']],
+const PRO_SEC=[['libr','Libreria','Sessioni e file',['libr']],
+  ['dash','Panoramica','Panoramica della sessione',['dash']],
+  ['ses','Diario e progressi','Diario e statistiche',['ses','prog']],
   ['tel','Telemetria','Giri, confronti e replay',['tel']],
   ['coach','Driver Coach','Guida curva per curva',['coach']],
   ['eng','Race Engineer','Diagnosi e analisi tecnica',['eng','tech']],
-  ['setb','Setup Builder','Setup, confronto e generatore',['setb']],
-  ['live','Muretto','Gara live con la squadra',['live']],
-  ['ses','Sessioni e progressi','Diario e statistiche',['ses','prog']],
-  ['libr','Libreria e BOP','File del PC e bilanciamento',['libr','bop']]];
-const proSecOf=id=>PRO_SEC.find(s=>s[3].includes(id))||PRO_SEC[0];
+  ['setb','Setup Builder','Setup, confronto e generatore',['setb','bop']],
+  ['live','Muretto','Gara live con la squadra',['live']]];
+const proSecOf=id=>PRO_SEC.find(s=>s[3].includes(id))||PRO_SEC.find(s=>s[0]==='dash')||PRO_SEC[0];
 // open a page by its id (dash, tel, eng, tech, setb, live, libr …)
 function proGo(id){const b=$(`#proNav .pn[data-n="${id}"]`);if(b)b.click();}
 // one look since 2.23 (Grafite): kept as a function because older code asks it
@@ -51,7 +51,7 @@ function proBuild(){if($('#proNav'))return;
   const side=document.createElement('aside');side.id='proNav';side.setAttribute('aria-label',tr('Sezioni'));
   const page=id=>{const n=PRO_NAV.find(x=>x[0]===id);return n?`<button type="button" class="pn psb" data-n="${id}"><span><b>${tr(n[1])}</b></span></button>`:'';};
   const icon=PRO_ICONS;
-  side.innerHTML=`<nav>${PRO_SEC.map(([s,t,d,ids])=>`<div class="psec" data-s="${s}"><button type="button" class="pn pmain" data-s="${s}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon[s]||''}</svg><span><b>${s==='live'?'<i class="livedot"></i>':''}${tr(t)}</b><small>${tr(d)}</small></span></button>
+  side.innerHTML=`<nav>${PRO_SEC.map(([s,t,d,ids])=>`<div class="psec" data-s="${s}">${[["libr","Sessioni"],["lab","Analisi"],["eng","Vettura"],["live","Squadra"]].map(([key,title])=>key===s?`<div class="deGroup">${title}</div>`:"").join("")}<button type="button" class="pn pmain" data-s="${s}" aria-label="${esc(t)}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon[s]||''}</svg><span><b>${tr(t)}</b><small>${tr(d)}</small></span></button>
       <div class="psub" hidden>${ids.map(page).join('')}</div></div>`).join('')}</nav>
     <div class="pfoot" data-noi18n>DATA<br>DRIVES<br>PERFORMANCE</div>`;
   $('header.top').after(side);
@@ -76,7 +76,7 @@ function proBuild(){if($('#proNav'))return;
     w.addEventListener('keydown',e=>{if(e.key==='Escape'&&w.classList.contains('pfopen')){shut();w.querySelector('.pfbtn').focus();}});
     $('#proCar').onchange=$('#proTrack').onchange=()=>{LS.set('pro:car',$('#proCar').value);LS.set('pro:track',$('#proTrack').value);proFilter(true);};}
   const st=document.createElement('div');st.id='proSync';st.className='psync';$('.hdr-tools').append(st);
-  const lb=$('#btnLoad');if(lb)lb.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v5h16v-5"/></svg>${tr('Carica dati')}`;}
+  const lb=$('#btnLoad');if(lb)lb.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v5h16v-5"/></svg>${tr('Importa')}`;}
 const proCarOf=S=>(S.merged?.d?.car||S.meta?.car||S.meta?.carTwin||'').trim()||tr('Auto non indicata');
 const proTrackOf=S=>(S.meta?.venue||'').trim()||tr('Pista');
 // the two filters only narrow the session menu; the session you pick is the same as before
@@ -113,7 +113,7 @@ function proRef(S){const v=S.meta?.venue,car=proCarOf(S);const O=lds().filter(x=
   const M=O.filter(x=>proCarOf(x)===car).sort((a,b)=>a.best.time-b.best.time)[0];if(M&&M.best.time<(S.best?.time??Infinity))return {t:M.best.time,k:'pb',name:M.label||M.id};
   return S.best?{t:S.best.time,k:'best'}:null;}
 function proStrip(){const h=$('#hero'),a=active();if(!proLook()||!h||!a?.S)return;const S=a.S,m=S.meta||{},c=S.cond||{};
-  const B=S.best;const ses=S.merged?.sess?.name||tr(S.meta?.fmt==='duckdb'?'Telemetria LMU':'Telemetria MoTeC');const live=Date.now()-(S.addedAt||0)<15*60e3;
+  const B=S.best;const ses=S.src?.twin?'MoTeC + DuckDB':S.merged?.sess?.name||tr(S.meta?.fmt==='duckdb'?'DuckDB':'MoTeC');const live=Date.now()-(S.addedAt||0)<15*60e3;
   const Q=dataQuality(S);const P=proPace(S),R=proRef(S);const d=P&&R?P.t-R.t:null;
   const refTxt=!R?'':R.k==='ref'?`${tr('dal riferimento')} ${fmtLap(R.t)}`:R.k==='pb'?`${tr('dal tuo record qui')} ${fmtLap(R.t)}`:`${tr('dal tuo miglior giro')} ${fmtLap(R.t)}`;
   let F=null;try{const X=proFindings(S);F=X?[...X.F].filter(f=>f.s>0).sort((a,b)=>b.s-a.s||ENG_ORDER.indexOf(a.a)-ENG_ORDER.indexOf(b.a))[0]||'ok':null;}catch(e){}
@@ -151,7 +151,7 @@ function wsMini(on){document.documentElement.classList.toggle('navmini',on);LS.s
 function wsFullSync(){const b=$('#wsFull');if(b)b.setAttribute('aria-pressed',String(!!document.fullscreenElement));}
 function wsChrome(){const nav=$('#proNav');
   if(nav&&!$('#wsMini')){const b=document.createElement('button');b.type='button';b.id='wsMini';b.className='wsmini';
-    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';b.onclick=()=>wsMini(!document.documentElement.classList.contains('navmini'));nav.prepend(b);}
+    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';b.onclick=()=>wsMini(!document.documentElement.classList.contains('navmini'));b.insertAdjacentHTML('beforeend','<span>Riduci menu</span>');nav.prepend(b);}
   if(nav)nav.querySelectorAll('.pmain').forEach(b=>{if(!b.title)b.title=b.querySelector('b')?.textContent.trim()||'';});
   wsMini(LS.get('nav:mini',false)===true);
   const tools=$('.hdr-tools');
@@ -174,7 +174,7 @@ function wsCtx(){const el=$('#wsCtx');if(!el)return;let h='';
     h=`<span class="w0"><b>${esc(I.trk||tr('Pista'))}</b> <small>${esc(SESN(I.ses))}</small></span>${car?`<span class="wcar"><b>${esc(car.num)}</b> ${esc(car.model)}</span>`:''}
       <span class="wsp"></span><span class="wwx">${WS_SUN}${tr('Aria')} <b>${fx(I.air,0)}°</b> ${tr('Asfalto')} <b>${fx(I.tt,0)}°</b></span>${me?`<span class="wlap">${tr('Giro')} <b>${me.laps+1}</b></span>`:''}<span class="wtime">${WS_CLK}<b>${hms(I.rem)}</b></span>`;}
   else{const S=typeof active==='function'?active()?.S:null;
-    h=S?[proCarOf(S),proTrackOf(S),S.merged?.sess?.name||tr(S.meta?.fmt==='duckdb'?'Telemetria LMU':'Telemetria MoTeC')].map((x,i)=>`<span class="w${i}">${esc(x)}</span>`).join(''):`<span class="dmiss">${tr('Nessuna sessione aperta')}</span>`;}
+    h=S?[typeof archiveCar==='function'?archiveCar(proCarOf(S)):proCarOf(S),S.src?.twin?'MoTeC + DuckDB':S.merged?.sess?.name||tr(S.meta?.fmt==='duckdb'?'DuckDB':'MoTeC')].map((x,i)=>`<span class="w${i}">${esc(x)}</span>`).join(''):`<span class="dmiss">${tr('Nessuna sessione aperta')}</span>`;}
   if(el.dataset.k!==h){el.dataset.k=h;el.innerHTML=h;}
   const dm=$('#wsDemo');if(dm)dm.hidden=!live;}
 // the bridge says whether it runs on simulated data

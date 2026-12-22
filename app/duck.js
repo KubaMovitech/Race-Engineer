@@ -30,19 +30,27 @@ const duckQ=s=>'"'+String(s).replace(/"/g,'""')+'"';
 function duckCol(tb,name){const c=tb.getChild(name);if(!c)return null;const a=c.toArray();
   if(a instanceof Float32Array||a instanceof Float64Array)return a;return Float64Array.from(a,x=>x==null?NaN:Number(x));}
 // buf: the file's bytes. Returns {meta, ch} like parseLD.
-async function parseDuck(buf){
+// The WASM instance shares its catalog across connections. Serialize ATTACH/DETACH
+// so concurrent manual and bridge imports cannot read or detach each other's 'de'.
+let duckQueue=Promise.resolve();
+function parseDuck(buf){
+  const task=duckQueue.then(()=>duckRead(buf));
+  duckQueue=task.then(()=>{},()=>{});
+  return task;
+}
+async function duckRead(buf){
   let db;try{db=await duckDb();}
   catch(e){throw new Error('Per aprire i file .duckdb serve internet la prima volta: l\'app scarica il lettore DuckDB, che poi resta nel browser');}
   const fn='de'+Date.now()+Math.random().toString(36).slice(2,6)+'.duckdb';
   await db.registerFileBuffer(fn,new Uint8Array(buf.slice(0)));  // a copy: the worker takes the buffer it gets
-  const c=await db.connect();const q=s=>c.query(s);
-  try{
-    await q(`ATTACH '${fn}' AS de (READ_ONLY)`);
+  let c,attached=false;
+  try{c=await db.connect();const q=s=>c.query(s);
+    await q(`ATTACH '${fn}' AS de (READ_ONLY)`);attached=true;
     const rows=async s=>(await q(s)).toArray().map(r=>r.toJSON());
     const has=new Set((await rows(`SELECT table_name t FROM information_schema.tables WHERE table_catalog='de'`)).map(r=>r.t));
     if(!has.has('channelsList')||!has.has('metadata'))throw new Error('Il file .duckdb non è una telemetria di Le Mans Ultimate');
-    const cols={};(await rows(`SELECT table_name t,column_name c FROM information_schema.columns WHERE table_catalog='de'`)).forEach(r=>{(cols[r.t]=cols[r.t]||[]).push(r.c);});
-    const meta={};(await rows('SELECT key,value FROM de.metadata')).forEach(r=>{meta[r.key]=r.value;});
+    const cols=Object.create(null);(await rows(`SELECT table_name t,column_name c FROM information_schema.columns WHERE table_catalog='de'`)).forEach(r=>{(cols[r.t]=cols[r.t]||[]).push(r.c);});
+    const meta=Object.create(null);(await rows('SELECT key,value FROM de.metadata')).forEach(r=>{meta[r.key]=r.value;});
     const vcols=t=>(cols[t]||[]).filter(x=>/^value\d?$/.test(x));
     const read=async(t,extra)=>{const vc=vcols(t);if(!vc.length)return null;const tb=await q(`SELECT ${(extra?[extra,...vc]:vc).map(duckQ).join(',')} FROM de.${duckQ(t)}`);
       const o={};for(const k of extra?[extra,...vc]:vc)o[k]=duckCol(tb,k);return o;};
@@ -50,7 +58,7 @@ async function parseDuck(buf){
     for(const r of await rows('SELECT channelName n,frequency f,unit u FROM de.channelsList')){if(!has.has(r.n))continue;const d=await read(r.n);if(d)chans.push({name:r.n,f:Number(r.f)||1,unit:r.u||'',cols:d});}
     if(has.has('eventsList'))for(const r of await rows('SELECT eventName n,unit u FROM de.eventsList')){if(!has.has(r.n))continue;const d=await read(r.n,'ts');if(!d||!d.ts)continue;const ts=d.ts;delete d.ts;events.push({name:r.n,unit:r.u||'',ts,cols:d});}
     return duckBuild({meta,chans,events});
-  }finally{try{await q('DETACH de');}catch(e){}try{await c.close();}catch(e){}try{await db.dropFile(fn);}catch(e){}}
+  }finally{try{if(attached)await c.query('DETACH de');}catch(e){}try{await c.close();}catch(e){}try{await db.dropFile(fn);}catch(e){}}
 }
 
 // LMU DuckDB name → the name the app uses (the same signals in the MoTeC export)
@@ -81,7 +89,7 @@ function duckWhen(s){const m=String(s||'').match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d)[
 
 // raw = {meta:{key:value}, chans:[{name,f,unit,cols:{value|value1..4: numbers}}], events:[{name,unit,ts,cols}]} → {meta, ch}
 function duckBuild(raw){
-  const ch={},M=raw.meta||{};
+  const ch=Object.create(null),M=raw.meta||{};
   const add=(name,orig,unit,f,data,dtype,extra)=>{
     const P=chqPrepare(name,unit,f,data.length,dtype),v=new Float32Array(data.length),k=P.k,z=P.nil;
     for(let i=0;i<v.length;i++){let x=+data[i];if(k!==1)x*=k;if(z!=null&&x<=z+1)x=NaN;v[i]=x;}

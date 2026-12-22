@@ -125,10 +125,12 @@ async function libGo(p,btn){const sel=p?{ld:p,svm:''}:libSel();if(!sel.ld)return
 async function libSetDir(){const v=$('#libDir')?.value||'';try{const r=await fetch('/libdir',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dir:v})});const j=await r.json();
   if(!j.ok){toast(tr('Cartella non valida')+': '+(j.error||''));return;}toast(tr('Cartella salvata: la uso anche alle prossime aperture'));await libLoad(true);RENDER.lib();}catch(e){toast(tr('Non riesco a impostare la cartella')+': '+e.message);}}
 // new or changed files show up by themselves while the Libreria is open
-setInterval(async()=>{if(curView()!=='lib'||document.hidden||LIBV.err==='nobridge'||!LIBV.ld)return;const before=JSON.stringify((LIBV.ld||[]).map(f=>[f.p,f.s,f.t,f.w]));
-  await libLoad(true);if(JSON.stringify((LIBV.ld||[]).map(f=>[f.p,f.s,f.t,f.w]))!==before&&!document.activeElement?.closest?.('#libBody input[type=search],#libDir'))RENDER.lib();},15000);
-RENDER.lib=async()=>{const el=$('#libBody');if(!el)return;if(!LIBV.ld&&LIBV.err!=='nobridge'){el.innerHTML=libHTML();await libLoad();}
-  el.innerHTML=libHTML();
+setInterval(async()=>{if(curView()!=='lib'||LIBV.opening||document.hidden||LIBV.err==='nobridge'||!LIBV.ld)return;const signature=()=>JSON.stringify([LIBV.ld,LIBV.svm,LIBV.res,LIBV.err,LIBV.st?.userData]);const before=signature();
+  await libLoad(true);if(signature()!==before)LIBV.changed=true;if(LIBV.changed&&!document.activeElement?.closest?.('#libBody input,#libBody select')){LIBV.changed=false;RENDER.lib();}},15000);
+RENDER.lib=async()=>{const el=$('#libBody');if(!el)return;if(!LIBV.ld&&LIBV.err!=='nobridge'){el.innerHTML='<div class="panel" role="status">Leggo le cartelle del gioco…</div>';await libLoad();}
+  if(typeof archiveRender==='function'&&archiveRender(el))return;
+  el.innerHTML=(typeof archiveHeader==='function'?archiveHeader(true):'')+libHTML();
+  if(typeof archiveBindHeader==='function')archiveBindHeader(el);
   const q=$('#libQ');if(q){q.oninput=()=>{LIBV.q=q.value;const pos=q.selectionStart;RENDER.lib();const n=$('#libQ');n.focus();n.setSelectionRange(pos,pos);};}
   const t=$('#libT');if(t)t.onchange=()=>{LIBV.track=t.value;RENDER.lib();};const c=$('#libC');if(c)c.onchange=()=>{LIBV.car=c.value;RENDER.lib();};
   const g=$('#libGrp');if(g)g.onchange=()=>{LIBV.grp=g.checked;LS.set('lib:grp',g.checked);RENDER.lib();};
@@ -146,7 +148,7 @@ setTimeout(()=>{try{if(isBridgeHost())document.documentElement.classList.add('br
 
 // ---------- Personalizza: Muretto on/off and dashed B ----------
 setTimeout(()=>{const row=$('#mSettings .lookrow');if(!row||$('#liveOn'))return;
-  row.insertAdjacentHTML('beforeend',`<label class="chk"><input type="checkbox" id="liveOn"> ${tr('Usa il Muretto (live con la squadra)')}</label><label class="chk"><input type="checkbox" id="bDashOn"> ${tr('Giro B tratteggiato nei grafici (utile se distingui male i colori)')}</label>`);
+  row.insertAdjacentHTML('beforeend',`<label class="chk"><input type="checkbox" id="liveOn"> ${tr('Usa il Muretto (live con la squadra)')}</label><label class="chk"><input type="checkbox" id="bDashOn"> ${tr('Riferimento A tratteggiato nei grafici (utile se distingui male i colori)')}</label>`);
   const l=$('#liveOn');l.checked=!liveOff();l.onchange=()=>{LS.set('live:off',!l.checked);liveApplyOff();if(l.checked)liveStart();if(typeof proSync==="function")proSync();};
   const d=$('#bDashOn');d.checked=bDash();d.onchange=()=>{LS.set('bdash',d.checked);RENDER[curView()]?.();};},0);
 

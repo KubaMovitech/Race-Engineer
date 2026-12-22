@@ -41,6 +41,8 @@ async function addFile(name,buf,{persist=false,sample=false}={}){
   else if(ext==='svm'){item=parseSVM(new TextDecoder('latin1').decode(buf),name);item.label=name.replace(/\.svm$/i,'');}
   else throw new Error('Formato non supportato: usa .ld, .duckdb, .xml o .svm');
   item.sample=sample;item.file=name;item.size=orig.byteLength;
+  // A re-import may reuse the filename. Never reuse a match referencing an earlier recording.
+  if(typeof SRC!=='undefined')for(const [k,r] of SRC.m)if(r.P.id===item.id||r.D.id===item.id)SRC.m.delete(k);
   const old=store.items.findIndex(x=>x.id===item.id);if(old>=0)store.items.splice(old,1,item);else store.items.push(item);
   if(persist)IDB.put({name,buf:orig,added:Date.now()});
   return item;
@@ -85,7 +87,7 @@ function renderLib(){
       else if(a==='open'){const v=it.kind==='ld'?it.id:(lds().find(S=>S.merged?.R===it)?.id||it.id+'|0');$('#gSess').value=v;LS.set('sess',v);renderHero();RENDER[curView()]();renderLib();}});});
 }
 async function handleFiles(files){
-  for(const f of files){try{if(/\.duckdb(\.gz)?$/i.test(f.name))toast(`Apro ${f.name}…`);const it=await addFile(f.name,await f.arrayBuffer(),{persist:true});toast('Caricato: '+it.label);if(it.kind==='ld')$('#gSess').dataset.want=it.id;if(it.kind==='xml'){relink();if(!lds().some(S=>S.merged?.R===it))$('#gSess').dataset.want=it.id+'|0';}}catch(e){console.error(e);toast(`${f.name}: ${e.message}`);}}
+  for(const f of files){try{if(/\.duckdb(\.gz)?$/i.test(f.name))toast(`Apro ${f.name}…`);const it=await addFile(f.name,await f.arrayBuffer(),{persist:true});toast('Caricato: '+it.label);if(it.kind==='ld'){$('#gSess').dataset.want=it.id;if(typeof ARCH!=='undefined')ARCH.key='';}if(it.kind==='xml'){relink();if(!lds().some(S=>S.merged?.R===it))$('#gSess').dataset.want=it.id+'|0';}}catch(e){console.error(e);toast(`${f.name}: ${e.message}`);}}
   relink();learnPitLoss();lds().forEach(S=>{try{recordHistory(S);}catch(e){}});refreshAll();
 }
 
@@ -101,7 +103,10 @@ function fillSelects(){
   const L=lds().map(s=>[s.id,s.label]);
   const merged=new Set(lds().map(S=>S.merged?.R.id).filter(Boolean));
   const X=xmls().flatMap(x=>x.sessions.map((s,i)=>[x.id+'|'+i,`${x.venue} · ${s.name} (solo risultati${merged.has(x.id)?', già unito':''})`]));
-  const g=$('#gSess');opt(g,[...L,...X]);
+  const g=$('#gSess');
+  const want=byId(g.dataset.want||g.value);
+  if(want?.dupOf)g.dataset.want=want.dupOf;
+  opt(g,[...L,...X]);
   if(g.dataset.want&&[...g.options].some(o=>o.value===g.dataset.want)){g.value=g.dataset.want;delete g.dataset.want;}
   for(const id of ['#cmpSessA','#cmpSessB'])opt($(id),L);
   $('#coRef').dataset.sess='';$('#coLap').dataset.sess='';
@@ -112,7 +117,7 @@ function fillSelects(){
 // ---------- hero with track conditions
 function renderHero(){
   const h=$('#hero'),a=active();
-  if(!a){h.innerHTML=`<div><div class="ey">Nessuna sessione</div><h1>Carica una sessione</h1><div class="meta">Per una sessione bastano due file della stessa uscita in pista: la telemetria <b>.ld</b> e i risultati <b>.xml</b>. Il setup <b>.svm</b> serve solo per la scheda Setup. Premi <b>File</b> per vedere cosa serve e dove li salva LMU, oppure <b>Aggiorna da LMU</b> per prenderli dalla cartella del gioco.</div></div>`;return;}
+  if(!a){h.innerHTML=`<div><div class="ey">Nessuna sessione</div><h1>Carica una sessione</h1><div class="meta">Importa una telemetria <b>MoTeC</b> o <b>DuckDB</b>. Se hai entrambe le registrazioni, aprile insieme. Puoi aggiungere i risultati XML e il setup SVM anche dopo.</div></div>`;return;}
   if(a.xml){const R=a.xml,s=R.sessions[a.si];h.innerHTML=`<div><div class="ey">Risultati ufficiali · ${esc(s.name)}</div><h1>${esc(R.venue)}</h1><div class="meta">${[R.event,R.time,'senza telemetria: niente condizioni pista, tracce o setup'].filter(x=>x&&String(x).trim()).map(esc).join(' · ')}</div></div><div class="cond"><button class="btn primary" type="button" id="btnReport">Report</button></div>`;$('#btnReport').onclick=openReport;return;}
   const S=a.S,m=S.meta,c=S.cond,fl=S.laps.filter(l=>l.complete).length;
   const rng=(r,d=1,u='°C')=>!r?'—':Math.abs(r.max-r.min)<0.2?fx(r.avg,d)+u:`${fx(r.start,d)}→${fx(r.end,d)}${u}`;
