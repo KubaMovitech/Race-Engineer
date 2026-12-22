@@ -29,17 +29,21 @@ jobs:
           node-version: 20
       - name: Analisi della telemetria su segnali sintetici
         run: node tools/test_analysis.js
+      - name: Libreria e vetture 3D
+        run: node tools/test_archive.js && node tools/test_coachwork.js
       - name: Test di tutte le schermate (bridge demo + telemetria finta) e della pagina Muretto
         run: |
           # the app built from the sources, not the published one
           sh app/build.sh && sed 's/<html>/<html lang="it">/' app/test.html > bridge/app.html
           (cd bridge && go build -o /tmp/de-bridge .)
           python3 tools/make_fixture_ld.py /tmp/fixture.ld
+          python3 tools/make_fixture_ld.py /tmp/499p.ld --car "Ferrari 499P" --vary
           (/tmp/de-bridge -demo -nowindow -speed 8 > /tmp/de-bridge.log 2>&1 &)
           npm install --no-save --no-package-lock playwright@1.47.2
           npx playwright install --with-deps chromium
           sleep 3
           node tools/smoke.js http://localhost:8790/ /tmp/fixture.ld
           node tools/smoke_desktop.js http://localhost:8790/ /tmp/fixture.ld
+          node tools/smoke_vettura.js http://localhost:8790/ /tmp/499p.ld
           # the engineer's page (Muretto.html): only the Muretto, on the same demo data
           node tools/smoke_muretto.js http://localhost:8790/ app/muretto-test.html

@@ -390,3 +390,46 @@ Nuova pagina **Analisi curva** (menu Telemetria, prima voce) nella grafica appro
 - Lift-and-coast:
   - la durata del rilascio serve il consumo a gas pieno del file;
   - il costo in tempo usa «Costo del risparmio» delle Impostazioni.
+
+## Data Engineer 3.0: vetture nuove ed edizione Oro rifinita · 3.0.0, da pubblicare (22/12/2026)
+
+Parte dalla patch `Race-Engineer-Oro.patch` (Libreria, Fonti, Vettura 3D) applicata sulla 2.33.0.
+
+**Vetture 3D**
+- Ferrari 499P da gara e Porsche 911 GT3 R (992) rifatte da zero: superfici, prese d'aria, fari, ali, cerchi, dischi e pinze.
+  Nuovo prototipo generico per le altre auto. Sorgenti e quote in `modelli/`.
+- Materiali fisici con riflessi da studio, occlusione calcolata, carbonio e vernice con strato lucido.
+- **Corretto**: il disegno era specchiato, i dati di sinistra stavano sulla destra dell'auto.
+- **Corretto**: niente più rialzo di 45 mm. La scocca sta sul piano delle quattro altezze.
+- Sotto l'auto la linea del giro scelto e, tratteggiata, quella dell'altro giro.
+- Si legge solo il modello che serve, quando si apre la vista. Muretto invariato.
+- Senza asset, senza WebGL o con altezze mancanti la vista dice il motivo e la tabella resta.
+
+**Interfaccia Oro**
+- Delta sempre con segno e unità, virgola decimale ovunque lungo il percorso Libreria → Confronto → Telemetria.
+- Corallo e verde solo per Δ B−A. Giro migliore in viola, stato «Disponibile» neutro.
+- Nome del modello, riconoscimento e fonte sempre visibili. Vista 3D usabile da tastiera. Disposizione per 3440×1440.
+
+**Misure** (WebGL software di un server senza scheda video, 1920×1080, fixture; sulla scheda video di un PC cambiano)
+
+| | Oro di partenza | 3.0 |
+|---|---|---|
+| Dati caricati sulla GPU a ogni fotogramma | 409 kB | 0 |
+| CPU per fotogramma | 3,5–4,1 ms | 0,8–1,1 ms |
+| Fotogramma completo, vista 890×327 | 46–58 ms | 54–82 ms |
+| Prima visualizzazione | 278–321 ms | 338–401 ms |
+| Pagina desktop | 2,33 MB | 4,2 MB |
+
+20 cambi di vettura: nessun buffer in più, memoria JS da 7,1 a 7,2 MB, tre vetture 3,1 MB sulla GPU. A schermo intero 186 ms per fotogramma con
+WebGL software. Una versione ridotta delle vetture per le viste piccole non serve: il costo dipende dai pixel, non dai triangoli.
+
+**Verifiche**: `tools/test_coachwork.js` (asset, perni, lati, ingombri) e `tools/smoke_vettura.js` (53 controlli nel browser), entrambi nel
+controllo automatico.
+
+**Da verificare**
+- Registrazioni reali di 499P e 911 GT3 R: il riconoscimento è provato con file finti che ne portano il nome.
+- Demo reale di Monza (Genesis #397, giri 24 e 25): il file non era nel pacchetto, i valori attesi non sono stati ricontrollati.
+- Coppia MoTeC + DuckDB reale nei due ordini di apertura.
+- Bridge e aggiornamento su Windows, Muretto in una gara vera, fluidità con una scheda video.
+- Pubblicazione: `release.sh 3.0.0` non è stato eseguito. Finché non si pubblica, `tools/check_release.py` segnala che i sorgenti (3.0.0)
+  sono più avanti di `version.json` (2.33.0).
