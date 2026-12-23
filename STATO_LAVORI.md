@@ -391,7 +391,7 @@ Nuova pagina **Analisi curva** (menu Telemetria, prima voce) nella grafica appro
   - la durata del rilascio serve il consumo a gas pieno del file;
   - il costo in tempo usa «Costo del risparmio» delle Impostazioni.
 
-## Data Engineer 3.0: vetture nuove ed edizione Oro rifinita · 3.0.0, da pubblicare (22/12/2026)
+## Data Engineer 3.0: vetture nuove ed edizione Oro rifinita · pubblicata nella 3.0.0 (23/12/2026)
 
 Parte dalla patch `Race-Engineer-Oro.patch` (Libreria, Fonti, Vettura 3D) applicata sulla 2.33.0.
 
@@ -431,5 +431,3 @@ controllo automatico.
 - Demo reale di Monza (Genesis #397, giri 24 e 25): il file non era nel pacchetto, i valori attesi non sono stati ricontrollati.
 - Coppia MoTeC + DuckDB reale nei due ordini di apertura.
 - Bridge e aggiornamento su Windows, Muretto in una gara vera, fluidità con una scheda video.
-- Pubblicazione: `release.sh 3.0.0` non è stato eseguito. Finché non si pubblica, `tools/check_release.py` segnala che i sorgenti (3.0.0)
-  sono più avanti di `version.json` (2.33.0).

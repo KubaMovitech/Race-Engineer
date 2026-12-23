@@ -1930,7 +1930,7 @@ html[data-look="pro"][data-pal="grafite"] .top .psel .pfbtn:hover,html[data-look
 
 /* ---------- the official logo (2.29): silver D, three ruby bars, carbon tile. Traced from the artwork; the same SVG
    is the favicon (LOGO_SVG, ui15.js). Use <span class="delogo"></span> and give it a size. ---------- */
-.delogo{display:inline-block;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1254 1254%22%3E%3Cdefs%3E%3Cpattern id=%22deC%22 width=%2218%22 height=%2218%22 patternUnits=%22userSpaceOnUse%22 patternTransform=%22rotate(-30)%22%3E%3Crect width=%2218%22 height=%2218%22 fill=%22%23121416%22/%3E%3Crect width=%2218%22 height=%227%22 fill=%22%2316191B%22/%3E%3C/pattern%3E%3ClinearGradient id=%22deS%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23F3F4F6%22/%3E%3Cstop offset=%22.45%22 stop-color=%22%23C9CCD1%22/%3E%3Cstop offset=%22.7%22 stop-color=%22%23E6E8EB%22/%3E%3Cstop offset=%221%22 stop-color=%22%23A7ABB2%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22deR%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%22.35%22%3E%3Cstop offset=%220%22 stop-color=%22%238E1230%22/%3E%3Cstop offset=%22.42%22 stop-color=%22%23D9365A%22/%3E%3Cstop offset=%22.62%22 stop-color=%22%23A91A3B%22/%3E%3Cstop offset=%221%22 stop-color=%22%237A0E27%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x=%2221%22 y=%2237%22 width=%221206%22 height=%221194%22 rx=%22200%22 fill=%22url(%23deC)%22/%3E%3Cpath fill=%22url(%23deS)%22 fill-rule=%22evenodd%22 d=%22M506 433 L227 434 L161 626 L94 838 L488 838 L526 831 L556 819 L587 798 L614 769 L629 745 L641 719 L686 585 L691 561 L691 531 L685 506 L672 481 L652 460 L624 444 L601 437 L581 434 L532 433Z M314 535 L286 612 L247 733 L439 734 L448 734 L466 733 L490 727 L508 717 L525 701 L540 676 L561 611 L564 599 L564 577 L562 569 L556 558 L546 548 L538 543 L524 538 L500 535Z%22/%3E%3Cg fill=%22url(%23deR)%22%3E%3Cpath d=%22M741 433 L732 454 L712 512 L706 531 L706 535 L708 536 L1005 536 L1118 535 L1170 446 L1176 433Z%22/%3E%3Cpath d=%22M702 586 L672 676 L672 682 L1016 682 L1070 586Z%22/%3E%3Cpath d=%22M740 731 L651 732 L602 837 L603 839 L812 839 L1063 838 L1129 731Z%22/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+.delogo{display:inline-block;flex:none;background:var(--de-mark) no-repeat center/contain}
 
 /* ---------- hero band (2.29): bordeaux block with a slanted cut, small spaced label, big italic title; the key
    numbers on the right, split by thin lines. Built by deHero() (ui41.js) for the Muretto, Telemetria and Race Engineer. ---------- */
@@ -2139,6 +2139,363 @@ html.ovmode #boot{display:none}
   .bz-s .spin{border-color:currentColor}
   @keyframes wtPulse{50%{opacity:.35}}
 }
+/* Data Engineer. The accent marks the selected action. Lap colours use
+   --lapB for the reference A and --lapA for the analysed lap B (legacy names). */
+html[data-look="pro"][data-pal="grafite"][data-skin]{
+  --bg:#0b0e13;--panel:#141820;--panel2:#1d232d;--band:#0e1219;--line:#2c333f;--edge:#303743;
+  --edge2:#3b444f;--ink:#f2f5fa;--muted:#acb6c6;--faint:#949faf;--hdr-line:#2a303b;--grid:#232935;
+  --metal:linear-gradient(180deg,#b92d51,#902040);--trackbed:#29313d;--ruby:#ff6387;
+  --lapA:#ff6387;--lapB:#e0e8f4;--good:#70dbb1;--bad:#ff708a;--f-display:"Titillium Web",sans-serif;
+  --metalDim:#461b2b;--metalEdge:#8e304e;
+}
+html[data-look="pro"][data-pal="grafite"]:not([data-app="muretto"]) header.top{
+  background:#10141b!important;border-bottom:1px solid var(--line);box-shadow:none}
+html[data-look="pro"][data-pal="grafite"]:not([data-app="muretto"]) header.top .top-in{background:none!important}
+html[data-look="pro"][data-pal="grafite"]:not([data-app="muretto"]) .brand .bt b{
+  font:600 19px/1 'Titillium Web',sans-serif;letter-spacing:-.7px;text-transform:none;white-space:nowrap}
+html[data-look="pro"][data-pal="grafite"] .brand .logo{width:37px;height:30px}
+html[data-look="pro"][data-pal="grafite"] .brand{gap:9px}
+html[data-look="pro"][data-pal="grafite"] .wsctx .w1{color:#b6c1d3;font-size:14px}
+html[data-look="pro"][data-pal="grafite"] .top .psel .pfs{max-width:min(385px,27vw)}
+html[data-look="pro"][data-pal="grafite"] :is(button,input,select,summary):focus-visible{outline:2px solid #ff9ab3;outline-offset:2px}
+html[data-look="pro"][data-pal="grafite"] :is(.btn.primary,#btnLoad){border:1px solid #bf4063;border-radius:6px;box-shadow:inset 0 1px #ffffff18}
+html[data-look="pro"][data-pal="grafite"]:not([data-app="muretto"]) #proNav{
+  background:linear-gradient(180deg,#11151d 62%,#11151de8),var(--carbon) 0 0/16px 16px,#101319;
+  padding:12px 10px 14px;border-right-color:#282f3a}
+html[data-look="pro"][data-pal="grafite"] #proNav nav{gap:3px}
+#proNav .deGroup{font:600 12px/1.3 var(--f-body);letter-spacing:.025em;color:#94a1b6;padding:20px 12px 7px}
+#proNav .psec:first-child .deGroup{padding-top:6px}
+html[data-look="pro"][data-pal="grafite"] #proNav .pmain b{font:600 15px/1.35 var(--f-body);letter-spacing:0;color:#c2ccda}
+html[data-look="pro"][data-pal="grafite"] #proNav .pmain{height:39px;border-left:0;padding:0 12px;gap:12px}
+html[data-look="pro"][data-pal="grafite"] #proNav .pmain svg{stroke:#aab7ca;opacity:1;width:19px;height:19px}
+html[data-look="pro"][data-pal="grafite"] #proNav .pmain[aria-current="true"]{
+  box-shadow:inset 3px 0 #f35e83;background:linear-gradient(96deg,var(--metalDim),#2c1926)!important}
+html[data-look="pro"][data-pal="grafite"] #proNav .pmain[aria-current="true"] b{color:#fff}
+html[data-look="pro"][data-pal="grafite"] #proNav .pmain[aria-current="true"] svg{stroke:#ff91ab}
+html[data-look="pro"][data-pal="grafite"] #proNav .wsmini{gap:12px;font:400 14px var(--f-body);height:32px}
+html[data-look="pro"][data-pal="grafite"] #proNav .pinv{border:1px solid var(--line);border-radius:6px;font-size:14px}
+html[data-look="pro"][data-pal="grafite"].navmini #proNav :is(.deGroup,.wsmini span){display:none}
+html[data-look="pro"][data-pal="grafite"].navmini #proNav :is(.pmain,.wsmini){padding:0;justify-content:center}
+html[data-look="pro"][data-pal="grafite"].navmini .brand{padding:0 8px}
+@media(max-width:1180px){
+  html[data-look="pro"][data-pal="grafite"] #proNav .pmain{padding:0;justify-content:center}
+  html[data-look="pro"][data-pal="grafite"] .brand{padding:0 8px}
+  #proNav .deGroup{display:none}
+}
+@media(max-height:820px){#proNav .deGroup{padding-top:12px}html[data-look="pro"][data-pal="grafite"] #proNav .pmain{height:36px}}
+html[data-look="pro"][data-pal="grafite"]:not([data-app="muretto"]) main .panel{border-color:var(--line);border-radius:9px}
+html[data-look="pro"][data-pal="grafite"] .hero.pstrip{background:linear-gradient(110deg,#161c26,#13171f 55%,#19151c)!important;border:1px solid var(--line);border-radius:8px}
+html[data-look="pro"][data-pal="grafite"][data-pnav="libr"] #hero{display:none!important}
+html[data-look="pro"][data-pal="grafite"] .dhero .dhl,
+html[data-look="pro"][data-pal="grafite"] .twhead.twhero .dhl{background:linear-gradient(104deg,#4f192b,#291924);clip-path:none;box-shadow:inset 3px 0 #ec577a}
+html[data-look="pro"][data-pal="grafite"] .twhead.twhero{--cut:0px;--dhw:196px;gap:6px 12px;background:var(--panel)}
+html[data-look="pro"][data-pal="grafite"] .twhead.twhero .dht{font:600 28px/1.25 var(--f-mono);text-transform:none;letter-spacing:-1.6px}
+html[data-look="pro"][data-pal="grafite"] .twhead.twhero .dhe{font-size:12px;letter-spacing:.05em}
+html[data-look="pro"][data-pal="grafite"] .twhead.twhero .dhx{display:none}
+html[data-look="pro"][data-pal="grafite"] .twhead .twlaps{border:0}
+html[data-look="pro"][data-pal="grafite"] .twhead .twmeta{flex-wrap:wrap;gap:4px 12px;overflow:visible}
+html[data-look="pro"][data-pal="grafite"] .twpace{flex-wrap:wrap;gap:4px 12px}
+html[data-look="pro"][data-pal="grafite"] .pcomp.pcline{margin-left:0}
+html[data-look="pro"][data-pal="grafite"] .twhead .twlap .n,
+html[data-look="pro"][data-pal="grafite"] .twhead .twlap .ss{font-size:12px}
+html[data-look="pro"][data-pal="grafite"] .twhead .twlap{border-radius:5px}
+html[data-look="pro"][data-pal="grafite"] .twhead .twlap b{font-size:14px}
+html[data-look="pro"][data-pal="grafite"] .twhead .twlaprow{scrollbar-color:#4b5463 transparent}
+html[data-look="pro"][data-pal="grafite"] .tw2 :is(.twmapp,.twtr){padding:0}
+html[data-look="pro"][data-pal="grafite"] .tw2 .twbar{background:#171c25;border-color:var(--line);padding:7px 10px}
+html[data-look="pro"][data-pal="grafite"] .tw2 .twmapw{background:radial-gradient(ellipse,#191f29,#10141b)}
+html[data-look="pro"][data-pal="grafite"] .tw2 .twmain{gap:12px}
+html[data-look="pro"][data-pal="grafite"] .tw2 .deJump{color:#ffd2dd;border-color:#83344b;background:#401e2c}
+html[data-look="pro"][data-pal="grafite"] .seg button[aria-pressed="true"]{background:#353d4c;color:#fff;box-shadow:inset 0 -2px var(--ruby)}
+@media(max-width:1450px){.twtr .twbar>.muted{display:none}}
+/* Side-by-side analysis */
+#v-lab{--ls:#141922;--lm:#acb5c5;--lbd:#2c3440;--lr:var(--lapA);--la:var(--lapB);--lg:#70dbb1;--gap:12px}
+#v-lab .labhd{padding:0 0 0 2px;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;min-height:44px;margin-bottom:12px}
+#v-lab .labhd:before,#v-lab .labsel:after{display:none}
+#v-lab .labtn{display:flex;align-items:baseline;gap:16px}
+#v-lab .labtn b{font:600 27px/1.2 var(--f-display);letter-spacing:-.7px}
+#v-lab .labtn small{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v-lab .labtabs button{font-size:15px;letter-spacing:0;padding:0 18px}
+#v-lab .labtabs button.on{background:none}
+#v-lab .labtabs button.on:after{background:var(--ruby);height:2px}
+#v-lab .labtabs button[data-tab="2"]{order:5}
+#v-lab .labsel{background:#151a23!important;padding:10px 16px!important;gap:14px;box-shadow:inset 0 1px #ffffff06}
+#v-lab .labkpi .ey,#v-lab .ey.hot{font:600 12px/1.3 var(--f-body);letter-spacing:.02em;text-transform:none}
+#v-lab .labab{width:30px;height:34px;font-size:17px}
+#v-lab .labab.rb{background:var(--lapA);color:#110f16;border:0}
+#v-lab .labsel .labti,#v-lab .labnum{font:600 clamp(19px,1.44vw,27px)/1.15 var(--f-mono);letter-spacing:-.8px}
+#v-lab .labsub{font-size:12px;color:#b1bbca}
+#v-lab .labkpi{padding-left:clamp(10px,1.4vw,25px)}
+#v-lab .labchips{gap:6px}
+#v-lab .labchips button{font-size:14px;border-radius:6px;background:#141922;border-color:var(--line);padding:9px 12px}
+#v-lab .labchips button.on{border-color:#b84b67;background:linear-gradient(98deg,#681d36,#431c2e);box-shadow:none}
+#v-lab .labchips .mono{font-size:13px;font-weight:600}
+#v-lab .bad{color:#ff718f}
+#v-lab .labchips button:hover{border-color:#828fa2}
+#v-lab .labbar{background:#181e27;min-height:40px;padding:6px 12px}
+#v-lab .labbar h2{font:600 16px/1.25 var(--f-body);letter-spacing:0}
+#v-lab .labtools button,#v-lab .labtools select,#v-lab .labbtn{background:#212936;border-color:#34404f;border-radius:5px;color:#d4ddeb;font-size:13px}
+#v-lab .labtools button.on{color:#fff;background:var(--metalDim);border-color:#933a57}
+#v-lab .labtools button:hover,#v-lab .labbtn:hover{background:#313b4c}
+#v-lab .labdraw{background:#0e1219}
+#v-lab .labmini{background:#151a22}
+#v-lab .labmf{font-size:12px;padding:5px 12px;color:#b6bece}
+#v-lab .labin{height:auto;min-height:100%;padding:16px 18px;gap:14px}
+#v-lab .labside{background:#161b24;scrollbar-color:#3a4659 transparent}
+#v-lab .labin h1{font:600 clamp(22px,1.8vw,30px)/1.1 var(--f-display);letter-spacing:-.6px}
+#v-lab .labin p{font-size:14px;line-height:1.45}
+#v-lab .labin h3{font-size:15px}
+#v-lab .labst{font-size:14px;grid-template-columns:1fr 22% 22%;padding:6px 0}
+#v-lab .labst span:not(:first-child){font-size:14px;font-weight:600}
+#v-lab .labst span:last-child{color:var(--lapA)}
+#v-lab .labtag{font-size:11px}
+#v-lab .labph button{display:grid;gap:2px;text-align:left;border:1px solid var(--lbd);background:#10141b;padding:6px 8px}
+#v-lab .labph button[aria-pressed=true],#v-lab .labph button:hover{border-color:currentColor}
+#v-lab .labph button b{font:600 13px var(--f-mono)}
+#v-lab .labph small{font-size:12px}
+#v-lab .labcall{background:#2c1e29;border-color:#e85278}
+#v-lab .labfoot{font-size:12px}
+#v-lab .labgrid>.panel{min-width:0;overflow:auto}
+#v-lab .labsrc .panel h2{color:#e8eef8;margin-bottom:10px}
+#v-lab .labsrc table{font-size:14px}
+#v-lab .labsrc p{max-width:76ch}
+#v-lab .labsrc td{overflow-wrap:anywhere}
+#v-lab .labsrc td:nth-child(2){min-width:88px}
+#v-lab .labsrc td:nth-child(3){min-width:78px}
+#v-lab .labsrc td:nth-child(4){min-width:84px}
+@media(max-height:840px),(max-width:1430px){
+  #v-lab{--gap:8px}
+  #v-lab .labin{padding:12px 14px;gap:10px}
+  #v-lab .labchips button{padding:7px 9px;font-size:13px;flex-basis:117px}
+  #v-lab .labchips .labcpb{flex-basis:auto}
+  #v-lab .labbar{gap:6px;min-height:36px;padding:4px 9px}
+  #v-lab .labhd{min-height:36px;margin-bottom:8px}
+  #v-lab .labsel{gap:8px;padding:6px 10px!important}
+  #v-lab .labmf{gap:10px}
+  #v-lab .labplot .labtools select{max-width:115px}
+  #v-lab .labmap .lablg{display:none}
+  #v-lab .labtools button,#v-lab .labtools select{padding-inline:7px}
+  #v-lab .labph button{padding:5px}
+  #v-lab .labph button b{font-size:12px}
+}
+@media(max-width:1290px){#v-lab .labplot .labbar h2,#v-lab .labhint{display:none}#v-lab .labtn small{max-width:240px}}
+
+/* Vettura 3D */
+.hasGarage #labTr,.hasGarage .labmap .labtools>button:not(#labFs),.hasGarage .labhint{display:none}
+#v-lab .hasGarage .lableft{grid-template-rows:minmax(208px,54fr) minmax(216px,46fr)}
+#v-lab .hasGarage .labmb{grid-template-columns:26% 1fr}
+.p3s{background:radial-gradient(ellipse at 50% 26%,#30353e,#1b1f26 58%,#101318)!important}
+/* Libreria */
+#libBody{max-width:1800px;margin:0 auto}
+.arTop,.arFilters,.arTabs,.arLine,.arActions{display:flex;align-items:center;gap:12px}
+.arTop{padding:4px 0 16px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.arTop h1{font:600 29px/1.2 var(--f-display);letter-spacing:-.7px;margin:0 12px 0 0}
+.arFill{flex:1}
+.arFilters{justify-content:space-between;margin-bottom:16px;flex-wrap:wrap}
+.arFilters label{display:flex;align-items:center;gap:12px;font:600 14px var(--f-body);color:#c2ccda;flex:1}
+.arFilters label input{font-size:14px;height:38px;flex:1;min-width:210px;max-width:390px;background:#111720;border:1px solid #3a4351;border-radius:6px;padding:0 12px;color:var(--ink)}
+.arFilters input::placeholder{color:#a1acc0}
+.arTabs{gap:4px;flex-wrap:wrap}
+.arTabs button,.arLink{display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;background:none;color:var(--muted);font:600 14px/1.3 var(--f-body);padding:8px 11px;border-radius:6px;cursor:pointer}
+.arTabs button[aria-pressed=true]{background:#35202b;border-color:#80344e;color:#ffe1e8}
+.arTabs small{font:500 12px var(--f-mono);color:#aab7ca}
+.arTabs button:hover,.arEntry:not(.arCols):hover,.arLink:hover{background:#202734;color:white}
+.arGrid{display:grid;align-items:start;grid-template-columns:minmax(0,1.9fr) minmax(360px,1fr);gap:16px}
+.arPane{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.arEntry{display:grid;grid-template-columns:minmax(110px,1.6fr) minmax(86px,1fr) minmax(108px,1fr) minmax(87px,.8fr) 12px;gap:10px;width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;padding:16px 20px;align-items:center;text-align:left;color:var(--ink);font:400 14px/1.4 var(--f-body);cursor:pointer}
+.arEntry span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arEntry span:nth-child(4){text-align:right}
+.arEntry b{font-size:17px;font-weight:600;letter-spacing:-.25px}
+.arEntry small{display:block;color:var(--muted);font-size:13px;margin-top:2px;overflow:hidden;text-overflow:ellipsis}
+.arEntry[aria-pressed=true]{background:linear-gradient(90deg,#341c2b,#211c27 75%);box-shadow:inset 3px 0 var(--ruby)}
+.arEntry[aria-pressed=true] .arArrow{color:#ff88a4}
+.arEntry .arOk,.arLine strong{color:var(--ink);font-weight:600}
+.arEntry .arFlag{color:#f9c573}
+.arArrow{font-size:22px;color:#a6b0bd}
+.arCols{font:600 13px/1.3 var(--f-body);background:#191f29;color:var(--muted);padding-block:12px;cursor:default}
+.arTime{font:600 15px var(--f-mono);letter-spacing:-.6px}
+#arList{max-height:calc(100vh - 300px);overflow-y:auto;scrollbar-width:thin}
+.arFoot{padding:12px 20px;color:var(--muted);font-size:13px}
+#arMore{margin:12px 20px}
+#libBody .arEntry:focus-visible{outline-offset:-3px}
+.arInfo{padding:20px 22px;display:grid;gap:12px;border-bottom:1px solid var(--line)}
+.arInfo:first-child{background:linear-gradient(125deg,#1d2430,#161b24 68%,#211925)}
+.arInfo:last-child{border:0}
+.arInfo h2,.arEmpty h2{font:600 28px/1.12 var(--f-display);letter-spacing:-.5px}
+.arInfo h3{font:600 16px/1.3 var(--f-display);color:var(--ink)}
+.arInfo p,.arEmpty p{margin:0;color:#c7cfdd;font:400 15px/1.45 var(--f-body);max-width:64ch}
+.arInfo h2+p{margin-top:-9px}
+.arLine{justify-content:space-between;font-size:14px;color:var(--muted)}
+.arLine span{overflow-wrap:anywhere}
+.arStat{justify-content:start;gap:36px}
+.arStat small{display:block;font-size:13px}
+.arStat b{font:600 23px/1.4 var(--f-mono);letter-spacing:-1px;color:var(--ink)}
+.arPace{display:flex;gap:6px;height:56px}
+.arPace button{display:flex;flex-direction:column;justify-content:end;align-items:stretch;gap:4px;flex:1;background:none;border:0;padding:0;cursor:pointer;min-width:0;color:var(--muted)}
+.arPace i{background:#70829b;border-radius:3px 3px 0 0}.arPace .arBest i{background:var(--lapB)}.arPace .arInv i{background:#a86471}
+.arPace small{font-size:12px}.arPace button:hover i{background:#eef1f7}
+.arActions{margin-top:4px;flex-wrap:wrap}.arActions button{flex:1;white-space:nowrap;justify-content:center;text-align:center}
+.arSource{display:grid;grid-template-columns:1fr auto;gap:4px;padding-top:12px;border-top:1px solid var(--line);align-items:baseline}
+.arSource span{grid-column:1/-1;font:400 12px/1.55 var(--f-mono);color:#b6c1d1;overflow-wrap:anywhere}
+.arSource small{font-size:13px;color:var(--muted)}
+.arLink{padding:2px;color:#ff93ad}
+.arEmpty{display:grid;justify-items:start;padding:40px;gap:14px}
+@media(max-width:1400px){.arGrid{grid-template-columns:minmax(0,1.7fr) 360px}.arInfo{padding:16px}.arEntry{padding:12px;gap:6px}.arTabs button{padding:8px}.arTime{font-size:14px}}
+@media(prefers-reduced-motion:reduce){#v-lab *,#proNav *,#libBody *{transition:none!important;animation:none!important}}
+
+/* Presets change focus and the analysed lap, never sign semantics. */
+#deThemes{display:flex;gap:8px;margin:12px 0}
+#deThemes button{flex:1;display:grid;justify-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;background:#111720;color:var(--ink);font:600 14px var(--f-body);padding:12px;cursor:pointer}
+#deThemes button[aria-pressed=true]{border-color:var(--ruby);background:var(--metalDim)}
+#deThemes button:hover{border-color:var(--muted)}
+#deThemes svg{width:64px;height:32px}
+html[data-look="pro"][data-pal="grafite"][data-skin][data-colour="ice"]{
+  --ruby:#57dafa;--lapA:#57dafa;--metal:linear-gradient(#126482,#104a65);--metalDim:#123746;--metalEdge:#307a99;--pacc:#32bfdf}
+html[data-look="pro"][data-pal="grafite"][data-skin][data-colour="gold"]{
+  --ruby:#efbe79;--lapA:#efbe79;--metal:linear-gradient(#855624,#64411c);--metalDim:#402e1f;--metalEdge:#916e43;--pacc:#dba859}
+html[data-look="pro"][data-pal="grafite"][data-colour]:not([data-colour="ruby"]) #proNav .pmain[aria-current=true],
+html[data-look="pro"][data-pal="grafite"][data-colour]:not([data-colour="ruby"]) :is(.labchips button.on,.arTabs button[aria-pressed=true],.arEntry[aria-pressed=true],.twhead.twhero .dhl,.twli.on,.labcall,.deJump,.labtools button.on){
+  background:var(--metalDim)!important;box-shadow:inset 3px 0 var(--ruby);border-color:var(--metalEdge);color:#fff}
+html[data-look="pro"][data-pal="grafite"][data-colour] #proNav .pmain[aria-current=true] svg{stroke:var(--ruby)}
+html[data-look="pro"][data-pal="grafite"][data-colour]:not([data-colour="ruby"]) :is(#btnLoad,.btn.primary,.labact button.pri){background:var(--metal);border-color:var(--metalEdge)}
+html[data-look="pro"][data-pal="grafite"][data-colour] :is(button,input,select,summary):focus-visible{outline-color:var(--ruby)}
+html[data-look="pro"][data-pal="grafite"][data-colour] #v-lab .ey.hot,
+html[data-look="pro"][data-pal="grafite"][data-colour] .arLink{color:var(--ruby)}
+html[data-look="pro"][data-pal="grafite"] .brand .logo.delogo{background:var(--de-mark) no-repeat center/contain!important;width:44px}
+html[data-look="pro"][data-pal="grafite"] .brand .bt b{font-style:italic!important;font-weight:700!important}
+html[data-look="pro"][data-pal="grafite"] .tw2 .twli{padding-block:4px}
+html[data-look="pro"][data-pal="grafite"] .tw2 .twlc{padding:9px 14px}
+html[data-look="pro"][data-pal="grafite"] .tw2 .twlc b{font-size:20px}
+html[data-look="pro"][data-pal="grafite"] .tw2 .twlc p{line-height:1.35}
+#v-lab .labsel .labpick:first-child .labab{color:#10141b;background:var(--lapB)}
+#v-lab .labdesk .labside{overflow-y:auto}
+#v-lab .labtabs button[aria-selected=true]::after{background:var(--ruby)}
+#v-lab .lablg span+span:before{border-color:var(--lapA)}
+#v-lab .labchips button[aria-selected=true] .bad{color:#ffb5c5}
+#v-lab .labbar .labtools .sym{font-size:16px}
+#v-lab .labph button[aria-pressed=true]{outline:1px solid currentColor}
+#v-lab .labwork.hasGarage .labmap .labbar h2{flex:1}
+#v-lab .labact{padding-bottom:4px}
+#v-lab .labtabs button:hover{color:white}
+@media(min-height:920px){#v-lab .labin{gap:12px}}
+
+/* Direct A/B selection, with a second scroll area for endurance stints. */
+.arStack{display:grid;min-width:0;gap:16px}
+.arStack:has(#arLaps) #arList{max-height:clamp(162px,28vh,360px)}
+.arLapPane .arLine{padding:14px 18px;font-size:13px}
+.arLapPane h3{font:600 17px/1.3 var(--f-display);color:var(--ink)}
+#arLaps{max-height:clamp(265px,40vh,500px);overflow:auto;scrollbar-width:thin}
+#arLaps table{width:100%;border-spacing:0;border-collapse:separate;background:none}
+#arLaps :is(th,td){text-align:right;padding:6px;border:0;border-top:1px solid var(--line);font:500 14px/1.25 var(--f-mono);white-space:nowrap;letter-spacing:-.4px}
+#arLaps th{position:sticky;top:0;background:#191f29;color:var(--muted);font:600 13px/1.5 var(--f-body);letter-spacing:0;text-transform:none}
+#arLaps :is(td,th):first-child{text-align:left;padding-left:16px}
+#arLaps :is(td,th):last-child{padding-right:16px}
+#arLaps td:first-child small{color:var(--bad);font:600 12px var(--f-body)}
+#arLaps .arFast{color:var(--best)}
+#arLaps :is(.bad,.good){font-weight:600}
+#arLaps .bad{color:var(--bad)}#arLaps .good{color:var(--good)}
+#arLaps .arOnA td{background:#202734}
+#arLaps .arOnB td{background:color-mix(in srgb,var(--lapA) 10%,var(--panel))}
+#arLaps button{background:transparent;color:var(--muted);font:600 13px var(--f-body);width:29px;height:28px;border:1px solid #485263;border-radius:4px;cursor:pointer;margin-left:4px}
+#arLaps button:hover{border-color:var(--ink)}
+#arLaps button[aria-pressed=true]{background:var(--lapB);border-color:var(--lapB);color:#0a1018}
+#arLaps button[aria-pressed=true][data-side=B]{background:var(--lapA);border-color:var(--lapA)}
+@media(max-width:1420px){#arLaps :is(th,td){padding:4px;font-size:13px}#arLaps :is(td,th):first-child{padding-left:10px}#arLaps :is(td,th):last-child{padding-right:10px}}
+@media(max-width:1250px){.arGrid{grid-template-columns:1fr}.arStack{grid-row:2}.arStack:not(:has(#arLaps)){grid-row:auto}}
+/* Keep lap cards whole. The list is still keyboard and wheel scrollable. */
+html[data-look="pro"][data-pal="grafite"] .twhead .twlaprow{container-type:inline-size;scroll-snap-type:x mandatory}
+html[data-look="pro"][data-pal="grafite"] .twhead .twlap{flex:0 0 100%;scroll-snap-align:start}
+@container (min-width:268px){html[data-look="pro"][data-pal="grafite"] .twhead .twlap{flex-basis:calc(50% - 2px)}}
+@container (min-width:410px){html[data-look="pro"][data-pal="grafite"] .twhead .twlap{flex-basis:calc(33.333% - 2.67px)}}
+@container (min-width:555px){html[data-look="pro"][data-pal="grafite"] .twhead .twlap{flex-basis:calc(25% - 3px)}}
+html[data-look="pro"][data-pal="grafite"] #v-lib{width:100%;max-width:1800px;margin-inline:auto}
+html[data-look="pro"][data-pal="grafite"] #v-lib #libBody{width:100%;max-width:100%}
+html[data-look="pro"][data-pal="grafite"] .twli em{font:600 16px var(--f-mono);color:var(--bad)}
+html[data-look="pro"][data-pal="grafite"] .twli b{max-width:13ch;overflow:hidden;text-overflow:ellipsis}
+/* Oro. Gold for selections and the analysed lap, coral/green for signed deltas. */
+html[data-look="pro"][data-pal="grafite"][data-skin][data-colour="gold"]{
+  --ruby:#edc37c;--lapA:#edc37c;--lapB:#d8e2ee;--bg:#0b0d10;--panel:#15181d;--line:#30343b;
+  --metal:linear-gradient(170deg,#f6d799,#deb46d 55%,#c89748);--metalDim:#382e20;--metalEdge:#927345;
+  --pacc:#edc37c;--hdr-line:#2c3037;--good:#6dd9af;--bad:#fa7f87}
+html[data-look="pro"][data-pal="grafite"][data-colour="gold"] :is(.btn.primary,#btnLoad,.labact button.pri){
+  color:#17140f!important;background:var(--metal)!important;border-color:#e3ba76!important;text-shadow:none!important;font-weight:700}
+html[data-look="pro"][data-pal="grafite"][data-colour="gold"] :is(.btn.primary,#btnLoad,.labact button.pri):hover{filter:brightness(1.09)}
+html[data-look="pro"][data-pal="grafite"][data-colour="gold"] :is(.seg button[aria-pressed=true],.arEntry[aria-pressed=true],.labchips button.on,.arTabs button[aria-pressed=true],.labtools button.on){
+  background:linear-gradient(105deg,#413323,#27241f)!important;color:#ffdfa3!important;border-color:#977244!important}
+html[data-look="pro"][data-pal="grafite"][data-colour="gold"] #proNav .pmain[aria-current=true]{
+  background:linear-gradient(96deg,#403223,#26231e)!important;color:#ffdda0}
+html[data-look="pro"][data-pal="grafite"][data-colour="gold"] #v-lab{--ls:#15181d;--lbd:#30343b}
+html[data-look="pro"][data-pal="grafite"][data-colour="gold"] #v-lab :is(.labbar,.labside,.labmini,.labsel){background:#16191f!important}
+html[data-look="pro"][data-pal="grafite"][data-colour="gold"] #v-lab .labcall{background:#28231c!important;border-color:#b89761}
+html[data-look="pro"][data-pal="grafite"][data-colour="gold"] #v-lab .bad{color:#ff858c}
+html[data-look="pro"][data-pal="grafite"][data-colour="gold"] #v-lab .labchips button[aria-selected=true] .bad{color:#ffb5ab}
+html[data-look="pro"][data-pal="grafite"][data-colour="gold"] .arEntry[aria-pressed=true] .arArrow{color:var(--ruby)}
+html[data-look="pro"][data-pal="grafite"][data-colour="gold"] .arInfo:first-child{background:linear-gradient(130deg,#23272f,#16191e 64%,#27221d)}
+html[data-look="pro"][data-pal="grafite"][data-colour="gold"] #deThemes [data-theme="gold"]{order:-1}
+html[data-look="pro"][data-pal="grafite"][data-colour="gold"] ::selection{background:#af884b;color:#050505}
+/* Numbers of the comparison: the unit is there, quieter than the value */
+#v-lab .labchips .mono small,#v-lab .labph b i{font:inherit;font-weight:400;opacity:.72}
+html[data-look="pro"][data-pal="grafite"] .twhead.twhero .dht.bad{color:var(--bad)}
+html[data-look="pro"][data-pal="grafite"] .twhead.twhero .dht.good{color:var(--good)}
+html[data-look="pro"][data-pal="grafite"] .twhead.twhero .dhl .lgA{border-top-color:var(--lapA)}
+html[data-look="pro"][data-pal="grafite"] :is(.twhead.twhero .dhe,#twLoss .deeb){letter-spacing:0;text-transform:none;font-size:13px;color:#d5d9e0}
+/* Ultrawide: graphs and car take the room, the readings keep a column that is comfortable to read */
+@media(min-width:2300px){#v-lab{max-width:2760px}#v-lab .labdesk{grid-template-columns:minmax(0,1fr) 520px}}
+
+/* ================= Vettura 3D (3.0) ================= */
+#v-lab .garage{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 26%,#30353e,#1b1f26 58%,#101318)}
+#v-lab #garModel{cursor:grab;touch-action:none}#v-lab #garModel:active{cursor:grabbing}
+#v-lab #garModel:focus-visible{outline:2px solid var(--ruby);outline-offset:-2px}
+#garLabels{pointer-events:none}
+.garGrp{position:absolute;display:flex;background:#12151af0;border:1px solid #3a4049;border-radius:7px;overflow:hidden}
+.garCam{left:10px;top:10px}.garSource{right:10px;top:10px}.garZoom{right:10px;bottom:10px}
+#v-lab .garGrp button{min-height:30px;padding:5px 11px;border-radius:0;border-left:1px solid #2b3038;color:#c9cfd8;font:600 13px/1.2 var(--f-body);background:transparent}
+#v-lab .garGrp button:first-child{border-left:0}
+#v-lab .garGrp button:hover{background:#262b33;color:#fff}
+#v-lab .garGrp button:focus-visible{outline-offset:-2px}
+#v-lab .garGrp button[aria-pressed=true]{background:var(--metalDim);color:#fff;box-shadow:inset 0 -2px var(--ruby)}
+#v-lab .garZoom button{min-width:32px;padding-inline:8px}#garOne{font-variant-numeric:tabular-nums}
+#garCaption{position:absolute;left:12px;bottom:10px;max-width:58%;display:flex;flex-direction:column;gap:1px;pointer-events:none;line-height:1.3;text-shadow:0 1px 2px #000,0 0 8px #0009}
+#garCaption strong{font:600 17px/1.25 var(--f-display);letter-spacing:-.2px;color:#fff}
+#garCaption span{font-size:12px;color:#c3cad4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#v-lab #garEmpty{position:absolute;inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);width:min(46ch,76%);margin:0;text-align:center;color:#e3e7ed;font-size:14px;line-height:1.5}
+#v-lab .garSel{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--muted)}
+#v-lab .garSel #garSpec{height:30px;min-width:168px;max-width:230px;color:var(--ink);background:#101318;border:1px solid #3a4049;font:600 14px var(--f-body);padding:2px 6px}
+#v-lab .garInfo{gap:16px}
+#v-lab .garInfo h1{font-size:23px}
+#garDist{font:600 15px var(--f-mono);color:var(--ink)}
+.garChoose{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#v-lab .garChoose button{min-height:36px;padding:8px;border:1px solid #3a4049;background:#12151a;color:#c9cfd8;font:600 15px var(--f-body)}
+#v-lab .garChoose button:hover{border-color:#6b7482;color:#fff}
+#v-lab .garChoose button[aria-pressed=true]{color:#fff;border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,#12151a);box-shadow:inset 3px 0 var(--c)}
+.garChoose [data-car=A]{--c:var(--lapB)}.garChoose [data-car=B]{--c:var(--lapA)}
+.garRow{display:grid;grid-template-columns:1.55fr 1fr 1fr 1fr;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;color:#c9cfd8}
+.garRow b{text-align:right;font:600 14px var(--f-mono);color:var(--lapB)}
+.garRow b:nth-child(3){color:var(--lapA)}
+.garRow b:last-child{color:#c9cfd8}
+.garRow:first-child>*{font:600 13px var(--f-body)}
+.garRow.garMean{background:#ffffff06}.garRow:nth-child(6){border-top:1px solid #4a515c;margin-top:-1px}
+.garTyres{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin-top:8px}
+.garTyres>div{display:grid;grid-template-columns:28px repeat(3,1fr);align-items:center;font:600 13px var(--f-mono)}
+.garTyres span{text-align:center;padding:5px 1px}
+.garTyres span:first-of-type{border-radius:4px 0 0 4px}.garTyres span:last-child{border-radius:0 4px 4px 0}
+.garTh small{font:400 12px var(--f-body);color:var(--muted);text-align:center}
+#v-lab .garNote{margin:0;font-size:13px;color:#b9c0ca}.garNote b{font-weight:600;color:#dfe4ea}
+@media(max-width:1460px){#v-lab .hasGarage .labmap .lablg{display:none}}
+@media(max-width:1240px){#v-lab .garSel>span{display:none}}
+@media(max-height:840px),(max-width:1380px){
+  #v-lab .garGrp button{min-height:28px;padding:4px 8px;font-size:12px}
+  .garCam{left:7px;top:7px}.garSource{right:7px;top:7px}.garZoom{right:7px;bottom:7px}
+  #garCaption{left:9px;bottom:7px;max-width:64%}#garCaption strong{font-size:14px}
+  .garRow{padding:4px 0}#v-lab .garInfo{gap:9px}#v-lab .garChoose button{min-height:32px;padding:5px}.garTyres{gap:4px 14px;margin-top:4px}.garTyres span{padding:3px 1px}
+}
+@media(max-width:1160px){#v-lab .garGrp button{padding:4px 6px}.garSource{top:42px}}
+#v-lab .hasGarage #labMapP:fullscreen .labmb{grid-template-columns:18% 1fr}
+#v-lab #labMapP:fullscreen .garGrp button{min-height:38px;padding:8px 14px;font-size:15px}
+#labMapP:fullscreen :is(.garCam,.garSource){top:18px}#labMapP:fullscreen .garCam{left:18px}#labMapP:fullscreen :is(.garSource,.garZoom){right:18px}
+#labMapP:fullscreen .garZoom{bottom:18px}#labMapP:fullscreen #garCaption{left:22px;bottom:20px;gap:4px}
+#labMapP:fullscreen #garCaption strong{font-size:25px}#labMapP:fullscreen #garCaption span{font-size:15px}
+@media(prefers-reduced-motion:reduce){#v-lab .garGrp button,#v-lab .garChoose button{transition:none}}
 </style>
 <!-- START SCREEN: covers the page while the script builds the interface and reopens the saved sessions (ui2.js boot),
      so the half-built page never shows. Same place and track as the daily opening (intro.js); the line fills as the
@@ -2351,7 +2708,7 @@ html.ovmode #boot{display:none}
 
 </main>
 <div class="modal" id="mSettings" hidden><div class="mbox"><div class="panel-h"><h2>Personalizza</h2><button class="btn" type="button" data-close>Chiudi</button></div>
-  <h3>Colori dei grafici</h3><div class="row"><label class="f" style="flex-direction:row;align-items:center;gap:8px">Giro A <input type="color" id="cA2"></label><label class="f" style="flex-direction:row;align-items:center;gap:8px">Giro B <input type="color" id="cB2"></label></div>
+  <h3>Logo e colori dei grafici</h3><div class="row"><label class="f" style="flex-direction:row;align-items:center;gap:8px">B · Il tuo giro <input type="color" id="cA2"></label><label class="f" style="flex-direction:row;align-items:center;gap:8px">A · Riferimento <input type="color" id="cB2"></label></div>
   <h3 style="margin-top:16px">Densità</h3><span class="seg" id="segDensity"><button type="button" data-d="compact">Compatta</button><button type="button" data-d="normal">Normale</button><button type="button" data-d="large">Grande</button></span>
   <h3 style="margin-top:16px">Backup</h3><div class="row"><button class="btn" type="button" id="bkExport">Esporta impostazioni, note e piani</button><button class="btn" type="button" id="bkImport">Importa backup</button><button class="btn" type="button" id="uiReset">Ripristina colori</button></div>
 </div></div>
@@ -3372,6 +3729,8 @@ async function addFile(name,buf,{persist=false,sample=false}={}){
   else if(ext==='svm'){item=parseSVM(new TextDecoder('latin1').decode(buf),name);item.label=name.replace(/\.svm$/i,'');}
   else throw new Error('Formato non supportato: usa .ld, .duckdb, .xml o .svm');
   item.sample=sample;item.file=name;item.size=orig.byteLength;
+  // A re-import may reuse the filename. Never reuse a match referencing an earlier recording.
+  if(typeof SRC!=='undefined')for(const [k,r] of SRC.m)if(r.P.id===item.id||r.D.id===item.id)SRC.m.delete(k);
   const old=store.items.findIndex(x=>x.id===item.id);if(old>=0)store.items.splice(old,1,item);else store.items.push(item);
   if(persist)IDB.put({name,buf:orig,added:Date.now()});
   return item;
@@ -3416,7 +3775,7 @@ function renderLib(){
       else if(a==='open'){const v=it.kind==='ld'?it.id:(lds().find(S=>S.merged?.R===it)?.id||it.id+'|0');$('#gSess').value=v;LS.set('sess',v);renderHero();RENDER[curView()]();renderLib();}});});
 }
 async function handleFiles(files){
-  for(const f of files){try{if(/\.duckdb(\.gz)?$/i.test(f.name))toast(`Apro ${f.name}…`);const it=await addFile(f.name,await f.arrayBuffer(),{persist:true});toast('Caricato: '+it.label);if(it.kind==='ld')$('#gSess').dataset.want=it.id;if(it.kind==='xml'){relink();if(!lds().some(S=>S.merged?.R===it))$('#gSess').dataset.want=it.id+'|0';}}catch(e){console.error(e);toast(`${f.name}: ${e.message}`);}}
+  for(const f of files){try{if(/\.duckdb(\.gz)?$/i.test(f.name))toast(`Apro ${f.name}…`);const it=await addFile(f.name,await f.arrayBuffer(),{persist:true});toast('Caricato: '+it.label);if(it.kind==='ld'){$('#gSess').dataset.want=it.id;if(typeof ARCH!=='undefined')ARCH.key='';}if(it.kind==='xml'){relink();if(!lds().some(S=>S.merged?.R===it))$('#gSess').dataset.want=it.id+'|0';}}catch(e){console.error(e);toast(`${f.name}: ${e.message}`);}}
   relink();learnPitLoss();lds().forEach(S=>{try{recordHistory(S);}catch(e){}});refreshAll();
 }
 
@@ -3432,7 +3791,10 @@ function fillSelects(){
   const L=lds().map(s=>[s.id,s.label]);
   const merged=new Set(lds().map(S=>S.merged?.R.id).filter(Boolean));
   const X=xmls().flatMap(x=>x.sessions.map((s,i)=>[x.id+'|'+i,`${x.venue} · ${s.name} (solo risultati${merged.has(x.id)?', già unito':''})`]));
-  const g=$('#gSess');opt(g,[...L,...X]);
+  const g=$('#gSess');
+  const want=byId(g.dataset.want||g.value);
+  if(want?.dupOf)g.dataset.want=want.dupOf;
+  opt(g,[...L,...X]);
   if(g.dataset.want&&[...g.options].some(o=>o.value===g.dataset.want)){g.value=g.dataset.want;delete g.dataset.want;}
   for(const id of ['#cmpSessA','#cmpSessB'])opt($(id),L);
   $('#coRef').dataset.sess='';$('#coLap').dataset.sess='';
@@ -3443,7 +3805,7 @@ function fillSelects(){
 // ---------- hero with track conditions
 function renderHero(){
   const h=$('#hero'),a=active();
-  if(!a){h.innerHTML=`<div><div class="ey">Nessuna sessione</div><h1>Carica una sessione</h1><div class="meta">Per una sessione bastano due file della stessa uscita in pista: la telemetria <b>.ld</b> e i risultati <b>.xml</b>. Il setup <b>.svm</b> serve solo per la scheda Setup. Premi <b>File</b> per vedere cosa serve e dove li salva LMU, oppure <b>Aggiorna da LMU</b> per prenderli dalla cartella del gioco.</div></div>`;return;}
+  if(!a){h.innerHTML=`<div><div class="ey">Nessuna sessione</div><h1>Carica una sessione</h1><div class="meta">Importa una telemetria <b>MoTeC</b> o <b>DuckDB</b>. Se hai entrambe le registrazioni, aprile insieme. Puoi aggiungere i risultati XML e il setup SVM anche dopo.</div></div>`;return;}
   if(a.xml){const R=a.xml,s=R.sessions[a.si];h.innerHTML=`<div><div class="ey">Risultati ufficiali · ${esc(s.name)}</div><h1>${esc(R.venue)}</h1><div class="meta">${[R.event,R.time,'senza telemetria: niente condizioni pista, tracce o setup'].filter(x=>x&&String(x).trim()).map(esc).join(' · ')}</div></div><div class="cond"><button class="btn primary" type="button" id="btnReport">Report</button></div>`;$('#btnReport').onclick=openReport;return;}
   const S=a.S,m=S.meta,c=S.cond,fl=S.laps.filter(l=>l.complete).length;
   const rng=(r,d=1,u='°C')=>!r?'—':Math.abs(r.max-r.min)<0.2?fx(r.avg,d)+u:`${fx(r.start,d)}→${fx(r.end,d)}${u}`;
@@ -3873,18 +4235,27 @@ async function syncLMU(){
 // ================= THEME / SETTINGS =================
 // one look: its accent (ruby on bordeaux) is written here so the older rules that read --accent follow it
 const ACCENT=['#BD3957','#E0566F','#F4F5F7','#590D22'];
-function applyUI(){const u=LS.get('ui',{});const r=document.documentElement.style;
-  ['--accent','--accent2','--accent-ink','--accent-soft'].forEach((k,i)=>r.setProperty(k,ACCENT[i]));
+function applyUI(){const u=LS.get('ui',{});
+  deApplyTheme();
   document.body.classList.remove('d-compact','d-large');if(u.density&&u.density!=='normal')document.body.classList.add('d-'+u.density);}
 function openModal(id){const m=$(id);m.hidden=false;m.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{m.hidden=true;});m.onclick=e=>{if(e.target===m)m.hidden=true;};}
 function initSettings(){
   const u=()=>LS.get('ui',{});
+  const colours=$('#cA2')?.closest('.row');
+  if(colours&&!$('#deThemes')){
+    colours.insertAdjacentHTML('beforebegin',`<div id="deThemes" role="group" aria-label="Logo e colore predefinito del giro B">
+      ${Object.entries(DE_THEMES).map(([k,t])=>`<button type="button" data-theme="${k}" aria-pressed="${deTheme()===k}">${deLogo(k)}${t.name}</button>`).join('')}</div>
+      <p class="small muted">La palette cambia logo, comandi e traccia B. I colori personalizzati dei giri hanno la precedenza.</p>`);
+    $$('#deThemes button').forEach(b=>b.onclick=()=>{
+      LS.set('de:theme',b.dataset.theme);deApplyTheme();render();redrawAll();
+    });
+  }
   const render=()=>{const cur=u();
     $('#cA2').value=toHex(tok('lapA'));$('#cB2').value=toHex(tok('lapB'));
     $$('#segDensity button').forEach(b=>b.setAttribute('aria-pressed',(cur.density||'normal')===b.dataset.d));
     $$('#segDensity button').forEach(b=>b.onclick=()=>{LS.set('ui',{...u(),density:b.dataset.d});applyUI();render();redrawAll();});};
   const setAB=()=>{LS.set('colors',{A:$('#cA2').value,B:$('#cB2').value});applyColors();redrawAll();};$('#cA2').oninput=setAB;$('#cB2').oninput=setAB;
-  $('#uiReset').onclick=()=>{LS.set('ui',{});LS.set('colors',{});document.documentElement.removeAttribute('style');applyUI();applyColors();render();redrawAll();};
+  $('#uiReset').onclick=()=>{LS.set('ui',{});LS.set('colors',{});document.documentElement.removeAttribute('style');LS.set('de:theme','gold');deApplyTheme();applyUI();applyColors();render();redrawAll();};
   $('#bkExport').onclick=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('pitwall:'))o[k]=localStorage.getItem(k);}}catch(e){}
     openCode({title:'Backup',help:'Copia questo codice o salvalo come file: contiene impostazioni, note, abbinamenti setup, progressi e piani di squadra (non i file di telemetria).',text:JSON.stringify({app:'data-engineer',v:1,data:o}),file:'data-engineer-backup.json'});};
   $('#bkImport').onclick=()=>openCode({title:'Importa backup',help:'Incolla qui il codice del backup (oppure apri il file .json) e premi OK.',text:'',onOk:t=>{const j=JSON.parse(t);if(!j.data)throw new Error('codice non valido');Object.entries(j.data).forEach(([k,v])=>{try{localStorage.setItem(k,v);}catch(e){}});toast('Backup importato');setTimeout(()=>location.reload(),600);}});
@@ -4889,12 +5260,35 @@ function lvGame(x){const {stt}=x;const Dp=(stt.Ds||[]).filter(D=>D.pit).sort((a,
   const rev=[...L].reverse().slice(0,120);tb.querySelectorAll('tbody tr').forEach((tr_,i)=>tr_.insertAdjacentHTML('beforeend',`<td>${fx(rev[i]?.coast,1)}</td>`));};})();
 
 // ---------- app icon, installable app, team logo ----------
-const LOGO_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254"><defs><pattern id="deC" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><rect width="18" height="18" fill="#121416"/><rect width="18" height="7" fill="#16191B"/></pattern><linearGradient id="deS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3F4F6"/><stop offset=".45" stop-color="#C9CCD1"/><stop offset=".7" stop-color="#E6E8EB"/><stop offset="1" stop-color="#A7ABB2"/></linearGradient><linearGradient id="deR" x1="0" y1="0" x2="1" y2=".35"><stop offset="0" stop-color="#8E1230"/><stop offset=".42" stop-color="#D9365A"/><stop offset=".62" stop-color="#A91A3B"/><stop offset="1" stop-color="#7A0E27"/></linearGradient></defs><rect x="21" y="37" width="1206" height="1194" rx="200" fill="url(#deC)"/><path fill="url(#deS)" fill-rule="evenodd" d="M506 433 L227 434 L161 626 L94 838 L488 838 L526 831 L556 819 L587 798 L614 769 L629 745 L641 719 L686 585 L691 561 L691 531 L685 506 L672 481 L652 460 L624 444 L601 437 L581 434 L532 433Z M314 535 L286 612 L247 733 L439 734 L448 734 L466 733 L490 727 L508 717 L525 701 L540 676 L561 611 L564 599 L564 577 L562 569 L556 558 L546 548 L538 543 L524 538 L500 535Z"/><g fill="url(#deR)"><path d="M741 433 L732 454 L712 512 L706 531 L706 535 L708 536 L1005 536 L1118 535 L1170 446 L1176 433Z"/><path d="M702 586 L672 676 L672 682 L1016 682 L1070 586Z"/><path d="M740 731 L651 732 L602 837 L603 839 L812 839 L1063 838 L1129 731Z"/></g></svg>`;
+// Three interchangeable marks. Custom lap colours are kept independently.
+const DE_THEMES={
+  ruby:{name:'Bordeaux',ink:'#ff6387',paint:'#A82043',logo:'<path fill="#E5E9F0" d="M5 5h47q15 0 8 13L49 37q-4 7-16 7H0l15-25h13l-9 15h15q3 0 5-3l8-13q2-4-3-4H12z"/><path fill="#a32146" d="M69 5h37l-7 9H64z"/><path fill="#d53a60" d="M61 20h36l-7 9H56z"/><path fill="#ff6387" d="M53 35h35l-7 9H48z"/>'},
+  ice:{name:'Ghiaccio',ink:'#57dafa',paint:'#1689ac',logo:'<path fill="#DFE6EF" d="M24 4h52q16 0 10 14L77 36q-4 9-16 9H12l12-25h12l-7 15h30q5 0 7-4l8-17H19z"/><path fill="#57dafa" d="M3 43Q60 28 79 5l4 4Q68 34 3 43Z"/><circle cx="82" cy="8" r="7" stroke="#10141B" stroke-width="2.5" fill="#57dafa"/>'},
+  gold:{name:'Oro',ink:'#edc37c',paint:'#d2a054',logo:'<path fill="none" stroke="#edc37c" stroke-width="4.8" stroke-linejoin="bevel" d="M1 34h36L52 3M43 17H23l-9 17M50 24h22l4-9H54L44 34h31l6-9 6 16 4-7h9"/><path fill="#edc37c" d="M101 31h5v5h-5z"/>'}
+};
+function deLogo(key){return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 106 48">${DE_THEMES[key].logo}</svg>`;}
+function deTheme(){
+  const key=LS.get('de:theme','gold');
+  return Object.hasOwn(DE_THEMES,key)?key:'gold';
+}
+function deApplyTheme(){
+  const key=deTheme(),r=document.documentElement;
+  r.dataset.colour=key;
+  const accent=key==='gold'?['#d5a856','#f1cb85','#101116','#342a1d']:key==='ice'?['#399bc4','#57dafa','#0c161b','#113a47']:ACCENT;
+  ['--accent','--accent2','--accent-ink','--accent-soft'].forEach((n,i)=>r.style.setProperty(n,accent[i]));
+  const src='data:image/svg+xml,'+encodeURIComponent(deLogo(key));
+  r.style.setProperty('--de-mark',`url("${src}")`);
+  const icon=document.querySelector('link[rel=icon]');if(icon)icon.href=src;
+  $$('#deThemes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.theme===key));
+}
+const LOGO_SVG=deLogo(deTheme());
+deApplyTheme();
+
 (function(){const head=document.head||document.body;
   const ic=document.createElement('link');ic.rel='icon';ic.type='image/svg+xml';ic.href='data:image/svg+xml,'+encodeURIComponent(LOGO_SVG);head.appendChild(ic);
   const tc=document.createElement('meta');tc.name='theme-color';tc.content='#08090B';head.appendChild(tc);
   if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&location.port){const m=document.createElement('link');m.rel='manifest';m.href='/manifest.json';head.appendChild(m);
-    try{navigator.serviceWorker&&navigator.serviceWorker.register('/sw.js');}catch(e){}
+    try{navigator.serviceWorker&&navigator.serviceWorker.register('/sw.js').catch(()=>{});}catch(e){}
     addEventListener('beforeinstallprompt',e=>{e.preventDefault();const b=document.createElement('button');b.className='btn dark';b.type='button';b.textContent=tr('Installa app');b.title=tr('Aggiunge Data Engineer al PC con la sua icona');b.onclick=async()=>{e.prompt();await e.userChoice;b.remove();};$('.hdr-tools')?.prepend(b);});}
   applyTeamLogo();
   // settings: team logo
@@ -5038,9 +5432,10 @@ const tr=s=>s;
 document.documentElement.lang='it';
 const AI_LANG=()=>'';
 // ================= VERSIONE, NOVITÀ E AGGIORNAMENTI =================
-const APP_VERSION='2.33.0';
+const APP_VERSION='3.0.0';
 const DEFAULT_UPD='https://raw.githubusercontent.com/KubaMovitech/Race-Engineer/main/';   // update channel (folder with version.json), set when the team repository exists
 const CHANGELOG=[
+{v:'3.0.0',d:'23/12/2026',items:['Vettura 3D rifatta: Ferrari 499P e Porsche 911 GT3 R (992) con forme, ruote e freni nuovi, più un prototipo generico per le altre auto. Le auto non riconosciute si scelgono a mano dal menu «Modello 3D».','La scocca segue le quattro altezze misurate, senza rialzi. Sotto l\'auto vedi la linea del giro scelto e, tratteggiata, quella dell\'altro giro. «Altezze ×5» cambia solo il disegno, mai i numeri.','Correzione: nel disegno 3D i lati erano scambiati, i dati delle ruote di sinistra stavano a destra. I numeri in tabella erano già giusti.','Nuova Libreria: ogni uscita è una sessione sola, scegli i giri A e B e apri Panoramica, Confronto curve o Telemetria. In «Fonti» controlli l\'abbinamento tra MoTeC e DuckDB.','Tema Oro: A in argento, B in oro. I delta hanno sempre segno e unità, corallo se B perde e verde se B guadagna. I tuoi colori salvati restano.','Più leggibile su 1366×768 e sugli schermi ultrawide. La vista 3D si usa anche da tastiera: frecce per ruotare, + e − per lo zoom.','I modelli 3D sono dentro l\'app e funzionano senza internet. Senza WebGL o senza le altezze la vista spiega il motivo e le misure restano in tabella.']},
 {v:'2.33.0',d:'20/12/2026',items:['Nuova pagina «Analisi curva» (Telemetria): scegli una curva e vedi dove cambia il delta, con le schede Confronto, Assetto e Fonti. A in argento tratteggiato, B in rubino; Δ B−A positivo vuol dire che B perde.','Mappa unica per tutte le pagine: si trascina sotto il mouse a ogni rotazione, zoom con la rotella, clic per fissare il punto, frecce per spostarlo, Esc per rilasciarlo. Curve con il loro nome, rinominabili e spostabili, con note.','MoTeC e DuckDB della stessa uscita diventano una sessione sola: l\'orologio si allinea da solo e ogni giro conta una volta. La scheda Fonti mostra tempi, frequenza vera di ogni canale e significato dei segnali; un dato che manca resta vuoto, mai zero.','Le 3 perdite più grandi, il percorso del pilota con una nota libera e le schede del problema (cosa, dove, valori, ipotesi, prima prova). «Genera copia setup» cambia un solo valore e solo se la direzione è nota; «Salva prova» e «Verifica run» misurano il risultato.','Muretto, Postazione a pannelli: spostali, uniscili a schede, ridimensionali, espandili, nascondili, bloccali o ripristinali. 4 profili con la loro disposizione: Race Engineer, Performance Engineer, Driver Coach, Setup Engineer.','Muretto: traffico nei prossimi 30, 60 e 90 secondi nei due sensi, con classe, curva dell\'incontro e incertezza. Confronto soste a fine giro, +1 e +2 giri con solo benzina, 2 o 4 gomme: tempo perso, posizione, distacchi e punto di rientro sulla mappa.','Muretto: carburante, energia e batteria separati, con chi limita, obiettivo per giro, margine e punti di lift-and-coast. Rivali con passo pulito, degrado, finestra di sosta e «dati vecchi»; la decisione mostra il motivo e un\'alternativa.','Correzioni: totale del giro esatto, stessa auto riconosciuta anche con nomi diversi, mappe sovrapposte solo quando la forma coincide, risultati uniti solo con almeno 2 giri in comune.']},
 {v:'2.32.0',d:'17/12/2026',items:['Libreria: il bridge legge da solo le quattro cartelle del gioco (LOG con i MoTeC, UserData\\Telemetry con i .duckdb, i setup di ogni pista e Log\\Results con i risultati). Scegli tu cosa aprire.','Nuovo elenco «3. Risultati» nella Libreria, con pista, sessione e ora. Aprendo una telemetria, i risultati della stessa sessione si uniscono da soli; se il gioco li scrive dopo, l\'app riprova da sola.','Correzione: la sincronizzazione apre da sola solo i file delle ultime 12 ore. Prima, dopo l\'aggiornamento, avrebbe aperto uno per uno tutti i .duckdb già presenti nella cartella.','BOP 1.5.0.2 ufficiale del 15/12/2026: 23 piste, nuove Indianapolis e Watkins Glen (anche Short), 199 valori cambiati rispetto alla 1.4.3, segnati con ▲▼.']},
 {v:'2.31.0',d:'17/12/2026',items:['Telemetria nel formato di LMU (.duckdb): si apre come un .ld, da Carica dati, trascinando il file, dalla cartella o dal bridge. Diventa una sessione completa: Telemetria, Coach, Race Engineer, Confronto e Progressi.','Il lettore DuckDB si scarica da internet solo la prima volta che apri un .duckdb, poi resta nel browser.','Nei file .duckdb manca l\'imbardata: il sottosterzo si misura, il sovrasterzo no.','Muretto, Risparmio carburante ed energia: consumo per giro per fare 1 o 2 giri in più e confronto dell\'ultimo giro pulito con l\'obiettivo.','Il bridge elenca anche i .duckdb della cartella Telemetry e aspetta che il gioco abbia finito di scriverli.']},
@@ -6115,7 +6510,7 @@ document.addEventListener('click',e=>{const l=$('#lvBellList');if(l&&!l.hidden&&
 function welcomeHTML(){const mine=lds().filter(x=>!x.sample).slice(-4).reverse();const team=teamParse(LS.get('live:team',''));const local=isBridgeHost();const nLib=(typeof SETLIB!=='undefined'?SETLIB.length:0);
   const card=(cls,title,body,btns)=>`<div class="wcard ${cls}"><h3>${title}</h3>${body}<div class="wbtns">${btns}</div></div>`;
   return `<div class="wtop"><div class="ey">Data Engineer</div><h1>${tr('Cosa vuoi fare?')}</h1></div><div class="wgrid">
-    ${card('w1',tr('Analizza una sessione'),`<p>${tr('Trascina qui la telemetria .ld e i risultati .xml della stessa uscita in pista. Il setup .svm è facoltativo.')}</p>${mine.length?`<div class="wlist">${mine.map(S=>`<button type="button" class="wsess" data-id="${esc(S.id)}">${esc(S.label)}</button>`).join('')}</div>`:''}`,
+    ${card('w1',tr('Analizza una sessione'),`<p>${tr('Importa MoTeC (.ld) e DuckDB insieme o separatamente. Risultati XML e setup SVM sono facoltativi.')}</p>${mine.length?`<div class="wlist">${mine.map(S=>`<button type="button" class="wsess" data-id="${esc(S.id)}">${esc(S.label)}</button>`).join('')}</div>`:''}`,
       `<button class="btn primary" type="button" data-w="load">${tr('Carica file')}</button><button class="btn" type="button" data-w="sync">${tr('Aggiorna da LMU')}</button>`)}
     ${card('w2',tr('Muretto live'),`<p><span class="dot ${local?'good':''}"></span> ${local?tr('Bridge di questo PC collegato'):tr('Apri il programma Data Engineer per la telemetria di questo PC')}</p><p><span class="dot ${team?'good':''}"></span> ${team?`${tr('Squadra')}: <b>${esc(team.n||tr('collegata'))}</b>`:tr('Nessuna squadra: creala o entra con il codice')}</p>`,
       `<button class="btn primary" type="button" data-w="live">${tr('Apri il Muretto')}</button>`)}
@@ -6164,7 +6559,7 @@ function trackRecord(S){if(!S?.meta?.venue)return null;let best=null;lds().forEa
   const t=[S?tile(tr('Ultima sessione'),esc(S.meta?.venue?.replace(/International|Raceway|Circuit|Autodromo Nazionale/gi,'').trim()||S.label),esc(`${S.meta?.date||''} · ${S.laps.filter(l=>l.complete).length} ${tr('giri')}`)):tile(tr('Ultima sessione'),'—',tr('carica una telemetria')),
     tile(tr('Miglior giro'),S?.best?fmtLap(S.best.time):'—',R?`${tr('record qui')} ${fmtLap(Math.min(R.time,S.best?.time||1e9))}`:tr('sulla pista dell\'ultima sessione'),'hl'),
     tile(tr('Libreria setup'),nLib||'—',nLib?`${cars} ${tr('auto')} · ${sync}`:sync),
-    tile(tr('Telemetrie'),L.length||'—',L.length?tr('sessioni aperte in questo browser'):tr('trascina i file .ld qui'))];
+    tile(tr('Telemetrie'),L.length||'—',L.length?tr('sessioni aperte in questo browser'):tr('trascina qui file .ld o .duckdb'))];
   return base.replace('<div class="wgrid">',`<div class="kpis wstats">${t.join('')}</div><div class="wgrid">`);};})();
 
 // ---------- 4. Muretto: race mode, full screen, few numbers, very big ----------
@@ -6415,10 +6810,10 @@ const PRO_ICONS={
   tech:'<path d="M3 18h18"/><path d="M6 18V9l3-3 3 3v9"/><path d="M14 18v-6l3-3 3 3v6"/><path d="M9 6V3M17 9V5"/>',
   live:'<circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/>'};
 // [id, title, subtitle, views, setup tab]
-const PRO_NAV=[['dash','Dashboard','Analisi e panoramica',['stint']],
+const PRO_NAV=[['dash','Panoramica','Analisi e panoramica',['stint']],
   ['tel','Telemetria','Giri e confronti',['tele','lap','cmp']],
   ['coach','Driver Coach','Guida curva per curva',['coach']],
-  ['ses','Sessioni','Diario delle uscite',['diary']],
+  ['ses','Diario','Diario delle uscite',['diary']],
   ['prog','Progressi','Stagione e statistiche',['prog']],
   ['eng','Race Engineer','Diagnosi e piano di lavoro',['setup'],'eng'],
   ['tech','Analisi tecnica','Sospensioni, piattaforma, qualità dati',['setup'],'dyn'],
@@ -6428,15 +6823,15 @@ const PRO_NAV=[['dash','Dashboard','Analisi e panoramica',['stint']],
 // the side menu (2.28): eight sections in the order of the work, top to bottom. A section with more than one page shows
 // them as a slim row of tabs on top of the page. Every page keeps its own button (data-n), so code that opens a page by
 // clicking it keeps working.
-const PRO_SEC=[['dash','Dashboard','Panoramica della sessione',['dash']],
+const PRO_SEC=[['libr','Libreria','Sessioni e file',['libr']],
+  ['dash','Panoramica','Panoramica della sessione',['dash']],
+  ['ses','Diario e progressi','Diario e statistiche',['ses','prog']],
   ['tel','Telemetria','Giri, confronti e replay',['tel']],
   ['coach','Driver Coach','Guida curva per curva',['coach']],
   ['eng','Race Engineer','Diagnosi e analisi tecnica',['eng','tech']],
-  ['setb','Setup Builder','Setup, confronto e generatore',['setb']],
-  ['live','Muretto','Gara live con la squadra',['live']],
-  ['ses','Sessioni e progressi','Diario e statistiche',['ses','prog']],
-  ['libr','Libreria e BOP','File del PC e bilanciamento',['libr','bop']]];
-const proSecOf=id=>PRO_SEC.find(s=>s[3].includes(id))||PRO_SEC[0];
+  ['setb','Setup Builder','Setup, confronto e generatore',['setb','bop']],
+  ['live','Muretto','Gara live con la squadra',['live']]];
+const proSecOf=id=>PRO_SEC.find(s=>s[3].includes(id))||PRO_SEC.find(s=>s[0]==='dash')||PRO_SEC[0];
 // open a page by its id (dash, tel, eng, tech, setb, live, libr …)
 function proGo(id){const b=$(`#proNav .pn[data-n="${id}"]`);if(b)b.click();}
 // one look since 2.23 (Grafite): kept as a function because older code asks it
@@ -6454,7 +6849,7 @@ function proBuild(){if($('#proNav'))return;
   const side=document.createElement('aside');side.id='proNav';side.setAttribute('aria-label',tr('Sezioni'));
   const page=id=>{const n=PRO_NAV.find(x=>x[0]===id);return n?`<button type="button" class="pn psb" data-n="${id}"><span><b>${tr(n[1])}</b></span></button>`:'';};
   const icon=PRO_ICONS;
-  side.innerHTML=`<nav>${PRO_SEC.map(([s,t,d,ids])=>`<div class="psec" data-s="${s}"><button type="button" class="pn pmain" data-s="${s}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon[s]||''}</svg><span><b>${s==='live'?'<i class="livedot"></i>':''}${tr(t)}</b><small>${tr(d)}</small></span></button>
+  side.innerHTML=`<nav>${PRO_SEC.map(([s,t,d,ids])=>`<div class="psec" data-s="${s}">${[["libr","Sessioni"],["lab","Analisi"],["eng","Vettura"],["live","Squadra"]].map(([key,title])=>key===s?`<div class="deGroup">${title}</div>`:"").join("")}<button type="button" class="pn pmain" data-s="${s}" aria-label="${esc(t)}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon[s]||''}</svg><span><b>${tr(t)}</b><small>${tr(d)}</small></span></button>
       <div class="psub" hidden>${ids.map(page).join('')}</div></div>`).join('')}</nav>
     <div class="pfoot" data-noi18n>DATA<br>DRIVES<br>PERFORMANCE</div>`;
   $('header.top').after(side);
@@ -6479,7 +6874,7 @@ function proBuild(){if($('#proNav'))return;
     w.addEventListener('keydown',e=>{if(e.key==='Escape'&&w.classList.contains('pfopen')){shut();w.querySelector('.pfbtn').focus();}});
     $('#proCar').onchange=$('#proTrack').onchange=()=>{LS.set('pro:car',$('#proCar').value);LS.set('pro:track',$('#proTrack').value);proFilter(true);};}
   const st=document.createElement('div');st.id='proSync';st.className='psync';$('.hdr-tools').append(st);
-  const lb=$('#btnLoad');if(lb)lb.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v5h16v-5"/></svg>${tr('Carica dati')}`;}
+  const lb=$('#btnLoad');if(lb)lb.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v5h16v-5"/></svg>${tr('Importa')}`;}
 const proCarOf=S=>(S.merged?.d?.car||S.meta?.car||S.meta?.carTwin||'').trim()||tr('Auto non indicata');
 const proTrackOf=S=>(S.meta?.venue||'').trim()||tr('Pista');
 // the two filters only narrow the session menu; the session you pick is the same as before
@@ -6516,7 +6911,7 @@ function proRef(S){const v=S.meta?.venue,car=proCarOf(S);const O=lds().filter(x=
   const M=O.filter(x=>proCarOf(x)===car).sort((a,b)=>a.best.time-b.best.time)[0];if(M&&M.best.time<(S.best?.time??Infinity))return {t:M.best.time,k:'pb',name:M.label||M.id};
   return S.best?{t:S.best.time,k:'best'}:null;}
 function proStrip(){const h=$('#hero'),a=active();if(!proLook()||!h||!a?.S)return;const S=a.S,m=S.meta||{},c=S.cond||{};
-  const B=S.best;const ses=S.merged?.sess?.name||tr(S.meta?.fmt==='duckdb'?'Telemetria LMU':'Telemetria MoTeC');const live=Date.now()-(S.addedAt||0)<15*60e3;
+  const B=S.best;const ses=S.src?.twin?'MoTeC + DuckDB':S.merged?.sess?.name||tr(S.meta?.fmt==='duckdb'?'DuckDB':'MoTeC');const live=Date.now()-(S.addedAt||0)<15*60e3;
   const Q=dataQuality(S);const P=proPace(S),R=proRef(S);const d=P&&R?P.t-R.t:null;
   const refTxt=!R?'':R.k==='ref'?`${tr('dal riferimento')} ${fmtLap(R.t)}`:R.k==='pb'?`${tr('dal tuo record qui')} ${fmtLap(R.t)}`:`${tr('dal tuo miglior giro')} ${fmtLap(R.t)}`;
   let F=null;try{const X=proFindings(S);F=X?[...X.F].filter(f=>f.s>0).sort((a,b)=>b.s-a.s||ENG_ORDER.indexOf(a.a)-ENG_ORDER.indexOf(b.a))[0]||'ok':null;}catch(e){}
@@ -6554,7 +6949,7 @@ function wsMini(on){document.documentElement.classList.toggle('navmini',on);LS.s
 function wsFullSync(){const b=$('#wsFull');if(b)b.setAttribute('aria-pressed',String(!!document.fullscreenElement));}
 function wsChrome(){const nav=$('#proNav');
   if(nav&&!$('#wsMini')){const b=document.createElement('button');b.type='button';b.id='wsMini';b.className='wsmini';
-    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';b.onclick=()=>wsMini(!document.documentElement.classList.contains('navmini'));nav.prepend(b);}
+    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';b.onclick=()=>wsMini(!document.documentElement.classList.contains('navmini'));b.insertAdjacentHTML('beforeend','<span>Riduci menu</span>');nav.prepend(b);}
   if(nav)nav.querySelectorAll('.pmain').forEach(b=>{if(!b.title)b.title=b.querySelector('b')?.textContent.trim()||'';});
   wsMini(LS.get('nav:mini',false)===true);
   const tools=$('.hdr-tools');
@@ -6577,7 +6972,7 @@ function wsCtx(){const el=$('#wsCtx');if(!el)return;let h='';
     h=`<span class="w0"><b>${esc(I.trk||tr('Pista'))}</b> <small>${esc(SESN(I.ses))}</small></span>${car?`<span class="wcar"><b>${esc(car.num)}</b> ${esc(car.model)}</span>`:''}
       <span class="wsp"></span><span class="wwx">${WS_SUN}${tr('Aria')} <b>${fx(I.air,0)}°</b> ${tr('Asfalto')} <b>${fx(I.tt,0)}°</b></span>${me?`<span class="wlap">${tr('Giro')} <b>${me.laps+1}</b></span>`:''}<span class="wtime">${WS_CLK}<b>${hms(I.rem)}</b></span>`;}
   else{const S=typeof active==='function'?active()?.S:null;
-    h=S?[proCarOf(S),proTrackOf(S),S.merged?.sess?.name||tr(S.meta?.fmt==='duckdb'?'Telemetria LMU':'Telemetria MoTeC')].map((x,i)=>`<span class="w${i}">${esc(x)}</span>`).join(''):`<span class="dmiss">${tr('Nessuna sessione aperta')}</span>`;}
+    h=S?[typeof archiveCar==='function'?archiveCar(proCarOf(S)):proCarOf(S),S.src?.twin?'MoTeC + DuckDB':S.merged?.sess?.name||tr(S.meta?.fmt==='duckdb'?'DuckDB':'MoTeC')].map((x,i)=>`<span class="w${i}">${esc(x)}</span>`).join(''):`<span class="dmiss">${tr('Nessuna sessione aperta')}</span>`;}
   if(el.dataset.k!==h){el.dataset.k=h;el.innerHTML=h;}
   const dm=$('#wsDemo');if(dm)dm.hidden=!live;}
 // the bridge says whether it runs on simulated data
@@ -6781,10 +7176,12 @@ async function libGo(p,btn){const sel=p?{ld:p,svm:''}:libSel();if(!sel.ld)return
 async function libSetDir(){const v=$('#libDir')?.value||'';try{const r=await fetch('/libdir',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dir:v})});const j=await r.json();
   if(!j.ok){toast(tr('Cartella non valida')+': '+(j.error||''));return;}toast(tr('Cartella salvata: la uso anche alle prossime aperture'));await libLoad(true);RENDER.lib();}catch(e){toast(tr('Non riesco a impostare la cartella')+': '+e.message);}}
 // new or changed files show up by themselves while the Libreria is open
-setInterval(async()=>{if(curView()!=='lib'||document.hidden||LIBV.err==='nobridge'||!LIBV.ld)return;const before=JSON.stringify((LIBV.ld||[]).map(f=>[f.p,f.s,f.t,f.w]));
-  await libLoad(true);if(JSON.stringify((LIBV.ld||[]).map(f=>[f.p,f.s,f.t,f.w]))!==before&&!document.activeElement?.closest?.('#libBody input[type=search],#libDir'))RENDER.lib();},15000);
-RENDER.lib=async()=>{const el=$('#libBody');if(!el)return;if(!LIBV.ld&&LIBV.err!=='nobridge'){el.innerHTML=libHTML();await libLoad();}
-  el.innerHTML=libHTML();
+setInterval(async()=>{if(curView()!=='lib'||LIBV.opening||document.hidden||LIBV.err==='nobridge'||!LIBV.ld)return;const signature=()=>JSON.stringify([LIBV.ld,LIBV.svm,LIBV.res,LIBV.err,LIBV.st?.userData]);const before=signature();
+  await libLoad(true);if(signature()!==before)LIBV.changed=true;if(LIBV.changed&&!document.activeElement?.closest?.('#libBody input,#libBody select')){LIBV.changed=false;RENDER.lib();}},15000);
+RENDER.lib=async()=>{const el=$('#libBody');if(!el)return;if(!LIBV.ld&&LIBV.err!=='nobridge'){el.innerHTML='<div class="panel" role="status">Leggo le cartelle del gioco…</div>';await libLoad();}
+  if(typeof archiveRender==='function'&&archiveRender(el))return;
+  el.innerHTML=(typeof archiveHeader==='function'?archiveHeader(true):'')+libHTML();
+  if(typeof archiveBindHeader==='function')archiveBindHeader(el);
   const q=$('#libQ');if(q){q.oninput=()=>{LIBV.q=q.value;const pos=q.selectionStart;RENDER.lib();const n=$('#libQ');n.focus();n.setSelectionRange(pos,pos);};}
   const t=$('#libT');if(t)t.onchange=()=>{LIBV.track=t.value;RENDER.lib();};const c=$('#libC');if(c)c.onchange=()=>{LIBV.car=c.value;RENDER.lib();};
   const g=$('#libGrp');if(g)g.onchange=()=>{LIBV.grp=g.checked;LS.set('lib:grp',g.checked);RENDER.lib();};
@@ -6802,7 +7199,7 @@ setTimeout(()=>{try{if(isBridgeHost())document.documentElement.classList.add('br
 
 // ---------- Personalizza: Muretto on/off and dashed B ----------
 setTimeout(()=>{const row=$('#mSettings .lookrow');if(!row||$('#liveOn'))return;
-  row.insertAdjacentHTML('beforeend',`<label class="chk"><input type="checkbox" id="liveOn"> ${tr('Usa il Muretto (live con la squadra)')}</label><label class="chk"><input type="checkbox" id="bDashOn"> ${tr('Giro B tratteggiato nei grafici (utile se distingui male i colori)')}</label>`);
+  row.insertAdjacentHTML('beforeend',`<label class="chk"><input type="checkbox" id="liveOn"> ${tr('Usa il Muretto (live con la squadra)')}</label><label class="chk"><input type="checkbox" id="bDashOn"> ${tr('Riferimento A tratteggiato nei grafici (utile se distingui male i colori)')}</label>`);
   const l=$('#liveOn');l.checked=!liveOff();l.onchange=()=>{LS.set('live:off',!l.checked);liveApplyOff();if(l.checked)liveStart();if(typeof proSync==="function")proSync();};
   const d=$('#bDashOn');d.checked=bDash();d.onchange=()=>{LS.set('bdash',d.checked);RENDER[curView()]?.();};},0);
 
@@ -7911,7 +8308,7 @@ async function boot(){
   document.addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('dragging');});
   document.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('dragging');});
   document.addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('dragging');handleFiles([...e.dataTransfer.files]);});
-  $('#gSess').onchange=()=>{LS.set('sess',$('#gSess').value);renderHero();RENDER[curView()]();};
+  $('#gSess').onchange=()=>{if(typeof archiveFocus==='function'&&active()?.S){ARCH.key='';archiveFocus(active().S);}LS.set('sess',$('#gSess').value);renderHero();RENDER[curView()]();};
   $('#lapSel').onchange=RENDER.lap;$('#lapMapCh').onchange=RENDER.lap;
   ['#cmpSessA','#cmpLapA','#cmpSessB','#cmpLapB'].forEach(id=>$(id).onchange=RENDER.cmp);
   $('#swapAB').onclick=()=>{const a=[$('#cmpSessA').value,$('#cmpLapA').value],b=[$('#cmpSessB').value,$('#cmpLapB').value];$('#cmpSessA').value=b[0];$('#cmpSessB').value=a[0];$('#cmpLapA').dataset.sess='';$('#cmpLapB').dataset.sess='';RENDER.cmp();$('#cmpLapA').value=b[1];$('#cmpLapB').value=a[1];RENDER.cmp();};
@@ -7948,8 +8345,8 @@ async function boot(){
   bootStep(own.length,own.length);
   store.items.sort((a,b)=>(a.sample?1:0)-(b.sample?1:0));
   relink();learnPitLoss();renderLib();fillSelects();
-  const want=LS.get('sess',null);if(want&&[...$('#gSess').options].some(o=>o.value===want))$('#gSess').value=want;
-  let tab=LS.get('tab','stint');if(location.hash&&RENDER[location.hash.slice(1)])tab=location.hash.slice(1);
+  const savedId=LS.get('sess',null),want=byId(savedId)?.dupOf||savedId;if(want&&[...$('#gSess').options].some(o=>o.value===want))$('#gSess').value=want;
+  let tab=LS.get('tab',!window.MURETTO_PAGE&&!lds().some(s=>!s.sample)?'lib':'stint');if(location.hash&&RENDER[location.hash.slice(1)])tab=location.hash.slice(1);
   showView(tab);
 }
 // the start screen goes when the app is on screen, also if the start failed (the error stays in the console)
