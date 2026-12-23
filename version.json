@@ -1,18 +1,18 @@
 {
- "version": "2.33.0",
- "date": "2026-12-20",
+ "version": "3.0.0",
+ "date": "2026-12-23",
  "notes": [
-  "Nuova pagina Analisi curva: Confronto, Assetto e Fonti",
-  "MoTeC e DuckDB della stessa uscita uniti in una sessione, ogni giro conta una volta",
-  "Percorso del pilota, schede del problema, copia setup con un solo intervento, Salva prova e Verifica run",
-  "Muretto a pannelli con 4 profili, traffico a 30/60/90 s, confronto soste, risorse e lift-and-coast"
+  "Vettura 3D rifatta: Ferrari 499P, Porsche 911 GT3 R (992) e prototipo generico, con la scocca sulle quattro altezze misurate",
+  "Correzione: nel disegno 3D i lati sinistro e destro erano scambiati",
+  "Nuova Libreria: ogni uscita è una sessione, scegli i giri A e B e controlli le fonti MoTeC e DuckDB",
+  "Tema Oro: A argento, B oro, delta sempre con segno e unità, più leggibile da 1366×768 agli ultrawide"
  ],
  "bridge": {
   "file": "DataEngineerBridge.exe",
-  "sha256": "c12c7b4b7715e9fa82298c8489a3d8d5a73e8e21b68c1b5dd0b2664569986d5a"
+  "sha256": "5761fcaaffa043589defada95c2ff9f88f6b1fe98e101bfddd5273414fe006d2"
  },
  "app": {
   "file": "Data_Engineer.html",
-  "sha256": "53259193bc7156f8e48c825784f232d317767609bad1164e8138d47b39bf63ba"
+  "sha256": "5aba33e387337a21d4d5564dd2cec6e2b1dde78561f8514da82620a2953f1564"
  }
 }

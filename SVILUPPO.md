@@ -117,14 +117,9 @@ pezzo di comportamento che dipende dall'ordine.
 - `vdPose(S,laps)` in `app/vdyn.js`: per fase (rettilineo, frenata, inserimento, appoggio, uscita) mediane di altezza delle
   4 ruote, sospensione di ogni ruota rispetto alla sua mediana sui giri (+ = più compressa, solo con segno verificato o
   probabile da `vdSign`), rollio (`Body Roll`, se c'è) e temperature interno/centro/esterno. Controllata in `tools/test_analysis.js`.
-- `app/pose3d.js` (dopo ui51.js in build.sh): WebGL scritto apposta (nessuna libreria). La carrozzeria è un campo di
-  altezze sul fondo (`p3Height`: forme lisce unite con un massimo morbido, griglia 128×260) con i passaruota aperti
-  (`p3ArchY`); ala, pinna, splitter, specchietti e diffusore sono pezzi a parte (`p3Parts`). La parte fissa si carica una
-  volta; l'assetto (4 altezze) si applica nel vertex shader, ruote e sospensioni si ricaricano a ogni disegno.
-  Luce per pixel con un riflesso leggero (più forte sui vetri), ombra verso il fondo. Etichette e rake su un canvas 2D sopra. La scocca poggia sulle 4 altezze misurate (bilineare), movimenti ×5
-  disattivabili; i numeri a lato sono sempre quelli misurati. Senza WebGL restano solo i valori.
-- La sagoma è una hypercar a ruote coperte semplificata, ricavata dalle proporzioni di una LMDh (foto di riferimento):
-  solo forma, niente livrea né loghi; è la stessa per tutte le auto e lo dice sotto il disegno.
+- `app/pose3d.js` (dopo ui51.js in build.sh): contesto WebGL, camera, piano delle quattro altezze, etichette e linee di rake su un
+  canvas 2D sopra. Nessuna libreria. Movimenti ×5 disattivabili; i numeri a lato sono sempre quelli misurati. Senza WebGL restano solo i valori.
+- Le carrozzerie e il loro disegno sono descritti in «Vetture 3D (dalla 3.0)».
 - Un solo contesto WebGL alla volta: `p3Mount` libera il precedente (`WEBGL_lose_context`) a ogni ridisegno della pagina.
 
 ## Sorpassi nel Muretto (dopo la 2.25)
@@ -311,3 +306,19 @@ pezzo di comportamento che dipende dall'ordine.
   - i pannelli hanno `data-pid`; `opsApply` li dispone in celle da `OPS_DEF` o dal profilo salvato;
   - `#opTool` (profilo, pannelli, blocca, ripristina) sta nella seconda riga dell'intestazione;
   - l'attributo di blocco è `data-dlock`, perché `data-lock` è dei piani di sosta.
+
+## Vetture 3D (dalla 3.0)
+- Due viste usano lo stesso disegno (`p3Render`): Confronto curve › Vettura 3D (`app/garage.js`) e Analisi tecnica › Piattaforma e aero.
+- `app/cars/{f499,p992,proto}.b64` sono gli asset pronti, creati da `modelli/build.py` (vedi `modelli/README.md`). `build.sh` li mette
+  nella pagina come testo inerte `<script type="text/plain" id="car-…">`, solo nella build principale: il Muretto non li contiene.
+- `app/car3d.js`: `cwAsset` legge **solo** l'auto richiesta, la prima volta che la vista si apre (`DecompressionStream`); `cwDraw` la disegna
+  in 11 chiamate più il pavimento. I buffer si caricano una volta per contesto (`stage.cars`); assetto e temperature sono uniform.
+- Asset assente, rovinato o browser senza `DecompressionStream`: si usa il generatore di `app/coachwork.js` e la didascalia dice «disegno
+  semplificato». Senza WebGL o senza le quattro altezze restano la tabella e il motivo.
+- `cwDetect` sceglie il modello dai metadati della sessione. Nome ambiguo o altra auto: prototipo generico, con scelta a mano.
+- **+X è la sinistra della vettura** (`FL` ha x > 0). Fino alla 2.33 il disegno era specchiato: i dati della ruota sinistra stavano a destra.
+- Nelle viste piccole il canvas è disegnato fino a 2× e ridotto, entro `P3_PX` pixel; con WebGL software (`o.soft`) no.
+- Prove: `node tools/test_coachwork.js` (asset, perni, lati, ingombri) e
+  `node tools/smoke_vettura.js <url-bridge> <fixture.ld> [cartella-schermate]`, che stampa anche tempi, memoria e traffico verso la GPU.
+  La fixture va creata con `python3 tools/make_fixture_ld.py f.ld --car "Ferrari 499P" --vary`.
+- Segni e unità: `twFmt`, `twSg` (con segno) e `twTm` (tempi) in `app/ui35.js`. Corallo e verde solo per il segno di Δ B−A.

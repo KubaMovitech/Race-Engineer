@@ -22,7 +22,7 @@ function trackRecord(S){if(!S?.meta?.venue)return null;let best=null;lds().forEa
   const t=[S?tile(tr('Ultima sessione'),esc(S.meta?.venue?.replace(/International|Raceway|Circuit|Autodromo Nazionale/gi,'').trim()||S.label),esc(`${S.meta?.date||''} · ${S.laps.filter(l=>l.complete).length} ${tr('giri')}`)):tile(tr('Ultima sessione'),'—',tr('carica una telemetria')),
     tile(tr('Miglior giro'),S?.best?fmtLap(S.best.time):'—',R?`${tr('record qui')} ${fmtLap(Math.min(R.time,S.best?.time||1e9))}`:tr('sulla pista dell\'ultima sessione'),'hl'),
     tile(tr('Libreria setup'),nLib||'—',nLib?`${cars} ${tr('auto')} · ${sync}`:sync),
-    tile(tr('Telemetrie'),L.length||'—',L.length?tr('sessioni aperte in questo browser'):tr('trascina i file .ld qui'))];
+    tile(tr('Telemetrie'),L.length||'—',L.length?tr('sessioni aperte in questo browser'):tr('trascina qui file .ld o .duckdb'))];
   return base.replace('<div class="wgrid">',`<div class="kpis wstats">${t.join('')}</div><div class="wgrid">`);};})();
 
 // ---------- 4. Muretto: race mode, full screen, few numbers, very big ----------

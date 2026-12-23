@@ -82,12 +82,35 @@ function lvGame(x){const {stt}=x;const Dp=(stt.Ds||[]).filter(D=>D.pit).sort((a,
   const rev=[...L].reverse().slice(0,120);tb.querySelectorAll('tbody tr').forEach((tr_,i)=>tr_.insertAdjacentHTML('beforeend',`<td>${fx(rev[i]?.coast,1)}</td>`));};})();
 
 // ---------- app icon, installable app, team logo ----------
-const LOGO_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254"><defs><pattern id="deC" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><rect width="18" height="18" fill="#121416"/><rect width="18" height="7" fill="#16191B"/></pattern><linearGradient id="deS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3F4F6"/><stop offset=".45" stop-color="#C9CCD1"/><stop offset=".7" stop-color="#E6E8EB"/><stop offset="1" stop-color="#A7ABB2"/></linearGradient><linearGradient id="deR" x1="0" y1="0" x2="1" y2=".35"><stop offset="0" stop-color="#8E1230"/><stop offset=".42" stop-color="#D9365A"/><stop offset=".62" stop-color="#A91A3B"/><stop offset="1" stop-color="#7A0E27"/></linearGradient></defs><rect x="21" y="37" width="1206" height="1194" rx="200" fill="url(#deC)"/><path fill="url(#deS)" fill-rule="evenodd" d="M506 433 L227 434 L161 626 L94 838 L488 838 L526 831 L556 819 L587 798 L614 769 L629 745 L641 719 L686 585 L691 561 L691 531 L685 506 L672 481 L652 460 L624 444 L601 437 L581 434 L532 433Z M314 535 L286 612 L247 733 L439 734 L448 734 L466 733 L490 727 L508 717 L525 701 L540 676 L561 611 L564 599 L564 577 L562 569 L556 558 L546 548 L538 543 L524 538 L500 535Z"/><g fill="url(#deR)"><path d="M741 433 L732 454 L712 512 L706 531 L706 535 L708 536 L1005 536 L1118 535 L1170 446 L1176 433Z"/><path d="M702 586 L672 676 L672 682 L1016 682 L1070 586Z"/><path d="M740 731 L651 732 L602 837 L603 839 L812 839 L1063 838 L1129 731Z"/></g></svg>`;
+// Three interchangeable marks. Custom lap colours are kept independently.
+const DE_THEMES={
+  ruby:{name:'Bordeaux',ink:'#ff6387',paint:'#A82043',logo:'<path fill="#E5E9F0" d="M5 5h47q15 0 8 13L49 37q-4 7-16 7H0l15-25h13l-9 15h15q3 0 5-3l8-13q2-4-3-4H12z"/><path fill="#a32146" d="M69 5h37l-7 9H64z"/><path fill="#d53a60" d="M61 20h36l-7 9H56z"/><path fill="#ff6387" d="M53 35h35l-7 9H48z"/>'},
+  ice:{name:'Ghiaccio',ink:'#57dafa',paint:'#1689ac',logo:'<path fill="#DFE6EF" d="M24 4h52q16 0 10 14L77 36q-4 9-16 9H12l12-25h12l-7 15h30q5 0 7-4l8-17H19z"/><path fill="#57dafa" d="M3 43Q60 28 79 5l4 4Q68 34 3 43Z"/><circle cx="82" cy="8" r="7" stroke="#10141B" stroke-width="2.5" fill="#57dafa"/>'},
+  gold:{name:'Oro',ink:'#edc37c',paint:'#d2a054',logo:'<path fill="none" stroke="#edc37c" stroke-width="4.8" stroke-linejoin="bevel" d="M1 34h36L52 3M43 17H23l-9 17M50 24h22l4-9H54L44 34h31l6-9 6 16 4-7h9"/><path fill="#edc37c" d="M101 31h5v5h-5z"/>'}
+};
+function deLogo(key){return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 106 48">${DE_THEMES[key].logo}</svg>`;}
+function deTheme(){
+  const key=LS.get('de:theme','gold');
+  return Object.hasOwn(DE_THEMES,key)?key:'gold';
+}
+function deApplyTheme(){
+  const key=deTheme(),r=document.documentElement;
+  r.dataset.colour=key;
+  const accent=key==='gold'?['#d5a856','#f1cb85','#101116','#342a1d']:key==='ice'?['#399bc4','#57dafa','#0c161b','#113a47']:ACCENT;
+  ['--accent','--accent2','--accent-ink','--accent-soft'].forEach((n,i)=>r.style.setProperty(n,accent[i]));
+  const src='data:image/svg+xml,'+encodeURIComponent(deLogo(key));
+  r.style.setProperty('--de-mark',`url("${src}")`);
+  const icon=document.querySelector('link[rel=icon]');if(icon)icon.href=src;
+  $$('#deThemes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.theme===key));
+}
+const LOGO_SVG=deLogo(deTheme());
+deApplyTheme();
+
 (function(){const head=document.head||document.body;
   const ic=document.createElement('link');ic.rel='icon';ic.type='image/svg+xml';ic.href='data:image/svg+xml,'+encodeURIComponent(LOGO_SVG);head.appendChild(ic);
   const tc=document.createElement('meta');tc.name='theme-color';tc.content='#08090B';head.appendChild(tc);
   if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&location.port){const m=document.createElement('link');m.rel='manifest';m.href='/manifest.json';head.appendChild(m);
-    try{navigator.serviceWorker&&navigator.serviceWorker.register('/sw.js');}catch(e){}
+    try{navigator.serviceWorker&&navigator.serviceWorker.register('/sw.js').catch(()=>{});}catch(e){}
     addEventListener('beforeinstallprompt',e=>{e.preventDefault();const b=document.createElement('button');b.className='btn dark';b.type='button';b.textContent=tr('Installa app');b.title=tr('Aggiunge Data Engineer al PC con la sua icona');b.onclick=async()=>{e.prompt();await e.userChoice;b.remove();};$('.hdr-tools')?.prepend(b);});}
   applyTeamLogo();
   // settings: team logo

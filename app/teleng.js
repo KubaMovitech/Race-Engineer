@@ -39,8 +39,8 @@ function twEngine(D){const host=$('#twBody .twtr');if(!host)return;$('#twEng')?.
 // ---------- 2.29: the hero band of the A/B header and «Dove perdi tempo» ----------
 // the lap delta B − A in big, the two laps under it (A = reference, B = your lap)
 function twHeroHTML(){const lB=TW.SA?.laps.find(l=>l.i===TW.a),lA=TW.SB?.laps.find(l=>l.i===TW.b);if(!lB)return '';const d=lA?lB.time-lA.time:NaN;
-  return `<div class="dhl"><span class="dhe">${lA?tr('Delta giro · B − A'):tr('Il tuo giro · B')}</span><b class="dht">${Number.isFinite(d)?(d>0?'+':d<0?'−':'±')+Math.abs(d).toFixed(3)+' s':fmtLap(lB.time)}</b>
-    <small class="dhs">${lA?`<span><i class="lgB"></i> A ${tr('G')}${lA.num} ${fmtLap(lA.time)}</span>`:''}<span><i class="lgA"></i> B ${tr('G')}${lB.num} ${fmtLap(lB.time)}</span></small></div><i class="dhx" aria-hidden="true"></i>`;}
+  return `<div class="dhl"><span class="dhe">${lA?tr('Delta giro · B − A'):tr('Il tuo giro · B')}</span><b class="dht${Number.isFinite(d)&&Math.abs(d)>=.0005?d>0?' bad':' good':''}">${Number.isFinite(d)?twSg(d,3)+' s':twTm(lB.time)}</b>
+    <small class="dhs">${lA?`<span><i class="lgB"></i> A ${tr('G')}${lA.num} ${twTm(lA.time)}</span>`:''}<span><i class="lgA"></i> B ${tr('G')}${lB.num} ${twTm(lB.time)}</span></small></div><i class="dhx" aria-hidden="true"></i>`;}
 // where the time goes: the corners where B loses most, the phase the channels point to and the measured difference
 // (braking point, minimum speed, full throttle point, exit speed). The cause (driving or setup) is for the Race Engineer.
 function twLossPick(c){const r=c.B;if(!r)return null;const n=v=>Number.isFinite(v)?v:null;const S=[];
@@ -59,10 +59,12 @@ function twLoss(D){const el=$('#twLoss');if(!el)return;
   const lB=TW.SA.laps.find(l=>l.i===TW.a),lA=TW.SB.laps.find(l=>l.i===TW.b);const tot=lB&&lA?lB.time-lA.time:NaN;const rest=tot-top.reduce((s,c)=>s+c.dt,0);
   if(!top.length){el.innerHTML=`<p class="muted small twlp">${tr('B non perde tempo in nessuna curva rispetto ad A.')}</p>`;return;}
   const sel=Math.min(TW.lossSel||0,top.length-1);const P=top.map(twLossPick);const p=P[sel];
-  el.innerHTML=`<div class="twlx">${top.map((c,i)=>`<button type="button" class="twli${i===sel?' on':''}" data-k="${c.k}" data-i="${i}"><span><b>T${c.k}</b><small>${tr(P[i].ph)} · ${Math.round(c.dApex)} m</small></span><em>+${c.dt.toFixed(3)} s</em></button>`).join('')}
-    ${Number.isFinite(rest)?`<div class="twlr"><span>${tr('Resto del giro')}</span><em>${fsign(rest,3)} s</em></div>`:''}</div>
+  const zones=lA&&typeof labZones==='function'?labZones(TW.SB,lA):[];
+  const label=c=>zones.find(z=>c.dApex>=z.s&&c.dApex<=z.h)?.n;
+  el.innerHTML=`<div class="twlx">${top.map((c,i)=>`<button type="button" class="twli${i===sel?' on':''}" data-k="${c.k}" data-i="${i}"><span><b>T${c.k} · ${esc(label(c)||'Curva')}</b><small>${tr(P[i].ph)} · ${Math.round(D.gA.d[c.s])}–${Math.round(D.gA.d[c.e])} m</small></span><em>+${labF(c.dt,3)} s</em></button>`).join('')}
+    ${Number.isFinite(rest)?`<div class="twlr"><span>${tr('Resto del giro')}</span><em>${labSg(rest,3)} s</em></div>`:''}</div>
     <div class="twlc"><span class="deeb">${tr(p.ph)} · ${tr('giro')} ${lB?.num??''}</span><b>${esc(p.t)}</b><p>${esc(p.w)}</p>
-      <button type="button" class="btn primary twlgo">${tr('Apri diagnosi')} ↗</button></div>`;
+      <button type="button" class="btn primary twlgo">${tr('Apri diagnosi')}</button></div>`;
   el.querySelectorAll('.twli').forEach(b=>b.onclick=()=>{TW.lossSel=+b.dataset.i;const c=D.corners.find(z=>z.k===+b.dataset.k);twLoss(D);twZoomCorner(c);});
   // the Race Engineer opens on this corner (matched by distance), or says why it has no diagnosis for it
   el.querySelector('.twlgo').onclick=()=>{const c=top[sel];LS.set('eng:focus',{d:Math.round(c.dApex),k:c.k,ph:p.ph,at:Date.now()});$('#proNav .pn[data-n="eng"]')?.click();};}

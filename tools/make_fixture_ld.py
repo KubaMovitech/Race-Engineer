@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Write a small synthetic MoTeC .ld file (3 laps on an invented track) for the automatic test of the app.
 
-usage: python3 tools/make_fixture_ld.py out.ld
+usage: python3 tools/make_fixture_ld.py out.ld [--car "Ferrari 499P"] [--vary]
+
+--car   name of the car written in the file (default "Test Car")
+--vary  every lap has its own corner speeds and ride heights, and the body dives and rolls: useful to look at the
+        comparison and at the 3D view. Without it the laps are almost identical, as the smoke tests expect.
 
 No real telemetry goes in the repository: this file is made up, with the channels the app reads.
 """
@@ -19,7 +23,7 @@ def track(d):
     return x, y
 
 
-def build():
+def build(vary=False):
     ch = {}
     names = ['Ground Speed', 'Throttle Pos', 'Brake Pos', 'Steering', 'Gear', 'Engine RPM', 'Engine Max RPM', 'Lap Number', 'Last Laptime', 'Current Sector',
              'GPS Latitude', 'GPS Longitude', 'G Force Lat', 'G Force Long', 'G Force Vert', 'Fuel Level', 'Battery Charge Level', 'Path Lateral', 'Track Edge',
@@ -44,7 +48,9 @@ def build():
         b = math.atan2(y2 - y1, x2 - x1)
         da = (b - a + math.pi) % (2 * math.pi) - math.pi
         k = da / 5.0
-        v = max(70.0, min(300.0, 300.0 - abs(k) * 9000))
+        # --vary: a lap can be a few km/h faster or slower in each part of the track
+        grip = 1 + (0.045 * math.sin(lap * 2.3 + d / LEN * 11) if vary else 0)
+        v = max(70.0, min(300.0, 300.0 - abs(k) * 9000 * grip))
         # lookahead braking
         ahead = min(max(70.0, min(300.0, 300.0 - abs(((math.atan2(track(d + 125)[1] - track(d + 120)[1], track(d + 125)[0] - track(d + 120)[0]) - math.atan2(track(d + 120)[1] - track(d + 115)[1], track(d + 120)[0] - track(d + 115)[0]) + math.pi) % (2 * math.pi) - math.pi) / 5.0) * 9000)), v)
         brake = 100.0 if ahead < v - 25 else 0.0
@@ -54,6 +60,11 @@ def build():
         rpm = 4500 + (v % 45) / 45 * 3500
         glat = (v / 3.6) ** 2 * k / 9.81
         lat0, lon0 = 0.0, -135.0
+        # --vary: front and rear height of this lap, dive under braking, roll towards the outside of the corner
+        if vary:
+            front, rear, roll = 26 + 2.4 * math.sin(lap * 1.9), 34 + 3.6 * math.cos(lap * 1.3), 1.9 * glat
+            dive = 1.0 if brake else 0.0
+            dyn = dive if t == 0 else dyn + (dive - dyn) * 0.08
         ch['Ground Speed'].append(v); ch['Throttle Pos'].append(thr); ch['Brake Pos'].append(brake); ch['Steering'].append(k * 900)
         ch['Gear'].append(gear); ch['Engine RPM'].append(rpm); ch['Engine Max RPM'].append(8200); ch['Lap Number'].append(lap); ch['Last Laptime'].append(last)
         ch['Current Sector'].append(0 if d < LEN / 3 else 1 if d < 2 * LEN / 3 else 2)
@@ -68,7 +79,8 @@ def build():
             ch[f'Tyre Temp {w} Inner'].append(base + 4); ch[f'Tyre Temp {w} Centre'].append(base + 2); ch[f'Tyre Temp {w} Outer'].append(base - 3)
             ch[f'Tyre Rubber Temp {w} I'].append(base + 3); ch[f'Tyre Rubber Temp {w} C'].append(base + 1); ch[f'Tyre Rubber Temp {w} O'].append(base - 2)
             ch[f'Tyre Carcass Temp {w}'].append(base); ch[f'Tyre Pressure {w}'].append(165 + (base - 82) * 0.3); ch[f'Tyre Wear {w}'].append(100 - wear)
-            ch[f'Brake Temp {w}'].append(420 + (200 if brake else 0) + 30 * i); ch[f'Ride Height {w}'].append(30 - v / 40 + (4 if w[0] == 'R' else 0))
+            ch[f'Brake Temp {w}'].append(420 + (200 if brake else 0) + 30 * i); ch[f'Ride Height {w}'].append(
+                (front - v / 30 - 5 * dyn if w[0] == 'F' else rear - v / 24 + 3.5 * dyn) + roll * side if vary else 30 - v / 40 + (4 if w[0] == 'R' else 0))
             ch[f'Wheel Rot Speed {w}'].append(v / 3.6 / 0.34); ch[f'Susp Pos {w}'].append(8 + glat * side * 2 + (3 if brake and w[0] == 'F' else 0))
             ch[f'Tyre Load {w}'].append(5000 + 1500 * side * glat / 3); ch[f'Grip Fract {w}'].append(min(100, abs(glat) * 30)); ch[f'Camber {w}'].append(-0.02)
         # advance
@@ -85,7 +97,7 @@ def build():
     return ch
 
 
-def write(path, ch):
+def write(path, ch, car='Test Car'):
     names = list(ch)
     head = 0x800
     meta_size = 124
@@ -93,7 +105,7 @@ def write(path, ch):
     data0 = meta0 + meta_size * len(names)
     out = bytearray(data0)
     struct.pack_into('<I', out, 8, meta0)
-    for off, s, n in [(0x5e, '27/10/2026', 16), (0x7e, '12:00:00', 16), (0x9e, 'Test Driver', 64), (0xde, 'Test Car', 64), (0x15e, 'Fixture Raceway', 64)]:
+    for off, s, n in [(0x5e, '27/10/2026', 16), (0x7e, '12:00:00', 16), (0x9e, 'Test Driver', 64), (0xde, car, 64), (0x15e, 'Fixture Raceway', 64)]:
         b = s.encode('latin1')[:n]
         out[off:off + len(b)] = b
     data = bytearray()
@@ -114,4 +126,5 @@ if __name__ == '__main__':
     if len(sys.argv) < 2:
         print(__doc__)
         sys.exit(1)
-    write(sys.argv[1], build())
+    a = sys.argv[2:]
+    write(sys.argv[1], build('--vary' in a), a[a.index('--car') + 1] if '--car' in a else 'Test Car')

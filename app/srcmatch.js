@@ -48,7 +48,7 @@ function srcShift(P,D,off,t,half=8,offRaw=off){const vp=P.ch['Ground Speed'],vd=
   return {t,s:best.s,v:best.e,v0:(()=>{let e=0,n=0;for(let i=0;i<N;i+=5){const x=t-half+i*dt-offRaw;if(x<0||x>D.dur)continue;e+=Math.abs(a[i]-sampleAt(vd,x));n++;}return n?e/n:NaN;})(),
     b:corr(P.ch['Brake Pos'],D.ch['Brake Pos']),st:corr(P.ch['Steering'],D.ch['Steering'])};}
 // the whole check of two sessions: {st:'ok'|'amb'|'no', why[], unk[], pairs, off, drift, checks[]}
-function srcMatch(P,D){const k=srcKey(P,D);if(SRC.m.has(k))return SRC.m.get(k);
+function srcMatch(P,D){const k=srcKey(P,D);if(SRC.m.get(k)?.P===P&&SRC.m.get(k)?.D===D)return SRC.m.get(k);
   const M=srcMetaCheck(P,D),r={P,D,st:'no',why:[...M.bad],unk:M.unk,pairs:[],off:0,drift:0,checks:[],tz:null};
   const done=x=>{SRC.m.set(k,x);return x;};
   if(M.bad.length)return done(r);
@@ -106,14 +106,30 @@ function srcUnjoin(S){if(S.src?.filled)for(const n of S.src.filled)delete S.ch[n
 function srcLink(){const all=store.items.filter(x=>x.kind==='ld'&&!x.sample);all.forEach(srcUnjoin);
   const ids=new Set(all.map(x=>x.id));for(const k of [...SRC.m.keys()])if(!k.split('|').every(i=>ids.has(i)))SRC.m.delete(k);
   const dec=LS.get('src:pairs',{}),used=new Set(),out=[];
-  const cand=[];for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){const [P,D]=srcMain(all[i],all[j]);const d=dec[srcKey(P,D)]?.st;if(d==='split')continue;
+  const cand=[];for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){if(srcFmt(all[i])===srcFmt(all[j]))continue;const [P,D]=srcMain(all[i],all[j]);const d=dec[srcKey(P,D)]?.st;if(d==='split')continue;
     const M=srcMetaCheck(P,D);if(M.far&&d!=='pair')continue;const r=srcMatch(P,D);if(r.st==='ok'||(d==='pair'&&r.pairs.length))cand.push(r);}
-  cand.sort((a,b)=>b.pairs.length-a.pairs.length||a.ev-b.ev);
-  for(const r of cand){if(used.has(r.P.id)||used.has(r.D.id))continue;used.add(r.P.id);used.add(r.D.id);srcJoin(r.P,r.D,r);out.push(r);}
+  // An explicit choice takes priority. Never break ties by directory order.
+  // Keep the remaining equally compatible recordings separate until resolved.
+  const manual=r=>dec[srcKey(r.P,r.D)]?.st==='pair';
+  const free=r=>!used.has(r.P.id)&&!used.has(r.D.id);
+  const blocked=new Set();
+  for(const explicit of [true,false]){
+    const pool=cand.filter(r=>free(r)&&manual(r)===explicit&&!blocked.has(r.P)&&!blocked.has(r.D));
+    const degree=new Map();
+    for(const r of pool)for(const s of [r.P,r.D])degree.set(s,(degree.get(s)||0)+1);
+    for(const r of pool){
+      if(degree.get(r.P)>1||degree.get(r.D)>1){blocked.add(r.P);blocked.add(r.D);continue;}
+      used.add(r.P.id);used.add(r.D.id);srcJoin(r.P,r.D,r);out.push(r);
+    }
+  }
+  for(const s of all)s.srcAmbiguous=blocked.has(s);
   return out;}
 // for the Fonti tab: the other files that could be the same run, with the reasons
-function srcCands(S){const all=store.items.filter(x=>x.kind==='ld'&&!x.sample&&x!==S);return all.map(o=>{const [P,D]=srcMain(S,o);const M=srcMetaCheck(P,D);if(M.far)return null;return srcMatch(P,D);}).filter(r=>r&&(r.pairs.length||r.st!=='no'||r.why.length<3));}
+function srcCands(S){const all=store.items.filter(x=>x.kind==='ld'&&!x.sample&&x!==S&&srcFmt(S)!==srcFmt(x));return all.map(o=>{const [P,D]=srcMain(S,o);const M=srcMetaCheck(P,D);if(M.far)return null;return srcMatch(P,D);}).filter(r=>r&&(r.pairs.length||r.st!=='no'||r.why.length<3));}
 function srcSet(a,b,st,adj){const [P,D]=srcMain(a,b);const k=srcKey(P,D),dec=LS.get('src:pairs',{});
+  if(st==='pair')for(const [key,v] of Object.entries(dec)){
+    if(key!==k&&v.st==='pair'&&key.split('|').some(id=>id===P.id||id===D.id))delete dec[key];
+  }
   if(st==null)delete dec[k];else dec[k]={...(dec[k]||{}),st,...(adj!=null?{adj}:{})};LS.set('src:pairs',dec);SRC.m.delete(k);}
 // the two files of a session (main first) or null
 function srcOf(S){if(!S)return null;if(S.dupOf){const P=byId(S.dupOf);return P?{P,D:S,r:P.src?.r}:null;}if(S.src?.twin){const D=byId(S.src.twin);return D?{P:S,D,r:S.src.r}:null;}return null;}
