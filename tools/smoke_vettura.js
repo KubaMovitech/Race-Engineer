@@ -114,9 +114,11 @@ const spy=()=>{const P=WebGLRenderingContext.prototype;window.GLN={bufferData:0,
     if(await p.evaluate(()=>!LAB.garage))await p.click('.labtabs [data-tab="3"]');await p.waitForSelector('#garDist');await paint(p);ok(Math.abs(parseFloat(await p.locator('#garDist').textContent())-want)<=2);
 
     // ---------- missing heights: the numbers stay, the reason is written ----------
-    const miss=await p.evaluate(async()=>{const S=labData().B.S;(S.deadCh||(S.deadCh={}))['Ride Height RR']=true;labDraw();await new Promise(r=>setTimeout(r,120));
-      return {why:document.querySelector('#garEmpty').textContent,vis:!document.querySelector('#garEmpty').hidden,fl:document.querySelector('#garB0').textContent,rr:document.querySelector('#garB3').textContent};});
-    ok(miss.vis&&/quattro ruote/.test(miss.why),'motivo delle altezze mancanti');ok(/\d/.test(miss.fl)&&miss.rr==='—',JSON.stringify(miss));
+    const miss=await p.evaluate(async()=>{const S=labData().B.S;(S.deadCh||(S.deadCh={}))['Ride Height RR']=true;
+      // drawn on the next frame: with software WebGL that can take longer than a fixed pause, so wait for it (5 s at most)
+      const e=document.querySelector('#garEmpty'),t=performance.now();labDraw();while(e.hidden&&performance.now()-t<5000)await new Promise(r=>setTimeout(r,10));
+      return {ms:Math.round(performance.now()-t),why:document.querySelector('#garEmpty').textContent,vis:!document.querySelector('#garEmpty').hidden,fl:document.querySelector('#garB0').textContent,rr:document.querySelector('#garB3').textContent};});
+    ok(miss.vis&&/quattro ruote/.test(miss.why),'motivo delle altezze mancanti '+JSON.stringify(miss));measures['motivo delle altezze mancanti, ms']=miss.ms;ok(/\d/.test(miss.fl)&&miss.rr==='—',JSON.stringify(miss));
     await ctx.close();
 
     // ---------- without WebGL, without models, with a damaged model ----------
@@ -139,6 +141,7 @@ const spy=()=>{const P=WebGLRenderingContext.prototype;window.GLN={bufferData:0,
     same(outside,[],'richieste esterne');same(errors,[],'errori della pagina');
     console.log(Object.entries(measures).map(([k,v])=>`  ${k}: ${v}`).join('\n'));
     console.log(`${checks} controlli della vettura 3D superati`);
+    if(process.env.GITHUB_ACTIONS)console.log('::notice::Vettura 3D, '+checks+' controlli%0A'+Object.entries(measures).map(([k,v])=>k+': '+v).join('%0A'));
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;
   // on GitHub the reason is also written in the summary of the check, readable without the full log
