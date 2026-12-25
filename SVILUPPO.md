@@ -313,6 +313,7 @@ pezzo di comportamento che dipende dall'ordine.
   nella pagina come testo inerte `<script type="text/plain" id="car-…">`, solo nella build principale: il Muretto non li contiene.
 - `app/car3d.js`: `cwAsset` legge **solo** l'auto richiesta, la prima volta che la vista si apre (`DecompressionStream`); `cwDraw` la disegna
   in 11 chiamate più il pavimento. I buffer si caricano una volta per contesto (`stage.cars`); assetto e temperature sono uniform.
+- Colori: fino a `CW_MATS` (24) per vettura, uno per triangolo, senza immagini. Il numero di gara della 499P è geometria (`modelli/livrea.py`).
 - Asset assente, rovinato o browser senza `DecompressionStream`: si usa il generatore di `app/coachwork.js` e la didascalia dice «disegno
   semplificato». Senza WebGL o senza le quattro altezze restano la tabella e il motivo.
 - `cwDetect` sceglie il modello dai metadati della sessione. Nome ambiguo o altra auto: prototipo generico, con scelta a mano.

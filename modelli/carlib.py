@@ -329,8 +329,79 @@ class Skin:
         self.paint(g, None, only, refine=False, where=clip)
         self.paint(h, mat, only, refine=False)
 
-    def slim(self, target):
-        """seconda riduzione, materiale per materiale: i bordi fra materiali e il piano di simmetria restano identici"""
+    def bordi(self, tol=.0003, lung=.06, giri=4):
+        """toglie dai confini fra materiali i punti già in linea con i vicini entro `tol` metri: `slim` li terrebbe tutti"""
+        V, F = self.V, self.F.tolist()
+        E = {}
+        T = [set() for _ in V]
+        for t, f in enumerate(F):
+            for i in range(3):
+                T[f[i]].add(t)
+                a, b = f[i], f[(i + 1) % 3]
+                E.setdefault((a, b) if a < b else (b, a), []).append(t)
+        nb, fermo = {}, set(np.nonzero(np.abs(V[:, 0]) < 1e-3)[0].tolist())
+        for (a, b), t in E.items():
+            if len(t) != 2:
+                fermo |= {a, b}
+            elif self.M[t[0]] != self.M[t[1]]:
+                nb.setdefault(a, set()).add(b)
+                nb.setdefault(b, set()).add(a)
+        P = [tuple(v) for v in V.tolist()]
+        sott = lambda p, q: (p[0] - q[0], p[1] - q[1], p[2] - q[2])
+        vett = lambda p, q: (p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0])
+        dot = lambda p, q: p[0] * q[0] + p[1] * q[1] + p[2] * q[2]
+        anello = lambda v: {w for t in T[v] for w in F[t]} - {v}
+        for _ in range(giri):
+            tolti, vicini = 0, set()
+            for v in list(nb):
+                if v in fermo or v in vicini or len(nb[v]) != 2:
+                    continue
+                a, b = nb[v]
+                ab, av = sott(P[b], P[a]), sott(P[v], P[a])
+                l2 = dot(ab, ab)
+                c = vett(ab, av)
+                if l2 < 1e-12 or l2 > lung * lung or dot(c, c) > tol * tol * l2 or not 0 < dot(av, ab) < l2:
+                    continue
+                for u in ((a, b) if dot(av, ab) < l2 / 2 else (b, a)):
+                    via = [t for t in T[v] if u in F[t]]
+                    if len(via) != 2 or len(anello(v) & anello(u)) != 2:
+                        continue
+                    ok = True
+                    for t in T[v]:
+                        if t in via:
+                            continue
+                        old = [P[w] for w in F[t]]
+                        new = [P[u if w == v else w] for w in F[t]]
+                        n0, n1 = (vett(sott(q[1], q[0]), sott(q[2], q[0])) for q in (old, new))
+                        if dot(n0, n1) < .7 * (dot(n0, n0) * dot(n1, n1)) ** .5 or dot(n1, n1) < 1e-14:
+                            ok = False
+                            break
+                    if not ok:
+                        continue
+                    for t in via:
+                        for w in F[t]:
+                            T[w].discard(t)
+                        F[t] = None
+                    for t in T[v]:
+                        F[t] = [u if w == v else w for w in F[t]]
+                        T[u].add(t)
+                    T[v] = set()
+                    o = b if u == a else a
+                    nb[u].discard(v); nb[o].discard(v); nb[u].add(o); nb[o].add(u)
+                    del nb[v]
+                    vicini |= {a, b}
+                    tolti += 1
+                    break
+            if not tolti:
+                break
+        k = np.array([f is not None for f in F])
+        self.F, self.M = np.array([f for f in F if f is not None]), self.M[k]
+        use, inv = np.unique(self.F.ravel(), return_inverse=True)
+        self.V, self.F = V[use], inv.reshape(-1, 3)
+
+    def slim(self, target, peso=None):
+        """seconda riduzione, materiale per materiale: i bordi fra materiali e il piano di simmetria restano identici.
+        `peso` riduce di più i materiali poco visibili, es. {BLACK: .4}"""
         n = len(self.V)
         deg = np.zeros(n, int)
         for m in np.unique(self.M):
@@ -344,12 +415,41 @@ class Skin:
             fr = (~lock[u]).astype(float)
             v, f2 = self.V[u], inv.reshape(-1, 3)
             if fr.sum() > 40 and len(f) > 300:
-                v, f2 = decimate(v, f2, max(60, int(len(f) * r)), fr)
+                v, f2 = decimate(v, f2, max(60, int(len(f) * r * (peso or {}).get(m, 1))), fr)
             Vs.append(v); Fs.append(f2 + off); Ms.append(np.full(len(f2), m))
             off += len(v)
         V, F = np.vstack(Vs), np.vstack(Fs)
         lk = np.abs(V[:, 0]) < 1e-3
         self.V, self.F, self.M = project(self.f, V, 2, .003, lock=lk), F, np.concatenate(Ms)
+
+    def affina(self, only, ang=3., sag=.0006, edge=.014, giri=4):
+        """dopo la riduzione: divide i lati a metà dei quali la normale interpolata sbaglia di oltre `ang` gradi o la rete si
+        scosta di oltre `sag` metri dalla superficie. Senza, i riflessi della vernice si spezzano sui triangoli lunghi"""
+        _, first, inv = np.unique(np.round(self.V, 6), axis=0, return_index=True, return_inverse=True)
+        V, F, M = self.V[first], inv.ravel()[self.F], self.M
+        for _ in range(giri):
+            N = normals(self.f, V)
+            vis = np.unique(F[np.isin(M, only)])
+            in_ = np.zeros(len(V), bool)
+            in_[vis] = True
+
+            def mark(U):
+                a, b = U.T
+                hit = in_[a] & in_[b] & (np.linalg.norm(V[a] - V[b], axis=1) > edge)
+                k = np.nonzero(hit)[0]
+                a, b = a[k], b[k]
+                C = (V[a] + V[b]) * .5
+                n = N[a] + N[b]
+                n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
+                hit[k] = ((n * normals(self.f, C)).sum(1) < np.cos(np.radians(ang))) | (np.abs(self.f(*C.T)) > sag)
+                return hit
+            n0 = len(V)
+            V, F, src, ch = split_edges(V, F, mark)
+            if not ch:
+                break
+            V[n0:] = project(self.f, V[n0:], 3, lock=np.abs(V[n0:, 0]) < 1e-6)
+            M = M[src]
+        self.V, self.F, self.M = V, F, M
 
     def part(self):
         P = self.V.copy()

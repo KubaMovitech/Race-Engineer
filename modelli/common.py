@@ -186,6 +186,7 @@ def strip_sort(F, P):
     return np.argsort(sp(q[:, 0]) | sp(q[:, 1]) << 1 | sp(q[:, 2]) << 2, kind='stable')
 
 
+MAX_MATS = 24         # colori per vettura: è la dimensione degli uniform in app/car3d.js
 PQ, NQ = 16383, 1023  # passi di quota (0,16 mm) e di normale (0,06°)
 
 
@@ -206,6 +207,7 @@ def pack(car, path, meta):
         F = F[np.any(np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]) != 0, 1)]
         F = F[strip_sort(F, p['P'][src])]
         seq, F = order(F, len(src))
+        assert len(seq) <= 65535, f'{k}: {len(seq)} vertici, gli indici sono a 16 bit'
         N = np.round(oct16(p['N'][src[seq]]) / 32767 * NQ).astype(np.int32)
         A = np.round(p['A'][src[seq]] * 63).astype(np.int32) * 4
         info.append([k, len(seq), len(F)])
@@ -222,7 +224,8 @@ def pack(car, path, meta):
         z = (hi - f).astype('<u4').view(np.uint8).reshape(-1, 4)
         streams += [z[:, i].tobytes() for i in range(3)]
     head = dict(meta, v=1, ext=ext, pq=PQ, nq=NQ, parts=info, hubF=list(map(float, car['hubF'])), hubR=list(map(float, car['hubR'])), mats=[])
-    for i in range(18):
+    assert sorted(car['mats']) == list(range(len(car['mats']))) and len(car['mats']) <= MAX_MATS, 'materiali'
+    for i in range(len(car['mats'])):
         n, c, me, ro, co, li = car['mats'][i]
         head['mats'].append([n, *[round(float(v), 4) for v in srgb(c)], me, ro, co, li])
     h = json.dumps(head, ensure_ascii=False, separators=(',', ':')).encode()

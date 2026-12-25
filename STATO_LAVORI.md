@@ -431,3 +431,16 @@ controllo automatico.
 - Demo reale di Monza (Genesis #397, giri 24 e 25): il file non era nel pacchetto, i valori attesi non sono stati ricontrollati.
 - Coppia MoTeC + DuckDB reale nei due ordini di apertura.
 - Bridge e aggiornamento su Windows, Muretto in una gara vera, fluidità con una scheda video.
+
+## Ferrari 499P con i colori della 51 · da pubblicare (25/12/2026)
+
+- Carrozzeria rifatta su due foto della vettura vera: parafanghi, abitacolo, presa sul tetto, pinna, ala, fari, prese laterali e cerchi.
+- Livrea della 51: banda gialla, tondo sul muso, numero e sigle di categoria. Nessun marchio di sponsor. Vale per ogni 499P riconosciuta,
+  anche se il numero di gara è un altro.
+- `app/car3d.js`: da 18 a 24 colori per vettura. Porsche e prototipo invariati.
+- Peso: asset 737 kB (prima 715), 137.953 triangoli (prima 144.752), tre vetture 3,0 MB sulla GPU.
+- A occhio, non misurati: coda, fondo, interno delle bocche. Semplificati: cerchi e griglie.
+
+**Verifiche** su Windows: `test_coachwork.js`, `test_analysis.js` (209), `test_archive.js`, `check_overrides.py`; `smoke_vettura.js` 56 controlli con
+RTX 3060 (2,8 ms per fotogramma nella pagina, 5 ms a schermo intero) e con WebGL software (105 e 362 ms). Qui il test usa Chrome tramite
+puppeteer e una pagina locale al posto del bridge: `smoke.js`, `smoke_desktop.js`, `smoke_muretto.js` e i test Go restano al controllo automatico.
