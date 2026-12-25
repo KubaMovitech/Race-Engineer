@@ -432,7 +432,7 @@ controllo automatico.
 - Coppia MoTeC + DuckDB reale nei due ordini di apertura.
 - Bridge e aggiornamento su Windows, Muretto in una gara vera, fluidità con una scheda video.
 
-## Ferrari 499P con i colori della 51 · da pubblicare (25/12/2026)
+## Ferrari 499P con i colori della 51 · pubblicata nella 3.1.0 (25/12/2026)
 
 - Carrozzeria rifatta su due foto della vettura vera: parafanghi, abitacolo, presa sul tetto, pinna, ala, fari, prese laterali e cerchi.
 - Livrea della 51: banda gialla, tondo sul muso, numero e sigle di categoria. Nessun marchio di sponsor. Vale per ogni 499P riconosciuta,

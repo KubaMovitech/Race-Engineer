@@ -1,18 +1,17 @@
 {
- "version": "3.0.0",
- "date": "2026-12-23",
+ "version": "3.1.0",
+ "date": "2026-12-25",
  "notes": [
-  "Vettura 3D rifatta: Ferrari 499P, Porsche 911 GT3 R (992) e prototipo generico, con la scocca sulle quattro altezze misurate",
-  "Correzione: nel disegno 3D i lati sinistro e destro erano scambiati",
-  "Nuova Libreria: ogni uscita è una sessione, scegli i giri A e B e controlli le fonti MoTeC e DuckDB",
-  "Tema Oro: A argento, B oro, delta sempre con segno e unità, più leggibile da 1366×768 agli ultrawide"
+  "Vettura 3D: nuova Ferrari 499P, rifatta su foto dell'auto vera",
+  "Colori della 51: banda gialla, tondo sul muso, numero e sigle di categoria sulle fiancate",
+  "Altezze, temperature e calcoli non cambiano; Porsche e prototipo generico restano come prima"
  ],
  "bridge": {
   "file": "DataEngineerBridge.exe",
-  "sha256": "5761fcaaffa043589defada95c2ff9f88f6b1fe98e101bfddd5273414fe006d2"
+  "sha256": "cf1304e594d78340c93a1b6f26eb4282413de2f66e7b009200d61835a3417d3a"
  },
  "app": {
   "file": "Data_Engineer.html",
-  "sha256": "5aba33e387337a21d4d5564dd2cec6e2b1dde78561f8514da82620a2953f1564"
+  "sha256": "e124e394fc60cb4abf62133f556b6de41abe34d9fbff398c36df776d545725a7"
  }
 }

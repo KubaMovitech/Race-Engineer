@@ -140,4 +140,6 @@ const spy=()=>{const P=WebGLRenderingContext.prototype;window.GLN={bufferData:0,
     console.log(Object.entries(measures).map(([k,v])=>`  ${k}: ${v}`).join('\n'));
     console.log(`${checks} controlli della vettura 3D superati`);
   }finally{await browser.close();}
-})().catch(e=>{console.error(e);process.exitCode=1;});
+})().catch(e=>{console.error(e);process.exitCode=1;
+  // on GitHub the reason is also written in the summary of the check, readable without the full log
+  if(process.env.GITHUB_ACTIONS)console.log('::error::Vettura 3D: '+String(e.stack||e).slice(0,700).replace(/%/g,'%25').replace(/\r?\n/g,'%0A'));});
