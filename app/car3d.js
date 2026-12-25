@@ -3,7 +3,8 @@
 // solo quando la vista 3D la chiede; se manca o il browser non sa leggerla resta il generatore di coachwork.js.
 // Vertice da 12 byte: posizione int16×3, normale ottaedrica int16×2, materiale e occlusione uint8. La posa (piano delle
 // quattro altezze) e i colori delle gomme sono uniform: fra un fotogramma e l'altro non si carica alcun buffer.
-const CW_LIB={},CW_PART={half:0,centre:1,wheelF:2,wheelR:3,brakeF:4,brakeR:5};
+// CW_MATS: colori per vettura, uguale a MAX_MATS in modelli/common.py (gli asset ne usano da 18 a 24).
+const CW_MATS=24,CW_LIB={},CW_PART={half:0,centre:1,wheelF:2,wheelR:3,brakeF:4,brakeR:5};
 function cwParse(buf){
   const u8=new Uint8Array(buf),dv=new DataView(buf),hl=dv.getUint32(0,true);
   const head=JSON.parse(new TextDecoder().decode(u8.subarray(4,4+hl)));let at=4+hl;
@@ -35,7 +36,7 @@ function cwAsset(model,done){
 }
 
 const CW_VS=`attribute vec3 aP;attribute vec2 aN;attribute vec2 aM;
-uniform mat4 m;uniform vec4 rh;uniform vec2 dim;uniform vec4 uO;uniform vec3 uK;uniform vec4 uC[18];uniform vec4 uR[18];
+uniform mat4 m;uniform vec4 rh;uniform vec2 dim;uniform vec4 uO;uniform vec3 uK;uniform vec4 uC[${CW_MATS}];uniform vec4 uR[${CW_MATS}];
 varying vec3 vp;varying vec3 vn;varying vec3 vl;varying vec4 vc;varying vec4 vr;varying float va;
 void main(){vec3 l=aP*uK.x;vec2 o=aN*uK.y;vec3 n=vec3(o,1.0-abs(o.x)-abs(o.y));
 if(n.z<0.0)n.xy=(1.0-abs(n.yx))*vec2(n.x>=0.0?1.0:-1.0,n.y>=0.0?1.0:-1.0);
@@ -127,7 +128,7 @@ function cwStage(o){
 }
 function cwUpload(o,model,A){
   const st=cwStage(o);if(st.cars[model])return st.cars[model];const gl=o.gl,h=A.head;
-  const C=new Float32Array(72),R=new Float32Array(72);h.mats.forEach((m,i)=>{C.set([m[1],m[2],m[3],m[4]],i*4);R.set([m[5],m[6],m[7],0],i*4);});
+  const C=new Float32Array(4*CW_MATS),R=new Float32Array(4*CW_MATS);h.mats.forEach((m,i)=>{C.set([m[1],m[2],m[3],m[4]],i*4);R.set([m[5],m[6],m[7],0],i*4);});
   const parts=A.parts.map(p=>{const v=gl.createBuffer(),i=gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.bufferData(gl.ARRAY_BUFFER,p.vb,gl.STATIC_DRAW);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,p.ib,gl.STATIC_DRAW);

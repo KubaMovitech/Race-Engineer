@@ -52,14 +52,14 @@ assert.equal(JSON.stringify(sample),saved);
 // The assets built in modelli/: the reader of the app must give back whole meshes that agree with the wheel positions of the
 // readouts (+X is the left side of the car), stand on the ground and stay out of the Muretto page.
 const {inflateRawSync}=require('node:zlib');
-vm.runInContext('var TextDecoder=TD;'+source('car3d.js').split('const CW_VS=')[0]+'\nthis.PART=CW_PART;',Object.assign(env,{TD:TextDecoder}));
+vm.runInContext('var TextDecoder=TD;'+source('car3d.js').split('const CW_VS=')[0]+'\nthis.PART=CW_PART;this.MATS=CW_MATS;',Object.assign(env,{TD:TextDecoder}));
 const CARS={proto:[4.9,5.15],f499:[5.0,5.15],p992:[4.55,4.85]};
 for(const [model,[short,long]] of Object.entries(CARS)){
   const raw=inflateRawSync(Buffer.from(source(`cars/${model}.b64`),'base64')),buf=raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length);
   const {head,parts}=env.cwParse(buf),K=head.ext/head.pq,by=Object.fromEntries(parts.map(p=>[p.name,p]));
   assert.throws(()=>env.cwParse(buf.slice(0,buf.byteLength-7)),model+': un asset troncato va rifiutato');
   assert.deepEqual(Object.keys(by).sort(),['brakeF','brakeR','centre','half','wheelF','wheelR']);
-  assert.ok(head.mats.length<=18,'materiali oltre gli uniform dello shader');
+  assert.ok(head.mats.length>=18&&head.mats.length<=env.MATS,'materiali oltre gli uniform dello shader');
   const box={},tris={};
   for(const {name,n,t,vb,ib} of parts){
     const P=new Int16Array(vb),B=new Uint8Array(vb),lo=[9,9,9],hi=[-9,-9,-9],used=new Uint8Array(n);tris[name]=t;
