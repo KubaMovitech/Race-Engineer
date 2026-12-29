@@ -76,3 +76,12 @@ disegno specchia il resto. Lettore: `cwParse` in `app/car3d.js`.
 - I vetri sono opachi: abitacolo e pilota non servono.
 - Peso: `Skin.bordi` toglie i punti inutili dai confini fra colori, `slim` riduce, `affina` rimette triangoli solo dove la normale o la quota
   sbagliano. Senza `affina` i riflessi della vernice si spezzano.
+
+## Auto vista dall'alto
+
+`app/cartop.js` contiene le immagini dall'alto della 499P (Hypercar) e della 911 GT3 R (LMGT3), usate da Telemetria, Setup Builder, Panoramica e
+Muretto. Si rigenera dopo ogni modifica ai modelli, con l'app aperta nel bridge:
+
+    node tools/render_alto.js http://localhost:8790/
+
+Serve Playwright. Il colore è una grafite neutra senza numeri né marchi; le gomme non sono nell'immagine, le disegna `ui50.js` con i colori dei dati.

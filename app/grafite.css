@@ -194,6 +194,7 @@ html[data-look="pro"][data-pal="grafite"] .brand .logo{width:28px;height:28px}
 /* :not(#_) lifts the rule above the older class rules that still carry !important */
 html[data-pal="grafite"] body :not(svg *):not(#_):not(.dhe,.dhk>span,.opgx>span,.wsdemo,.deeb,.deeb *){text-transform:none!important;letter-spacing:normal!important}
 html[data-look="pro"][data-pal="grafite"] :is(.pstrip .pl,.kpi .l,.cchip span,.hero .ey,.lvhead .ey,label.f,.chip .k,.dsecs .dl,.pinfo span,.stbig .l,.ovh,.lvt-c small,.lvwn .t,.card .st,.sect,.grid3g h4,.pgh){font:400 .82rem/1.3 var(--f-body)!important;color:var(--muted)!important}
+html[data-look="pro"][data-pal="grafite"] .lvt .lvt-c small{color:#0b0b0b!important}  /* on the temperature colour */
 html[data-look="pro"][data-pal="grafite"] th{font:400 .8rem var(--f-body)!important;color:var(--muted)!important}
 html[data-look="pro"][data-pal="grafite"] :is(.panel-h h2,.panel-h h3,.panel>h3,.dt,.dash .dt,.wcard h3){font:700 1.05rem/1.3 var(--f-body);color:var(--ink)}
 html[data-look="pro"][data-pal="grafite"] .dt b{font-weight:400;color:var(--muted)}

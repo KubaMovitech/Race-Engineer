@@ -295,7 +295,10 @@ function archiveRender(el){
   const filters=[['mine','Le mie sessioni',r=>!r.ref],['both','MoTeC e DuckDB',r=>!r.ref&&(r.link||r.suggested)],['open','Aperte',r=>!r.ref&&r.s],['ref','Riferimenti',r=>r.ref]];
   const found=rows.filter(r=>!q||q.split(' ').every(t=>r.text.includes(t))),nShort=found.filter(r=>r.short&&!r.ref).length;
   const matches=ARCH.short?found:found.filter(r=>!r.short||r.ref);
-  const list=matches.filter((filters.find(x=>x[0]===ARCH.filter)||filters[0])[2]),shown=list.slice(0,ARCH.limit);
+  const list=matches.filter((filters.find(x=>x[0]===ARCH.filter)||filters[0])[2]),S=active()?.S||null;
+  // a session just opened or imported is the one shown, wherever it stands in the list
+  const at=S&&S!==ARCH.act?list.findIndex(r=>r.s===S):-1;ARCH.act=S;if(at>=0){ARCH.key=list[at].key;ARCH.limit=Math.max(ARCH.limit,at+1);}
+  const shown=list.slice(0,ARCH.limit);
   const cur=shown.find(r=>r.key===ARCH.key)||shown.find(r=>r.s&&r.s===active()?.S)||shown[0];
   const scroll=$('#arList')?.scrollTop||0;
   if(cur)ARCH.key=cur.key;
@@ -317,7 +320,7 @@ function archiveRender(el){
     <aside class="arPane" id="arDetail" aria-label="Sessione selezionata">${archiveDetail(cur)}</aside></div>`:`<div class="arPane arEmpty">${empty}</div>`}`;
   archiveBindHeader(el);
   const render=(selector)=>{RENDER.lib();if(selector)$(selector)?.focus({preventScroll:true});};
-  if($('#arList'))$('#arList').scrollTop=scroll;
+  const L=$('#arList');if(L){L.scrollTop=scroll;const b=at>=0&&L.querySelector('[aria-pressed="true"]');if(b){const y=b.getBoundingClientRect().top-L.getBoundingClientRect().top;if(y<0||y+b.offsetHeight>L.clientHeight)L.scrollTop+=y-L.clientHeight/3;}}
   el.querySelectorAll('[data-row]').forEach(b=>b.onclick=()=>{ARCH.key=shown[+b.dataset.row].key;render(`[data-row="${b.dataset.row}"]`);});
   el.querySelectorAll('[data-fil]').forEach(b=>b.onclick=()=>{ARCH.filter=b.dataset.fil;ARCH.limit=60;render(`[data-fil="${ARCH.filter}"]`);if($('#arList'))$('#arList').scrollTop=0;});
   $('#arQ').oninput=e=>{const i=e.target.selectionStart;ARCH.q=e.target.value;ARCH.limit=60;render('#arQ');$('#arQ').setSelectionRange(i,i);if($('#arList'))$('#arList').scrollTop=0;};
