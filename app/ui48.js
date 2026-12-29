@@ -27,22 +27,22 @@ PRO_NAV.splice(1,0,['libr','Libreria','Setup e telemetrie del PC',['lib']]);
 const LIBV={ld:null,svm:null,st:null,at:0,err:'',q:'',track:'',car:'',grp:LS.get('lib:grp',true)!==false,sig:''};
 const libNorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 // a setup folder (e.g. «Monza») belongs to a track name (e.g. «Autodromo Nazionale Monza») when they share a word
-function libSameTrack(folder,venue){const a=libNorm(folder),b=libNorm(venue);if(!a||!b)return false;if(a.includes(b)||b.includes(a))return true;const B=new Set(b.split(' ').filter(w=>w.length>=4));return a.split(' ').some(w=>w.length>=4&&B.has(w));}
+function libSameTrack(folder,venue){const a=libNorm(folder),b=libNorm(venue);if(!a||!b)return false;if(a.includes(b)||b.includes(a))return true;const B=new Set(b.split(' ').filter(w=>w.length>=4));return a.split(' ').some(w=>w.length>=4&&!(typeof RUN_GENERIC!=='undefined'&&RUN_GENERIC.has(w))&&B.has(w));}
 const libCarShort=c=>String(c||'').replace(/_/g,' ').replace(/\s+(Hypercar|LMGT3|LMP2|LMP3|GTE)\b.*$/i,'').replace(/\bWEC\d{4}\b/,'').trim()||String(c||'');
 // same car: the names written by the telemetry and by the setup differ («BMW M Hybrid V8» / «BMW_M_Hybrid Hypercar WEC2026»)
 const LIB_GENERIC=new Set(['hybrid','hypercar','racing','team','lmgt3','lmp2','lmp3','wec2024','wec2025','wec2026','gt3','evo']);
 function libCarMatch(a,b){const x=libNorm(libCarShort(a)),y=libNorm(libCarShort(b));if(!x||!y)return null;if(x.includes(y)||y.includes(x))return true;const Y=new Set(y.split(' ').filter(w=>w.length>=3&&!LIB_GENERIC.has(w)));return x.split(' ').some(w=>w.length>=3&&!LIB_GENERIC.has(w)&&Y.has(w));}
 const libShopOf=n=>{for(const [s,re] of (typeof SHOPS!=='undefined'?SHOPS:[]))if(re.test(n))return s;return '';};
 async function libLoad(force){if(!isBridgeHost()){LIBV.err='nobridge';return;}if(!force&&LIBV.ld&&Date.now()-LIBV.at<30000)return;
-  try{const [a,b,c,d]=await Promise.all([fetch('/ldlib',{cache:'no-store'}).then(r=>r.json()),fetch('/svmlib',{cache:'no-store'}).then(r=>r.json()),fetch('/libstatus',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),resList(true)]);
-    LIBV.res=d||[];LIBV.ld=a.ok?a.files:[];LIBV.svm=b.ok?b.files:[];LIBV.st=c;LIBV.err=!a.ok&&!b.ok?(a.error||b.error||''):'';LIBV.ldErr=a.ok?'':a.error;LIBV.svmErr=b.ok?'':b.error;LIBV.at=Date.now();}
+  try{const [a,b,c,d,g]=await Promise.all([fetch('/ldlib',{cache:'no-store'}).then(r=>r.json()),fetch('/svmlib',{cache:'no-store'}).then(r=>r.json()),fetch('/libstatus',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),resList(true),fetch('/setuplog',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]);
+    LIBV.res=d||[];LIBV.diary=g?.runs||[];LIBV.ld=a.ok?a.files:[];LIBV.svm=b.ok?b.files:[];LIBV.st=c;LIBV.err=!a.ok&&!b.ok?(a.error||b.error||''):'';LIBV.ldErr=a.ok?'':a.error;LIBV.svmErr=b.ok?'':b.error;LIBV.at=Date.now();}
   catch(e){LIBV.err=e.message;}}
 function libSel(){return LS.get('libsel',{ld:'',svm:''});}
 function libSetSel(o){LS.set('libsel',{...libSel(),...o});}
 // the session key of a telemetry in the list (same as sesKey of an opened session: track, date, time, driver, car)
 const libSesKey=f=>sesKey({meta:{venue:f.venue,date:f.date,time:f.time,driver:f.driver,car:f.car}});
 function libRows(){const q=libNorm(LIBV.q);const T=LIBV.track,C=LIBV.car;
-  const L=(LIBV.ld||[]).map(f=>({...f,venue:f.venue||'',ref:/^riferimenti\//i.test(f.p),name:f.p.split('/').pop()}))
+  const L=(LIBV.ld||[]).map(f=>({...f,venue:f.venue||'',ref:ldIsRef(f.p),name:f.p.split('/').pop()}))
     .filter(f=>(!T||libSameTrack(T,f.venue)||libNorm(f.venue)===libNorm(T))&&(!C||libCarMatch(f.car,C))&&(!q||libNorm(f.name+' '+f.venue+' '+f.car+' '+f.driver+' '+f.date).includes(q)))
     .sort((a,b)=>b.t-a.t);
   const S=(LIBV.svm||[]).map(f=>{const parts=f.p.split('/');return {...f,folder:parts.length>1?parts[0]:'',name:parts.pop().replace(/\.svm$/i,'')};})
@@ -80,7 +80,7 @@ function libHTML(){if(LIBV.err==='nobridge')return `<div class="panel lempty"><h
   // telemetry grouped by track (most recent track first) or one list by date
   let ldList='';if(LIBV.grp&&!LIBV.track){const G={};L.slice(0,N).forEach(f=>(G[f.venue||tr('Pista sconosciuta')]??=[]).push(f));ldList=Object.entries(G).map(([v,a])=>`<div class="lgrp"><div class="lgh">${esc(v)} <small class="muted">${a.length}</small></div>${a.map(ldRow).join('')}</div>`).join('');}
   else ldList=L.slice(0,N).map(ldRow).join('');
-  const last=(LIBV.ld||[]).filter(f=>!/^riferimenti\//i.test(f.p)&&!f.w).sort((a,b)=>b.t-a.t)[0];
+  const last=(LIBV.ld||[]).filter(f=>!ldIsRef(f.p)&&!f.w).sort((a,b)=>b.t-a.t)[0];
   const pair=selLd&&selSv?(()=>{const F=fit({...selSv,folder:selSv.p.includes('/')?selSv.p.split('/')[0]:''});return F.track&&F.car?`<span class="pos">✓ ${tr('stessa pista e stessa auto')}</span>`:F.car===false?`<span class="w">⚠ ${tr('il setup è di un\'altra auto')}</span>`:!F.track?`<span class="w">⚠ ${tr('il setup è di un\'altra pista')}</span>`:`<span class="muted">${tr('auto non verificabile dal nome')}</span>`;})():'';
   const as=selLd?assoc[libSesKey(selLd)]:null;
   return `<div class="panel lhead"><div class="lfil"><label class="f lq">${tr('Cerca')}<input type="search" id="libQ" value="${esc(LIBV.q)}" placeholder="${esc(tr('pista, auto, pilota, data, nome del setup…'))}"></label>
@@ -137,7 +137,7 @@ RENDER.lib=async()=>{const el=$('#libBody');if(!el)return;if(!LIBV.ld&&LIBV.err!
   $('#libRe')?.addEventListener('click',async()=>{await libLoad(true);RENDER.lib();});
   el.querySelectorAll('input[name="libld"]').forEach(i=>i.onchange=()=>{libSetSel({ld:i.value});RENDER.lib();});
   el.querySelectorAll('input[name="libsvm"]').forEach(i=>i.onchange=()=>{libSetSel({svm:i.value});RENDER.lib();});
-  $('#libGo')?.addEventListener('click',()=>libGo());$('#libLast')?.addEventListener('click',()=>{const last=(LIBV.ld||[]).filter(f=>!/^riferimenti\//i.test(f.p)&&!f.w).sort((a,b)=>b.t-a.t)[0];if(last)libGo(last.p,$('#libLast'));});
+  $('#libGo')?.addEventListener('click',()=>libGo());$('#libLast')?.addEventListener('click',()=>{const last=(LIBV.ld||[]).filter(f=>!ldIsRef(f.p)&&!f.w).sort((a,b)=>b.t-a.t)[0];if(last)libGo(last.p,$('#libLast'));});
   el.querySelectorAll('button[data-res]').forEach(b=>b.onclick=()=>libOpenRes(b.dataset.res,b));
   $('#libDirGo')?.addEventListener('click',libSetDir);
   $('#libHand')?.addEventListener('click',()=>$('#fileIn').click());

@@ -231,7 +231,7 @@ function opsCar(x,D){const {c,S2,me,kind,stt,rows,I}=x;const fxc=(v,d)=>fx(v,d).
   opsSet('opTyT',`${esc([...new Set([me?.cf,me?.cr].filter(Boolean))].map(k=>tr(COMP_N[k]||k)).join(' / ')||'')}${cs?` · ${cs.stintLaps} ${tr('giri')}`:''}`);
   const W=c&&c.w&&c.w.length===4?c.w:null;
   const corner=i=>{const w=W[i];const t=Array.isArray(w.i)&&w.i.length?w.i[1]:w.c;return `<div class="optc t${i}${w.flat?' bad':''}" title="${esc(tr(WN[i]))}"><b style="color:${tHeat(t)}">${fx(t,0)}°</b><small>${w.flat?`<span class="neg">${tr('FORATA')}</span>`:fx(w.p,0)+' kPa'}</small></div>`;};
-  opsSet('opTy',W?`${[0,1].map(corner).join('')}${carTopSVG({cls:'opcarv',wheelFill:k=>{const w=W[['FL','FR','RL','RR'].indexOf(k)];return w?tHeat(Array.isArray(w.i)&&w.i.length?w.i[1]:w.c):'#0A0A0C';}})}${[2,3].map(corner).join('')}`
+  opsSet('opTy',W?`${[0,1].map(corner).join('')}${carTopSVG({cls:'opcarv',model:carTopModel(c?.car||me?.veh,me?.cls),wheelFill:k=>{const w=W[['FL','FR','RL','RR'].indexOf(k)];return w?Array.isArray(w.i)&&w.i.length===3?w.i.map(tHeat):tHeat(w.c):null;}})}${[2,3].map(corner).join('')}`
     :`<div class="muted small">${compHTML(me?.comp,me?.cf,me?.cr)} ${tr('Temperature e pressioni arrivano dal bridge della nostra auto.')}</div>`);}
 
 // ---------- 5. strategy ----------

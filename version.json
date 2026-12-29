@@ -1,17 +1,21 @@
 {
- "version": "3.1.0",
- "date": "2026-12-25",
+ "version": "3.2.0",
+ "date": "2026-12-29",
  "notes": [
-  "Vettura 3D: nuova Ferrari 499P, rifatta su foto dell'auto vera",
-  "Colori della 51: banda gialla, tondo sul muso, numero e sigle di categoria sulle fiancate",
-  "Altezze, temperature e calcoli non cambiano; Porsche e prototipo generico restano come prima"
+  "Libreria: quando finisci una sessione non si apre più niente da solo. Le uscite nuove compaiono in elenco con pista, auto, giri e miglior tempo; clicchi e vedi l'anteprima, poi scegli cosa aprire tra MoTeC, DuckDB, risultati XML e setup. Le uscite senza giri stanno dietro un filtro.",
+  "Confronto delle fonti: tempi e settori dei tre file affiancati giro per giro, con le differenze segnate. Ogni dato dice da quale file arriva.",
+  "Telemetrie di GO, HYMO, BeAlien e degli altri negozi riconosciute dal nome: sono sempre riferimenti (A) e non entrano mai nei tuoi progressi e nel tuo storico.",
+  "Telemetria: gruppi pronti (pilota, gomme, freni, sospensioni, aerodinamica, motore ed energia), «+ Canali» per disegnare quello che vuoi e «Tutti i dati» con ogni segnale dei file, al cursore o in media sul giro.",
+  "Setup Builder: il bridge annota i valori che il gioco ha in garage mentre guidi e li mette accanto al file .svm. Vale dalle prossime uscite. Per ogni ruota vedi anche cosa ha fatto in pista; sotto, tutti i valori con ricerca.",
+  "Nuova auto vista dall'alto per le gomme, presa dai modelli 3D: Hypercar o LMGT3. Le LMGT3 senza modello proprio ora hanno la sagoma giusta anche nella Vettura 3D.",
+  "Correzioni: carico delle gomme al cursore sempre a 0, unità di sterzo e pressione freni. Le temperature gomme dei DuckDB sono dello strato di gomma, non della superficie: ora sono chiamate così e non si mescolano con quelle MoTeC."
  ],
  "bridge": {
   "file": "DataEngineerBridge.exe",
-  "sha256": "cf1304e594d78340c93a1b6f26eb4282413de2f66e7b009200d61835a3417d3a"
+  "sha256": "944832c397d14e98dd04c3599679b816b204517bd2df0b70de5a88ffbbaec942"
  },
  "app": {
   "file": "Data_Engineer.html",
-  "sha256": "e124e394fc60cb4abf62133f556b6de41abe34d9fbff398c36df776d545725a7"
+  "sha256": "23fd1172f403aec26b67435ceb092113cbe6d13c944214b61a120928c562f448"
  }
 }

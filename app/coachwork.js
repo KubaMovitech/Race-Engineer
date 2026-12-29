@@ -12,6 +12,8 @@ function cwDetect(S){
   if(!/cup|gt3\s*rs\b|rsr|\b991\b|\b963\b/.test(name)&&/\b992\b/.test(name)&&/gt3[\s_-]*r\b|lmgt3/.test(name))return 'p992';
   return 'proto';
 }
+// the shape to draw: an LMGT3 without a model of its own looks like a GT3, not like a prototype
+function cwShape(S){const m=cwDetect(S);return m==='proto'&&carTopOf(S)==='p992'?'p992':m;}
 function cwWheel(model,k){
   if(model==='proto')return P3_WH[k];
   const a=CW_SPEC[model],front=k[0]==='F';

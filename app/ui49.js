@@ -5,7 +5,7 @@
 const ADV=[['stint','',['#stBody>:not(.dash)']],
   ['tele','',['#twBody .pevp','#twBody .twlow']],
   ['setup','eng',['#suEng .egrid','#suAI']],
-  ['setup','set',['#suHistP','#v-setup .panel:has(#suSheet)']]];
+  ['setup','set',['#suHistP','#suCmpP:has(#suCmp .empty)']]];
 const advKey=(v,t)=>'adv:'+v+(t?':'+t:'');
 let advQ=0;
 function advApply(){if(!proLook())return;const v=curView();const t=v==='setup'?LS.get('su:tab','eng'):'';

@@ -39,10 +39,13 @@ function openCode({title,help,text,onOk,file}){$('#mCodeT').textContent=title;$(
 // ================= PROGRESS (history kept in this browser) =================
 function histKey(S){const car=S.meta.car&&S.meta.car!=='Hyper'?S.meta.car:(S.merged?.d.car||S.meta.car||'auto');return `${S.meta.venue}|${car}`;}
 function recordHistory(S){
-  if(!S||!S.meta.venue)return;const best=bestValid(S);if(!best)return;
+  if(!S||!S.meta.venue)return;
+  // the laps of a reference are not the user's: never in the progress, and out of it if an older version put them there
+  const id=S.id+'|'+S.meta.date+' '+S.meta.time;if(typeof isRef==='function'&&isRef(S)){const H=LS.get('hist',{});if(H[id]){delete H[id];LS.set('hist',H);}return;}
+  const best=bestValid(S);if(!best)return;
   const fl=S.laps.filter(l=>l.complete&&l.type==='lanciato'&&!l.invalid);const pace=median(fl.filter(l=>l.time<=best.time*1.05).map(l=>l.time));
   const g=lapGrid(S,best,2),segs=refSegments(g).filter(s=>s.c).map(s=>({d:Math.round(g.d[s.c.apex]),t:+(g.t[s.e]-g.t[s.s]).toFixed(3),v:Math.round(g.get('Ground Speed')[s.c.apex])}));
-  const H=LS.get('hist',{});H[S.id+'|'+S.meta.date+' '+S.meta.time]={key:histKey(S),date:sessDate(S),label:`${S.meta.date} ${(S.meta.time||'').slice(0,5)}`,file:S.file,driver:(S.meta.driver||'').replace(/#\d+$/,''),best:best.time,pace,n:fl.length,track:S.cond.track?.avg,cond:S.cond.label,segs};
+  const H=LS.get('hist',{});H[id]={key:histKey(S),date:sessDate(S),label:`${S.meta.date} ${(S.meta.time||'').slice(0,5)}`,file:S.file,driver:(S.meta.driver||'').replace(/#\d+$/,''),best:best.time,pace,n:fl.length,track:S.cond.track?.avg,cond:S.cond.label,segs};
   LS.set('hist',H);}
 RENDER.prog=()=>{
   lds().forEach(S=>{try{recordHistory(S);}catch(e){}});

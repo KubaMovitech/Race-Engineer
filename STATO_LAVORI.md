@@ -444,3 +444,21 @@ controllo automatico.
 **Verifiche** su Windows: `test_coachwork.js`, `test_analysis.js` (209), `test_archive.js`, `check_overrides.py`; `smoke_vettura.js` 56 controlli con
 RTX 3060 (2,8 ms per fotogramma nella pagina, 5 ms a schermo intero) e con WebGL software (105 e 362 ms). Qui il test usa Chrome tramite
 puppeteer e una pagina locale al posto del bridge: `smoke.js`, `smoke_desktop.js`, `smoke_muretto.js` e i test Go restano al controllo automatico.
+
+## Libreria con anteprima, tre fonti, Telemetria e Setup · pubblicata nella 3.2.0 (29/12/2026)
+
+- Libreria: nessuna apertura automatica a fine sessione, anteprima dell'uscita, scelta dei file da aprire, uscite senza giri dietro un filtro.
+- Fonti: MoTeC, DuckDB e XML affiancati giro per giro; ogni dato dice da dove arriva.
+- Telemetrie dei negozi (GO, HYMO, BeAlien e altri): sempre riferimenti, fuori da storico e progressi.
+- Telemetria: gruppi pronti, «+ Canali», «Tutti i dati» con ricerca.
+- Setup Builder: valori usati in pista accanto al `.svm`, cosa ha fatto ogni ruota, scheda completa con ricerca.
+- Auto dall'alto dai modelli 3D (Hypercar = 499P, LMGT3 = 911 GT3 R), in grafite neutra: i colori restano ai dati.
+- Corretti: carico gomme al cursore (sempre 0,0 kN), unità di sterzo e pressione freni.
+
+**Verifiche** su Windows con le registrazioni vere del PC (non nel repository): nell'uscita del 29/12 delle 19:40 i tempi dei tre file
+coincidono entro 1,3 ms su 8 giri. Test: `test_analysis.js` (209), `test_archive.js`, `test_channels.js`, `test_coachwork.js`, `check_overrides.py`,
+`go test`, `smoke.js`, `smoke_desktop.js` (89), `smoke_muretto.js` (128), `smoke_vettura.js` (56).
+
+**Da verificare**
+- Diario dei setup in una guida vera: provato solo con i valori letti dal garage del gioco e un'uscita simulata. Vale dalle uscite nuove.
+- Nomi dei file di negozi mai visti sul PC.

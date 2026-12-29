@@ -15,7 +15,8 @@ import (
 // Two places: UserData\Telemetry (the .duckdb, and the .ld when MoTeC writes there) and the game's own LOG folder
 // (<Le Mans Ultimate>\LOG, where the MoTeC export writes the .ld). Paths from LOG start with "LOG:/" (a colon
 // cannot be in a Windows file name, so they never clash with a subfolder of Telemetry).
-// The subfolder "Riferimenti" holds reference laps (e.g. the shops' telemetry) to compare with.
+// The subfolder "Riferimenti" holds reference laps (e.g. the shops' telemetry) to compare with. The setup shops also put
+// their telemetry beside the setups (UserData\player\Settings\<pista>): listed with "SET:/" in front, always references.
 // Like the setups, these files answer only to this PC.
 
 const refDir = "Riferimenti"
@@ -34,7 +35,10 @@ func telemetryDir() (string, error) {
 	return d, nil
 }
 
-const logPrefix = "LOG:/"
+const (
+	logPrefix = "LOG:/"
+	setPrefix = "SET:/"
+)
 
 // <Le Mans Ultimate>\LOG next to UserData, when it is there
 func gameLogDir() string {
@@ -61,7 +65,10 @@ func telemetryRoots() ([]telRoot, error) {
 	if l := gameLogDir(); l != "" {
 		roots = append(roots, telRoot{logPrefix, l})
 	}
-	if len(roots) == 0 {
+	if d, err := settingsDir(); err == nil {
+		roots = append(roots, telRoot{setPrefix, d})
+	}
+	if len(roots) == 0 || (len(roots) == 1 && roots[0].prefix == setPrefix && err != nil) {
 		return nil, err
 	}
 	return roots, nil
@@ -93,6 +100,7 @@ func handleLdLib(w http.ResponseWriter, r *http.Request) {
 	type ldEntry struct {
 		svmEntry
 		ldMeta
+		ldxMeta
 		// the game is still writing it (changed in the last 15 s): the app waits before opening it
 		W bool `json:"w,omitempty"`
 	}
@@ -101,7 +109,9 @@ func handleLdLib(w http.ResponseWriter, r *http.Request) {
 	dirs := []string{}
 	for _, root := range roots {
 		base := root.dir
-		dirs = append(dirs, base)
+		if root.prefix != setPrefix {
+			dirs = append(dirs, base)
+		}
 		filepath.WalkDir(base, func(p string, d fs.DirEntry, err error) error {
 			if err != nil {
 				return nil
@@ -125,7 +135,7 @@ func handleLdLib(w http.ResponseWriter, r *http.Request) {
 					}
 				}
 				// with the track, car, driver and date of the header, so the app can sort them without opening them
-				files = append(files, ldEntry{svmEntry{root.prefix + filepath.ToSlash(rel), fi.Size(), fi.ModTime().Unix()}, readLdMeta(p, fi.Size(), fi.ModTime().Unix()), busy})
+				files = append(files, ldEntry{svmEntry{root.prefix + filepath.ToSlash(rel), fi.Size(), fi.ModTime().Unix()}, readLdMeta(p, fi.Size(), fi.ModTime().Unix()), readLdx(p), busy})
 			}
 			return nil
 		})
@@ -142,6 +152,11 @@ func handleLdFile(w http.ResponseWriter, r *http.Request) {
 	var base string
 	if strings.HasPrefix(q, logPrefix) {
 		q, base = strings.TrimPrefix(q, logPrefix), gameLogDir()
+	} else if strings.HasPrefix(q, setPrefix) {
+		q = strings.TrimPrefix(q, setPrefix)
+		if d, err := settingsDir(); err == nil {
+			base = d
+		}
 	} else if d, err := telemetryDir(); err == nil {
 		base = d
 	}

@@ -8,7 +8,7 @@ function dashData(S){const k='dash';if(S.cache.has(k))return S.cache.get(k);cons
   const sec=L.map(l=>typeof twLapSectors==='function'?twLapSectors(S,l):null);const okSec=sec.filter(Boolean);
   const best3=okSec.length?[0,1,2].map(k=>Math.min(...okSec.map(s=>s[k]))):null;
   const st=lapStats(S,B);const cor=detectCorners(g);
-  const d={B,L,g,xy,sec,best3,st,cor,bsec:typeof twLapSectors==='function'?twLapSectors(S,B):null,speed:g.get('Ground Speed'),thr:g.get('Throttle Pos'),brk:g.get('Brake Pos')};S.cache.set(k,d);return d;}
+  const d={car:carTopOf(S),B,L,g,xy,sec,best3,st,cor,bsec:typeof twLapSectors==='function'?twLapSectors(S,B):null,speed:g.get('Ground Speed'),thr:g.get('Throttle Pos'),brk:g.get('Brake Pos')};S.cache.set(k,d);return d;}
 function dashFit(xy,w,h,pad){const xs=xy.map(p=>p[0]),ys=xy.map(p=>p[1]);let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
   const rot=(x1-x0)<(y1-y0)*0.8&&w>h;const P=rot?xy.map(([x,y])=>[y,x]):xy.map(([x,y])=>[x,-y]);
   const X=P.map(p=>p[0]),Y=P.map(p=>p[1]);x0=Math.min(...X);x1=Math.max(...X);y0=Math.min(...Y);y1=Math.max(...Y);const k=Math.min((w-2*pad)/(x1-x0),(h-2*pad)/(y1-y0));const ox=(w-(x1-x0)*k)/2,oy=(h-(y1-y0)*k)/2;
@@ -36,19 +36,11 @@ function dashMap(d,W,H){if(!d.xy)return `<text x="20" y="40" fill="#8B9098">${tr
   const s0=P[0];m+=`<rect x="${s0[0]-11}" y="${s0[1]-4}" width="22" height="8" fill="url(#dck)"/>
     <g transform="translate(20,${H-18})" font-size="12" fill="#8B9098"><rect width="14" height="3" y="-4" fill="#F3F4F6"/><text x="20">${tr('gas pieno')}</text><rect x="110" width="14" height="3" y="-4" fill="#E5484D"/><text x="130">${tr('freno')}</text><rect x="190" width="14" height="3" y="-4" fill="#8B9098"/><text x="210">${tr('parziale')}</text></g>`;
   return m;}
-function dashCar(d){const w=d.st.w;const S=.58,CX=275,CY=126;
-  // the car of carTopG turned 90° (nose to the right): a point (x,y) of the 200 × 400 box goes to (CX-(y-200)·S, CY+(x-100)·S)
-  const at=(x,y)=>[CX-(y-200)*S,CY+(x-100)*S];const tyr={};CAR_WHEELS.forEach(([k,x,y])=>{tyr[k]=at(x,y);});
-  let c=`<g transform="translate(${CX} ${CY}) rotate(90) scale(${S}) translate(-100 -200)">${carTopG({wheels:false})}</g>`;
-  W.forEach(k=>{const [x,y]=tyr[k];c+=`<rect x="${(x-21).toFixed(1)}" y="${(y-9).toFixed(1)}" width="42" height="18" rx="5" fill="${dTc(w[k].C)}" stroke="rgba(0,0,0,.5)"/>`;});
-  [['RL',6,6],['RR',6,134],['FL',394,6],['FR',394,134]].forEach(([k,x,y])=>{const t=w[k];const order=k.endsWith('L')?[t.O,t.C,t.I]:[t.I,t.C,t.O];
-    c+=`<g transform="translate(${x},${y})"><rect width="150" height="116" rx="8" fill="rgba(11,12,15,.92)" stroke="rgba(255,255,255,.18)"/>
-     <text x="10" y="20" fill="#fff" font-weight="600" font-size="15">${k}</text><text x="140" y="20" text-anchor="end" fill="#8B9098" font-size="12">${tr('usura')} ${fx(t.wear,2)}%</text>
-     ${order.map((v,j)=>`<rect x="${10+j*38}" y="30" width="34" height="22" rx="2" fill="${dTc(v)}" fill-opacity=".18"/><rect x="${10+j*38}" y="50" width="34" height="2" fill="${dTc(v)}"/><text x="${27+j*38}" y="46" text-anchor="middle" fill="${dTc(v)}" font-weight="600" font-size="13">${fx(v,0)}</text>`).join('')}
-     <text x="10" y="72" fill="#8B9098" font-size="12">${tr('carcassa')}</text><text x="140" y="72" text-anchor="end" fill="#fff" font-weight="600" font-size="13">${fx(t.carc,0)}°</text>
-     <text x="10" y="89" fill="#8B9098" font-size="12">${tr('pressione')}</text><text x="140" y="89" text-anchor="end" fill="#fff" font-weight="600" font-size="13">${fx(t.p,0)} kPa</text>
-     <text x="10" y="106" fill="#8B9098" font-size="12">${tr('freno max')}</text><text x="140" y="106" text-anchor="end" fill="${t.bMax>600?'#E5484D':'#F2C230'}" font-weight="600" font-size="13">${fx(t.bMax,0)}°</text></g>`;});
-  return c;}
+// the four tyres around the car, as seen from above: outer, centre, inner on the left side, the other way on the right
+function dashCar(d){const w=d.st.w,row=(l,v,c='')=>`<div><span>${l}</span><b${c?` style="color:${c}"`:''}>${v}</b></div>`;
+  const tyre=k=>{const t=w[k],o=k[1]==='L'?[t.O,t.C,t.I]:[t.I,t.C,t.O];return `<div class="dty"><h4>${{FL:'Ant. sinistra',FR:'Ant. destra',RL:'Post. sinistra',RR:'Post. destra'}[k]}</h4><div class="dtb">${o.map(v=>`<i style="--c:${dTc(v)}">${fx(v,0)}</i>`).join('')}</div>
+    ${row('Carcassa',fx(t.carc,0)+' °C')}${row('Pressione',fx(t.p,0)+' kPa')}${row('Freno max',fx(t.bMax,0)+' °C',t.bMax>(+cfg().bmax||600)?'var(--warn)':'')}${row('Usura',fx(t.wear,2)+' %')}</div>`;};
+  return `<div class="dtys">${tyre('FL')}${carTopSVG({cls:'dtcar',model:d.car,wheelFill:k=>carTopBands(k,w[k].I,w[k].C,w[k].O,dTc)})}${tyre('FR')}${tyre('RL')}${tyre('RR')}</div>`;}
 function dashStrip(d,Wt){const n=d.speed.length;const tr_=(a,h,lo,hi,dy)=>Array.from(a,(v,i)=>`${(i/(n-1)*Wt).toFixed(1)},${(dy+h-(v-lo)/(hi-lo)*h).toFixed(1)}`).join(' ');
   let lo=Infinity,hi=-Infinity;for(const v of d.speed){lo=Math.min(lo,v);hi=Math.max(hi,v);}
   let t=`<g stroke="rgba(255,255,255,.06)">${[0,1,2,3].map(i=>`<line x1="0" x2="${Wt}" y1="${i*36+2}" y2="${i*36+2}"/>`).join('')}</g><polyline points="${tr_(d.speed,110,lo-10,hi+5,0)}" fill="none" stroke="#fff" stroke-width="1.8"/>
@@ -65,7 +57,7 @@ function dashHTML(S){const d=dashData(S);if(!d)return '';const B=d.B,st=d.st;con
    <div class="panel dmap"><div class="dt">${tr('Circuito')} · <b>${esc(S.meta?.venue||'')}</b> · ${Math.round(S.trackLen||0)} m</div><svg id="dashMap" preserveAspectRatio="xMidYMid meet"></svg></div>
    <div class="dside"><div class="panel dbest"><div class="dt">${tr('Miglior giro')} · <b>${tr('G')}${B.num}</b> · ${esc(S.meta?.driver||'')}</div><div class="dbig">${fmtLap(B.time)}</div><div class="dred"></div>
       <div class="dsecs">${secs}</div>${ideal?`<div class="dideal"><span>${tr('Ideale')} <b style="color:var(--best)">${fmtLap(ideal)}</b></span><span>${tr('Potenziale')} <b style="color:var(--good)">−${(B.time-ideal).toFixed(3)}</b></span><span>${tr('Giri')} <b>${d.L.length}</b></span></div>`:''}</div>
-     <div class="panel dcar"><div class="dt">${tr('Gomme')} · <b>${tr('interno / centro / esterno')}</b></div><svg viewBox="0 0 550 252">${dashCar(d)}</svg></div></div>
+     <div class="panel dcar"><div class="dt">${tr('Gomme')} · <b>temperature viste dall'alto</b></div>${dashCar(d)}</div></div>
    <div class="panel dtel"><div class="dt">${tr('Telemetria')} · <b>${tr('G')}${B.num}</b> · ${tr('velocità / gas / freno')}</div><svg id="dashTel" viewBox="0 0 900 214" preserveAspectRatio="none"></svg></div>
    <div class="panel dlaps"><div class="dt">${tr('Giri')}</div><div class="dll">${d.L.map(l=>`<div class="kvr"><span>${tr('Giro')} ${l.num}</span><b style="color:${l===B?'var(--best)':l.invalid?'var(--bad)':'#fff'}">${fmtLap(l.time)}</b></div>`).join('')}</div></div>
    <div class="panel den"><div class="dt">${tr('Energia')}</div>
@@ -88,7 +80,10 @@ window.addEventListener('resize',()=>{if(curView()==='stint'&&$('#dashMap')){con
 .dred{height:4px;width:220px;background:var(--accent);margin:12px 0 18px}
 .dsecs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.dl{font:600 12px "Chakra Petch",var(--f-display);letter-spacing:.3em;color:var(--muted);text-transform:uppercase}.dv{font:600 28px "Chakra Petch",var(--f-display);margin:2px 0 4px}
 .dideal{display:flex;gap:24px;flex-wrap:wrap;margin-top:14px;font:500 14px "Chakra Petch",var(--f-display);color:var(--muted);letter-spacing:.06em}.dideal b{font-size:20px;margin-left:4px}
-.dcar svg{width:100%;height:auto;display:block;font-family:"Chakra Petch",sans-serif}
+.dtys{display:grid;grid-template-columns:minmax(0,1fr) minmax(76px,.72fr) minmax(0,1fr);gap:12px 10px;align-items:center}.dtcar{grid-column:2;grid-row:1/3;width:100%;height:auto;max-height:300px;display:block}
+.dty:nth-of-type(1),.dty:nth-of-type(3){grid-column:1}.dty:nth-of-type(2),.dty:nth-of-type(4){grid-column:3}.dty:nth-of-type(-n+2){grid-row:1}.dty:nth-of-type(n+3){grid-row:2}
+.dty h4{margin:0 0 5px;font:600 14px var(--f-body);color:#fff}.dty>div:not(.dtb){display:flex;justify-content:space-between;gap:6px;font-size:13px;line-height:1.55;color:var(--muted)}.dty b{font:600 13px var(--f-mono);color:#fff;white-space:nowrap}
+.dtb{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-bottom:5px}.dtb i{font:600 14px var(--f-mono);font-style:normal;text-align:center;padding:2px 0;color:#fff;background:color-mix(in srgb,var(--c) 24%,transparent);border-bottom:3px solid var(--c)}
 .dtel{grid-column:1/2}.dtel svg{width:100%;height:214px;display:block;font-family:"Chakra Petch",sans-serif}
 .dash .dlaps,.dash .den{grid-column:2/3}
 .dash .bottom{display:contents}

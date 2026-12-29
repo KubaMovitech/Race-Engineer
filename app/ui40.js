@@ -1,11 +1,10 @@
 // ================= TELEMETRIE AUTOMATICHE, RIFERIMENTI E «IL CAMBIO HA FUNZIONATO?» =================
 
 // ---------- 1. the game's Telemetry folder, through the bridge ----------
-// New .ld files appear by themselves: the bridge lists UserData\Telemetry, the app downloads a file once its size
-// has stopped growing (LMU is done writing it). The first time only the latest session of the last 12 hours is
-// loaded; the rest stays on the PC and can be opened from the files panel. Riferimenti\ holds reference laps.
-const LDSYNC={files:[],dir:'',err:'',busy:false,pend:{},last:0};
-const ldIsRef=p=>/^riferimenti\//i.test(p);
+// The bridge lists the recordings (UserData\Telemetry, the game's LOG folder and the shops' files beside the setups); they
+// are read only when the user opens them, from the Libreria or from the files panel. Riferimenti\ holds reference laps.
+const LDSYNC={files:[],dir:'',err:'',busy:false,last:0};
+const ldIsRef=p=>/^(riferimenti|SET:)\//i.test(p)||(typeof shopOfFile==='function'&&!!shopOfFile(p));
 const ldName=p=>p.split('/').pop();
 async function ldFetch(p){const r=await fetch('/ldlib/file?p='+encodeURIComponent(p),{cache:'no-store'});if(!r.ok)throw new Error(await r.text());return new File([await r.arrayBuffer()],ldName(p));}
 async function ldOpen(p,{ref=false,select=true}={}){toast(tr('Carico')+' '+ldName(p)+'…');try{const f=await ldFetch(p);const id='ld:'+f.name;
@@ -24,30 +23,17 @@ async function resList(force){if(!isBridgeHost())return [];if(!force&&RESLIB.fil
   catch(e){RESLIB.files=RESLIB.files||[];RESLIB.err=e.message;}RESLIB.at=Date.now();return RESLIB.files;}
 async function resFetch(p){const r=await fetch('/reslib/file?p='+encodeURIComponent(p),{cache:'no-store'});if(!r.ok)throw new Error(await r.text());return r.arrayBuffer();}
 async function resAttach(S,t){if(!S||S.kind!=='ld'||S.merged||!Number.isFinite(t)||!isBridgeHost())return null;
-  const cand=(await resList()).filter(f=>f.t>=t-1800&&f.t<=t+12*3600&&(!f.venue||norm(f.venue)===norm(S.meta.venue))&&!byId('xml:'+ldName(f.p))&&!RESLIB.tried.has(S.id+'|'+f.p))
+  const cand=(await resList()).filter(f=>f.t>=t-1800&&f.t<=t+12*3600&&(!f.venue||[f.venue,f.course].some(v=>v&&norm(v)===norm(S.meta.venue)))&&!byId('xml:'+ldName(f.p))&&!RESLIB.tried.has(S.id+'|'+f.p))
     .sort((a,b)=>Math.abs(a.t-t)-Math.abs(b.t-t)).slice(0,4);
   for(const f of cand){RESLIB.tried.add(S.id+'|'+f.p);
     try{const name=ldName(f.p),buf=await resFetch(f.p);const it=await addFile(name,buf,{persist:false});relink();
       if(S.merged?.R===it){IDB.put({name,buf,added:Date.now()});refreshAll();toast(tr('Risultati della sessione uniti alla telemetria'));return it;}
       store.items=store.items.filter(x=>x!==it);relink();}catch(e){console.warn(f.p,e);}}
   return null;}
+// Only the list: a session that has just ended is found in the Libreria, nothing opens or pops up by itself.
 async function ldSync(){if(!isBridgeHost()||LDSYNC.busy)return;LDSYNC.busy=true;
-  try{const j=await (await fetch('/ldlib',{cache:'no-store'})).json();if(!j.ok){LDSYNC.err=j.error||'';return;}LDSYNC.err='';LDSYNC.dir=j.dir||'';LDSYNC.files=j.files||[];LDSYNC.last=Date.now();
-    const seen=LS.get('ld:seen',null);const own=LDSYNC.files.filter(f=>!ldIsRef(f.p));
-    if(!seen){// first time: everything already there counts as seen, apart from the latest recent session
-      const S={};LDSYNC.files.forEach(f=>S[f.p]=f.t+':'+f.s);const recent=own.filter(f=>Date.now()/1000-f.t<12*3600).sort((a,b)=>b.t-a.t)[0];
-      if(recent){const pair=typeof archiveCandidates==='function'?archiveCandidates(own).get(recent.p):null;
-        for(const f of [recent,pair].filter(Boolean)){delete S[f.p];if(!f.w)LDSYNC.pend[f.p]=f.s;}}LS.set('ld:seen',S);}
-    const cur=LS.get('ld:seen',{});
-    // a file already there and older than 12 hours (a folder read for the first time, the .duckdb before the 2.31) is listed
-    // in the Libreria, never opened by itself
-    let old=0;for(const f of own){if(cur[f.p]!==f.t+':'+f.s&&Date.now()/1000-f.t>12*3600){cur[f.p]=f.t+':'+f.s;old++;}}if(old)LS.set('ld:seen',cur);
-    for(const f of own){if(f.w){delete LDSYNC.pend[f.p];continue;}if(cur[f.p]===f.t+':'+f.s||store.items.some(x=>x.id==='ld:'+ldName(f.p)&&x.size===f.s))continue;
-      // still being written? wait until two lists in a row give the same size
-      if(LDSYNC.pend[f.p]!==f.s){LDSYNC.pend[f.p]=f.s;continue;}delete LDSYNC.pend[f.p];
-      const it=await ldOpen(f.p,{select:true});if(it)toast(tr('Nuova telemetria dal gioco')+': '+it.label);}
-    // results written after the telemetry was opened (the session ended later): tried again for the recent sessions
-    for(const S of lds()){if(S.sample||S.merged)continue;const f=LDSYNC.files.find(x=>'ld:'+ldName(x.p)===S.id);if(f&&Date.now()/1000-f.t<12*3600)await resAttach(S,f.t);}
+  try{const j=await (await fetch('/ldlib',{cache:'no-store'})).json();if(!j.ok){LDSYNC.err=j.error||'';return;}
+    LDSYNC.err='';LDSYNC.dir=j.dir||'';LDSYNC.files=j.files||[];LDSYNC.last=Date.now();
     if(curView()==='live')return;const lib=$('#lib');if(lib&&!lib.closest('[hidden]'))renderLib();}
   catch(e){LDSYNC.err=e.message;}finally{LDSYNC.busy=false;}}
 setTimeout(()=>{ldSync();setInterval(ldSync,30000);},4000);
@@ -58,8 +44,8 @@ setTimeout(()=>{ldSync();setInterval(ldSync,30000);},4000);
   const row=f=>`<div class="lbrow${loaded(f.p)?' on':''}"><div class="lbn"><b title="${esc(f.p)}">${esc(ldName(f.p).replace(/\.ld(\.gz)?$/i,''))}</b><small>${dt(f.t)} · ${mb(f.s)}${loaded(f.p)?' · '+tr('aperta'):''}</small></div>${loaded(f.p)?'':`<button type="button" class="btn" data-ldp="${esc(f.p)}"${ldIsRef(f.p)?' data-ref="1"':''}>${tr('Apri')}</button>`}</div>`;
   const own=fs.filter(f=>!ldIsRef(f.p)).slice(0,30),refs=fs.filter(f=>ldIsRef(f.p));
   el.insertAdjacentHTML('beforeend',`<div class="lbcard ldpc"><div class="lbh"><b>${tr('Telemetrie nel PC')}</b><span class="mono">MoTeC / DuckDB · ${own.length}</span></div>
-    <p class="muted small">${LDSYNC.err?esc(LDSYNC.err):tr('Dalla cartella Telemetry di LMU: le sessioni nuove si aprono da sole appena il gioco finisce di scriverle.')}</p><div class="lblist">${own.map(row).join('')||`<div class="muted small">${tr('Nessun file')}</div>`}</div>
-    <div class="lbh" style="margin-top:12px"><b>★ ${tr('Riferimenti')}</b><span class="mono">${refs.length}</span></div><p class="muted small">${tr('Metti nella sottocartella «Riferimenti» le telemetrie dei piloti veloci (per esempio quelle dei pacchetti setup): le trovi come riferimento A in Telemetria e nel Coach.')}</p>
+    <p class="muted small">${LDSYNC.err?esc(LDSYNC.err):tr('Dalle cartelle di LMU. Per vedere cosa contengono prima di aprirle usa la Libreria.')}</p><div class="lblist">${own.map(row).join('')||`<div class="muted small">${tr('Nessun file')}</div>`}</div>
+    <div class="lbh" style="margin-top:12px"><b>★ ${tr('Riferimenti')}</b><span class="mono">${refs.length}</span></div><p class="muted small">${tr('Le telemetrie dei negozi di setup (GO, HYMO, BeAlien e altri) sono riconosciute da sole, anche accanto ai setup. Quelle di altri piloti mettile nella sottocartella «Riferimenti».')}</p>
     <div class="lblist">${refs.map(row).join('')||`<div class="muted small">${tr('Nessun riferimento')}</div>`}</div>${LDSYNC.dir?`<p class="small" style="color:var(--faint)"><span class="mono">${esc(LDSYNC.dir)}</span></p>`:''}</div>`);
   el.querySelectorAll('[data-ldp]').forEach(b=>b.onclick=()=>withBusy(b,()=>ldOpen(b.dataset.ldp,{ref:!!b.dataset.ref})).then(()=>renderLib()));};})();
 

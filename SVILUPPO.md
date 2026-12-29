@@ -323,3 +323,24 @@ pezzo di comportamento che dipende dall'ordine.
   `node tools/smoke_vettura.js <url-bridge> <fixture.ld> [cartella-schermate]`, che stampa anche tempi, memoria e traffico verso la GPU.
   La fixture va creata con `python3 tools/make_fixture_ld.py f.ld --car "Ferrari 499P" --vary`.
 - Segni e unità: `twFmt`, `twSg` (con segno) e `twTm` (tempi) in `app/ui35.js`. Corallo e verde solo per il segno di Δ B−A.
+
+## Libreria, fonti e setup usato in pista (dalla 3.2)
+- **Niente si apre da solo**: `ldSync` (`ui40.js`) aggiorna solo l'elenco. L'anteprima viene dalle liste del bridge, senza aprire i file:
+  `/ldlib` aggiunge giri e miglior tempo dal `.ldx` accanto al `.ld` (`bridge/ldx.go`), `/reslib` i giri del pilota dai risultati XML, e
+  `app/runinfo.js` li mette insieme per uscita. I file si aprono solo con `archiveLoad` (`app/archive.js`).
+- **Valori di setup nei file del gioco: non usarli.** I valori scritti nel `.ldx` e il `.svm` che LMU mette accanto a ogni `.ld` sono sempre gli
+  stessi, qualunque auto e assetto. Il setup di un'uscita viene solo dal diario o dalla scelta del pilota.
+- **Diario dei setup** (`bridge/setuplog.go`, `GET /setuplog`, file `lmu_setups.json` accanto al bridge): mentre il gioco è aperto legge in sola
+  lettura `localhost:6397/rest/garage/…` e annota nome e valori. Benzina, energia, mescola e usura non contano come modifica.
+- `app/suused.js`: `SU_GAME` lega le chiavi del `.svm` ai nomi del gioco; `suUsedDiff` confronta file e valori usati, `suTrack` riassume cosa
+  ha fatto ogni ruota nel giro migliore, `suSheetDraw` disegna tutti i valori con la ricerca.
+- `app/channels.js` è l'elenco unico dei segnali (nome italiano, unità, gruppo, file di provenienza) per MoTeC e DuckDB; `app/teledata.js` lo usa in
+  Telemetria («+ Canali» e «Tutti i dati»). Un segnale nuovo si aggiunge lì.
+- `TyresTemp*` dei DuckDB è lo **strato di gomma**, non la superficie: nella stessa uscita la superficie del MoTeC è 6–8 °C più fredda.
+- Riferimenti: `shopOfFile` riconosce i negozi dal nome; `archiveRefFor` sceglie il riferimento A della stessa pista e
+  auto. MoTeC e DuckDB dello stesso giro si uniscono anche se il MoTeC è tagliato (`cut` in `srcmatch.js`: un solo giro in comune, l'orologio non conta).
+- **Auto dall'alto**: `app/cartop.js` è generato da `node tools/render_alto.js http://localhost:8790/` (vedi `modelli/README.md`) ed è l'unico
+  disegno di un'auto anche nel Muretto web: deve restare sotto i 130 KB (`test_coachwork.js`). In `ui50.js`: `carTopModel`, `carTopG`, `carTopSVG`.
+- `cwShape` (`coachwork.js`): una LMGT3 senza modello proprio usa la sagoma GT3, non il prototipo.
+- Prove: `node tools/test_channels.js`. I test nel browser vanno fatti con un bridge che **non** vede la cartella vera del gioco
+  (`lmu_userdata.txt` accanto all'exe con una cartella UserData vuota), altrimenti in Libreria compaiono le sessioni del PC.

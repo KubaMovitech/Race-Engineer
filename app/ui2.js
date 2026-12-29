@@ -22,6 +22,7 @@ RENDER.setup=()=>{
     return `<div class="sect">${sec}</div><div class="diag" style="margin:12px 0 16px">${cs.map(c=>`<div class="card ${c.st}"><span class="st"><span class="dot ${c.st}"></span>${esc(c.title)}${c.tag?`<em>${esc(c.tag)}</em>`:''}</span>${c.html}${c.fix?`<div class="fix"><b>Cosa provare</b>${c.fix}</div>`:''}</div>`).join('')}</div>`;}).join('');
 };
 function renderSheet(su){
+  $('#suSheetQ')?.toggleAttribute('hidden',!su);if(su&&typeof suSheetDraw==='function'){suSheetDraw(su,null);return;}
   if(!su){$('#suMeta').textContent='';$('#suSheet').innerHTML='<div class="empty">Carica un file setup .svm (Documenti o cartella UserData/player/Settings di Le Mans Ultimate).</div>';return;}
   $('#suMeta').textContent=`${su.car}${su.head.Notes?' · '+su.head.Notes:''}`;
   const groups={},corner={};

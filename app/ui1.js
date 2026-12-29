@@ -38,7 +38,7 @@ async function addFile(name,buf,{persist=false,sample=false}={}){
   // LMU's own telemetry database: read into the same channels as the .ld (duck.js), then the same session
   else if(ext==='duckdb'&&typeof parseDuck==='function'){item=buildSession(await parseDuck(buf),name);item.label=sessLabel(item);}
   else if(ext==='xml'){item=parseResultsXML(new TextDecoder().decode(buf),name);item.label=`${item.venue} · risultati ${item.time.slice(0,10)}`;}
-  else if(ext==='svm'){item=parseSVM(new TextDecoder('latin1').decode(buf),name);item.label=name.replace(/\.svm$/i,'');}
+  else if(ext==='svm'){item=parseSVM(svmText(buf),name);item.label=name.replace(/\.svm$/i,'');}
   else throw new Error('Formato non supportato: usa .ld, .duckdb, .xml o .svm');
   item.sample=sample;item.file=name;item.size=orig.byteLength;
   // A re-import may reuse the filename. Never reuse a match referencing an earlier recording.
