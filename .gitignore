@@ -1,4 +1,6 @@
 databridge.json
+lmu_userdata.txt
+lmu_setups.json*
 *.old
 *.new
 app.html

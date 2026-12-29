@@ -194,6 +194,12 @@ func (rs *RestState) loop() {
 				rs.mu.Lock()
 				rs.setup, rs.setupAt = st, time.Now()
 				rs.mu.Unlock()
+				// the setup of this run, for the Libreria
+				if sm, ok := getJSON("/rest/garage/summary"); ok {
+					if r, ok := parseSetupRun(sm, v, time.Now()); ok {
+						setups.note(r)
+					}
+				}
 			}
 		}
 		if on {

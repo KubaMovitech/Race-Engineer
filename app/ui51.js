@@ -288,7 +288,9 @@ function techOverviewHTML(S,X){
 function sesKey(S){const m=S.meta||{};return ['ses',m.venue,m.date,m.time,(m.driver||'').replace(/#\d+$/,''),m.car].map(x=>String(x||'').trim()).join('|');}
 function svmHash(t){let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}return h.toString(16);}
 function sesSetupAll(){return LS.get('sesSetup',{})||{};}
-function sesSetupGet(S){return sesSetupAll()[sesKey(S)]||null;}
+function sesSetupGet(S){const a=sesSetupAll()[sesKey(S)]||null;
+  if(a?.text?.includes('Â')){a.text=a.text.replace(/Â(?=[\u0080-\u00bf])/g,'');a.hash=svmHash(a.text);}   // copies saved before 3.2.0 had «Â°» for «°»
+  return a;}
 // The confirmed copy is the default analysis input. Exploring another setup is an explicit choice per session.
 function sesSetupResolve(S,selected){
   if(!S)return selected;

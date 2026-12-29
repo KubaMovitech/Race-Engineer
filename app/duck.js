@@ -75,7 +75,8 @@ const DUCK_WHEEL={'Susp Pos':'Susp Pos #','RideHeights':'Ride Height #','Brakes 
   'Brakes Force':'Brake Force #','Brake Thickness':'Brake Thickness #','TyresPressure':'Tyre Pressure #','Tyres Wear':'Tyre Life #',
   'TyresCarcassTemp':'Tyre Carcass Temp #','TyresRubberTemp':'Tyre Rubber Temp #','TyresRimTemp':'Tyre Rim Temp #','SurfaceTypes':'Surface Type #',
   'Wheel Speed':'Wheel Speed #','TyresCompound':'Tyre Compound #'};
-// surface temperature by side of the car: on the left wheels the left side is the outer one, on the right wheels the inner one
+// TyresTemp* is the rubber layer, not the surface: on two sessions recorded in both formats it is equal, sample by sample,
+// to the MoTeC «Tyre Rubber Temp I/C/O», while the MoTeC «Tyre Temp» (surface) reads 6–8 °C less. By side of the car: on the left wheels the left side is the outer one, on the right wheels the inner one
 // (checked on the files: with negative camber the inner side is the hotter one on all four)
 const DUCK_SIDE={TyresTempLeft:['Outer','Inner','Outer','Inner'],TyresTempCentre:['Centre','Centre','Centre','Centre'],TyresTempRight:['Inner','Outer','Inner','Outer']};
 // events kept at 100 Hz (lap cuts, gear, pit lane, driver aids); the others at 10 Hz
@@ -98,7 +99,11 @@ function duckBuild(raw){
   const gps=raw.chans.find(c=>c.name==='GPS Time');let t0=gps?.cols.value?.[0];
   if(!Number.isFinite(t0)){t0=Infinity;for(const e of raw.events)if(e.ts.length)t0=Math.min(t0,e.ts[0]);if(!Number.isFinite(t0))t0=0;}
   for(const C of raw.chans){const {name,f,unit,cols}=C;
-    if(DUCK_SIDE[name]){CHQ_W.forEach((w,j)=>{const d=cols['value'+(j+1)];if(d)add(`Tyre Temp ${w} ${DUCK_SIDE[name][j]}`,name+' '+w,unit,f,d,'float32');});continue;}
+    if(DUCK_SIDE[name]){CHQ_W.forEach((w,j)=>{const d=cols['value'+(j+1)],side=DUCK_SIDE[name][j];if(!d)return;
+      // without a surface reading the analyses use this one: kept also under the surface name, not listed twice
+      const c=add(`Tyre Rubber Temp ${w} ${side[0]}`,name+' '+w,unit,f,d,'float32',{sem:'strato di gomma: il DuckDB non registra la superficie, di solito 6–8 °C più fredda'});
+      Object.defineProperty(ch,`Tyre Temp ${w} ${side}`,{value:c,enumerable:false,configurable:true});});continue;}
+    if(unit==='Pa'&&cols.value){add(DUCK_NAME[name]||name,name,'kPa',f,Array.from(cols.value,x=>x/1000),'float32');continue;}
     if(cols.value1){const pat=DUCK_WHEEL[name]||name+' #';CHQ_W.forEach((w,j)=>{const d=cols['value'+(j+1)];if(d)add(pat.replace('#',w),name+' '+w,unit,f,d,'float32');});continue;}
     if(cols.value)add(DUCK_NAME[name]||name,name,unit,f,cols.value,'float32');}
   const sp=ch['Ground Speed'];if(!sp)throw new Error('Canale "Ground Speed" non trovato: il file non sembra una telemetria LMU');

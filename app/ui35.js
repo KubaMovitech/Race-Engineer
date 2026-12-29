@@ -10,27 +10,29 @@ const TW_BARH=56;   // the replay bar covers the bottom of the map: the track is
 // ---------- channel catalogue: label, unit, decimals, conversion ----------
 const R2D=180/Math.PI;
 const TWC={
-  'Ground Speed':['Velocità','km/h',0],'Throttle Pos':['Gas','%',0],'Brake Pos':['Freno','%',0],'Steering':['Sterzo','°',0],'Gear':['Marcia','',0],'Engine RPM':['Giri motore','rpm',0],
+  'Ground Speed':['Velocità','km/h',0],'Throttle Pos':['Gas','%',0],'Brake Pos':['Freno','%',0],'Steering':['Sterzo','%',0],'Gear':['Marcia','',0],'Engine RPM':['Giri motore','rpm',0],
   'G Force Lat':['G laterale','g',2],'G Force Long':['G longitudinale','g',2],'G Force Vert':['G verticale','g',2],'Path Lateral':['Posizione dal centro','m',2],'Track Edge':['Bordo pista','m',1],
   'Steering Shaft Torque':['Coppia piantone','Nm',0],'FFB Output':['Force feedback','%',0],'Brake Bias Rear':['Ripartizione post.','%',1],'Fuel Level':['Carburante','L',2],'Battery Charge Level':['Batteria','%',1],
   'Engine Torque':['Coppia motore','Nm',0],'Motor Torque':['Coppia elettrico','Nm',0],'Motor RPM':['Giri elettrico','rpm',0],'Motor State':['Stato elettrico','',0],'Eng Water Temp':['Acqua','°C',1],'Eng Oil Temp':['Olio','°C',1],
   'Front 3rd Pos':['3° elemento ant.','mm',1],'Rear 3rd Pos':['3° elemento post.','mm',1],'Body Pitch':['Beccheggio','°',2,R2D],'Body Roll':['Rollio','°',2,R2D],'Local Rotation Y':['Imbardata','°/s',1,R2D],
   'Delta Best':['Delta best (gioco)','s',3],'Lap Distance':['Distanza giro','m',0],'Turbo Boost Pressure':['Turbo','kPa',0],
   '@delta':['Delta B − A','s',3],'@power':['Potenza totale','kW',0],'@gsum':['G combinato','g',2],'@speedD':['Velocità B − A','km/h',1]};
-const TWW={'Tyre Temp # Inner':['Gomma interno','°C',0],'Tyre Temp # Centre':['Gomma centro','°C',0],'Tyre Temp # Outer':['Gomma esterno','°C',0],'Tyre Carcass Temp #':['Carcassa','°C',1],
-  'Tyre Pressure #':['Pressione','kPa',1],'Tyre Load #':['Carico','kN',2,0.001],'Grip Fract #':['Aderenza usata','%',0],'Brake Temp #':['Freno','°C',0],'Brake Pressure #':['Pressione freno','bar',1],
+const TWW={'Tyre Temp # Inner':['Superficie interno','°C',0],'Tyre Temp # Centre':['Superficie centro','°C',0],'Tyre Temp # Outer':['Superficie esterno','°C',0],'Tyre Carcass Temp #':['Carcassa','°C',1],
+  'Tyre Pressure #':['Pressione','kPa',1],'Tyre Load #':['Carico','kN',2,0.001],'Grip Fract #':['Aderenza usata','%',0],'Brake Temp #':['Freno','°C',0],'Brake Pressure #':['Pressione freno','%',1],
   'Ride Height #':['Altezza','mm',1],'Susp Pos #':['Sospensione','mm',1],'Susp Force #':['Forza sosp.','kN',2,0.001],'Tyre Wear #':['Usura','%',2],'Wheel Rot Speed #':['Giri ruota','rad/s',0],
   'Lat Patch Vel #':['Scivolamento lat.','m/s',2],'Long Patch Vel #':['Scivolamento long.','m/s',2],'Camber #':['Camber','°',2,R2D],'Toe #':['Convergenza','°',2,R2D],'Lat Force #':['Forza lat.','kN',2,0.001],
-  'Long Force #':['Forza long.','kN',2,0.001],'Vertical Tyre Deflection #':['Schiacciamento','mm',1],'Surface Type #':['Superficie','',0]};
+  'Long Force #':['Forza long.','kN',2,0.001],'Vertical Tyre Deflection #':['Schiacciamento','mm',1],'Surface Type #':['Fondo','',0]};
 const TW4=['FL','FR','RL','RR'],TW4C=['#4FC3F7','#F06292','#AED581','#FFB74D'];
-function twMeta(name){if(TWC[name])return TWC[name];for(const k in TWW){const re=new RegExp('^'+k.replace('#','(FL|FR|RL|RR)')+'$');const m=re.exec(name);if(m){const w=TWW[k];return [w[0]+' '+m[1],w[1],w[2],w[3]];}}return [name,'',2];}
+const TWM=new Map();
+function twMeta(name){if(TWC[name])return TWC[name];let m=TWM.get(name);if(!m)TWM.set(name,m=twMetaFind(name));return m;}
+function twMetaFind(name){for(const k in TWW){const re=new RegExp('^'+k.replace('#','(FL|FR|RL|RR)')+'$');const m=re.exec(name);if(m){const w=TWW[k];return [w[0]+' '+m[1],w[1],w[2],w[3]];}}return [name,'',2];}
+// factor to the units shown; angles: parseLD already brings radians to degrees from the file's unit (see chq.js)
+function twK(S,name){const k=twMeta(name)[3];if(k===R2D){const u=S.ch[name]?.u;if(u!=='rad'&&u!=='rad/s')return 1;}return k||1;}
 function twArr(g,name){const key='tw:'+name;if(g._c[key])return g._c[key];let o=null;const n=g.n;
   if(name==='@power'){const E=g.get('Engine Torque'),R=g.get('Engine RPM'),M=g.get('Motor Torque'),MR=g.get('Motor RPM');if(E&&R){o=new Float32Array(n);for(let i=0;i<n;i++)o[i]=(E[i]*R[i]+(M&&MR?M[i]*MR[i]:0))*Math.PI/30/1000;}}
   else if(name==='@gsum'){const a=g.get('G Force Lat'),b=g.get('G Force Long');if(a&&b){o=new Float32Array(n);for(let i=0;i<n;i++)o[i]=Math.hypot(a[i],b[i]);}}
-  else{const a=g.get(name);if(a){let k=twMeta(name)[3];
-    // angles: parseLD already brings radians to degrees from the file's unit (see chq.js); convert only what is still in radians
-    if(k===R2D){const u=g.S.ch[name]?.u;if(u!=='rad'&&u!=='rad/s')k=null;}
-    if(k){o=new Float32Array(n);for(let i=0;i<n;i++)o[i]=a[i]*k;}else o=a;}}
+  else{const a=g.get(name);if(a){const k=twK(g.S,name);
+    if(k!==1){o=new Float32Array(n);for(let i=0;i<n;i++)o[i]=a[i]*k;}else o=a;}}
   g._c[key]=o;return o;}
 // Telemetria writes numbers one way: decimal comma, and differences always with their sign (twSg)
 const twFmt=(v,d)=>Number.isFinite(v)?v.toFixed(d).replace('.',',').replace('-','−'):'—';
@@ -209,7 +211,7 @@ class TWTraces{
 // ---------- panels from the chosen channels ----------
 function twPanels(D,list){const tA=tok('lapA'),tB=tok('lapB');const out=[];
   for(const id of list){if(id==='@delta'){if(D.delta)out.push({label:tr('Delta B − A'),unit:'s',dec:3,h:96,zero:true,fill:true,minSpan:0.1,series:[{a:D.delta,col:'#fff',w:1.6}]});continue;}
-    if(id.startsWith('4:')){const k=id.slice(2);const m=TWW[k];const ss=TW4.map((w,j)=>({a:twArr(D.gA,k.replace('#',w)),col:TW4C[j],tag:w,w:1.3})).filter(s=>s.a);if(ss.length)out.push({label:tr(m[0])+' · A',unit:m[1],dec:m[2],h:104,series:ss});continue;}
+    if(id.startsWith('4:')){const k=id.slice(2);const m=TWW[k];const ss=TW4.map((w,j)=>({a:twArr(D.gA,k.replace('#',w)),col:TW4C[j],tag:w,w:1.3})).filter(s=>s.a);if(ss.length)out.push({label:tr(m[0])+' · B',unit:m[1],dec:m[2],h:104,series:ss});continue;}
     const m=twMeta(id);const a=twArr(D.gA,id);if(!a)continue;const b=D.gB?twArr(D.gB,id):null;const step=STEP_CH.test(id);
     out.push({label:tr(m[0]),unit:m[1],dec:m[2],h:id==='Ground Speed'?130:id==='Gear'?60:84,step,zero:id==='Path Lateral'||id==='Steering'||/G Force (Lat|Long)/.test(id),fix:/Throttle|Brake Pos/.test(id)?[0,100]:null,
       series:[...(b?[{a:b,col:tB,w:1.4,tag:'A',dash:typeof bDash==='function'&&bDash()?[6,4]:null}]:[]),{a,col:tA,w:1.7,tag:'B'}]});}

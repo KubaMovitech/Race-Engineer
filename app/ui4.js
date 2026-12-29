@@ -1,5 +1,6 @@
 // ================= REFERENCE LAPS =================
-function isRef(S){const v=LS.get('ref:'+S.id,null);if(v!=null)return v;return /(^|[^a-z])go[ _v]|refer|\bref\b|\bpro\b/i.test(S.file||'');}
+// a telemetry made by a setup shop is always a reference; the others when they are marked, or their name says so
+function isRef(S){if(typeof shopOfFile==='function'&&shopOfFile(S.file))return true;const v=LS.get('ref:'+S.id,null);if(v!=null)return v;return /(^|[^a-z])go[ _v]|refer|\bref\b|\bpro\b/i.test(S.file||'');}
 function bestValid(S){return S.best||S.laps.filter(l=>l.complete).sort((a,b)=>a.time-b.time)[0]||null;}
 function refOptions(S){
   const same=lds().filter(x=>x.meta.venue===S.meta.venue);const opts=[];

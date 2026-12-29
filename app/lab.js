@@ -633,47 +633,80 @@ document.addEventListener('keydown',e=>{if(typeof curView!=='function'||curView(
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();LAB.lock=true;LAB.peak=null;labSetD((LAB.d||0)+(e.key==='ArrowRight'?1:-1)*(e.shiftKey?20:2),true);}
   else if(e.key==='Escape'){if(document.fullscreenElement)return;LAB.lock=false;LAB.peak=null;labStop();labDraw();}});
 
-// ---------- Fonti: how the numbers are made ----------
-const LAB_SRC_CH=[['Ground Speed','Velocità'],['Throttle Pos','Pedale gas'],['Throttle Pos Game','Gas del gioco'],['Brake Pos','Pedale freno'],['Steering','Sterzo'],['Susp Pos FL','Sospensione ant. sx'],['Damper Vel FL','Vel. ammortizzatore ant. sx'],['Tyre Load FL','Carico gomma ant. sx'],['G Force Vert','G verticale'],['Front Ride Height','Altezza anteriore'],
-  ['TC Active','Flag TC'],['TC Level','Livello TC'],['TC Cut','Cut TC'],['TC Slip','Slip TC'],['ABS Active','Flag ABS'],['Tyre Wear FL','Usura gomma ant. sx'],['Tyre Life FL','Vita residua ant. sx'],['Fuel Level','Carburante'],['Virtual Energy','Energia virtuale'],['Battery Charge Level','Batteria'],['Regen Rate','Recupero']];
+// ---------- Fonti: the three files of a session side by side, who gives what, how the numbers are made ----------
 // effective rate: how often the value really changes (a 100 Hz channel that repeats each sample twice is 50 Hz)
 // from the gaps between two changes while the value moves (the shortest common gap): flat stretches do not count
 function labEffHz(c,l,name){if(!c?.v||!l)return '—';const i0=Math.max(1,Math.floor(l.t0*c.f)),i1=Math.min(c.v.length-1,Math.floor((l.t0+l.time)*c.f));const G=[];let last=-1;
   for(let i=i0;i<=i1;i++)if(c.v[i]!==c.v[i-1]){if(last>=0&&i-last<=Math.max(2,c.f/2))G.push(i-last);last=i;}
   if(typeof STEP_CH!=='undefined'&&STEP_CH.test(name||''))return G.length||last>=0?'a evento':'costante nel giro';if(G.length<10)return last<0?'costante nel giro':'a evento';
   G.sort((a,b)=>a-b);return c.f/G[Math.floor(G.length*0.2)];}
-function labSrcHTML(D){const S=D.B.S,so=typeof srcOf==='function'?srcOf(S):null,m=S.meta||{},P=so?.P||S,Dk=so?.D||null,r=so?.r;
-  const lap=P.laps.find(l=>l.i===LAB.pl)||P.laps.find(l=>l.twin!=null)||P.best||P.laps.find(l=>l.complete);LAB.pl=lap?.i;
+// the files behind a session: M = MoTeC, K = DuckDB (either can be missing), X = the driver's laps in the results XML
+function labSrcSet(S){const so=typeof srcOf==='function'?srcOf(S):null,P=so?.P||S,D=so?.D||null,mt=srcFmt(P)==='MoTeC';return {so,P,D,M:mt?P:null,K:mt?D:P,X:P.merged||S.merged||null};}
+// one row per lap: the time each file gives it. MoTeC and DuckDB: as recorded (l.rec), before the official time takes over
+function labSrcLaps(F){const own=l=>l?(l.rec??l.time):NaN;
+  return F.P.laps.filter(l=>l.complete||l.twin!=null).map(l=>{const t=F.D&&l.twin!=null?F.D.laps.find(x=>x.i===l.twin):null,p=own(l),d=own(t);const m=F.M?p:NaN,k=F.M?d:p,x=l.x&&Number.isFinite(l.x.time)?l.x.time:NaN;
+    const V=[m,k,x].filter(Number.isFinite);return {l,t,m,k,x,gap:V.length>1?Math.max(...V)-Math.min(...V):NaN};});}
+const LAB_GAP=.005;   // s: files that agree stay well below (the XML rounds to 0.1 ms, the channels to one sample)
+// what the results say of a lap, in words
+function labLapNote(l){const x=l.x;if(!x)return '';const o=[];if(x.invalid||l.invalid)o.push('<span class="bad">non valido</span>');if(x.pit)o.push('sosta');const k=(x.ev||[]).filter(e=>e.k==='hit').length;if(k)o.push(k===1?'1 contatto':k+' contatti');
+  if((x.ev||[]).some(e=>e.k==='pen'))o.push('penalità');return o.join(' · ');}
+// one lap, the same quantities in the three files; the results only write some of them
+function labSrcOne(F,r){const end=(S,l,n)=>{const c=S?.ch[n];if(!c?.v||!l||Object.getOwnPropertyDescriptor(S.ch,n)?.value?.from||S.deadCh?.[n])return NaN;const a=Math.max(0,Math.round(l.t0*c.f)),b=Math.min(c.v.length-1,Math.round((l.t0+l.time)*c.f)-1);return [c.v[a],c.v[b],a,b,c];};
+  const top=(S,l)=>{const e=end(S,l,'Ground Speed');if(!e.length)return NaN;let m=-1;for(let i=e[2];i<=e[3];i++)if(e[4].v[i]>m)m=e[4].v[i];return m;};
+  const used=(S,l,n)=>{const e=end(S,l,n);return e.length?e[0]-e[1]:NaN;},grow=(S,l,n)=>-used(S,l,n),lm=F.M?r.l:null,lk=F.M?r.t:r.l,x=r.l.x||{},sec=(S,l)=>S&&l?twLapSectors(S,l)||[]:[];
+  const sm=sec(F.M,lm),sk=sec(F.K,lk),out=[['Tempo sul giro',r.m,r.k,r.x,3,'s',LAB_GAP]];[0,1,2].forEach(i=>out.push(['Settore '+(i+1),sm[i],sk[i],[x.s1,x.s2,x.s3][i],3,'s',.02]));
+  out.push(['Velocità massima',top(F.M,lm),top(F.K,lk),x.top,1,'km/h',1],['Carburante usato',used(F.M,lm,'Fuel Level'),used(F.K,lk,'Fuel Level'),NaN,2,'L',.05],
+    ['Energia virtuale usata',used(F.M,lm,'Virtual Energy'),used(F.K,lk,'Virtual Energy'),x.veUsed*100,2,'%',.1]);
+  [['FL','ant. sx'],['FR','ant. dx'],['RL','post. sx'],['RR','post. dx']].forEach(([w,t])=>out.push(['Usura gomma '+t,grow(F.M,lm,'Tyre Wear '+w),grow(F.K,lk,'Tyre Wear '+w),NaN,2,'%',.05]));
+  return out.filter(v=>[v[1],v[2],v[3]].some(Number.isFinite));}
+// who gives what: rows of a group (or of a search), with the mean over the lap in each file
+const LAB_XML=[['gar','Tempo ufficiale',x=>labTm(x.time)],['gar','Giro valido',x=>x.invalid?'no':'sì'],['gar','Posizione a fine giro',x=>Number.isFinite(x.pos)&&x.pos>0?x.pos+'°':'—'],['gar','Contatti e penalità',x=>String((x.ev||[]).filter(e=>e.k==='hit'||e.k==='pen').length)],['gom','Nome della mescola',x=>x.fc?(x.rc&&x.rc!==x.fc?x.fc+' / '+x.rc:x.fc):'—']];
+function labWhoHTML(F,r){const g=LAB.sg||'gom',q=(LAB.sq||'').trim(),A=chOwn(F.M),B=chOwn(F.K),all=chRows([A,B],q?null:g,q),L=all.slice(0,60);
+  const lm=F.M?r?.l:null,lk=F.M?r?.t:r?.l,val=(S,l,e,R)=>{if(!e)return '<span class="mut">—</span>';if(!l)return 'sì';const ks=Object.keys(e.ch),v=ks.map(w=>chLapMean(S,l,e.ch[w]));if(!v.some(Number.isFinite))return 'sì';return v.map(x=>labF(x,R.dec)).join(' <i>·</i> ');};
+  const xs=F.X&&r?.l.x?LAB_XML.filter(([k,l])=>q?q.toLowerCase().split(/\s+/).every(w=>l.toLowerCase().includes(w)):k===g):[];
+  const only=(a,b)=>a&&!b?'solo MoTeC':b&&!a?'solo DuckDB':'';
+  return `<table class="labwho"><thead><tr><th>Dato</th><th>MoTeC</th><th>DuckDB</th><th>XML</th></tr></thead><tbody>${xs.map(([,l,f])=>`<tr><td>${l} <em>solo XML</em></td><td class="mut">—</td><td class="mut">—</td><td>${f(r.l.x)}</td></tr>`).join('')}${L.map(R=>{const a=A.get(R.id),b=B.get(R.id),o=only(a,b),hz=e=>e?`<small>${labF(e.f,0)} Hz${e.calc?' · derivato':''}</small>`:'';
+    return `<tr title="${esc(R.names.join(' · '))}"><td>${esc(R.label)}${R.unit?` <span class="mut">${esc(R.unit)}</span>`:''}${o&&F.M&&F.K?` <em>${o}</em>`:''}</td><td>${val(F.M,lm,a,R)}${hz(a)}</td><td>${val(F.K,lk,b,R)}${hz(b)}</td><td class="mut">—</td></tr>`;}).join('')}</tbody></table>
+    ${!L.length&&!xs.length?`<p>${q?'Nessun dato con questo nome':'Nessun dato di questo gruppo nei file aperti'}</p>`:''}${all.length>L.length?`<p>Altri ${all.length-L.length} dati: scrivi qualcosa in più nella ricerca</p>`:''}`;}
+function labSrcHTML(D){const S=D.B.S,F=labSrcSet(S),{so,P}=F,Dk=F.D,m=S.meta||{},r=so?.r,rows=labSrcLaps(F);
+  const lap=P.laps.find(l=>l.i===LAB.pl)||rows.find(x=>x.l===P.best&&(!so||x.t))?.l||rows.find(x=>x.t)?.l||P.best||P.laps.find(l=>l.complete);LAB.pl=lap?.i;const one=rows.find(x=>x.l===lap);
   const sem=(P.sem||[]).map(x=>esc(typeof x==='string'?x:x.t||'')).filter(Boolean),dead=Object.keys(P.deadCh||{}),diff=D.A.S!==D.B.S&&typeof compDiffs==='function'?compDiffs(lapComp(D.B.S,D.B.l),lapComp(D.A.S,D.A.l)):[];
-  const rows=LAB_SRC_CH.filter(([n])=>P.ch[n]||Dk?.ch[n]).map(([n,l])=>{const c=P.ch[n],from=c?.from?'DuckDB':srcFmt(P),eh=labEffHz(c,lap,n),doubt=c?.doubt||(n==='Regen Rate'&&P.sem?.some(s=>/Regen/.test(s)));
-    return `<tr><td>${l}<small class="mut"> · ${esc(n)}</small></td><td>${from}${c?.src==='derivato'?' · derivato':''}</td><td>${labF(c?.f,0)} Hz</td><td class="${typeof eh==='number'&&eh<c?.f*0.6?'sand':''}">${typeof eh==='number'?labF(eh,0)+' Hz':eh}</td><td>${esc([...(Array.isArray(c?.conv)?c.conv.map(x=>typeof x==='string'?x:x.why||[x.from,x.to].filter(Boolean).join(' → ')):[]),c?.sem].filter(Boolean).join(' · '))}${doubt?' <span class="bad">escluso: valori impossibili</span>':''}</td></tr>`;}).join('');
-  const twinRows=so?P.laps.filter(l=>l.twin!=null).map(l=>{const d=Dk.laps.find(x=>x.i===l.twin);return `<tr><td>G${l.num}</td><td>${labTm(l.time)}</td><td>${labTm(d?.time)}</td><td class="good">${labF(Math.abs((d?.time??NaN)-l.time)*1000,2)} ms</td></tr>`;}).join(''):'';
-  const cands=typeof srcCands==='function'?srcCands(P).filter(x=>x.st!=='ok'||x.D!==Dk&&x.P!==Dk):[];
-  const ck=r?.checks||[],sh=r&&Number.isFinite(r.shift)?r.shift:NaN;
-  return `<div class="ey">${esc(m.venue||'')} &nbsp; / &nbsp; ${esc(m.date||'')} &nbsp; / &nbsp; ${esc(m.session||'Sessione')}</div>
-  <h1>${so?'Una sessione, due registrazioni':'Una sola fonte'}</h1>
-  <p>${so?`Il file ${esc(srcFmt(P))} e il ${esc(srcFmt(Dk))} descrivono gli stessi ${P.src.pairs.length} giri. L’abbinamento si basa su orario (fuso ${r.tz!=null?(r.tz>=0?'+':'')+r.tz+' h':'non noto'}), circuito, sequenza dei giri e segnali sincronizzati. Ogni giro conta una volta sola per passo, storico e affidabilità.`:`Questa sessione ha solo il file ${esc(srcFmt(S))}. Un ${srcFmt(S)==='MoTeC'?'DuckDB':'MoTeC'} della stessa sessione, se c’è in Libreria, viene abbinato da solo quando orario, giri e segnali coincidono.`}</p>
-  ${so?`<div class="labpills"><span>${P.src.pairs.length} giri unici</span><span>${labF(Math.abs(P.src.off-(r.offRaw??P.src.off))*1000,0)} ms di scarto</span><span>${labF(r.ev,3)} km/h di differenza media</span><span>deriva ${labF((r.drift||0)*3600*1000,1)} ms/h</span><button type="button" class="labbtn" id="labBack">Torna al confronto →</button></div>`:`<div class="labpills"><button type="button" class="labbtn" id="labBack">Torna al confronto →</button></div>`}
+  const cands=typeof srcCands==='function'?srcCands(P).filter(x=>x.st!=='ok'||x.D!==Dk&&x.P!==Dk):[],ck=r?.checks||[];
+  const nk=!!F.M+!!F.K+!!F.X,bad=rows.filter(x=>x.gap>LAB_GAP),cmp=rows.filter(x=>Number.isFinite(x.gap)),mx=Math.max(...cmp.map(x=>x.gap)),cell=(v,x)=>`<td class="${x.gap>LAB_GAP?'sand':''}">${labTm(v)}</td>`;
+  const card=(on,name,only,n,no)=>`<article class="labfile${on?' on':''}"><div><b>${name}</b><span>${on?n:'non aperto'}</span></div><p>${only}</p>${on?'':`<small>${no}</small>`}</article>`;
+  const nCh=X=>X?`${Object.keys(X.ch).length} canali`:'';
+  return `<div class="labline"><div><h1>Da dove arrivano i dati</h1><p>${esc(m.venue||'')} · ${esc(m.date||'')} ${esc((m.time||'').slice(0,5))}</p></div><button type="button" class="labbtn" id="labBack">Torna al confronto</button></div>
   ${diff.length?`<p class="labwarn">A e B vengono da sessioni diverse: ${diff.map(d=>esc(d.t)+(d.v?' ('+esc(d.v)+')':'')).join(' · ')}. Il confronto resta, la differenza può non essere tua.</p>`:''}
+  <div class="labfiles">
+    ${card(F.M,'MoTeC','Solo qui: carico e grip delle gomme, forze delle sospensioni, camber e convergenza',nCh(F.M),'Aprilo dalla Libreria')}
+    ${card(F.K,'DuckDB','Solo qui: energia virtuale, recupero, livelli di TC e ABS',nCh(F.K),'Aprilo dalla Libreria')}
+    ${card(F.X,'Risultati XML','Solo qui: tempi ufficiali, giri non validi, mescola, contatti e avversari',F.X?`${F.X.d.laps.length} giri · ${F.X.sess.drivers.length} piloti`:'','LMU lo scrive quando esci dalla sessione')}
+  </div>
   <div class="labgrid">
-  ${so?`<article class="panel wide"><div class="labline"><h2>Stesso giro · ${labZ()?`${esc(labZ().n)} <small>&nbsp; ${labZ().s}–${labZ().h} m</small>`:'Giro intero'}</h2>
-    <div class="labtools"><select id="labPl" aria-label="Giro da verificare">${P.laps.filter(l=>l.twin!=null).map(l=>`<option value="${l.i}" ${l.i===LAB.pl?'selected':''}>Giro ${l.num}</option>`).join('')}</select>
-    <select id="labPc" aria-label="Canale da confrontare">${[['Ground Speed','Velocità'],['Susp Pos FL','Sospensione ant. sx'],['Throttle Pos','Gas · pedale'],['@pg','Pedale vs gas gioco']].map(([k,l])=>`<option value="${k}" ${k===(LAB.pc||'Ground Speed')?'selected':''}>${l}</option>`).join('')}</select>
+  <article class="panel wide"><div class="labline"><h2>Tempi giro per giro</h2><b class="${bad.length?'sand':'good'}">${nk<2?'Una sola fonte aperta':!cmp.length?'Nessun giro in comune':bad.length?`${bad.length===1?'1 giro diverso':bad.length+' giri diversi'}`:`Le fonti dicono lo stesso tempo · scarto massimo ${labF(mx*1000,1)} ms`}</b></div>
+    <table class="labtimes"><thead><tr><th>Giro</th><th>MoTeC</th><th>DuckDB</th><th>XML</th><th>Scarto</th><th>Mescola</th><th>Dai risultati</th></tr></thead><tbody>${rows.map(x=>`<tr${x.l===lap?' class="on"':''} data-pl="${x.l.i}"><td>G${x.l.num}</td>${cell(x.m,x)}${cell(x.k,x)}${cell(x.x,x)}<td class="${x.gap>LAB_GAP?'sand':'mut'}">${Number.isFinite(x.gap)?labF(x.gap*1000,1)+' ms':'—'}</td><td>${esc(x.l.x?.fc||'—')}</td><td>${labLapNote(x.l)||(x.l.x?'':'—')}</td></tr>`).join('')}</tbody></table>
+    <p>Nelle analisi vale il tempo ufficiale dell’XML; senza XML, quello scritto nella telemetria.</p></article>
+  ${one?`<article class="panel wide"><div class="labline"><h2>Un giro nei tre file</h2><div class="labtools"><select id="labPl" aria-label="Giro da confrontare">${rows.map(x=>`<option value="${x.l.i}" ${x.l===lap?'selected':''}>Giro ${x.l.num} · ${labTm(x.l.time)}</option>`).join('')}</select></div></div>
+    <table><thead><tr><th>Dato</th><th>MoTeC</th><th>DuckDB</th><th>XML</th><th>Scarto</th></tr></thead><tbody>${labSrcOne(F,one).map(([l,a,b,c,d,u,lim])=>{const V=[a,b,c].filter(Number.isFinite),g=V.length>1?Math.max(...V)-Math.min(...V):NaN,k=g>lim?'sand':'',f=v=>u==='s'&&l==='Tempo sul giro'?labTm(v):Number.isFinite(v)?labF(v,d)+' '+u:'—';
+      return `<tr><td>${l}</td>${[a,b,c].map(v=>`<td class="${Number.isFinite(v)?k:'mut'}">${f(v)}</td>`).join('')}<td class="${k||'mut'}">${Number.isFinite(g)?u==='s'?labF(g*1000,1)+' ms':labF(g,d)+' '+u:'—'}</td></tr>`;}).join('')}</tbody></table></article>`:''}
+  <article class="panel wide"><div class="labline"><h2>Chi dà cosa</h2><div class="labtools"><input type="search" id="labSq" placeholder="Cerca un dato" value="${esc(LAB.sq||'')}" aria-label="Cerca un dato"></div></div>
+    <div class="labseg" id="labSg">${CH_GROUPS.map(([k,l])=>`<button type="button" data-g="${k}" aria-pressed="${k===(LAB.sg||'gom')&&!LAB.sq}">${l}</button>`).join('')}</div>
+    <p>Media del giro ${lap?.num??'—'}, stati e tempi a fine giro. Con quattro valori: ant. sx, ant. dx, post. sx, post. dx.</p><div id="labWho">${labWhoHTML(F,one)}</div></article>
+  ${so?`<article class="panel wide"><div class="labline"><h2>Stesso giro, due registrazioni${labZ()?` <small>&nbsp; ${esc(labZ().n)} · ${labZ().s}–${labZ().h} m</small>`:''}</h2>
+    <div class="labtools"><select id="labPc" aria-label="Canale da confrontare">${[['Ground Speed','Velocità'],['Susp Pos FL','Sospensione ant. sx'],['Throttle Pos','Gas · pedale'],['@pg','Pedale vs gas gioco']].map(([k,l])=>`<option value="${k}" ${k===(LAB.pc||'Ground Speed')?'selected':''}>${l}</option>`).join('')}</select>
     <button type="button" id="labRaw" class="${LAB.raw?'on':''}" aria-pressed="${!!LAB.raw}">Grezzo</button><button type="button" id="labAli" class="${LAB.raw?'':'on'}" aria-pressed="${!LAB.raw}">Allineato</button></div></div>
     <div class="labline" style="margin:12px 0 8px"><div class="lablg"><span>${esc(srcFmt(P))}</span><span>${esc(srcFmt(Dk))}</span></div><b id="labPm" class="mono"></b></div>
     <div class="labdraw" style="height:183px"><canvas id="labPair" aria-label="La stessa sessione nelle due fonti"></canvas></div><p id="labPt" style="margin-top:12px"></p></article>
-  <article class="panel"><h2>Stessi passaggi, due cronometri</h2><table><thead><tr><th>Giro</th><th>${esc(srcFmt(P))}</th><th>${esc(srcFmt(Dk))}</th><th>Scarto</th></tr></thead><tbody>${twinRows}</tbody></table>
-    <p>Tempi come letti dall’app, scarti calcolati prima dell’arrotondamento. Per il confronto A/B uso il tempo ${esc(srcFmt(P))}. La validità ufficiale richiede i risultati della sessione${S.merged?' (presenti)':''}.</p></article>
-  <article class="panel"><h2>Come ho verificato il collegamento</h2>
-    <h3>01 &nbsp; Allineamento</h3><p>Dopo il fuso, i due orologi differiscono di ${labF(Math.abs(P.src.off-(r.offRaw??P.src.off))*1000,0)} ms: è lo scarto applicato. In ${ck.length} tratti (inizio, metà e fine dei giri comuni) la ricerca fine a passi di 10 ms entro ±500 ms trova una correzione residua di ${ck.map(c=>labF(c.s*1000,0)+' ms').join(', ')}: la deriva è ${labF((r.drift||0)*3600*1000,1)} ms all’ora.</p>
-    <h3>02 &nbsp; Verifica su più segnali</h3><p>La differenza media di velocità passa da ${labF(r.ev0,3)} a ${labF(r.ev,3)} km/h. Correlazione freno ${labF(r.eb,3)}, sterzo ${labF(r.es,3)}. Sono due registrazioni dello stesso evento: la confidenza non raddoppia.</p>
-    <h3>03 &nbsp; Controllo negativo</h3><p>${cands.length?cands.slice(0,3).map(x=>`${esc((x.P===P?x.D:x.P).meta?.date||'')} ${esc((x.P===P?x.D:x.P).meta?.time||'')}: ${x.st==='ok'?'compatibile':esc(x.why.join(', ')||'escluso')}`).join('<br>'):'Nessun altro file della stessa pista vicino a questo orario.'}</p>
-    <div class="labact"><button type="button" id="labSplit">Separa i due file</button><button type="button" id="labM10">−10 ms</button><button type="button" id="labP10">+10 ms</button></div></article>`
-  :`<article class="panel wide"><h2>Abbinamento</h2><p>${cands.length?cands.map(x=>{const o=x.P===P?x.D:x.P;return `<b>${esc(o.label||o.name)}</b> · ${esc(o.file||o.name)}: ${x.st==='ok'?'compatibile':esc([...x.why,...x.unk.map(u=>u+' non noto')].join(', '))} <button type="button" class="labbtn" data-pair="${esc(o.id)}" ${x.pairs.length?'':'disabled'}>Abbina a mano</button>`;}).join('<br>'):'Nessun candidato in Libreria: un file conta solo se pista, auto, pilota, tipo di sessione e orario non sono in conflitto.'}</p></article>`}
-  <article class="panel wide"><h2>Segnali e significato</h2><table><thead><tr><th>Canale</th><th>Fonte</th><th>Frequenza</th><th>Effettiva</th><th>Conversione · note</th></tr></thead><tbody>${rows}</tbody></table>
-    ${sem.length?`<p>${sem.join('<br>')}</p>`:''}<p>Usura: consumo dall’inizio (0% = nuova); vita residua: quanto resta (100% = nuova). Il pedale è la richiesta del pilota, il gas del gioco è quello applicato. Il flag TC dice quando interviene; Livello, Cut e Slip sono regolazioni. Un dato assente resta assente: non diventa mai zero.</p>
-    ${dead.length?`<p class="mut">Registrati ma senza dati utili: ${dead.slice(0,24).map(esc).join(', ')}${dead.length>24?' …':''}</p>`:''}</article>
-  <article class="panel wide"><h2>Distanza e mappa</h2><p>Il totale del giro viene dai tempi completi, compreso l’ultimo campione: si arrotonda solo sullo schermo. ${D.geo?.ok?`Le due traiettorie sono nello stesso riferimento: scarto medio ${labF(D.geo.rms,1)} m, scala ${labF(D.geo.scale,3)}, rotazione ${labF(D.geo.rot,1)}°.`:esc(D.geo?.why||'Senza GPS la mappa non c’è; il confronto per distanza resta.')} Carreggiata ${D.band}${D.band==='misurata'?' dal bordo pista registrato':' (12 m)'}.</p></article>
+  <article class="panel wide"><details class="labhow"><summary>Come ho verificato il collegamento</summary>
+    <h3>Allineamento</h3><p>${P.src.pairs.length} giri in comune, fuso orario ${r.tz!=null?(r.tz>=0?'+':'')+r.tz+' h':'non noto'}. Dopo il fuso, i due orologi differiscono di ${labF(Math.abs(P.src.off-(r.offRaw??P.src.off))*1000,0)} ms: è lo scarto applicato. In ${ck.length} tratti (inizio, metà e fine dei giri comuni) la ricerca fine a passi di 10 ms entro ±500 ms trova una correzione residua di ${ck.map(c=>labF(c.s*1000,0)+' ms').join(', ')}: la deriva è ${labF((r.drift||0)*3600*1000,1)} ms all’ora.</p>
+    <h3>Verifica su più segnali</h3><p>La differenza media di velocità passa da ${labF(r.ev0,3)} a ${labF(r.ev,3)} km/h. Correlazione freno ${labF(r.eb,3)}, sterzo ${labF(r.es,3)}. Sono due registrazioni dello stesso evento: la confidenza non raddoppia.</p>
+    <h3>Controllo negativo</h3><p>${cands.length?cands.slice(0,3).map(x=>`${esc((x.P===P?x.D:x.P).meta?.date||'')} ${esc((x.P===P?x.D:x.P).meta?.time||'')}: ${x.st==='ok'?'compatibile':esc(x.why.join(', ')||'escluso')}`).join('<br>'):'Nessun altro file della stessa pista vicino a questo orario.'}</p>
+    <div class="labact"><button type="button" id="labSplit">Separa i due file</button><button type="button" id="labM10">−10 ms</button><button type="button" id="labP10">+10 ms</button></div></details></article>`
+  :cands.length?`<article class="panel wide"><h2>Abbinamento</h2><p>${cands.map(x=>{const o=x.P===P?x.D:x.P;return `<b>${esc(o.label||o.name)}</b> · ${esc(o.file||o.name)}: ${x.st==='ok'?'compatibile':esc([...x.why,...x.unk.map(u=>u+' non noto')].join(', '))} <button type="button" class="labbtn" data-pair="${esc(o.id)}" ${x.pairs.length?'':'disabled'}>Abbina a mano</button>`;}).join('<br>')}</p></article>`:''}
+  <article class="panel wide"><details class="labhow"><summary>Significato dei segnali</summary>
+    ${sem.length?`<p>${sem.join('<br>')}</p>`:''}<p>Usura: consumo dall’inizio (0% = nuova); vita residua: quanto resta (100% = nuova). Il pedale è la richiesta del pilota, il gas del gioco è quello applicato. Il flag TC dice quando interviene; livello, taglio e slittamento sono regolazioni. Un dato assente resta assente: non diventa mai zero.</p>
+    ${dead.length?`<p class="mut">Registrati ma senza dati utili: ${dead.slice(0,24).map(n=>esc(chRow(n).R.label)).filter((x,i,a)=>a.indexOf(x)===i).join(', ')}${dead.length>24?' …':''}</p>`:''}
+    <p>Il totale del giro viene dai tempi completi, compreso l’ultimo campione: si arrotonda solo sullo schermo. ${D.geo?.ok?`Le due traiettorie sono nello stesso riferimento: scarto medio ${labF(D.geo.rms,1)} m, scala ${labF(D.geo.scale,3)}, rotazione ${labF(D.geo.rot,1)}°.`:esc(D.geo?.why||'Senza GPS la mappa non c’è; il confronto per distanza resta.')} Carreggiata ${D.band}${D.band==='misurata'?' dal bordo pista registrato':' (12 m)'}.</p></details></article>
   </div>`;}
 function labSrcBind(D){$('#labBack')&&($('#labBack').onclick=()=>{LAB.tab=0;labSave();RENDER.lab();});const so=srcOf(D.B.S);
   document.querySelectorAll('[data-pair]').forEach(b=>b.onclick=()=>{
@@ -683,8 +716,11 @@ function labSrcBind(D){$('#labBack')&&($('#labBack').onclick=()=>{LAB.tab=0;labS
     srcSet(D.B.S,other,'pair');relink();LAB.D=null;refreshAll();
     const main=srcOf(D.B.S)?.P;if(main)archiveOpen(main,'sources');
   });
+  const F=labSrcSet(D.B.S),pick=i=>{LAB.pl=i;const y=scrollY;RENDER.lab();scrollTo(0,y);},who=()=>{$('#labWho').innerHTML=labWhoHTML(F,labSrcLaps(F).find(x=>x.l.i===LAB.pl));document.querySelectorAll('#labSg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===(LAB.sg||'gom')&&!LAB.sq));};
+  if($('#labPl'))$('#labPl').onchange=e=>pick(+e.target.value);document.querySelectorAll('.labtimes tr[data-pl]').forEach(b=>b.onclick=()=>pick(+b.dataset.pl));
+  document.querySelectorAll('#labSg button').forEach(b=>b.onclick=()=>{LAB.sg=b.dataset.g;LAB.sq='';$('#labSq').value='';who();});$('#labSq').oninput=e=>{LAB.sq=e.target.value;who();};
   if(!so)return;const {P,D:Dk}=so;
-  $('#labPl').onchange=e=>{LAB.pl=+e.target.value;labPair(D);};$('#labPc').onchange=e=>{LAB.pc=e.target.value;labPair(D);};
+  $('#labPc').onchange=e=>{LAB.pc=e.target.value;labPair(D);};
   $('#labRaw').onclick=()=>{LAB.raw=true;RENDER.lab();};$('#labAli').onclick=()=>{LAB.raw=false;RENDER.lab();};
   $('#labSplit').onclick=()=>{if(!confirm('Separare i due file? Torneranno due sessioni distinte.'))return;srcSet(P,Dk,'split');relink();LAB.D=null;refreshAll();};
   const adj=k=>{const dec=LS.get('src:pairs',{}),key=srcKey(P,Dk);srcSet(P,Dk,'pair',((dec[key]?.adj)||0)+k);relink();LAB.D=null;refreshAll();};

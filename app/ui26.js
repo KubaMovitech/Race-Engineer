@@ -18,7 +18,7 @@ const LIB_STYLE_N={'':'Automatico',esport:'Veloce (Esport / E)',safe:'Facile da 
 const LIB_TYPE_N={race:'Gara',q:'Qualifica',wet:'Pioggia'};
 const libNum=d=>{const m=String(d||'').match(/-?\d+(?:[.,]\d+)?/);return m?parseFloat(m[0].replace(',','.')):NaN;};
 
-function libAdd(name,buf){const text=new TextDecoder('latin1').decode(buf);const su=parseSVM(text,name.replace(/^lib\//,''));
+function libAdd(name,buf){const text=svmText(buf);const su=parseSVM(text,name.replace(/^lib\//,''));
   const path=name.replace(/^lib\//,'');const tk=libTrack(path);const e={id:name,name:path.split('/').pop().replace(/\.svm$/i,''),path,text,su,car:libCar(su.car),carFull:(su.car||'').trim(),track:tk?tk[0]:'',type:libType(path.split('/').pop()),style:libStyle(path.split('/').pop().replace(/\.svm$/i,'')),wq:/(^|[^a-z])([ce]?q\d*|w\s*q\d*|qualy?|quali|qualifying|qualifica)([^a-z]|$)/i.test(path.split('/').pop())};
   const i=SETLIB.findIndex(x=>x.id===name);if(i>=0)SETLIB[i]=e;else SETLIB.push(e);LIBLEARN=null;return e;}
 // library files are stored with a "lib/" prefix: they go to the library, not to the File panel

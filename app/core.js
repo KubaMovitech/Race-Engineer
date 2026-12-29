@@ -220,7 +220,7 @@ function parseResultsXML(text,name){
   if(doc.querySelector('parsererror'))throw new Error('XML non valido');
   const rr=doc.querySelector('RaceResults');if(!rr)throw new Error('Non è un file risultati di LMU');
   const tx=(el,s)=>el.querySelector(s)?.textContent?.trim()??'';
-  const R={id:'xml:'+name,kind:'xml',name,venue:tx(rr,'TrackVenue'),event:tx(rr,'TrackEvent'),trackLen:+tx(rr,'TrackLength')||null,time:tx(rr,'TimeString'),sessions:[]};
+  const R={id:'xml:'+name,kind:'xml',name,venue:tx(rr,'TrackVenue'),course:tx(rr,'TrackCourse'),event:tx(rr,'TrackEvent'),trackLen:+tx(rr,'TrackLength')||null,time:tx(rr,'TimeString'),sessions:[]};
   for(const s of rr.children){
     const drivers=[...s.children].filter(c=>c.tagName==='Driver');if(!drivers.length)continue;const nDrivers=drivers.length;
     const stream=s.querySelector('Stream');
@@ -324,6 +324,8 @@ const SETUP_LABELS={
   CamberSetting:'Campanatura',PressureSetting:'Pressione a freddo',PackerSetting:'Packer',SpringSetting:'Molla',RideHeightSetting:'Altezza da terra',SlowBumpSetting:'Bump lento',FastBumpSetting:'Bump veloce',SlowReboundSetting:'Rebound lento',FastReboundSetting:'Rebound veloce',BrakeDiscSetting:'Disco freno',BrakePadSetting:'Pastiglie',CompoundSetting:'Mescola',TenderSpringSetting:'Molla tender',TenderTravelSetting:'Corsa tender'
 };
 const SETUP_GROUPS={GENERAL:'Generale',FRONTWING:'Aerodinamica',REARWING:'Aerodinamica',BODYAERO:'Raffreddamento',SUSPENSION:'Sospensioni',CONTROLS:'Freni ed elettronica',ENGINE:'Motore e ibrido',DRIVELINE:'Trasmissione'};
+// LMU writes the setups in UTF-8 («-1.0 °»), older files are Latin-1: read as Latin-1 the first ones showed «Â°»
+function svmText(buf){try{return new TextDecoder('utf-8',{fatal:true}).decode(buf);}catch(e){return new TextDecoder('latin1').decode(buf);}}
 function parseSVM(text,name){
   const out={id:'svm:'+name,kind:'svm',name,head:{},sec:{}};let cur=null;
   for(let line of text.split(/\r?\n/)){
@@ -366,7 +368,8 @@ function lapConditions(S,lap){const a=(n)=>{const c=S.ch[n];if(!c)return NaN;ret
 function mergeResults(S,xmls){
   S.merged=null;S.laps.forEach(l=>{delete l.x;});
   for(const R of xmls){
-    if(norm(R.venue)!==norm(S.meta.venue))continue;
+    // the MoTeC writes the layout (TrackCourse), the DuckDB the circuit (TrackVenue); the laps below decide
+    if(![R.venue,R.course,R.event].some(v=>v&&(norm(v)===norm(S.meta.venue)||norm(v)===norm(S.meta.layout))))continue;
     for(const sess of R.sessions)for(const d of sess.drivers){
       if(S.meta.driver&&norm(d.name)!==norm(S.meta.driver))continue;
       let hits=0;
@@ -376,6 +379,7 @@ function mergeResults(S,xmls){
       if(hits>=Math.min(2,Math.max(1,nc))&&agree>=Math.min(2,timed.length)){S.merged={R,sess,d,hits};
         stintAnalysis(d.laps);
         for(const l of S.laps){const x=l.x;if(!x)continue;
+          l.rec??=l.time;   // the time written by the telemetry, kept for the comparison of the sources
           if(Number.isFinite(x.time)){l.time=x.time;l.official=true;}
           else if(l.complete&&Number.isFinite(x.estTime))l.time=l.complete?l.time:x.estTime;
           l.invalid=!!x.invalid;l.s=[x.s1,x.s2,x.s3];l.ve=x.ve;l.veUsed=x.veUsed;l.incident=x.incident;l.flags=x.flags.filter(f=>!/No Further/.test(f));}

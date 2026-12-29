@@ -119,9 +119,12 @@ func (h *Hub) serve(port int, id string) error {
 	mux.HandleFunc("/ldlib/file", handleLdFile)
 	mux.HandleFunc("/reslib", handleResLib)
 	mux.HandleFunc("/reslib/file", handleResFile)
+	mux.HandleFunc("/setuplog", handleSetupLog)
 	mux.HandleFunc("/libstatus", handleLibStatus)
 	mux.HandleFunc("/libdir", handleLibDir)
 	loadUserData()
+	setups.load(setupLogPath())
+	go warmLibrary()
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {
 			http.NotFound(w, r)

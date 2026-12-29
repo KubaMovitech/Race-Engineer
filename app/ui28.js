@@ -19,10 +19,13 @@ async function libSync(quiet){if(!isBridgeHost()||LIBSYNC.busy)return;LIBSYNC.bu
     if(added||removed)LIBLEARN=null;if(!quiet&&added)toast(`${added} ${tr('setup nuovi dal gioco nella libreria')}`);
     if((added||removed||first)&&curView()==='setup')renderGen();}
   catch(e){LIBSYNC.err=e.message;if(curView()==='setup')renderGen();}finally{LIBSYNC.busy=false;}}
-if(isBridgeHost()){setTimeout(()=>libSync(true),3000);setInterval(()=>libSync(false),120000);}
+if(isBridgeHost()){setTimeout(()=>libSync(true),3000);setInterval(()=>libSync(true),120000);}
 
 // ---------- 2. who made a setup: from the file name or the notes ----------
-const SHOPS=[['GO',/^go\b|go ?setups/i],['HYMO',/^hymo|hymo ?setup/i],['TRT',/^trt\b/i],['bA',/^ba\d?_/i],['VMS',/\bvms\b/i],['NERT',/^nert/i]];
+const SHOPS=[['GO',/^go\b|go ?setups/i],['HYMO',/^hymo|hymo ?setup/i],['BeAlien',/^ba\d?_|be ?alien/i],['TRT',/^trt\b/i],['VMS',/\bvms\b/i],['NERT',/^nert/i],['DRD',/^drd\b/i],
+  ['LMU Portal',/^lmu[- ]?portal/i],['Coach Dave',/coach ?dave|^cda\b/i],['Majors Garage',/majors ?garage/i],['Grid-and-Go',/grid[- ]?and[- ]?go/i],['Apex Racing',/^ara\b|apex racing/i]];
+// the shop of a file, from its name or from the folder it was put in
+const shopOfFile=p=>{const parts=String(p||'').replace(/^(lib\/|LOG:\/|SET:\/)/i,'').split('/').reverse();for(const x of parts)for(const [n,re] of SHOPS)if(re.test(x))return n;return '';};
 function libShop(e){const notes=((e.su.sec.GENERAL||[]).find(x=>x.key==='Notes')?.raw||'');for(const [n,re] of SHOPS)if(re.test(e.name)||re.test(notes))return n;return '';}
 
 // ---------- 3. consensus: the best setup of each shop for that car, track and use; per setting the median click ----------
