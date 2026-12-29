@@ -84,4 +84,9 @@ for(const [model,[short,long]] of Object.entries(CARS)){
 }
 const recipe=source('build.sh'),muretto=recipe.slice(recipe.indexOf('MURETTO='));
 assert.ok(!/car3d|coachwork|garage|cars\//.test(muretto),'il Muretto non deve contenere le vetture');
+// the two cars from above are images, the only drawing of a car the Muretto has: they must stay light
+const top=vm.runInNewContext(source('cartop.js')+';CAR_ALTO'),kb=source('cartop.js').length/1024;
+assert.ok(kb<130,'immagini dall\'alto troppo pesanti: '+kb.toFixed(0)+' KB');
+for(const k of ['f499','p992']){assert.match(top[k].img,/^data:image\/webp;base64,/);
+  for(const [w,[x,y]] of Object.entries(top[k].w)){assert.equal(x<100,w[1]==='L',k+w);assert.equal(y<200,w[0]==='F',k+w);}}
 console.log('OK · car matching, mesh buffers, ride plane, unsprung wheels, 1× and 5×, built assets');

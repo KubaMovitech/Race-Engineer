@@ -25,8 +25,7 @@ type setupRun struct {
 	Car   string            `json:"car"`            // as the game shows it
 	Cls   string            `json:"cls,omitempty"`  // «WEC 2026, Hypercar, …»
 	Track string            `json:"track"`          // the game's folder for the track
-	Mod   bool              `json:"mod,omitempty"`  // changed in the garage and not saved
-	Vals  map[string]string `json:"vals,omitempty"` // VM_* → value shown
+	Vals  map[string]string `json:"vals,omitempty"` // VM_* (car) and WM_*-W_FL (wheel) → value shown
 }
 
 type setupLog struct {
@@ -48,6 +47,16 @@ func (l *setupLog) load(path string) {
 	}
 }
 
+// Part of what the garage shows changes while driving: «(42.5 giri)» after fuel and energy, «93% Dura» on a used tyre.
+// It is not setup: left out, or every lap would look like a new one.
+var (
+	setupLaps = regexp.MustCompile(`\s*\([\d.,]+ [^\d\s%)]+\)$`)
+	setupWorn = regexp.MustCompile(`^\d+% `)
+)
+
+// fuel and energy on board, not to be compared to say that the setup changed
+var setupLoad = regexp.MustCompile(`^VM_(FUEL|VIRTUAL_ENERGY|NUM_PITSTOPS|PITSTOP)|^WM_COMPOUND`)
+
 // settings the car does not have
 var noSetting = regexp.MustCompile(`(?i)^(|n/?a|n/d|non[ -](adjustable|regolabile)|separat[ao]|detached)$`)
 
@@ -61,17 +70,18 @@ func parseSetupRun(summary, garage any, now time.Time) (setupRun, bool) {
 	if g, ok := garage.(map[string]any); ok {
 		for k, v := range g {
 			m, ok := v.(map[string]any)
-			if !ok || !strings.HasPrefix(k, "VM_") {
+			if !ok || !strings.HasPrefix(k, "VM_") && !strings.HasPrefix(k, "WM_") {
 				continue
 			}
 			s, _ := m["stringValue"].(string)
-			if noSetting.MatchString(strings.TrimSpace(s)) || len(s) > 48 {
+			s = setupLaps.ReplaceAllString(strings.TrimSpace(s), "")
+			if strings.HasPrefix(k, "WM_COMPOUND") {
+				s = setupWorn.ReplaceAllString(s, "")
+			}
+			if noSetting.MatchString(s) || len(s) > 48 {
 				continue
 			}
 			r.Vals[k] = s
-			if n, ok := jnum(m["numChangesValue"]); ok && n != 0 {
-				r.Mod = true
-			}
 		}
 	}
 	return r, r.Name != "" && len(r.Vals) > 0
@@ -82,7 +92,7 @@ func sameSetup(a, b setupRun) bool {
 		return false
 	}
 	for k, v := range a.Vals {
-		if b.Vals[k] != v {
+		if b.Vals[k] != v && !setupLoad.MatchString(k) {
 			return false
 		}
 	}

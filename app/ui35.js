@@ -40,13 +40,15 @@ const twSg=(v,d)=>!Number.isFinite(v)?'—':(+v.toFixed(d)>0?'+':+v.toFixed(d)<0
 const twTm=s=>fmtLap(s).replace('.',',');
 
 // ---------- presets of trace panels ----------
+// «4:name #» = the four wheels together
 const TW_PRE={
   pil:['@delta','Ground Speed','Throttle Pos','Brake Pos','Steering','Gear','Engine RPM','G Force Lat','G Force Long','Path Lateral'],
   gom:['@delta','Ground Speed','4:Tyre Temp # Centre','4:Tyre Pressure #','4:Grip Fract #','4:Tyre Load #','4:Lat Patch Vel #'],
-  tel:['@delta','Ground Speed','4:Ride Height #','4:Susp Pos #','Front 3rd Pos','Rear 3rd Pos','Body Pitch','Body Roll','Local Rotation Y'],
+  tel:['@delta','Ground Speed','4:Susp Pos #','4:Damper Vel #','4:Susp Force #','Front 3rd Pos','Rear 3rd Pos','Body Pitch','Body Roll','Local Rotation Y'],
+  aer:['@delta','Ground Speed','4:Ride Height #','Front Downforce','Rear Downforce','Drag','G Force Lat','Body Pitch'],
   fre:['@delta','Ground Speed','Brake Pos','4:Brake Pressure #','4:Brake Temp #','4:Long Patch Vel #','G Force Long'],
-  mot:['@delta','Ground Speed','Engine RPM','Gear','@power','Motor Torque','Battery Charge Level','Fuel Level','Throttle Pos']};
-const TW_PREL={pil:'Pilota',gom:'Gomme',tel:'Telaio',fre:'Freni',mot:'Motore e ibrido'};
+  mot:['@delta','Ground Speed','Engine RPM','Gear','@power','Motor Torque','Battery Charge Level','Virtual Energy','Fuel Level','Throttle Pos']};
+const TW_PREL={pil:'Pilota',gom:'Gomme',fre:'Freni',tel:'Sospensioni',aer:'Aerodinamica',mot:'Motore ed energia'};
 
 // ---------- data for the two laps ----------
 function twSessions(){return lds().filter(S=>!S.sample&&S.laps.some(l=>l.complete));}
@@ -171,11 +173,11 @@ class TWTraces{
   setRange(a,b,emit){const x=this.D.gA.d,L=x[x.length-1];if(a==null){this.range=null;}else{let s=Math.max(30,b-a);a=Math.max(0,a);if(a+s>L)a=Math.max(0,L-s);this.range=s>=L-1?null:[a,a+s];}this.draw();if(emit)this.onRange?.(this.range);}
   ovMove(px){if(!this.range)return;const L=this.D.gA.d[this.D.n-1],W=this.ov.clientWidth;const c=px/W*L,s=this.range[1]-this.range[0];this.setRange(c-s/2,c+s/2,true);}
   setCursor(i,emit){this.cursor=i;this.draw();if(emit)this.onCursor?.(i);}
-  draw(){const cv=this.cv,D=this.D;if(!D)return;const dpr=window.devicePixelRatio||1,W=cv.clientWidth;const P=this.panels;const H=P.reduce((s,p)=>s+p.h,0)+22;cv.style.height=H+'px';cv.width=W*dpr;cv.height=H*dpr;
+  draw(){const cv=this.cv,D=this.D;if(!D)return;const dpr=window.devicePixelRatio||1,W=cv.clientWidth;const P=this.panels;const H=P.reduce((s,p)=>s+p.h,0)+40;cv.style.height=H+'px';cv.width=W*dpr;cv.height=H*dpr;
     const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);const [lo,hi]=this.lohi();const L=this.padL,R=W-this.padR;const i0=Math.max(0,this.idx(lo)-1),i1=Math.min(D.n-1,this.idx(hi)+1);const x=D.gA.d;
-    const mono='12px "JetBrains Mono",monospace';let y=4;const cur=this.cursor;
+    const mono='12px "JetBrains Mono",monospace';let y=20;const cur=this.cursor;
     // sectors and corners as vertical guides
-    const guides=()=>{c.strokeStyle='rgba(255,212,0,.25)';c.setLineDash([3,4]);D.sec.forEach(i=>{if(x[i]<lo||x[i]>hi)return;const px=this.xPx(x[i]);c.beginPath();c.moveTo(px,4);c.lineTo(px,H-20);c.stroke();});c.setLineDash([]);};
+    const guides=()=>{c.strokeStyle='rgba(255,212,0,.25)';c.setLineDash([3,4]);D.sec.forEach(i=>{if(x[i]<lo||x[i]>hi)return;const px=this.xPx(x[i]);c.beginPath();c.moveTo(px,20);c.lineTo(px,H-20);c.stroke();});c.setLineDash([]);};
     guides();
     for(const p of P){const top=y,h=p.h,bot=top+h-6;let mn=Infinity,mx=-Infinity;for(const s of p.series)for(let i=i0;i<=i1;i++){const v=s.a[i];if(Number.isFinite(v)){if(v<mn)mn=v;if(v>mx)mx=v;}}
       if(p.zero){const m=Math.max(Math.abs(mn),Math.abs(mx),p.minSpan||0.05);mn=-m;mx=m;}if(p.fix){mn=p.fix[0];mx=p.fix[1];}if(!(mx>mn)){mn-=1;mx+=1;}const pad=(mx-mn)*0.08;mn-=pad;mx+=pad;
@@ -197,10 +199,13 @@ class TWTraces{
       c.font=fL;c.fillStyle='#C9CDD3';c.fillText(lab,L+8,top+19);let xx=L+8+c.measureText(lab).width+12;c.font=fV;vals.forEach(v=>{c.fillStyle=v.col;c.fillText(v.t,xx,top+19);xx+=v.w+12;});
       y+=h;}
     // distance axis
-    c.fillStyle='#a5afc0';c.font=mono;const span=hi-lo;let st=100;while(span/st>12)st*=2;for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st){const px=this.xPx(v);c.fillText(v+' m',px-12,H-6);}
-    D.corners.forEach(cn=>{if(cn.dApex<lo||cn.dApex>hi)return;const px=this.xPx(cn.dApex);c.fillStyle='rgba(255,255,255,.75)';c.font='700 10px "Barlow Condensed"';c.fillText('T'+cn.k,px-6,H-6);});
-    if(cur!=null&&x[cur]>=lo&&x[cur]<=hi){const px=this.xPx(x[cur]);c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=1;c.beginPath();c.moveTo(px,4);c.lineTo(px,H-18);c.stroke();}
-    if(this.sel){const a=Math.min(this.sel.x0,this.sel.x1),b=Math.max(this.sel.x0,this.sel.x1);c.fillStyle='rgba(0,200,255,.12)';c.fillRect(a,4,b-a,H-24);}
+    c.fillStyle='#a5afc0';c.font=mono;c.textAlign='center';const span=hi-lo,room=Math.max(2,(R-L)/90),st=[10,20,50,100,200,500,1000,2000,5000].find(s=>span/s<=room)||10000;
+    for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st){const px=Math.max(L+16,Math.min(R-22,this.xPx(v)));if(cur!=null&&Math.abs(px-this.xPx(x[cur]))<52)continue;c.fillText(v+' m',px,H-6);}
+    // the corners have their own row above the charts, so they never cover the distances
+    let last=-99;c.font='600 12px "Titillium Web",sans-serif';D.corners.forEach(cn=>{if(cn.dApex<lo||cn.dApex>hi)return;const px=this.xPx(cn.dApex);c.fillStyle='rgba(255,255,255,.35)';c.fillRect(px-.5,16,1,6);if(px-last<24)return;last=px;c.fillStyle='#dfe4ea';c.fillText('T'+cn.k,px,12);});
+    if(cur!=null&&x[cur]>=lo&&x[cur]<=hi){const px=this.xPx(x[cur]);c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=1;c.beginPath();c.moveTo(px,18);c.lineTo(px,H-18);c.stroke();
+      c.font=mono;c.fillStyle='#fff';c.fillText(Math.round(x[cur])+' m',Math.max(L+20,Math.min(R-24,px)),H-6);}c.textAlign='left';
+    if(this.sel){const a=Math.min(this.sel.x0,this.sel.x1),b=Math.max(this.sel.x0,this.sel.x1);c.fillStyle='rgba(0,200,255,.12)';c.fillRect(a,20,b-a,H-40);}
     this.drawOv();}
   drawOv(){const cv=this.ov,D=this.D,dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight||26;cv.width=W*dpr;cv.height=H*dpr;const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
     const v=D.gA.get('Ground Speed'),L=D.gA.d[D.n-1];c.beginPath();for(let i=0;i<D.n;i+=4){const px=D.gA.d[i]/L*W,py=H-2-v[i]/340*(H-4);i?c.lineTo(px,py):c.moveTo(px,py);}c.strokeStyle='rgba(204,214,228,.8)';c.lineWidth=1;c.stroke();
@@ -211,7 +216,7 @@ class TWTraces{
 // ---------- panels from the chosen channels ----------
 function twPanels(D,list){const tA=tok('lapA'),tB=tok('lapB');const out=[];
   for(const id of list){if(id==='@delta'){if(D.delta)out.push({label:tr('Delta B − A'),unit:'s',dec:3,h:96,zero:true,fill:true,minSpan:0.1,series:[{a:D.delta,col:'#fff',w:1.6}]});continue;}
-    if(id.startsWith('4:')){const k=id.slice(2);const m=TWW[k];const ss=TW4.map((w,j)=>({a:twArr(D.gA,k.replace('#',w)),col:TW4C[j],tag:w,w:1.3})).filter(s=>s.a);if(ss.length)out.push({label:tr(m[0])+' · B',unit:m[1],dec:m[2],h:104,series:ss});continue;}
+    if(id.startsWith('4:')){const k=id.slice(2);const m=TWW[k]||[k.replace(' #',''),'',2];const ss=TW4.map((w,j)=>({a:twArr(D.gA,k.replace('#',w)),col:TW4C[j],tag:w,w:1.3})).filter(s=>s.a);if(ss.length)out.push({label:tr(m[0])+' · B',unit:m[1],dec:m[2],h:104,series:ss});continue;}
     const m=twMeta(id);const a=twArr(D.gA,id);if(!a)continue;const b=D.gB?twArr(D.gB,id):null;const step=STEP_CH.test(id);
     out.push({label:tr(m[0]),unit:m[1],dec:m[2],h:id==='Ground Speed'?130:id==='Gear'?60:84,step,zero:id==='Path Lateral'||id==='Steering'||/G Force (Lat|Long)/.test(id),fix:/Throttle|Brake Pos/.test(id)?[0,100]:null,
       series:[...(b?[{a:b,col:tB,w:1.4,tag:'A',dash:typeof bDash==='function'&&bDash()?[6,4]:null}]:[]),{a,col:tA,w:1.7,tag:'B'}]});}
@@ -232,9 +237,9 @@ function twWheels(D,i,useB){const g=useB&&D.gB?D.gB:D.gA;if(i==null)return '';co
   const tcol=t=>!Number.isFinite(t)?'#2C2F34':t<70?'#5B8DEF':t<80?'#4FB3C8':t<95?'#4CC38A':t<105?'#F2C230':'#E5484D';
   const tyre=w=>{const I=v(`Tyre Temp ${w} Inner`),C=v(`Tyre Temp ${w} Centre`),O=v(`Tyre Temp ${w} Outer`);const left=w.endsWith('L');const order=left?[O,C,I]:[I,C,O];const grip=v('Grip Fract '+w);
     return `<div class="twty"><div class="tt"><b>${w}</b><span>${twFmt(v('Tyre Pressure '+w),1)} kPa</span></div><div class="bars">${order.map(t=>`<i class="tchip" style="--c:${tcol(t)}" title="${twFmt(t,0)} °C">${twFmt(t,0)}</i>`).join('')}</div>
-      <div class="kv"><span>${tr('Carico')}</span><b>${twFmt(v('Tyre Load '+w)/1000,1)} kN</b></div><div class="kv"><span>${tr('Aderenza')}</span><b>${twFmt(grip,0)}%</b></div><div class="gb"><i style="width:${Math.max(0,Math.min(100,grip||0))}%"></i></div>
+      <div class="kv"><span>${tr('Carico')}</span><b>${twFmt(v('Tyre Load '+w),1)} kN</b></div><div class="kv"><span>${tr('Aderenza')}</span><b>${twFmt(grip,0)}%</b></div><div class="gb"><i style="width:${Math.max(0,Math.min(100,grip||0))}%"></i></div>
       <div class="kv"><span>${tr('Freno')}</span><b>${twFmt(v('Brake Temp '+w),0)} °C</b></div><div class="kv"><span>${tr('Altezza')}</span><b>${twFmt(v('Ride Height '+w),1)} mm</b></div><div class="kv"><span>${tr('Scivol.')}</span><b>${twFmt(Math.hypot(v('Lat Patch Vel '+w),v('Long Patch Vel '+w)),2)} m/s</b></div></div>`;};
-  return `<div class="twcar">${tyre('FL')}${tyre('FR')}<div class="body"></div>${tyre('RL')}${tyre('RR')}</div>`;}
+  return `<div class="twcar">${tyre('FL')}${tyre('FR')}${carTopSVG({cls:'twcarv',model:carTopOf(g.S),wheelFill:w=>carTopBands(w,v(`Tyre Temp ${w} Inner`),v(`Tyre Temp ${w} Centre`),v(`Tyre Temp ${w} Outer`),tcol)})}${tyre('RL')}${tyre('RR')}</div>`;}
 
 // ---------- corner by corner ----------
 // what your lap (B) does differently from the reference (A) in this corner, and what it costs (Δ = B − A)
@@ -299,7 +304,8 @@ RENDER.tele=()=>{const el=$('#twBody');const SS=twSessions();if(TW.play)twPlay(f
        <span class="muted small">${tr('trascina = zoom · rotellina · doppio clic = tutto il giro')}</span><button class="btn icon" type="button" aria-label="Ingrandisci le tracce" id="twZin">＋</button><button class="btn icon" type="button" aria-label="Riduci le tracce" id="twZout">－</button></div>
      <canvas id="twTr"></canvas><canvas id="twOv" class="twov"></canvas></div>
    <div class="twlow"><div class="panel"><div class="panel-h"><h3>${tr('Curva per curva')}</h3><span class="muted small">${tr('clic su una curva per zoomare mappa e grafici')}</span></div><div class="tw">${'<div id="twCor"></div>'}</div></div>
-     <div class="twside"><div class="panel"><div class="panel-h"><h3>${tr('Riepilogo giro')}</h3></div><div id="twSum"></div></div><div class="panel"><div class="panel-h"><h3>${tr('Diagramma G-G')}</h3><span class="muted small" id="twGGt"></span></div><canvas id="twGG"></canvas></div></div></div></div>`;
+     <div class="twside"><div class="panel"><div class="panel-h"><h3>${tr('Riepilogo giro')}</h3></div><div id="twSum"></div></div><div class="panel"><div class="panel-h"><h3>${tr('Diagramma G-G')}</h3><span class="muted small" id="twGGt"></span></div><canvas id="twGG"></canvas></div></div></div>
+   <div class="panel" id="twAll" hidden></div></div>`;
   const D=twPrep();TW.D=D;
   const jump=document.createElement('button');jump.className='btn deJump';jump.type='button';jump.textContent='Analizza curva';
   jump.title='Apri il confronto alla distanza del cursore';
@@ -324,9 +330,9 @@ RENDER.tele=()=>{const el=$('#twBody');const SS=twSessions();if(TW.play)twPlay(f
   $('#twRot').onclick=()=>map.rotate();$('#twFit').onclick=()=>map.reset();$('#twFollow').onchange=e=>LS.set('tw:follow',e.target.checked);
   $('#twZin').onclick=()=>{const [lo,hi]=trc.lohi();const c=TW.cur!=null?D.gA.d[TW.cur]:(lo+hi)/2;trc.setRange(c-(c-lo)*0.6,c+(hi-c)*0.6,true);};$('#twZout').onclick=()=>{const [lo,hi]=trc.lohi();const c=(lo+hi)/2;trc.setRange(c-(c-lo)*1.6,c+(hi-c)*1.6,true);};
   $$('#twCor tr[data-c]').forEach(r=>r.onclick=()=>twZoomCorner(D.corners.find(c=>c.k===+r.dataset.c)));
-  twChannelPicker(D,list);
-  $$('.twlaprow .twlap.on').forEach(b=>{const r=b.parentNode;r.scrollLeft=Math.max(0,b.offsetLeft-r.offsetLeft-(r.clientWidth-b.offsetWidth)/2);});
-  setTimeout(()=>{try{twPaceFill(TW.SA);}catch(e){console.error(e);}try{if(typeof twEngine==='function'&&TW.D===D)twEngine(D);}catch(e){console.error(e);}},0);
+  if(typeof twAllData==='function'){twPicker(D);twAllData(D);}else twChannelPicker(D,list);
+  // the chosen lap in view, once the rest of the header has taken its place
+  setTimeout(()=>{$$('.twlaprow .twlap.on').forEach(b=>{const r=b.parentNode;r.scrollLeft=Math.max(0,b.offsetLeft-r.offsetLeft-(r.clientWidth-b.offsetWidth)/2);});try{twPaceFill(TW.SA);}catch(e){console.error(e);}try{if(typeof twEngine==='function'&&TW.D===D)twEngine(D);}catch(e){console.error(e);}},0);
 };
 // the four pace numbers of your session, each with its own name (engine.js): mean, median, ideal by sectors,
 // potential by compatible pieces. Filled after the page is drawn: the potential reads every comparable lap.
@@ -351,7 +357,7 @@ function twZoomCorner(c){if(!c)return;const D=TW.D;const st=Math.min(c.brake??c.
 function twCursor(i,src){const D=TW.D;if(!D||i==null)return;i=Math.max(0,Math.min(D.n-1,i));TW.cur=i;const j=twBIdx(D,i);
   TW.map.cursor=i;TW.map.ghost=D.gB&&TW.sync==='t'?j:null;TW.map.draw();if(src!=='tr')TW.tr.setCursor(i,false);
   if(twSide()==='det'){$('#twIns').innerHTML=twInspect(D,i);$('#twWheels').innerHTML=twWheels(D,i,TW.whB);}else if(twSide()==='rp')twCockpit(D,i,j);
-  twBarSync(D,i);}
+  twBarSync(D,i);if(typeof twAllCursor==='function')twAllCursor(D,i,j);}
 function twChannelPicker(D,list){const all=Object.keys(D.gA.S.ch).filter(n=>!/Dent|Detached|Flag|Light|Impact|Headlights|Ignition|Anti Stall|Finish|Driver Type|Server|Game Phase|Place|Behind|Num |Best |Last |Cur Sector|Marker|Beacon|GPS|Session Elapsed|Lap Start/.test(n));
   const derived=['@power','@gsum','@speedD'];const box=$('#twChList');const draw=q=>{const qq=(q||'').toLowerCase();const items=[...derived,...all].filter(n=>!qq||n.toLowerCase().includes(qq)||tr(twMeta(n)[0]).toLowerCase().includes(qq)).slice(0,80);
     box.innerHTML=items.map(n=>`<label class="chk"><input type="checkbox" data-ch="${esc(n)}"${list.includes(n)?' checked':''}> ${esc(tr(twMeta(n)[0]))} <span class="muted small">${esc(n.startsWith('@')?tr('calcolato'):n)}</span></label>`).join('');
@@ -388,7 +394,7 @@ document.addEventListener('keydown',e=>{const D=TW.D;if(!D||curView()!=='tele'||
 .twins{max-height:680px;overflow:auto}.twih{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}.twih div{background:var(--panel2);padding:6px 8px;border:1px solid var(--line)}.twih span{display:block;font:600 .64rem var(--f-display);letter-spacing:.14em;color:var(--muted);text-transform:uppercase}.twih b{font:600 1rem var(--f-mono)}
 table.twit{width:100%;margin-bottom:8px;font:12px var(--f-mono)}table.twit th{font-size:.64rem;text-align:right;padding:4px 6px}table.twit th:first-child{text-align:left}table.twit td{padding:3px 6px;text-align:right;white-space:nowrap}table.twit td:first-child{text-align:left;font-family:var(--f-ui,inherit);color:#C9D1DA;white-space:normal}
 table.twit .a{color:var(--lapA)}table.twit .b{color:var(--lapB)}table.twit .u{color:var(--muted);font-size:.68rem;text-align:left}
-.twcar{display:grid;grid-template-columns:1fr 34px 1fr;grid-template-rows:auto auto;gap:6px;margin-bottom:10px}.twcar .body{grid-row:1/3;grid-column:2;background:linear-gradient(180deg,#1E2530,#12161C);border:1px solid var(--line);border-radius:14px 14px 8px 8px}
+.twcar{display:grid;align-items:center;grid-template-columns:1fr 92px 1fr;grid-template-rows:auto auto;gap:6px;margin-bottom:10px}.twcarv{grid-row:1/3;grid-column:2;width:100%;height:auto;display:block}
 .twcar>.twty:nth-child(1){grid-column:1;grid-row:1}.twcar>.twty:nth-child(2){grid-column:3;grid-row:1}.twcar>.twty:nth-child(4){grid-column:1;grid-row:2}.twcar>.twty:nth-child(5){grid-column:3;grid-row:2}
 .twty{background:var(--panel2);border:1px solid var(--line);padding:6px 7px;font:11px var(--f-mono)}.twty .tt{display:flex;justify-content:space-between;margin-bottom:4px}.twty .tt b{font:700 .85rem var(--f-display)}.twty .tt span{color:var(--muted)}
 .twty .bars{display:flex;gap:2px;margin-bottom:4px}.twty .bars i{flex:1;font-style:normal;text-align:center;color:#05070A;font-weight:700;padding:3px 0;font-size:11px}.twty .kv{display:flex;justify-content:space-between;line-height:1.5}.twty .kv span{color:var(--muted)}

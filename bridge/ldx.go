@@ -13,6 +13,7 @@ import (
 // Libreria to say what a session was without opening the .ld (tens of MB).
 // The «_Setup_…» values of the .ldx are NOT used: on real files they stay the same for every car and every setup
 // (2 different sets in 793 files), so they are not the setup of the run. The setup comes from setuplog.go.
+// The .svm the game writes beside each .ld is not it either: 780 files, all with the same content (a default Ferrari 296).
 
 type ldxMeta struct {
 	Laps    *int    `json:"laps,omitempty"` // laps counted by MoTeC, nil when there is no .ldx
@@ -66,6 +67,10 @@ func readLdx(ld string) ldxMeta {
 		}
 		if v := ldxBestRe.FindStringSubmatch(x); v != nil {
 			m.Best = parseLapTime(v[1])
+		}
+		// a recording cut short: «12 laps, best 0.129» on a file of 0.6 MB. No track is lapped in 10 seconds
+		if m.Best > 0 && m.Best < 10 {
+			m.Best, m.Laps = 0, nil
 		}
 		if v := ldxLapRe.FindStringSubmatch(x); v != nil && m.Best > 0 {
 			m.BestLap, _ = strconv.Atoi(v[1])

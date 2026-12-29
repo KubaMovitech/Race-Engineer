@@ -35,10 +35,10 @@ function garageSample(g,d){
   return {rh,t,rhF,rhR,vals:[...LAB_W.map(w=>rh[w]),rhF,rhR,rhR-rhF]};
 }
 // what the caption says about the model: recognised from the session, generic, chosen by hand, or drawn by the simple generator
-function garageNote(auto){
+function garageNote(auto,any){
   const lib=CW_LIB[GAR.model];
   if(lib?.wait)return 'Carico il modello…';
-  return (GAR.model!==auto?'Anteprima':auto==='proto'?'Sagoma generica':'Modello riconosciuto')+(lib?.fail?', disegno semplificato':'');
+  return (GAR.model!==auto?'Anteprima':any?'Sagoma di una LMGT3':auto==='proto'?'Sagoma generica':'Modello riconosciuto')+(lib?.fail?', disegno semplificato':'');
 }
 function garageData(D){
   const cv=$('#garModel');if(!cv)return;
@@ -47,15 +47,15 @@ function garageData(D){
   const status=$('#garEmpty');status.hidden=valid&&!!GAR.gl;
   if(!status.hidden)status.textContent=!valid?'Mancano altezze valide per le quattro ruote del giro '+GAR.who+'. Scegli l’altro giro o leggi le misure nella tabella.':'WebGL non disponibile. Puoi confrontare le misure nella tabella.';
   cv.style.visibility=$('#garLabels').style.visibility=status.hidden?'visible':'hidden';
-  const S=D[GAR.who].S,auto=cwDetect(S);
+  const S=D[GAR.who].S,auto=cwShape(S),any=cwDetect(S)!==auto;   // any = the shape of the class, not of this very car
   GAR.model=GAR.select==='auto'?auto:GAR.select;
   if(status.hidden){
     // legacy names: --lapA is the analysed lap B (gold), --lapB the reference A (silver)
     Object.assign(GAR,{cur:p,data:{ph:{cursor:p}},ink:GAR.who==='B'?'--lapA':'--lapB',refInk:GAR.who==='B'?'--lapB':'--lapA',ref:D.A.l!==D.B.l&&four(o)?o:null});
     GAR.cap=$('#garCaption');p3Render(GAR,cv,$('#garLabels'));
   }
-  const title=CW_SPEC[GAR.model].title,car=archiveCar(proCarOf(S))||'Auto non indicata';
-  const file=[garageNote(auto),'Dati '+GAR.who,car===title?'':car,srcOf(S)?'MoTeC + DuckDB':srcFmt(S)].filter(Boolean).join(' · ');
+  const title=any&&GAR.model===auto?'LMGT3':CW_SPEC[GAR.model].title,car=archiveCar(proCarOf(S))||'Auto non indicata';
+  const file=[garageNote(auto,any),'Dati '+GAR.who,car===title?'':car,srcOf(S)?'MoTeC + DuckDB':srcFmt(S)].filter(Boolean).join(' · ');
   if($('#garType').textContent!==title)$('#garType').textContent=title;
   if($('#garFile').textContent!==file)$('#garFile').textContent=file;
   if(!$('#garDist'))return;

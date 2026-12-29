@@ -397,3 +397,24 @@ html[data-look="pro"][data-pal="grafite"] :is(.twhead.twhero .dhe,#twLoss .deeb)
 #labMapP:fullscreen .garZoom{bottom:18px}#labMapP:fullscreen #garCaption{left:22px;bottom:20px;gap:4px}
 #labMapP:fullscreen #garCaption strong{font-size:25px}#labMapP:fullscreen #garCaption span{font-size:15px}
 @media(prefers-reduced-motion:reduce){#v-lab .garGrp button,#v-lab .garChoose button{transition:none}}
+
+/* 3.2 · Telemetria: every signal, and the charts menu in groups */
+.twadd .menu-list{width:400px;max-height:min(560px,70vh)}.twadd .menu-list h4{margin:10px 0 4px;font:600 13px var(--f-body);color:#fff}.twadd .chk{font-size:14px;padding:4px 0}
+#twAll .panel-h{gap:12px;flex-wrap:wrap}#twAll .panel-h .sp{flex:1}#twAll input[type=search],#suSheetQ{width:220px;height:32px}
+.twgrp{flex-wrap:wrap;margin-bottom:12px}.twgrp small{color:var(--muted);font:500 12px var(--f-mono);margin-left:4px}
+.twall{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:14px;table-layout:fixed}
+.twall th{font:600 13px var(--f-body);color:var(--muted);text-align:right;padding:6px 10px;border-bottom:1px solid var(--line)}.twall th:first-child,.twall td:first-child{text-align:left;width:27%}
+.twall td{padding:5px 10px;text-align:right;border-bottom:1px solid #ffffff0a;font:500 14px var(--f-mono);color:#c9cfd8;white-space:nowrap}
+.twall td:first-child{font-family:var(--f-body);white-space:normal}.twall small{color:var(--muted);font:400 12px var(--f-body)}
+.twall th:last-child,.twall td:last-child{width:104px}.twall .btn{min-height:26px;padding:2px 10px;font-size:13px}.twall .btn[aria-pressed=true]{color:#fff;border-color:#8b95a3}
+.twall .b,.twall th i.b{color:var(--lapA);font-weight:600;font-style:normal}.twall .a,.twall th i.a{color:var(--lapB);font-weight:500;font-style:normal}.twall.w b+b{margin-left:12px}.twall tbody tr:hover{background:#ffffff08}
+/* 3.2 · Setup Builder: values used on track, and the whole sheet with a search */
+.pused{margin:0 0 10px;color:var(--muted)}.pused b{color:#fff}.pused.w{color:var(--warn)}.pused.pos{color:#c9cfd8}
+.pcw h5{margin:10px 0 4px;padding-top:8px;border-top:1px solid var(--line);font:600 13px var(--f-body);color:#c9cfd8}
+.susheet{display:grid;grid-template-columns:repeat(auto-fit,minmax(480px,1fr));gap:18px 28px}.susheet section{min-width:0}
+.susheet h3{margin:0 0 6px;font:600 15px var(--f-body);color:#fff}
+.susheet table{width:100%;border-collapse:collapse;margin-bottom:8px;font-size:14px;table-layout:fixed}.susheet th{font:500 13px var(--f-body);color:var(--muted);text-align:right;padding:4px 8px;border-bottom:1px solid var(--line)}.susheet td{padding:4px 8px;text-align:right;border-bottom:1px solid #ffffff0a}
+.susheet :is(th,td):first-child{text-align:left;width:30%;padding-left:0;color:#c9cfd8;font-family:var(--f-body)}
+.susheet b{font:600 14px var(--f-mono);color:#fff}.susheet b.w{color:var(--warn)}.susheet small{display:block;font:500 12px var(--f-mono);color:var(--muted)}
+.suone{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}.suone>div{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid #ffffff0a;font-size:14px;color:#c9cfd8}.suone>div>span:last-child{text-align:right}
+@media(max-width:1200px){.susheet,.suone{grid-template-columns:1fr}}

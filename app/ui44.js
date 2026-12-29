@@ -61,7 +61,7 @@ function proEngHTML(S,D,laps){const F=engFindings(D,S,D.su||null,laps);const P=e
   }catch(e){console.error(e);}};})();
 
 // ---------- Setup Builder: the car from above ----------
-function suFind(su,sec,re){const L=su?.sec?.[sec];const x=L&&L.find(i=>re.test(i.key));return x&&x.disp&&!/N\/A|N\/D|Non regolabile|Separat[ao]|Non-adjustable|Detached/.test(x.disp)?x.disp.replace(/\s*\(soft\)|\s*\(\d+\s*laps\)/g,''):null;}
+function suFind(su,sec,re){const L=su?.sec?.[sec];const x=L&&L.find(i=>re.test(i.key));return x&&x.disp&&!/N\/A|N\/D|Non regolabile|Separat[ao]|Non-adjustable|Detached/.test(x.disp)?x.disp.replace(/\s*\((?:soft|morbida|stiff|dura)\)|\s*\(\d+\s*laps\)/g,''):null;}
 // rows: [label, section, key pattern]; ref = another setup to compare with; links = setup cards (ui51) by setting
 const PCAR_CORNER=[['Campanatura',null,/^CamberSetting/],['Convergenza','toe',null],['Pressione',null,/^PressureSetting/],['Molla',null,/^SpringSetting/],['Altezza',null,/^RideHeightSetting/],['Packer',null,/^PackerSetting/],
   ['Bump lento',null,/^SlowBumpSetting/],['Bump veloce',null,/^FastBumpSetting/],['Rebound lento',null,/^SlowReboundSetting/],['Rebound veloce',null,/^FastReboundSetting/]];
@@ -71,16 +71,16 @@ const PCAR_BOX=[['Aerodinamica','✈',[['Ala anteriore','FRONTWING',/^FWSetting/
   ['Terzo elemento','⌇',[['Molla ant.','SUSPENSION',/^Front3rdSpring/],['Packer ant.','SUSPENSION',/^Front3rdPacker/],['Molla post.','SUSPENSION',/^Rear3rdSpring/],['Packer post.','SUSPENSION',/^Rear3rdPacker/]]],
   ['Differenziale','⚙',[['Precarico','DRIVELINE',/^DiffPreload/],['Trazione','DRIVELINE',/^DiffPower/],['Rilascio','DRIVELINE',/^DiffCoast/]]],
   ['Elettronica e ibrido','ϟ',[['TC mappa','CONTROLS',/^TractionControlMap/],['TC taglio','CONTROLS',/^TCPowerCut/],['Rigenerazione','ENGINE',/^RegenerationMap/],['Motore elettrico','ENGINE',/^ElectricMotorMap/]]]];
-function proCarHTML(su,ref,links=[]){const C={FL:'FRONTLEFT',FR:'FRONTRIGHT',RL:'REARLEFT',RR:'REARRIGHT'};const WN={FL:'Ant. sinistra',FR:'Ant. destra',RL:'Post. sinistra',RR:'Post. destra'};
+function proCarHTML(su,ref,links=[],T=null){const C={FL:'FRONTLEFT',FR:'FRONTRIGHT',RL:'REARLEFT',RR:'REARRIGHT'};const WN={FL:'Ant. sinistra',FR:'Ant. destra',RL:'Post. sinistra',RR:'Post. destra'};
   // the value, the reference value when it differs, and the cards that propose to move this setting
-  const row=(l,sec,re,w)=>{const v=suFind(su,sec,re);if(!v)return '';const r=ref?suFind(ref,sec,re):null;const diff=ref&&r!=null&&r!==v;
+  const row=(l,sec,re,w)=>{const v=suFind(su,sec,re);if(!v)return '';const r=ref?suFind(ref,sec,re):null;const diff=ref&&r!=null&&(typeof suNorm==='function'?suNorm(r)!==suNorm(v):r!==v);
     const L=links.filter(c=>c.fx&&re.test(c.fx.key)&&(!c.fx.sec||c.fx.sec===sec||(w&&c.w===w)));
     return `<div class="${diff?'pdiff':''}"><span>${tr(l)}</span><b>${esc(v)}${diff?`<small title="${esc(tr('nel setup di riferimento'))}">${tr('rif.')} ${esc(r)}</small>`:''}</b>${L.length?`<button type="button" class="plink" data-card="${esc(L[0].id)}" title="${esc(L.map(c=>c.t+' → '+c.fx.dir).join('\n'))}">${L.length}</button>`:''}</div>`;};
   const corner=w=>{const s=C[w];const front=w[0]==='F';const rows=PCAR_CORNER.map(([l,sec,re])=>sec==='toe'?row(l,'SUSPENSION',front?/^FrontToeIn/:/^RearToeIn/,w):row(l,s,re,w)).join('');
     const n=links.filter(c=>c.w===w).length;
-    return `<div class="pcw pc${w}"><h4><span class="pwd"></span>${tr(WN[w])}<button type="button" class="pwgo" data-w="${w}" title="${esc(tr('Apri l\'analisi di questa ruota'))}">${n?`<em>${n}</em>`:''}${tr('analisi')} →</button></h4>${rows}</div>`;};
+    return `<div class="pcw pc${w}"><h4>${tr(WN[w])}<button type="button" class="pwgo" data-w="${w}" title="${esc(tr('Apri l\'analisi di questa ruota'))}">${n?`<em>${n}</em>`:''}${tr('analisi')} →</button></h4>${rows}${typeof suTrackHTML==='function'?suTrackHTML(T,w):''}</div>`;};
   const mid=PCAR_BOX.map(([t,ic,R])=>{const rows=R.map(([l,sec,re])=>row(l,sec,re)).join('');return rows?`<div class="pcb"><h4>${ic} ${tr(t)}</h4>${rows}</div>`:'';}).join('');
-  const car=carTopSVG({wheelFill:w=>links.some(c=>c.w===w)?'rgba(255,207,51,.35)':'#0A0A0C'});
+  const car=carTopSVG({model:carTopModel(su.car),wheelFill:w=>T?.[w]?carTopBands(w,...T[w].io,tHeat):null})+(T?.FL&&T.FL.io.some(Number.isFinite)?`<p class="muted small">Colore delle gomme: temperatura della superficie, media G${T.lap.num}</p>`:'');
   return `<div class="pcar2">${corner('FL')}${corner('FR')}<div class="pcc2">${car}</div>${corner('RL')}${corner('RR')}</div><div class="pcmid">${mid}</div>`;}
 function proVersions(su){const car=(su?.car||'').toLowerCase();const L=svms().filter(x=>!car||(x.car||'').toLowerCase()===car);
   const current=x=>x===su||(x.id===su.id&&svmHash(x.text||setupText(x))===svmHash(su.text||setupText(su)));
@@ -88,18 +88,19 @@ function proVersions(su){const car=(su?.car||'').toLowerCase();const L=svms().fi
   return L.map(x=>`<button type="button" class="pvr${current(x)?' cur':''}" data-id="${esc(x.id)}"><i></i><div><b>${esc(x.label||x.name)}</b><small>${current(x)?tr('in uso'):nd(su,x)+' '+tr('differenze')}</small></div></button>`).join('')||`<p class="muted small">${tr('Carica altri .svm della stessa auto per vederli qui')}</p>`;}
 function proSetupPanel(){const old=$('#pSetCar');const su=analysisSetup();const nav=$('#suTabs');if(!nav||!proLook()){old?.remove();return;}
   const S=active()?.S;const R=S?proFindings(S):null;const F=R?[...R.F].filter(f=>f.s>0).sort((a,b)=>b.s-a.s).slice(0,3):[];
-  const car=(su?.car||'').toLowerCase();const others=su?svms().filter(x=>x!==su&&(!car||(x.car||'').toLowerCase()===car)):[];const ref=others.find(x=>x.id===LS.get('setb:ref',''))||null;
+  const car=(su?.car||'').toLowerCase();const run=typeof suRunOf==='function'?suRunOf(S):null,used=run?suFromRun(run):null,diff=used&&su?suUsedDiff(su,run.vals):[];
+  const others=su?[...(used?[used]:[]),...svms().filter(x=>x!==su&&(!car||(x.car||'').toLowerCase()===car))]:[];const ref=others.find(x=>x.id===LS.get('setb:ref',''))||null;const T=S&&typeof suTrack==='function'?suTrack(S):null;
   // the setup cards of «Analisi tecnica», only when they are already computed (no slow work here)
   let links=[];try{if(S&&typeof techCards==='function'){const laps=techLaps(S);const k=[...S.cache.keys()].find(k=>k.startsWith('tech|'+laps.map(l=>l.i).join(',')+'|'));if(k)links=techCards(S,laps,su,S.cache.get(k));}}catch(e){}
   const h=`<div id="pSetCar" class="pset">${su?`<div class="panel psc"><div class="panel-h"><h3>${tr('Assetto')} · <span class="muted">${esc(su.label||su.name)}</span></h3>
       <label class="f pref">${tr('Confronta con')}<select id="pRef"><option value="">${tr('nessun riferimento')}</option>${others.map(o=>`<option value="${esc(o.id)}"${o===ref?' selected':''}>${esc(o.label||o.name)}</option>`).join('')}</select></label></div>
-      ${ref?`<p class="muted small pdiffl">${tr('In giallo i valori diversi dal riferimento')} «${esc(ref.label||ref.name)}».</p>`:''}${links.length?`<p class="muted small">${tr('I numeri accanto ai valori sono le schede di Analisi tecnica che propongono di cambiarli.')}</p>`:''}${proCarHTML(su,ref,links)}</div>
+      ${run?`<p class="small pused ${diff.length?'w':'pos'}">${diff.length?`In questa uscita il gioco aveva <b>${esc(used.name)}</b>, ${diff.length===1?'1 valore diverso':diff.length+' valori diversi'} da questo file: ${diff.slice(0,3).map(d=>`${esc(d.label)}${SU_WHEEL[d.sec]?' '+SH_SEC[d.sec]:''} ${esc(d.used??'—')} invece di ${esc(d.file??'—')}`).join(' · ')}${diff.length>3?' …':''}`:`✓ In questa uscita il gioco aveva questi stessi valori (<b>${esc(used.name)}</b>)`}</p>`:''}${ref?`<p class="muted small pdiffl">${tr('In giallo i valori diversi dal riferimento')} «${esc(ref.label||ref.name)}».</p>`:''}${links.length?`<p class="muted small">${tr('I numeri accanto ai valori sono le schede di Analisi tecnica che propongono di cambiarli.')}</p>`:''}${proCarHTML(su,ref,links,T)}</div>
      <div class="pset-r"><div class="panel"><div class="panel-h"><h3>${tr('Versioni setup')}</h3><span class="muted small">${tr('stessa auto')}</span></div><div class="pvl">${proVersions(su)}</div></div>
      ${S?`<div class="panel"><div class="panel-h"><h3>${tr('Problemi rilevati dai dati')}</h3><button type="button" class="btn" id="pToEng">${tr('Race Engineer')} →</button></div>${F.length?F.map(proFindRow).join(''):`<p class="muted small">${tr('Niente di urgente')}</p>`}</div>`:''}</div>`
      :`<div class="panel"><div class="empty">${tr('Carica un file setup .svm (Documenti o cartella UserData/player/Settings di Le Mans Ultimate).')}</div></div>`}</div>`;
   if(old)old.outerHTML=h;else nav.insertAdjacentHTML('afterend',h);
   $$('#pSetCar .pvr').forEach(b=>b.onclick=()=>{if(S)LS.set('sesMode:'+sesKey(S),'selected');const s=$('#suFile');s.value=b.dataset.id;s.onchange&&s.onchange();});
-  const pr=$('#pRef');if(pr)pr.onchange=()=>{LS.set('setb:ref',pr.value);proSetupPanel();};
+  const pr=$('#pRef');if(pr)pr.onchange=()=>{LS.set('setb:ref',pr.value);proSetupPanel();};if(su&&typeof suSheetDraw==='function')suSheetDraw(su,ref);
   // a wheel or a linked problem opens the analysis that matters
   $$('#pSetCar .pwgo').forEach(b=>b.onclick=()=>techGo('damp',{w:b.dataset.w}));
   $$('#pSetCar .plink').forEach(b=>b.onclick=()=>techGo('diag',{card:b.dataset.card}));
@@ -133,11 +134,10 @@ html[data-look="pro"] .ecount span{border-radius:10px;background:var(--panel2);b
 .pset{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;margin-bottom:16px}.pset>.panel:only-child{grid-column:1/-1}
 .pset-r{display:flex;flex-direction:column;gap:16px}
 .pcar2{display:grid;grid-template-columns:1fr 170px 1fr;grid-template-rows:auto auto;gap:12px;align-items:center}
-.pcc2{grid-row:1/3;grid-column:2}.pcarv{width:100%;height:auto;max-height:340px}
+.pcc2{grid-row:1/3;grid-column:2}.pcarv{width:100%;height:auto;max-height:460px;display:block}.pcc2 p{margin:8px 0 0;text-align:center}
 .pcFL{grid-column:1;grid-row:1}.pcFR{grid-column:3;grid-row:1}.pcRL{grid-column:1;grid-row:2}.pcRR{grid-column:3;grid-row:2}
 .pcw,.pcb{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:rgba(255,255,255,.025)}
 .pcw h4,.pcb h4{margin:0 0 6px;font:600 .78rem "Titillium Web",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#fff;display:flex;align-items:center;gap:8px}
-.pcw .pwd{width:8px;height:8px;border-radius:50%;background:#4CC38A}.pcRL .pwd,.pcRR .pwd{background:#F2C230}
 .pcw>div,.pcb>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:.82rem;padding:2px 0}.pcw b small,.pcb b small{display:block;font:500 .72rem var(--f-mono);color:var(--warn);text-align:right}.pdiff>span{color:var(--warn)!important}
 .plink{margin-left:6px;min-width:20px;height:20px;border-radius:10px;border:1px solid var(--warn);background:transparent;color:var(--warn);font:600 .72rem var(--f-mono);cursor:pointer}
 .pwgo{margin-left:auto;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--psil,#C9CDD3);font:600 .72rem var(--f-body);padding:2px 8px;cursor:pointer;text-transform:none;letter-spacing:0}.pwgo:hover{border-color:var(--pacc)}.pwgo em{font-style:normal;color:var(--warn);margin-right:6px}

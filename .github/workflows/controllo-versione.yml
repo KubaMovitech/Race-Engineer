@@ -30,7 +30,7 @@ jobs:
       - name: Analisi della telemetria su segnali sintetici
         run: node tools/test_analysis.js
       - name: Libreria e vetture 3D
-        run: node tools/test_archive.js && node tools/test_coachwork.js
+        run: node tools/test_archive.js && node tools/test_channels.js && node tools/test_coachwork.js
       - name: Test di tutte le schermate (bridge demo + telemetria finta) e della pagina Muretto
         run: |
           # the app built from the sources, not the published one

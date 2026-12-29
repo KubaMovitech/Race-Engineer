@@ -5,6 +5,9 @@ const ARCH={q:'',filter:'mine',key:'',files:false,limit:60,short:false,su:new Ma
 const archiveFmt=f=>extOf(f.p)==='duckdb'?'DuckDB':'MoTeC';
 const archiveTrack=v=>libTrack(v)?.[1]||v||'Pista sconosciuta';
 const archiveCar=v=>String(v||'').replace(/\s+Custom Team\s+\d{4}/i,'').trim();
+const archiveStem=p=>String(p||'').replace(/\.[^./]+$/,'').replace(/[ _-]*\b(motec|duckdb)\b/ig,'').toLowerCase();
+// a reference is told by its file name: car, session and style are written there
+const archiveRefName=r=>ldName(r.group[0]?.p||'').replace(/\.[^.]+$/,'').replace(/[ _-]*\b(motec|duckdb)\b/ig,'').trim();
 // MoTeC and DuckDB of the same run: same track, no different car, started within RUN_TOL seconds, and no other candidate.
 function archiveCandidates(files){
   const out=new Map(),dec=LS.get('src:pairs',{}),M=[],D=[];
@@ -12,6 +15,10 @@ function archiveCandidates(files){
     if(f.collision||f.changed||f.w||!f.venue||!f.date||!f.time||ldIsRef(f.p))continue;
     const time=srcAbs({meta:f});if(Number.isFinite(time))(archiveFmt(f)==='MoTeC'?M:D).push({f,time});
   }
+  // references of a shop: the two formats have the same name («GO V1.4 … MOTEC.ld», «GO V1.4 … DuckDB.duckdb») and no common date
+  const names=new Map();
+  for(const f of files)if(!f.collision&&!f.changed&&!f.w&&ldIsRef(f.p)){const k=archiveStem(f.p);if(!names.has(k))names.set(k,[]);names.get(k).push(f);}
+  for(const g of names.values())if(g.length===2&&archiveFmt(g[0])!==archiveFmt(g[1])){out.set(g[0].p,g[1]);out.set(g[1].p,g[0]);}
   M.sort((a,b)=>a.time-b.time);D.sort((a,b)=>a.time-b.time);
   const near=new Map();let from=0;
   const add=(a,b)=>{if(!near.has(a))near.set(a,[]);near.get(a).push(b);};
@@ -63,7 +70,7 @@ function archiveRows(){
     group.forEach(x=>seen.add(x));
     const s=link?.P||group.find(x=>x.loaded)?.loaded;
     const info=archiveInfo(group,s);
-    const m=s?.meta||group[0],venue=info.track||m.venue||f.venue,car=info.car;
+    const m=s?.meta||group[0],venue=info.track||m.venue||group.map(x=>x.venue).find(Boolean)||(/^SET:\/([^/]+)\//.exec(f.p)||[])[1]||f.venue,car=info.car;
     const time=srcAbs({meta:m});
     const key=group.map(x=>(x.local?'mem:':'pc:')+x.p).join('|');
     const formats=group.map(archiveFmt),ref=!!(s&&typeof isRef==='function'&&isRef(s))||group.some(x=>ldIsRef(x.p));
@@ -132,9 +139,15 @@ function archiveLapTable(r){
       </tr>`).join('')}</tbody></table></div></div>`;
 }
 
+// an open reference of the same track (and not of another car, when both cars are known): the fastest one
+const archiveRefFor=S=>lds().filter(R=>R!==S&&!R.sample&&isRef(R)&&R.best&&runSameTrack(S.meta.venue,R.meta.venue)&&
+  (typeof carSame!=='function'||carSame(S.meta.car,R.meta.car)!==false)).sort((a,b)=>a.best.time-b.best.time)[0]||null;
 function archiveFocus(S){
   const best=S.best||S.laps.find(l=>l.complete);
   if(!best){TW.SA=null;TW.SB=null;LAB.D=null;return;}
+  const ref=isRef(S)?null:archiveRefFor(S);
+  if(ref){Object.assign(TW,{SA:S,a:best.i,SB:ref,b:ref.best.i,cur:0,range:null,auto:false});
+    Object.assign(LAB,{saved:null,D:null,z:0,d:null,peak:null,range:null,view:null,ask:null,lock:false,edit:false,cf:null,tab:0,mode:0});return;}
   const alt=S.laps.filter(l=>l.complete&&!l.invalid&&l.i!==best.i&&l.type==='lanciato').sort((a,b)=>a.time-b.time)[0]
     ||S.laps.find(l=>l.complete&&l.i!==best.i);
   Object.assign(TW,{SA:S,a:(alt||best).i,SB:alt?S:null,b:alt?best.i:null,cur:0,range:null,auto:!!alt});
@@ -153,7 +166,7 @@ function archiveOpen(S,page){
 const archiveMine=R=>[active()?.S,...lds().slice().sort((a,b)=>srcAbs(b)-srcAbs(a))].find(S=>S&&S!==R&&!S.sample&&!isRef(S)&&S.best&&runSameTrack(S.meta.venue,R.meta.venue));
 function archiveUseRef(R){
   const S=archiveMine(R),lap=R.best||R.laps.find(l=>l.complete);if(!S||!lap)return;
-  $('#gSess').value=S.id;LS.set('sess',S.id);archiveFocus(S);
+  $('#gSess').value=S.id;LS.set('sess',S.id);archiveFocus(S);LAB.D=null;
   Object.assign(TW,{SA:S,a:S.best.i,SB:R,b:lap.i,auto:false});LS.set('pgrp:tel','tele');proGo('tel');
 }
 // Read the ticked files, then open the session. Nothing else is read.
@@ -188,13 +201,17 @@ async function archiveLoad(row,btn,take){
     ARCH.key=archiveRows().find(x=>x.s===s)?.key||'';
     if(!opened.length&&!xml&&!su)return;
     if(unique.length>1)toast('MoTeC e DuckDB non coincidono nei segnali: restano due sessioni separate');
-    archiveOpen(s,row.ref?(archiveMine(s)?'ref':'tel'):'dash');
+    // a reference never takes the place of the session in use: it goes under the own session of the same track, or it waits
+    if(!row.ref)archiveOpen(s,'dash');
+    else if(archiveMine(s))archiveOpen(s,'ref');
+    else toast('Riferimento pronto: sarà A quando apri una tua sessione a '+archiveTrack(row.venue));
   }finally{LIBV.opening=false;done();if(curView()==='lib')RENDER.lib();}
 }
-// The setup of the diary is certain when the game had it unchanged and the file is not newer than the run.
+// The setup of the diary is certain when its values are the ones of the file: changed in the garage without saving, or saved
+// again later, it stays a suggestion and Setup Builder shows the differences.
 function archiveSetup(S,su,seen){
   const f=(LIBV.svm||[]).find(x=>x.p.split('/').pop()===su.name),same=seen&&archiveSvm(seen.name)?.p===f?.p;
-  if(same&&!seen.mod&&f&&f.t<=seen.t1)sesSetupSet(S,su,'confermato');else sesSetupSuggest(S,su);
+  if(same&&f&&!suUsedDiff(su,seen.vals).length)sesSetupSet(S,su,'confermato');else sesSetupSuggest(S,su);
 }
 const archiveSvm=name=>name?(LIBV.svm||[]).find(f=>f.p.replace(/\.svm$/i,'').toLowerCase()===String(name).toLowerCase())||null:null;
 // setups that can go with the run: same track folder, no other car; the ones in use then first
@@ -222,7 +239,7 @@ function archiveSources(r){
     if(now)row('su','Setup',now.name.replace(/\.svm$/i,'')+(now.st==='confermato'?'':' · da confermare'),'open');
     else if(L.length||setup){
       const cur=ARCH.su.get(r.key)??seen?.p??'',opts=[...(seen&&!L.includes(seen)?[seen]:[]),...L];
-      row('su','Setup',setup?(seen?`usato in questa uscita${setup.mod?', con modifiche non salvate':''}`:`usato: ${setup.name.split('/').pop()}, file non trovato`):'scegli quello che avevi',cur?'':'off',
+      row('su','Setup',setup?(seen?`usato in questa uscita`:`usato: ${setup.name.split('/').pop()}, file non trovato`):'scegli quello che avevi',cur?'':'off',
         opts.length?`<select id="arSu" aria-label="Setup della sessione"><option value="">Nessun setup</option>${opts.map(f=>`<option value="${esc(f.p)}"${f.p===cur?' selected':''}>${esc(f.p.split('/').pop().replace(/\.svm$/i,''))}${f===seen?' · in uso nel gioco':''}</option>`).join('')}</select>`:'');
     }
   }
@@ -252,7 +269,7 @@ function archiveDetail(r){
     ${s.srcAmbiguous?'<p>Più registrazioni compatibili: scegli la coppia in Confronta le fonti</p>':''}</div>`:'';
   return `<div class="arInfo"><div class="arLine"><span>${esc(archiveDay(r))}${r.ref?' · Riferimento '+esc(archiveShop(r)):''}</span><strong>${s?'Aperta':r.xml?'Solo risultati':'Non aperta'}</strong></div>
     <h2>${esc(i.track||archiveTrack(r.venue))}</h2>
-    <p class="arCar">${esc([archiveCar(r.car)||'Auto non ancora scritta dal gioco',archiveClass(i.cls)].filter(Boolean).join(' · '))}</p><p class="arFacts">${archiveFacts(r).map(esc).join(' · ')}</p>${plot}</div>
+    <p class="arCar">${esc(r.ref?archiveRefName(r):[archiveCar(r.car)||'Auto non ancora scritta dal gioco',archiveClass(i.cls)].filter(Boolean).join(' · '))}</p><p class="arFacts">${archiveFacts(r).map(esc).join(' · ')}</p>${plot}</div>
     ${go}<div class="arInfo"><div class="arLine"><h3>${s?'Fonti':'Cosa vuoi aprire'}</h3>${left?`<button id="arRead" type="button" class="btn${s?'':' primary'}"${LIBV.opening?' disabled':''}>${s?'Aggiungi scelti':'Apri scelti'}</button>`:link?`<span>${link.P.src.pairs.length} giri in comune</span>`:''}</div>
     <div class="arTakes">${src.join('')}</div>
     <details class="arFiles"><summary>File sul PC</summary>${files.map(p=>`<span>${esc(p)}</span>`).join('')}</details></div>`;
@@ -283,7 +300,7 @@ function archiveRender(el){
   const scroll=$('#arList')?.scrollTop||0;
   if(cur)ARCH.key=cur.key;
   const row=(r,i)=>`${!i||archiveDay(shown[i-1])!==archiveDay(r)?`<div class="arDay">${esc(archiveDay(r))}</div>`:''}<button class="arEntry" type="button" data-row="${i}" aria-pressed="${r===cur}">
-    <span><b>${esc(archiveTrack(r.venue))}</b><small>${esc([r.ref?archiveShop(r):'',archiveCar(r.car)].filter(Boolean).join(' · ')||'—')}</small></span>
+    <span><b>${esc(archiveTrack(r.venue))}</b><small>${esc(r.ref?archiveRefName(r):archiveCar(r.car)||'—')}</small></span>
     <span>${esc(r.date.split(' ').pop())}<small>${esc(r.info.kind||'')}</small></span>
     <span class="arChips">${ARCH_CHIPS(r).map(c=>`<i>${c}</i>`).join('')}<small class="${r.s?.srcAmbiguous?'arFlag':r.s?'arOk':''}">${r.s?.srcAmbiguous?'Da verificare':r.group.some(f=>f.w)?'In scrittura':r.s?'Aperta':''}</small></span>
     <span class="arTime">${r.info.best?labTm(r.info.best):'—'}<small>${r.info.laps==null?'':r.info.laps===1?'1 giro':r.info.laps+' giri'}</small></span><span class="arArrow" aria-hidden="true">›</span></button>`;

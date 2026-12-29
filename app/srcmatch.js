@@ -60,15 +60,18 @@ function srcMatch(P,D){const k=srcKey(P,D);if(SRC.m.get(k)?.P===P&&SRC.m.get(k)?
   if(!top){r.why.push('nessun giro con lo stesso tempo');return done(r);}
   const fit=runs.filter(x=>x.pairs.length>=top.pairs.length-1&&x.cr!=null&&top.cr!=null&&x.cr+20<top.cr).sort((a,b)=>a.cr-b.cr)[0];if(fit)top=fit;
   r.pairs=top.pairs;r.off=top.off;
-  if(top.pairs.length<2){r.why.push('un solo giro con un tempo simile: non basta per unire');r.st='amb';}
+  // the shops cut the MoTeC file to its one good lap: enough when the two files say the same start and the same time to
+  // the thousandth or so (speed, brake and steering are compared below in any case)
+  const [p0,d0]=top.pairs[0],cut=P.laps.filter(l=>l.complete).length===1&&Math.abs(M.A-M.B)<=5&&Math.abs(P.laps[p0].time-D.laps[d0].time)<=.005;
+  if(top.pairs.length<2&&!cut){r.why.push('un solo giro con un tempo simile: non basta per unire');r.st='amb';}
   const other=runs.find(x=>x!==top&&x.pairs.length>=Math.max(2,top.pairs.length-1)&&Math.abs(x.off-top.off)>1&&(x.cr==null||top.cr==null||Math.abs(x.cr-top.cr)<20));
   if(other){r.why.push(`due possibili corrispondenze (${top.pairs.length} e ${other.pairs.length} giri)`);r.st='amb';}
   // time zone: the clock gap between the files is a whole number of hours (or quarter hours) plus a few seconds
-  if(Number.isFinite(M.A)&&Number.isFinite(M.B)){const g=(M.A-M.B)+top.off;const q=Math.round(g/900)*900;r.tz=q/3600;if(Math.abs(g-q)>180){r.why.push(`orari incompatibili: scarto di ${Math.round(Math.abs(g-q))} s oltre il fuso`);r.st='no';return done(r);}}
+  if(Number.isFinite(M.A)&&Number.isFinite(M.B)){const g=(M.A-M.B)+top.off;const q=Math.round(g/900)*900;r.tz=cut?0:q/3600;if(!cut&&Math.abs(g-q)>180){r.why.push(`orari incompatibili: scarto di ${Math.round(Math.abs(g-q))} s oltre il fuso`);r.st='no';return done(r);}}
   // signals at the start, middle and end of the common laps
   const la=top.pairs.map(([a])=>P.laps[a]);const t1=la[0].t0+la[0].time*0.5,t3=la[la.length-1].t0+la[la.length-1].time*0.5,t2=(t1+t3)/2;
   const ts=la.length>1?[t1,t2,t3]:[la[0].t0+la[0].time*0.3,la[0].t0+la[0].time*0.7];
-  r.offRaw=Number.isFinite(M.A)&&Number.isFinite(M.B)&&r.tz!=null?(M.B-M.A)+r.tz*3600:top.off;
+  r.offRaw=!cut&&Number.isFinite(M.A)&&Number.isFinite(M.B)&&r.tz!=null?(M.B-M.A)+r.tz*3600:top.off;
   for(const t of ts){const c=srcShift(P,D,top.off,t,8,r.offRaw);if(c)r.checks.push(c);}
   if(!r.checks.length){r.why.push('segnali non confrontabili');r.st='no';return done(r);}
   const sh=r.checks.map(c=>c.s);r.shift=median(sh);

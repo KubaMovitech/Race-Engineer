@@ -228,4 +228,7 @@ function chqSemantics(S){const ch=S.ch;S.sem=[];
   if(ch['TC Active'])S.sem.push({ch:'TC Active',t:'TC: lo stato attivo (sì/no) è separato da livello e impostazioni Cut e Slip, che non misurano il taglio'});
   return S.sem;}
 // the same car? null = unknown (an empty name is not a different car). Numbers (#397) and punctuation do not count
-function carSame(a,b){const k=x=>String(x||'').toLowerCase().replace(/#\s*\d+/g,'').replace(/[^a-z0-9]+/g,'');const x=k(a),y=k(b);if(!x||!y)return null;return x===y||x.includes(y)||y.includes(x);}
+// null = cannot tell: a name is missing, is only the class («Hyper» in the files of the shops) or is the team's livery
+// («Genesis Magma Racing 2026 #17:LM») of the same make
+function carSame(a,b){const k=x=>String(x||'').toLowerCase().replace(/#\s*\d+/g,'').replace(/[^a-z0-9]+/g,'');const x=k(a),y=k(b);if(!x||!y||[x,y].some(z=>/^(hyper(car)?|lmgt3|gt3|lmp[123]|gte|lmh|lmdh)$/.test(z)))return null;
+  if(x===y||x.includes(y)||y.includes(x))return true;const w=z=>String(z).trim().toLowerCase().split(/[\s_-]+/)[0];return w(a)===w(b)&&[a,b].some(z=>/\b20\d\d\b|#\s*\d+/.test(z))?null:false;}

@@ -304,9 +304,7 @@ body.live-on .livedot{background:var(--bad)}
 .lvt-i span{font:600 .72rem var(--f-mono);text-align:center;color:#0b0b0b;border-radius:2px}
 .lvt-r{display:flex;justify-content:space-between;font:.76rem var(--f-mono);color:var(--muted);margin-top:2px}
 .lvdmg{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:start}
-.lvcar{display:grid;grid-template-columns:22px 52px 22px;grid-template-rows:34px 64px 34px;gap:3px}
-.lvcar span{border-radius:4px;border:1px solid var(--line)}
-.lvcar .body{background:linear-gradient(180deg,var(--panel2),var(--band));border-radius:14px 14px 8px 8px}
+.lvcarv{width:100%;height:auto;display:block}
 .lvrow{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--grid);font-size:.86rem}
 .lvrow span{color:var(--muted)}.lvrow b{font-family:var(--f-mono);font-weight:600;text-align:right}
 .lvev{max-height:330px;overflow:auto}

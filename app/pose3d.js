@@ -248,7 +248,7 @@ function p3Side(D){const A=D.ph[P3.ph];if(!A)return '';const f=(v,d=0)=>fx(v,d).
     <div class="p3row"><div class="p3rake"><b>${f(A.rake,1)}<small>mm</small></b><span>rake${Number.isFinite(rakeDeg)?' · ≈ '+f(rakeDeg,2)+'° ('+tr('passo ipotizzato')+' '+f(wb,3)+' m)':''}</span></div><div>${roll}</div></div>
     <div><div class="muted small" style="margin-bottom:6px">${tr('Altezza, gomme (est · centro · int dal bordo) e sospensione rispetto alla mediana del giro (+ = più compressa)')}</div><div class="p3ws4">${['FL','FR','RL','RR'].map(wheel).join('')}</div></div>
     ${D.have.susp?'':`<div class="muted small">${tr('Sospensioni: segno di compressione non verificato su tutte le ruote, valori non mostrati')}</div>`}`;}
-function p3Mount(S,X){const host=$('#p3s');if(!host)return;let D;try{D=vdPose(S,X.laps);}catch(e){return;}P3.data=D;P3.model=cwDetect(S);
+function p3Mount(S,X){const host=$('#p3s');if(!host)return;let D;try{D=vdPose(S,X.laps);}catch(e){return;}P3.data=D;P3.model=cwShape(S);
   const side=$('#p3side');const paint=()=>{if(side)side.innerHTML=p3Side(D);};paint();
   // one WebGL context at a time: free the previous one before taking a new canvas
   try{P3.gl?.gl.getExtension('WEBGL_lose_context')?.loseContext();}catch(e){}P3.gl=null;

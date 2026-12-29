@@ -21,6 +21,11 @@ func TestLdx(t *testing.T) {
 	if m := readLdx(ld); m.Laps == nil || *m.Laps != 8 || m.Best != 75.841 || m.BestLap != 5 {
 		t.Fatalf("%+v", m)
 	}
+	cut := filepath.Join(dir, "cut.ld")
+	os.WriteFile(cut+"x", []byte(`<String Id="Total Laps" Value="12"/><String Id="Fastest Time" Value="0:00.129"/><String Id="Fastest Lap" Value="1"/>`), 0644)
+	if m := readLdx(cut); m.Laps != nil || m.Best != 0 || m.BestLap != 0 {
+		t.Fatalf("recording cut short: %+v", m)
+	}
 	for s, want := range map[string]float64{"": 0, "x": 0, "59.5": 59.5, "1:02:03.5": 3723.5, "-1": 0} {
 		if g := parseLapTime(s); g != want {
 			t.Errorf("%q: %v", s, g)
@@ -142,8 +147,10 @@ func containsAny(s string, l ...string) bool {
 func TestSetupLog(t *testing.T) {
 	js := func(s string) any { var v any; json.Unmarshal([]byte(s), &v); return v }
 	sum := js(`{"activeSetup":"Monza\\GO V1.5","currentTrackFolder":"Monza","car":{"displayProperties":{"displayName":"Genesis #17","fullTreePath":"WEC 2026, Hypercar"}}}`)
-	gar := func(rw string, ch int) any {
-		return js(`{"VM_REAR_WING":{"stringValue":"` + rw + `","numChangesValue":` + itoa(ch) + `},"VM_X":{"stringValue":"N/D"},"altro":3}`)
+	// n = laps left: what depends on it is not setup
+	gar := func(rw string, n int) any {
+		return js(`{"VM_REAR_WING":{"stringValue":"` + rw + `"},"VM_X":{"stringValue":"N/D"},"WM_CAMBER-W_FL":{"stringValue":"-1.0 °"},"VM_FUEL_LEVEL":{"stringValue":"0.` + itoa(n) + `"},
+			"VM_VIRTUAL_ENERGY":{"stringValue":"100% (` + itoa(n) + `.5 giri)"},"WM_COMPOUND-W_FL":{"stringValue":"` + itoa(n) + `% Dura"},"VM_BRAKE_PRESSURE":{"stringValue":"120 kgf (100%)"},"altro":3}`)
 	}
 	now := time.Unix(1800000000, 0)
 	path := filepath.Join(t.TempDir(), "s.json")
@@ -156,14 +163,17 @@ func TestSetupLog(t *testing.T) {
 		}
 		l.note(r)
 	}
-	add("P18", 0, 0)
-	add("P18", 0, 20*time.Second)
-	add("P17", 1, 40*time.Second)
-	add("P17", 1, 2*time.Hour)
+	add("P18", 42, 0)
+	add("P18", 41, 20*time.Second)
+	add("P17", 41, 40*time.Second)
+	add("P17", 41, 2*time.Hour)
 	l2 := &setupLog{}
 	l2.load(path)
-	if len(l2.runs) != 3 || l2.runs[0].T1-l2.runs[0].T0 != 20 || l2.runs[0].Name != "Monza/GO V1.5" || l2.runs[0].Mod || !l2.runs[1].Mod || len(l2.runs[0].Vals) != 1 {
+	if len(l2.runs) != 3 || l2.runs[0].T1-l2.runs[0].T0 != 20 || l2.runs[0].Name != "Monza/GO V1.5" || len(l2.runs[0].Vals) != 6 {
 		t.Fatalf("%+v", l2.runs)
+	}
+	if v := l2.runs[0].Vals; v["WM_CAMBER-W_FL"] != "-1.0 °" || v["WM_COMPOUND-W_FL"] != "Dura" || v["VM_VIRTUAL_ENERGY"] != "100%" || v["VM_BRAKE_PRESSURE"] != "120 kgf (100%)" {
+		t.Errorf("%+v", v)
 	}
 	if _, ok := parseSetupRun(js(`{}`), gar("P18", 0), now); ok {
 		t.Error("a setup without a name was kept")
