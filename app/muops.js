@@ -587,7 +587,7 @@ table.optab.opsot{table-layout:fixed}table.optab.opsot th{text-align:center}tabl
 table.optab.opsot tbody th{position:static;background:none;font:600 var(--t2) var(--f-body);color:var(--ink)}
 .opso{width:100%;display:flex;align-items:baseline;justify-content:center;gap:6px;padding:2px 6px;min-height:22px;border:1px solid var(--line);border-radius:var(--r2);background:var(--panel2);color:var(--ink);font:inherit;cursor:pointer}
 .opso b{font:600 var(--t2) var(--f-mono)}.opso small{font-size:var(--t1);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.opso:hover{border-color:var(--line2)}.opso.sel{border-color:var(--gold);background:rgba(99,72,18,.32)}.opso.best b{color:var(--good)}.opso.off{opacity:.55}.opso.plan{box-shadow:inset 0 -2px 0 var(--lapB)}
+.opso:hover{border-color:var(--line2)}.opso.sel{border-color:var(--gold);background:rgba(99,72,18,.32)}.opso.best b{color:var(--good)}.opso.off{opacity:.8}.opso.plan{box-shadow:inset 0 -2px 0 var(--lapB)}
 .opsod{padding:6px 4px 2px;font-size:var(--t1);line-height:1.45;color:var(--ink)}.opsod b{font-weight:600}
 table.optab tr.oplim td{background:rgba(247,215,116,.06)}table.optab td small.pos,table.optab td small.neg,table.optab td small.muted{display:inline;margin-left:4px}
 .oplc{padding:6px 10px;font-size:var(--t1);border-top:1px solid var(--grid)}.oplc ol{margin:4px 0 0;padding-left:18px}.oplc li{margin:1px 0}
@@ -604,7 +604,7 @@ tr.opold td{color:var(--muted)}tr.opold td small.warnc{display:inline;margin-lef
 .op-dec{grid-column:1/-1;grid-row:1;order:0;min-width:0}
 .opb[hidden]{display:none!important}
 .opb:not(.optab1) .optabs,.opb.optab1 .opt1,.opb.optab1 #opLbC{display:none}
-.opctl{flex:none;margin-left:2px}.opctl>summary{list-style:none;opacity:.6}.opctl>summary::-webkit-details-marker{display:none}.opb>header:hover .opctl>summary,.opctl[open]>summary{opacity:1}.opctl .menu-list{right:0;left:auto;min-width:190px;z-index:40}.opctl .menu-list .btn{display:block;width:100%;text-align:left}
+.opctl{flex:none;margin-left:2px}.opctl>summary{list-style:none;opacity:.85}.opctl>summary::-webkit-details-marker{display:none}.opb>header:hover .opctl>summary,.opctl[open]>summary{opacity:1}.opctl .menu-list{right:0;left:auto;min-width:190px;z-index:40}.opctl .menu-list .btn{display:block;width:100%;text-align:left}
 .opcb{width:24px;height:24px;display:inline-grid;place-items:center;border:1px solid transparent;border-radius:var(--r1);background:none;color:var(--muted);cursor:pointer;padding:0}.opcb:hover{color:var(--ink);border-color:var(--line)}
 .opcb svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .opb:not(.optab1) [data-pact="undock"],.lvops[data-dlock="1"] :is([data-pact="undock"],[data-pact="hide"]){display:none!important}
@@ -672,7 +672,7 @@ table.optab tr.ours .opn{background:var(--gold);border-left-color:var(--gold);co
 .opcard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;column-gap:8px;row-gap:3px;padding:7px 10px;border:1px solid var(--line);border-radius:var(--r2);background:var(--panel2);color:var(--ink);text-align:left;font:inherit;cursor:pointer;min-width:138px}
 .opcard:hover{border-color:var(--line2)}.opcard.best{border-color:#403c37}
 .opcard.locked{background:linear-gradient(100deg,rgba(99,72,18,.55),rgba(62,44,9,.35));border-color:var(--gold)}
-.opcard.off{cursor:default;opacity:.65}
+.opcard.off{cursor:default;opacity:.82}
 .opcl{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:var(--r1);background:var(--line);font:italic 700 var(--t4) var(--f-body);color:var(--ink)}.opcard.locked .opcl{background:var(--gold)}
 .opcn{font:600 var(--t4) var(--f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opcg{font:700 var(--t5) var(--f-body);color:var(--ink);white-space:nowrap}
 .oprk{width:8px;height:8px;border-radius:50%;background:currentColor}.opc2{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;min-width:0}.opc2 small{flex:1;min-width:0}.opcard small{font-size:var(--t1);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opcard small b{font:700 var(--t3) var(--f-body);color:var(--ink)}.opct{font:600 var(--t3) var(--f-mono);white-space:nowrap;text-align:right}.opct.good{color:var(--good);font-family:var(--f-body)}

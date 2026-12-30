@@ -51,7 +51,7 @@ function pgDraw(){const m=$('main');if(!m)return;let h=$('#pgHead');
   set('.phc',S?[esc(archiveCar(proCarOf(S))),esc(S.src?.twin?'MoTeC + DuckDB':S.merged?.sess?.name||(S.meta?.fmt==='duckdb'?'DuckDB':'MoTeC')),esc(`${S.meta.date||''} ${(S.meta.time||'').slice(0,5)}`.trim()),esc([c.label,c.track?`pista ${fx(c.track.avg,0)}°`:'',c.air?`aria ${fx(c.air.avg,0)}°`:''].filter(Boolean).join(', ')),
     `<span title="${esc(Q.why.join(' · '))}">dati: <b class="pq q${Q.lv}">${Q.label.toLowerCase()}</b></span>`].filter(Boolean).map(x=>`<span>${x}</span>`).join(''):'Nessuna sessione aperta');
   let A=null;try{A=none?{k:'info',t:'Apri una sessione',s:none,b:['Vai alla Libreria',()=>proGo('libr')]}:PG_ANS[id]?.(S);}catch(e){console.error(e);}
-  const a=set('.pha',A?`<i class="phk ${A.k}" aria-hidden="true"></i><div><b>${esc(A.t)}</b>${A.s?`<span>${esc(A.s)}</span>`:''}</div>${A.b?`<button type="button" class="btn primary">${esc(A.b[0])}</button>`:''}`:'');a.hidden=!A;
+  const a=set('.pha',A?`<i class="phk ${A.k}" aria-hidden="true"></i><div><b>${esc(A.t)}</b>${A.s?`<span>${esc(A.s[0].toUpperCase()+A.s.slice(1))}</span>`:''}</div>${A.b?`<button type="button" class="btn primary">${esc(A.b[0])}</button>`:''}`:'');a.hidden=!A;
   const b=a.querySelector('button');if(b)b.onclick=A.b[1];
   // Report and Debrief belong to the session: they stay beside the title of its overview
   const t=h.querySelector('.phb');$$('#hero #btnReport,#hero #btnDebrief').forEach(e=>{t.querySelector('#'+e.id)?.remove();t.append(e);});t.hidden=id!=='dash';}

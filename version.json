@@ -1,22 +1,22 @@
 {
  "app": {
   "file": "Data_Engineer.html",
-  "sha256": "39e1cfc07befdfe429ad2e4298f9dc0cb30cc5b2cf5d25959bed51ec70abedd4"
+  "sha256": "d426ec5c41859807279c430014b44aac87ed4e413ac1fe28828c909dbb01ca93"
  },
  "bridge": {
   "file": "DataEngineerBridge.exe",
-  "sha256": "0c32762679bd2c85c18d6963b51f44d77b86710399340fddb449866a19c4f8f8"
+  "sha256": "5e46af87b01a409d36c556c1a9f56f1d70d1a2ea858d412f44f1246fb74d01e0"
  },
  "date": "2026-12-30",
  "notes": [
-  "MoTeC e DuckDB della stessa uscita si uniscono sempre, anche se non hai finito nemmeno un giro. L'app confronta la velocità di tutta l'uscita: provato su 77 coppie vere, tutte unite, e su 154 coppie sbagliate, nessuna unita.\r",
-  "Di ogni dato si usa il file che lo registra meglio: pedali, gomme e sospensioni dal MoTeC; posizione in pista, vento, carburante e usura dal DuckDB. In «Fonti» la colonna «In uso» dice quale.\r",
-  "Posizione in pista molto più precisa: la linea passa da mezzo metro a 2 cm di errore, e con il solo MoTeC non è più in ritardo di un decimo.\r",
-  "Giri non validi riconosciuti anche senza i risultati XML: il gioco non dà il tempo a un giro tagliato. Prima un giro non valido poteva diventare il tuo miglior giro.\r",
-  "I tempi sul giro sono quelli del gioco, al millesimo.\r",
-  "Avvio veloce: si apre subito la sessione in uso, le altre dopo, senza bloccare. Aprire un file MoTeC richiede un quarto del tempo. Oltre le ultime 10, le telemetrie restano salvate e chiuse in Libreria: si aprono con un clic.\r",
-  "I file DuckDB si aprono anche senza internet: il programma tiene sul PC il lettore.\r"
+  "Nuova grafica, uguale in tutte le pagine: in alto c'è sempre il titolo, la sessione che stai guardando e una risposta in una riga, con il pulsante per la cosa da fare. Il resto della pagina la spiega.\r",
+  "Un solo pulsante oro per pagina: è l'azione principale. Gli altri sono contornati.\r",
+  "Telemetria lunga meno della metà: distacco, eventi, linea ideale, tratti e confronto sono schede sotto i grafici, non più una pagina infinita. Anche sugli schermi piccoli la mappa resta leggibile.\r",
+  "Panoramica con tre numeri soli: passo, distanza dal riferimento, miglior giro.\r",
+  "Senza una sessione aperta ogni pagina dice a cosa serve e porta alla Libreria. Prima c'erano riquadri vuoti.\r",
+  "Muretto: tolti i dati ripetuti due o tre volte, testi non più tagliati, auto ai box e settori vecchi più leggibili.\r",
+  "Una sola scala per caratteri, colori e angoli in tutta l'app. Un controllo automatico guarda 58 schermate, su monitor grande e piccolo: testi tagliati, contrasto e misure.\r"
  ],
- "sig": "iB18f2sWw/LgbLUKjrUAVFyGOtXJZA6k0BbhcpeP3cu0VCcrgFfxfAW+zXKL6Bms+eL5pLn0y7jrqRWL3BrqCQ==",
- "version": "3.5.0"
+ "sig": "RYT5+24PbPOKHesBvxToTH2YNvOU8yZpEsOO8+MElIILs3hFuVJUr9++iMovnCZbY5ZeCLMJ0ukTtoLdMl0iAw==",
+ "version": "3.6.0"
 }

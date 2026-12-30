@@ -111,3 +111,4 @@
 :root[data-look="pro"][data-pal="grafite"][data-skin] .panel :is(.pinfo>div,.kpi,.pfr){border-color:transparent;background:rgba(255,255,255,.028);box-shadow:none}
 /* two setups to compare: only when there is at least one */
 .panel:has(#diA:not(:has(option))){display:none}
+:root[data-look="pro"][data-pal="grafite"][data-skin] .lrb small{white-space:normal;overflow:visible;line-height:1.25}
