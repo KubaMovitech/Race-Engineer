@@ -178,7 +178,7 @@ class TWTraces{
     const mono='12px "JetBrains Mono",monospace';let y=Y0;const cur=this.cursor;
     // sectors and corners as vertical guides
     const guides=()=>{c.strokeStyle='rgba(255,212,0,.25)';c.setLineDash([3,4]);D.sec.forEach(i=>{if(x[i]<lo||x[i]>hi)return;const px=this.xPx(x[i]);c.beginPath();c.moveTo(px,20);c.lineTo(px,H-20);c.stroke();});c.setLineDash([]);};
-    guides();if(LH)evDrawLanes(this,c,22);
+    guides();if(typeof sxBar==='function')sxBar(this,c,16);if(LH)evDrawLanes(this,c,22);
     for(const p of P){const top=y,h=p.h,bot=top+h-6;let mn=Infinity,mx=-Infinity;for(const s of p.series)for(let i=i0;i<=i1;i++){const v=s.a[i];if(Number.isFinite(v)){if(v<mn)mn=v;if(v>mx)mx=v;}}
       if(p.zero){const m=Math.max(Math.abs(mn),Math.abs(mx),p.minSpan||0.05);mn=-m;mx=m;}if(p.fix){mn=p.fix[0];mx=p.fix[1];}if(!(mx>mn)){mn-=1;mx+=1;}const pad=(mx-mn)*0.08;mn-=pad;mx+=pad;
       const Y=v=>bot-(v-mn)/(mx-mn)*(h-14);
@@ -197,12 +197,13 @@ class TWTraces{
       c.font=fL;let wT=c.measureText(lab).width;const vals=cur!=null?p.series.map(s=>({t:(s.tag?s.tag+' ':'')+(p.zero&&!s.tag?twSg:twFmt)(s.a[cur],p.dec),col:s.col})):[];c.font=fV;vals.forEach(v=>{v.w=c.measureText(v.t).width;wT+=12+v.w;});
       c.fillStyle='rgba(8,8,10,.86)';c.fillRect(L+2,top+5,wT+12,19);
       c.font=fL;c.fillStyle='#d2ccc4';c.fillText(lab,L+8,top+19);let xx=L+8+c.measureText(lab).width+12;c.font=fV;vals.forEach(v=>{c.fillStyle=v.col;c.fillText(v.t,xx,top+19);xx+=v.w+12;});
+      sxMarks(this,c,p,Y,i0,i1,top,h);
       y+=h;}
     // distance axis
     c.fillStyle='#b3ada6';c.font=mono;c.textAlign='center';const span=hi-lo,room=Math.max(2,(R-L)/90),st=[10,20,50,100,200,500,1000,2000,5000].find(s=>span/s<=room)||10000;
     for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st){const px=Math.max(L+16,Math.min(R-22,this.xPx(v)));if(cur!=null&&Math.abs(px-this.xPx(x[cur]))<52)continue;c.fillText(v+' m',px,H-6);}
     // the corners have their own row above the charts, so they never cover the distances
-    let last=-99;c.font='600 12px "Titillium Web",sans-serif';D.corners.forEach(cn=>{if(cn.dApex<lo||cn.dApex>hi)return;const px=this.xPx(cn.dApex);c.fillStyle='rgba(255,255,255,.35)';c.fillRect(px-.5,16,1,6);if(px-last<24)return;last=px;c.fillStyle='#e9e2db';c.fillText('T'+cn.k,px,12);});
+    let last=-99;c.font='600 12px "Titillium Web",sans-serif';D.corners.forEach(cn=>{if(cn.dApex<lo||cn.dApex>hi)return;const px=this.xPx(cn.dApex);if(px-last<24)return;last=px;c.fillStyle='#e9e2db';c.fillText('T'+cn.k,px,12);});
     if(cur!=null&&x[cur]>=lo&&x[cur]<=hi){const px=this.xPx(x[cur]);c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=1;c.beginPath();c.moveTo(px,18);c.lineTo(px,H-18);c.stroke();
       c.font=mono;c.fillStyle='#fff';c.fillText(Math.round(x[cur])+' m',Math.max(L+20,Math.min(R-24,px)),H-6);}c.textAlign='left';
     if(this.sel){const a=Math.min(this.sel.x0,this.sel.x1),b=Math.max(this.sel.x0,this.sel.x1);c.fillStyle='rgba(0,200,255,.12)';c.fillRect(a,20,b-a,H-40);}
@@ -300,7 +301,7 @@ RENDER.tele=()=>{const el=$('#twBody');const SS=twSessions();if(TW.play)twPlay(f
      <div class="panel twins"><div class="panel-h"><span class="seg" id="twSide"><button type="button" data-v="loss" aria-pressed="${twSide()==='loss'}">${tr('Dove perdi tempo')}</button><button type="button" data-v="rp" aria-pressed="${twSide()==='rp'}">${tr('Replay')}</button><button type="button" data-v="det" aria-pressed="${twSide()==='det'}">${tr('Al cursore')}</button></span><span class="sp"></span><span class="seg" id="twWh"${twSide()==='det'?'':' hidden'}>${TW.SB?`<button type="button" data-w="B" aria-pressed="${!!TW.whB}" title="${esc(tr('Riferimento'))}">A</button>`:''}<button type="button" data-w="A" aria-pressed="${!TW.whB}" title="${esc(tr('Il tuo giro'))}">B</button></span></div>
        <div id="twLoss"${twSide()==='loss'?'':' hidden'}></div><div id="twCk"${twSide()==='rp'?'':' hidden'}></div><div id="twDet"${twSide()==='det'?'':' hidden'}><div id="twWheels"></div><div id="twIns"></div></div></div></div>
    <div class="panel twtr"><div class="twbar"><span class="seg" id="twPre">${Object.entries(TW_PREL).map(([k,l])=>`<button type="button" data-p="${k}" aria-pressed="${k===pre&&!LS.get('tw:list',null)}">${tr(l)}</button>`).join('')}</span>
-       <details class="menu twadd"><summary class="btn">＋ ${tr('Canali')}</summary><div class="menu-list"><input type="text" id="twQ" placeholder="${esc(tr('Cerca tra i canali…'))}"><div id="twChList"></div></div></details><span class="sp"></span>
+       <details class="menu twadd"><summary class="btn">＋ ${tr('Canali')}</summary><div class="menu-list"><input type="text" id="twQ" placeholder="${esc(tr('Cerca tra i canali…'))}"><div id="twChList"></div></div></details><button class="btn" type="button" id="twMma" aria-pressed="${sxMarksOn()}" title="${esc(tr('Minimo, media e massimo del tuo giro in quello che vedi, su ogni grafico'))}">${tr('Min · media · max')}</button><span class="sp"></span>
        <span class="muted small">${tr('trascina = zoom · rotellina · doppio clic = tutto il giro')}</span><button class="btn icon" type="button" aria-label="Ingrandisci le tracce" id="twZin">＋</button><button class="btn icon" type="button" aria-label="Riduci le tracce" id="twZout">－</button></div>
      <div class="twevs" id="twEvs"></div><canvas id="twTr"></canvas><canvas id="twOv" class="twov"></canvas></div>
    <div class="twlow"><div class="panel"><div class="panel-h"><h3>${tr('Curva per curva')}</h3><span class="muted small">${tr('clic su una curva per zoomare mappa e grafici')}</span></div><div class="tw">${'<div id="twCor"></div>'}</div></div>
@@ -324,6 +325,7 @@ RENDER.tele=()=>{const el=$('#twBody');const SS=twSessions();if(TW.play)twPlay(f
   $('#twSA').onchange=e=>{TW.SA=SS.find(x=>x.id===e.target.value);TW.a=TW.SA.best?.i??TW.SA.laps.find(l=>l.complete).i;TW.SB=null;TW.auto=true;RENDER.tele();};
   $('#twSB').onchange=e=>{const S=SS.find(x=>x.id===e.target.value);TW.auto=false;if(!S){TW.SB=null;TW.b=null;}else{TW.SB=S;const L=S.laps.filter(l=>l.complete&&!(S===TW.SA&&l.i===TW.a)).sort((x,y)=>x.time-y.time);TW.b=(L[0]||S.laps.find(l=>l.complete)).i;}RENDER.tele();};
   $$('#twMode button').forEach(b=>b.onclick=()=>{LS.set('tw:mode',b.dataset.m);$$('#twMode button').forEach(x=>x.setAttribute('aria-pressed',x===b));map.mode=b.dataset.m;map.draw();$('#twLeg').innerHTML=twLegend(b.dataset.m,!!D.gB);});
+  $('#twMma').onclick=e=>{LS.set('tw:mma',!sxMarksOn());e.currentTarget.setAttribute('aria-pressed',sxMarksOn());trc.draw();};
   $$('#twPre button').forEach(b=>b.onclick=()=>{LS.set('tw:pre',b.dataset.p);LS.set('tw:list',null);$$('#twPre button').forEach(x=>x.setAttribute('aria-pressed',x===b));trc.set(D,twPanels(D,TW_PRE[b.dataset.p]),true);});
   $$('#twWh button').forEach(b=>b.onclick=()=>{TW.whB=b.dataset.w==='B';$$('#twWh button').forEach(x=>x.setAttribute('aria-pressed',x===b));twCursor(TW.cur,'wh');});
   $$('#twSide button').forEach(b=>b.onclick=()=>{const v=b.dataset.v;LS.set('tw:side',v);$$('#twSide button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#twCk').hidden=v!=='rp';$('#twDet').hidden=v!=='det';$('#twLoss').hidden=v!=='loss';$('#twWh').hidden=v!=='det';twCursor(TW.cur,'side');});

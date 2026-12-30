@@ -12,7 +12,7 @@ const ctx={TextDecoder,TextEncoder,console,Float32Array,Float64Array,Int8Array,I
   LS:{get:(k,d)=>k in mem?JSON.parse(mem[k]):d,set:(k,v)=>{mem[k]=JSON.stringify(v);}}};
 ctx.window=ctx;vm.createContext(ctx);
 vm.runInContext("var tr=s=>s;var fx=(v,d=1,u='')=>Number.isFinite(v)?v.toFixed(d)+(u?' '+u:''):'—';var esc=s=>String(s);var $=()=>null;var $$=()=>[];var cfg=()=>({rh:3});var store={items:[]};var byId=id=>store.items.find(x=>x.id===id);var lds=()=>store.items.filter(x=>x.kind==='ld'&&!x.dupOf);",ctx);
-for(const f of ['core.js','chq.js','duck.js','srcmatch.js','vdyn.js','engine.js','events.js','cause.js','strat.js','ui51.js'])vm.runInContext(fs.readFileSync(path.join(A,f),'utf8'),ctx,{filename:f});
+for(const f of ['core.js','chq.js','duck.js','srcmatch.js','vdyn.js','engine.js','events.js','cause.js','sections.js','strat.js','ui51.js'])vm.runInContext(fs.readFileSync(path.join(A,f),'utf8'),ctx,{filename:f});
 vm.runInContext('this.ANA=ANA;this.VD_EV=VD_EV;this.EN_FIX=EN_FIX;this.EN_PROF_DEF=EN_PROF_DEF;this.EN_PH=EN_PH;this.ST_DEF=ST_DEF;',ctx);
 const C=ctx;let fails=0,n=0;
 const ok=(c,msg)=>{n++;if(!c){fails++;console.log('  ✗ '+msg);}else console.log('  ✓ '+msg);};
@@ -590,4 +590,20 @@ console.log('34. Cause di sotto e sovrasterzo, rimedi per fase e velocità, rego
   mk(Array.from({length:5},()=>row({spin:0.3,sp:[{inner:null,both:0}]})),'no');i=H('os','usc');ok(i.spin===null&&!i.causes.some(c=>/TC/.test(c.t)),'ruota scarica sconosciuta e TC non registrato: nessuna conclusione');
   mk(Array.from({length:5},()=>row({})));i=H('os','cen',{cls:'veloce',corr:0.8});ok(i.causes.some(c=>/mai nelle lente/.test(c.t))&&i.causes.some(c=>c.who==='guida'&&/staccata/.test(c.t)),'solo nelle veloci: aerodinamica; e il legame con la guida si vede');
   C.__k=keep;run('evCorners=__k');}
+console.log('35. Tratti del giro: curve e rettilinei, tempi, giro mobile, accelerazioni');
+{const S=circuit(()=>({}));const L=C.enLaps(S),ref=L.reduce((b,l)=>l.time<b.time?l:b),g=C.lapGrid(S,ref,1),X=C.sxSecs(g);
+  ok(X.length>2&&X[0].i0===0&&X[X.length-1].i1===g.n-1&&X.every((s,k)=>!k||s.i0===X[k-1].i1)&&X.every(s=>s.i1>s.i0),'i tratti coprono tutto il giro senza buchi né sovrapposizioni');
+  ok(X.filter(s=>s.type==='turn').length===C.enSegs(g).corners.length,'un tratto «curva» per ogni curva riconosciuta');
+  const T=C.sxTimes(S,L,ref);ok(T.rows.every(r=>near(r.t.reduce((a,b)=>a+b,0),r.l.time,1e-6)),'la somma dei tratti è il tempo del giro');
+  ok(T.eclectic<=ref.time+1e-9&&T.rolling.t<=ref.time+1e-9&&T.eclectic<=T.rolling.t+1e-6,'somma dei migliori ≤ giro mobile ≤ giro più veloce');
+  // rolling minimum: only laps driven one after the other are joined
+  const T2=C.sxTimes(S,[L[0],L[L.length-1]],L[0]);ok(L[L.length-1].i===L[0].i+1||T2.rolling.k===0,'il giro mobile unisce solo giri consecutivi');
+  // speed made by hand: 100 → 200 km/h in 10 s, then 200 → 80 in 4 s, then up again
+  const n=1401,d=new Float32Array(n),t=new Float32Array(n),v=new Float32Array(n);for(let i=0;i<n;i++){d[i]=i;v[i]=i<=700?100+i/7:i<=1000?200-(i-700)*0.4:80+(i-1000)*0.2;t[i]=i?t[i-1]+3.6/((v[i]+v[i-1])/2):0;}
+  const h={d,t,n,len:1400,_c:{'en:segs':{corners:[],straights:[]}},get:k=>k==='Ground Speed'?v:null};const R=C.sxRuns(h);
+  ok(R.length===3&&R.map(r=>r.k).join()==='acc,dec,acc'&&near(R[0].v0,100,2)&&near(R[0].v1,200,2)&&near(R[1].v1,80,2),'accelerazione, frenata, accelerazione: velocità iniziale e finale giuste');
+  const e=t[560]-t[140];ok(near(C.sxPair(h,R[0],120,180),e,0.03)&&Number.isNaN(C.sxPair(h,R[0],120,240)),'tempo da 120 a 180 km/h misurato; oltre la velocità raggiunta nessun valore');
+  const M=C.sxExt(h,'acc',[100,140,150]);ok(near(M.min['140|150'].t,t[1350]-t[1300],0.03)&&near(M.max['140|150'].t,t[350]-t[280],0.03),'da → a: il più rapido e il più lento tra le accelerazioni');
+  const q=C.sxStats(h,v,0,700);ok(near(q.min,100,0.01)&&near(q.max,200,0.01)&&q.avg<150&&near(q.avg,700*3.6/(t[700]),0.5),'media pesata sul tempo, non sui metri');
+  ok(C.sxVs(h,R[0],h).dt===0,'stesso tratto contro sé stesso: differenza zero');}
 console.log(`\n${n-fails}/${n} controlli superati`);process.exit(fails?1:0);
