@@ -295,7 +295,7 @@ function drawCmp(SA,la,SB,lb){
   $$('#cmpCorners tr.clickable').forEach(tr=>tr.onclick=()=>{const d=+tr.dataset.d;cmpChart.setRange(d-300,d+250);$('#cmpChartPanel').scrollIntoView({behavior:'smooth',block:'start'});});
 }
 function drawCmpChart(reset){
-  const {ga,gb,delta,cr}=cmpCur;if(!ga)return;const on=cmpChannels();const A=tok('lapB'),B=tok('lapA');   // A = reference (silver, dashed), B = your lap (ruby)
+  const {ga,gb,delta,cr}=cmpCur;if(!ga)return;const on=cmpChannels();const A=tok('lapB'),B=tok('lapA');   // A = reference (silver, dashed), B = your lap (gold)
   const pair=(n,label,h,extra={})=>{const a=ga.get(n),b=gb.get(n);return a||b?{label,h,series:[{data:a,color:A,name:'A',...(extra.s||{})},{data:b,color:B,name:'B',...(extra.s||{})}],dp:extra.dp??0,...extra.p}:null;};
   const P=[];
   if(on.includes('delta'))P.push({label:'Delta B − A s (sopra zero = B perde)',h:110,zero:true,series:[{data:delta,color:tok('accent'),w:2,fill:true}],dp:3});

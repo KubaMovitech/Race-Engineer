@@ -1,6 +1,6 @@
 // ================= OPENING: the lap draws itself, once a day =================
 // The first time the app (or the Muretto page) is opened in a day, the track of your last session draws itself in
-// flame orange on carbon, the name rises under it, and the app — already loaded underneath — shows through.
+// gold on black, the logo rises under it, and the app — already loaded underneath — shows through.
 // About 1.2 s; a click, a key or a touch skips it at once. Not shown with reduced motion, in the overlay pages
 // (#ov, #tv), in a tab opened in the background, or a second time in the same day.
 // The reading of the saved sessions (ui2.js boot) waits for it to leave (INTRO_GONE): that reading blocks the page,
@@ -22,7 +22,7 @@
   const cap=muretto?tr('Muretto'):saved&&saved.v?esc(saved.v):'';
   const el=document.createElement('div');el.id='intro';el.setAttribute('aria-hidden','true');
   el.innerHTML=`<svg class="in-trk" viewBox="0 0 600 260"><path class="in-bed" d="${d}"/><path class="in-line" d="${d}" pathLength="1000"/></svg>
-    <div class="in-name"><span class="in-mark delogo"></span><b>Data Engineer</b></div>
+    <div class="in-name delogo full"></div>
     ${cap?`<div class="in-cap">${cap}</div>`:''}`;
   document.body.appendChild(el);
   let gone=false,done;window.INTRO_GONE=new Promise(r=>done=r);
@@ -38,15 +38,13 @@
   const rh=renderHero;window.renderHero=renderHero=function(){rh();keep();};})();
 (function(){const st=document.createElement('style');st.textContent=`
 #intro{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
-  background:var(--carbon,none) 0 0/16px 16px,#0C0D0F;cursor:default}
+  background:var(--carbon,none) 0 0/16px 16px,#0f0d0a;cursor:default}
 #intro .in-trk{position:relative;width:min(560px,82vw);height:auto;overflow:visible}
-#intro .in-bed{fill:none;stroke:#1C1E22;stroke-width:12;stroke-linejoin:round}
-#intro .in-line{fill:none;stroke:#BD3957;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1000;stroke-dashoffset:1000;
+#intro .in-bed{fill:none;stroke:#201e1b;stroke-width:12;stroke-linejoin:round}
+#intro .in-line{fill:none;stroke:#8b6a2f;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1000;stroke-dashoffset:1000;
   animation:inDraw 900ms cubic-bezier(0.77,0,0.175,1) forwards}
-#intro .in-name{position:relative;display:flex;align-items:center;gap:12px;opacity:0;transform:translateY(8px);animation:inRise 300ms cubic-bezier(0.23,1,0.32,1) 480ms forwards}
-#intro .in-mark{width:46px;height:46px}
-#intro .in-name b{font:italic 700 1.7rem/1 var(--f-body,system-ui);letter-spacing:-.01em;color:#F4F5F7}
-#intro .in-cap{position:relative;font:400 .95rem var(--f-body,system-ui);color:#A6A8AD;opacity:0;transform:translateY(8px);animation:inRise 300ms cubic-bezier(0.23,1,0.32,1) 540ms forwards}
+#intro .in-name{position:relative;opacity:0;transform:translateY(8px);animation:inRise 300ms cubic-bezier(0.23,1,0.32,1) 480ms forwards}
+#intro .in-cap{position:relative;font:400 .95rem var(--f-body,system-ui);color:#ada7a0;opacity:0;transform:translateY(8px);animation:inRise 300ms cubic-bezier(0.23,1,0.32,1) 540ms forwards}
 #intro.in-out{animation:inOut 300ms cubic-bezier(0.23,1,0.32,1) forwards}
 #intro.in-skip{animation:inOut 160ms cubic-bezier(0.23,1,0.32,1) forwards}
 @keyframes inDraw{to{stroke-dashoffset:0}}

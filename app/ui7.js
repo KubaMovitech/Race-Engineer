@@ -32,7 +32,7 @@ function wirePace(sess,me){
   if(!PACE.sel||!PACE.sel.some(k=>sess.drivers.some(d=>key(d)===k))){
     const f=field().filter(d=>stats.get(d).n>0).sort((a,b)=>(stats.get(a).avg5||stats.get(a).best||1e9)-(stats.get(b).avg5||stats.get(b).best||1e9));
     const mi=f.indexOf(me);PACE.sel=[...new Set([me,f[0],mi>0?f[mi-1]:f[1]].filter(Boolean))].map(key);}
-  const cols=()=>[tok('lapA'),tok('lapB'),tok('best'),tok('good'),tok('warn'),'#C9D1D9'];
+  const cols=()=>[tok('lapA'),tok('lapB'),tok('best'),tok('good'),tok('warn'),'#d5cfc7'];
   const draw=()=>{
     const ms=stats.get(me);const empty=field().filter(d=>!stats.get(d).n&&d!==me).length;const rk=Number.isFinite(ms.avg5)?'avg5':Number.isFinite(ms.avg3)?'avg3':'best',rl={avg5:'media 5',avg3:'media 3',best:'best'}[rk];const rows=field().filter(d=>stats.get(d).n>0||d===me).map(d=>({d,s:stats.get(d)}));
     const k=PACE.sort;const val=r=>k==='name'?r.d.name:k==='pos'?(r.d.cpos||r.d.pos||999):r.s[k];

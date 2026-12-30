@@ -1,7 +1,7 @@
 // ================= LABORATORIO (2.33): Confronto · Assetto · Fonti =================
 // The approved workstation (Data-Engineer-Monza): two lap selectors, the named corners with their delta, the map (the
 // whole track + the corner enlarged), four synchronised graphs, the reading of the section on the right.
-// One convention in the whole app: A = reference (silver, dashed), B = the lap you analyse (ruby #FF5577, solid),
+// One convention in the whole app: A = reference (silver, dashed), B = the lap you analyse (gold #EDC37C, solid),
 // Δ = B − A, + = B loses. The laps are shared with Telemetria: TW.SA/TW.a hold B and TW.SB/TW.b hold A (historical names,
 // see ui35.js) — labA()/labB() are the only place that converts. Corner, wheel, mode, cursor and view: LS 'lab:focus'.
 // Corners: detected on A (detectCorners), chicanes joined; names from LAB_NAMES for the tracks checked on real laps,
@@ -10,7 +10,7 @@ const LAB={tab:0,mode:0,z:0,wh:0,d:null,lock:false,view:null,rot:0,follow:false,
 const LAB_MODES=['Pedali','Traiettoria','Sospensioni','Ammortizzatori','Elettronica','Altezze','Bilanciamento'];
 const LAB_W=['FL','FR','RL','RR'],LAB_WN=['Ant. sx','Ant. dx','Post. sx','Post. dx'];
 const LAB_NAMES={monza:[[.166,'Prima variante'],[.377,'Roggia'],[.44,'Lesmo 1'],[.493,'Lesmo 2'],[.692,'Ascari'],[.895,'Parabolica']]};
-const LAB_C={a:'#E1E6F0',b:'#FF5577',g:'#70DBB1',grid:'#1d232b',mono:'"JetBrains Mono",Consolas,"Liberation Mono",monospace',sans:'"Titillium Web","Segoe UI",Arial,sans-serif'};
+const LAB_C={a:'#D8E2EE',b:'#EDC37C',g:'#70DBB1',grid:'#24221f',mono:'"JetBrains Mono",Consolas,"Liberation Mono",monospace',sans:'"Titillium Web","Segoe UI",Arial,sans-serif'};
 const labF=(x,n=1)=>Number.isFinite(x)?Number(x).toFixed(n).replace('.',','):'—';
 const labSg=(x,n=3)=>{if(!Number.isFinite(x))return '—';const r=+x.toFixed(n);return (r>0?'+':r<0?'−':'±')+labF(Math.abs(r),n);};
 const labCl=x=>!Number.isFinite(x)?'mut':x>.0005?'bad':x<-.0005?'good':'mut';
@@ -211,36 +211,36 @@ function labCtx(id){const o=$('#'+id);if(!o)return [];const w=o.clientWidth,h=o.
   if(o.width!==Math.round(w*r)||o.height!==Math.round(h*r)){o.width=Math.round(w*r);o.height=Math.round(h*r);}
   const c=o.getContext('2d');c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,w,h);c.lineJoin='round';c.lineCap='round';return [c,w,h];}
 function labLine(c,P,col,lw=1,dash=[]){c.beginPath();let on=false;for(const p of P){if(!p||!Number.isFinite(p[0])||!Number.isFinite(p[1])){on=false;continue;}if(on)c.lineTo(p[0],p[1]);else{c.moveTo(p[0],p[1]);on=true;}}c.strokeStyle=col;c.lineWidth=lw;c.setLineDash(dash);c.stroke();c.setLineDash([]);}
-function labTxt(c,t,x,y,col='#a9afbc',f='12px '+LAB_C.sans,al='left'){c.textAlign=al;c.fillStyle=col;c.font=f;c.textBaseline='middle';c.fillText(t,x,y);}
-function labDot(c,x,y,k,col,bg='#111217',sz=2){c.beginPath();c.arc(x,y,k,0,Math.PI*2);c.fillStyle=col;c.fill();if(sz){c.strokeStyle=bg;c.lineWidth=sz;c.stroke();}}
-function labPill(c,x,y,s,right){c.font='11px '+LAB_C.mono;const wd=12+c.measureText(s).width;c.fillStyle='#101217e6';c.fillRect(x-(right?wd:0),y-10,wd,20);labTxt(c,s,x+(right?-6:6),y,'#e1e3ea','11px '+LAB_C.mono,right?'right':'left');}
+function labTxt(c,t,x,y,col='#b4aea7',f='12px '+LAB_C.sans,al='left'){c.textAlign=al;c.fillStyle=col;c.font=f;c.textBaseline='middle';c.fillText(t,x,y);}
+function labDot(c,x,y,k,col,bg='#14120f',sz=2){c.beginPath();c.arc(x,y,k,0,Math.PI*2);c.fillStyle=col;c.fill();if(sz){c.strokeStyle=bg;c.lineWidth=sz;c.stroke();}}
+function labPill(c,x,y,s,right){c.font='11px '+LAB_C.mono;const wd=12+c.measureText(s).width;c.fillStyle='#13110ee6';c.fillRect(x-(right?wd:0),y-10,wd,20);labTxt(c,s,x+(right?-6:6),y,'#e9e2db','11px '+LAB_C.mono,right?'right':'left');}
 // the overview turns the track so that its long side follows the panel
 function labOvFrame(D,w,h){const X=D.geo.A.x,Y=D.geo.A.y;const k=w+'x'+h;if(D.ov&&D.ov.k===k)return D.ov;let best=null;
   for(let a=0;a<180;a+=10){const r=a*Math.PI/180,co=Math.cos(r),si=Math.sin(r);let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
     for(let i=0;i<D.n;i+=4){const u=X[i]*co-Y[i]*si,v=-(X[i]*si+Y[i]*co);if(u<x0)x0=u;if(u>x1)x1=u;if(v<y0)y0=v;if(v>y1)y1=v;}
     const sc=Math.min((w-26)/(x1-x0||1),(h-26)/(y1-y0||1));if(!best||sc>best.sc*1.08)best={sc,co,si,cx:(x0+x1)/2,cy:(y0+y1)/2};}
   const b=best;D.ov={k,xy:i=>[w/2+(X[i]*b.co-Y[i]*b.si-b.cx)*b.sc,h/2+(-(X[i]*b.si+Y[i]*b.co)-b.cy)*b.sc]};return D.ov;}
-function labMini(D,z){const [c,w,h]=labCtx('labOv');if(!c)return;if(!D.geo?.A){labTxt(c,'GPS assente',w/2,h/2,'#abadb8','12px '+LAB_C.sans,'center');return;}
+function labMini(D,z){const [c,w,h]=labCtx('labOv');if(!c)return;if(!D.geo?.A){labTxt(c,'GPS assente',w/2,h/2,'#b3ada5','12px '+LAB_C.sans,'center');return;}
   const f=labOvFrame(D,w,h),P=[];for(let i=0;i<D.n;i+=2)P.push(f.xy(i));P.push(f.xy(D.n-1));
-  labLine(c,P,'#090b0f',8);labLine(c,P,'#59616e',4);labLine(c,P,'#a4a9b5',1.2);
-  D.Z.forEach((q,j)=>{if(j!==LAB.z)labDot(c,...f.xy(labIdx(D,(q.s+q.h)/2)),2.8,'#d0d5df','#181a20',1);});
+  labLine(c,P,'#0d0b08',8);labLine(c,P,'#64605a',4);labLine(c,P,'#aea8a1',1.2);
+  D.Z.forEach((q,j)=>{if(j!==LAB.z)labDot(c,...f.xy(labIdx(D,(q.s+q.h)/2)),2.8,'#dad4cc','#1c1a17',1);});
   // The overview uses each section's own time difference. Never extend the
   // result to the adjacent straight. The selected section has a white casing.
   D.Z.forEach((q,j)=>{
     const part=[];for(let k=labIdx(D,q.s);k<=labIdx(D,q.h);k+=2)part.push(f.xy(k));
     const dv=labDl(D,q,q.h);
-    if(j===LAB.z)labLine(c,part,'#f3f5fa',8);
-    labLine(c,part,!Number.isFinite(dv)||Math.abs(dv)<.001?'#aab2c3':dv>0?'#ff6485':LAB_C.g,4.5);
+    if(j===LAB.z)labLine(c,part,'#f9f4ef',8);
+    labLine(c,part,!Number.isFinite(dv)||Math.abs(dv)<.001?'#b7b1a9':dv>0?'#fa7f87':LAB_C.g,4.5);
   });
 
-  labDot(c,...f.xy(labIdx(D,LAB.d)),4.6,'#fff','#080c10',2);const [x0,y0]=f.xy(0);labLine(c,[[x0-4,y0],[x0+4,y0]],'#fff',2.4);
+  labDot(c,...f.xy(labIdx(D,LAB.d)),4.6,'#fff','#0d0b09',2);const [x0,y0]=f.xy(0);labLine(c,[[x0-4,y0],[x0+4,y0]],'#fff',2.4);
   // names: placed away from each other, moved by hand if you want (saved per track)
   const own=LS.get('lab:lbl:'+LAB.trk,{}),boxes=[];c.font='12px '+LAB_C.sans;LAB.lbl=[];
   D.Z.forEach((q,j)=>{const [px,py]=f.xy(labIdx(D,(q.s+q.h)/2)),t=q.n,tw=c.measureText(t).width+8;let pos=null;
     if(own[q.n]){pos=[px+own[q.n][0]*w,py+own[q.n][1]*h];}
     else for(const [dx,dy] of [[8,-10],[8,10],[-8-tw,-10],[-8-tw,10],[8,-24],[-8-tw,24]]){const b=[px+dx,py+dy-7,tw,14];if(b[0]<2||b[0]+tw>w-2||b[1]<2||b[1]+14>h-2)continue;if(boxes.some(o=>b[0]<o[0]+o[2]&&b[0]+b[2]>o[0]&&b[1]<o[1]+o[3]&&b[1]+b[3]>o[1]))continue;pos=[b[0],b[1]+7];break;}
     if(!pos)return;boxes.push([pos[0],pos[1]-7,tw,14]);LAB.lbl.push({j,n:q.n,x:pos[0],y:pos[1],w:tw,px,py});
-    c.fillStyle=j===LAB.z?tok('metalDim'):'#101217d0';c.fillRect(pos[0],pos[1]-7,tw,14);labTxt(c,t,pos[0]+4,pos[1],j===LAB.z?tok('ruby'):'#c9ccd6','12px '+LAB_C.sans);});
+    c.fillStyle=j===LAB.z?tok('metalDim'):'#13110ed0';c.fillRect(pos[0],pos[1]-7,tw,14);labTxt(c,t,pos[0]+4,pos[1],j===LAB.z?tok('ruby'):'#d2cbc4','12px '+LAB_C.sans);});
   LAB.ovf=f;}
 function labMapFrame(D,z,w,H){const g=D.geo,X=g.A.x,Y=g.A.y,lo=labIdx(D,z.s),hi=labIdx(D,z.h),C=D.C||{x:X,y:Y};
   const a0=Math.atan2(Y[hi]-Y[lo],X[hi]-X[lo])+LAB.rot*Math.PI/2,co=Math.cos(a0),si=Math.sin(a0),x0=X[lo],y0=Y[lo];
@@ -250,19 +250,19 @@ function labMapFrame(D,z,w,H){const g=D.geo,X=g.A.x,Y=g.A.y,lo=labIdx(D,z.s),hi=
   if(!LAB.view)LAB.view={x:(mx+Mx)/2,y:(my+My)/2,k:1};
   const sc=base*LAB.view.k,conv=(x,y)=>{const [u,v]=xy(x,y);return [w/2+sc*(u-LAB.view.x),H/2+sc*(v-LAB.view.y)];};
   return {w,H,base,sc,xy,conv,lo,hi,C,mx,Mx,my,My,ap};}
-function labMap(D,z){const [c,w,H]=labCtx('labTr');if(!c)return;if(!D.geo?.A){labTxt(c,'Mappa non disponibile: '+(D.geo?.why||'GPS assente'),w/2,H/2,'#abadb8','12px '+LAB_C.sans,'center');LAB.cf=null;return;}
+function labMap(D,z){const [c,w,H]=labCtx('labTr');if(!c)return;if(!D.geo?.A){labTxt(c,'Mappa non disponibile: '+(D.geo?.why||'GPS assente'),w/2,H/2,'#b3ada5','12px '+LAB_C.sans,'center');LAB.cf=null;return;}
   const f=labMapFrame(D,z,w,H);LAB.cf=f;if(!(f.sc>0)||!Number.isFinite(f.sc))return;const {sc,conv,C}=f;
   let gs=10;while(gs*sc<26&&gs<10000)gs*=2;
   for(let u=((w/2-LAB.view.x*sc)%(sc*gs)+sc*gs)%(sc*gs);u<w;u+=sc*gs)labLine(c,[[u,0],[u,H]],LAB_C.grid);
   for(let v=((H/2-LAB.view.y*sc)%(sc*gs)+sc*gs)%(sc*gs);v<H;v+=sc*gs)labLine(c,[[0,v],[w,v]],LAB_C.grid);
   const road=[];for(let i=Math.max(0,f.lo-80);i<=Math.min(D.n-1,f.hi+80);i++)road.push(conv(C.x[i],C.y[i]));const rw=D.wid*sc;
-  labLine(c,road,'#080b10',rw+8);labLine(c,road,'#77808c',rw+2.6);
-  const surface=c.createLinearGradient(0,0,0,H);surface.addColorStop(0,'#262c35');surface.addColorStop(.52,'#39414d');surface.addColorStop(1,'#222831');
-  labLine(c,road,surface,rw);labLine(c,road,'#626b77',1,[6,9]);
+  labLine(c,road,'#0d0a08',rw+8);labLine(c,road,'#837e79',rw+2.6);
+  const surface=c.createLinearGradient(0,0,0,H);surface.addColorStop(0,'#2e2b28');surface.addColorStop(.52,'#44403b');surface.addColorStop(1,'#2a2724');
+  labLine(c,road,surface,rw);labLine(c,road,'#6e6964',1,[6,9]);
   const seg=(g)=>{const P=[];for(let i=f.lo;i<=f.hi;i++)P.push(conv(g.x[i],g.y[i]));return P;};
   const pA=seg(D.geo.A);let pB=D.geo.B?seg(D.geo.B):null;
-  if(pB){labLine(c,pB,'rgba(9,8,11,.75)',5.4);labLine(c,pB,LAB_C.b,3.8);}
-  labLine(c,pA,'rgba(9,8,11,.75)',3.85,[8,6]);labLine(c,pA,LAB_C.a,2.25,[8,6]);
+  if(pB){labLine(c,pB,'rgba(10,8,6,.75)',5.4);labLine(c,pB,LAB_C.b,3.8);}
+  labLine(c,pA,'rgba(10,8,6,.75)',3.85,[8,6]);labLine(c,pA,LAB_C.a,2.25,[8,6]);
   // Locate the braking point, minimum speed and return to throttle of lap B.
   const metrics=labMet(D.B.S,D.B.l,z,D.len),line=D.geo.B;
   const labels=[];
@@ -276,17 +276,17 @@ function labMap(D,z){const [c,w,H]=labCtx('labTr');if(!c)return;if(!D.geo?.A){la
       let above=y>H*.46,yy=above?Math.max(34,y-38):Math.min(H-29,y+38);
       if(labels.some(([u,v,t])=>Math.abs(u-xx)<(tw+t)/2+4&&Math.abs(v-yy)<21)){above=!above;yy=above?Math.max(34,y-38):Math.min(H-29,y+38);}
       if(Math.abs(y-yy)<14||labels.some(([u,v,t])=>Math.abs(u-xx)<(tw+t)/2+4&&Math.abs(v-yy)<21))continue;
-      labels.push([xx,yy,tw]);labLine(c,[[x,y],[xx,yy]],'#b2bccb',1,[2,3]);labDot(c,x,y,3,'#fff','#12151c',1);
-      c.fillStyle='#151a22';c.strokeStyle='#47505d';c.lineWidth=1;c.beginPath();c.roundRect(xx-tw/2,yy-10,tw,20,4);c.fill();c.stroke();
-      labTxt(c,txt,xx,yy,'#e1e7f2','600 12px '+LAB_C.sans,'center');
+      labels.push([xx,yy,tw]);labLine(c,[[x,y],[xx,yy]],'#c0bab3',1,[2,3]);labDot(c,x,y,3,'#fff','#171512',1);
+      c.fillStyle='#1c1917';c.strokeStyle='#534f49';c.lineWidth=1;c.beginPath();c.roundRect(xx-tw/2,yy-10,tw,20,4);c.fill();c.stroke();
+      labTxt(c,txt,xx,yy,'#ece6de','600 12px '+LAB_C.sans,'center');
     }
   }
-  const k=labIdx(D,LAB.d),qa=conv(D.geo.A.x[k],D.geo.A.y[k]);labDot(c,...qa,7.3,LAB_C.a,'#0e1118',2.5);
-  if(D.geo.B){const qb=conv(D.geo.B.x[k],D.geo.B.y[k]);if(Math.hypot(qa[0]-qb[0],qa[1]-qb[1])>9)labLine(c,[qa,qb],LAB_C.a,1.2);labDot(c,...qb,4.7,LAB_C.b,'#141526',1.5);
+  const k=labIdx(D,LAB.d),qa=conv(D.geo.A.x[k],D.geo.A.y[k]);labDot(c,...qa,7.3,LAB_C.a,'#13110e',2.5);
+  if(D.geo.B){const qb=conv(D.geo.B.x[k],D.geo.B.y[k]);if(Math.hypot(qa[0]-qb[0],qa[1]-qb[1])>9)labLine(c,[qa,qb],LAB_C.a,1.2);labDot(c,...qb,4.7,LAB_C.b,'#191614',1.5);
     if(qb[0]<0||qb[0]>w||qb[1]<0||qb[1]>H)labDot(c,labCap(qb[0],9,w-9),labCap(qb[1],9,H-9),5,LAB_C.b,'#fff',1.5);}
   let mb=5;while(mb*sc<36&&mb<10000)mb*=2;
   labPill(c,7,16,'GPS · '+labF(LAB.view.k,1)+'×'+(D.band==='indicativa'?' · carreggiata indicativa':''));labPill(c,w-7,16,'PERCORRENZA '+['→','↓','←','↑'][LAB.rot]+'',1);
-  labLine(c,[[14,H-15],[14+mb*sc,H-15]],'#9ba2ad',2);labPill(c,18+mb*sc,H-15,mb+' m');
+  labLine(c,[[14,H-15],[14+mb*sc,H-15]],'#a7a099',2);labPill(c,18+mb*sc,H-15,mb+' m');
   if(!D.geo.B)labPill(c,7,40,'B non sovrapposto: '+(D.geo.why||'').split(':')[0]);
   if(LAB.lock)labPill(c,w-7,H-15,'FISSATO',1);}
 // the four graphs of the mode: [key, label, unit, decimals, kind] — kind 'g' grid (2 m), 'n' samples as recorded
@@ -317,40 +317,40 @@ function labVal(D,who,s,d){const L=who==='A'?D.A:D.B,g=who==='A'?D.gA:D.gB;if(s.
 function labChart(D,z){const [c,w,H]=labCtx('labCh');if(!c)return;if(!LAB.range)LAB.range=[z.s,z.h];const [lo,hi]=LAB.range;
   const SS=labSeries(D),x0=w<730?147:170,x1=w-47,leg=23,rh=(H-leg)/4,X=m=>x0+(m-lo)/((hi-lo)||1)*(x1-x0);LAB.cr={x0,x1,lo,hi,rh,SS};
   let tk=(hi-lo)/(x1-x0)*70;tk=tk>200?250:tk>100?150:tk>50?100:tk>20?50:20;
-  for(let x=Math.ceil(lo/tk)*tk;x<=hi;x+=tk){const k=X(x);labLine(c,[[k,0],[k,H-leg]],'#252932');if(Math.abs(k-labCap(X(labMark(D)),x0+37,x1-37))>64)labTxt(c,x+' m',k,H-11,'#a6acb8','11px '+LAB_C.mono,'center');}
+  for(let x=Math.ceil(lo/tk)*tk;x<=hi;x+=tk){const k=X(x);labLine(c,[[k,0],[k,H-leg]],'#2b2926');if(Math.abs(k-labCap(X(labMark(D)),x0+37,x1-37))>64)labTxt(c,x+' m',k,H-11,'#b1aba3','11px '+LAB_C.mono,'center');}
   const md=labMark(D);
   const phases=labPhases(D,z,labMet(D.A.S,D.A.l,z,D.len),LAB.z).slice(0,3);
   for(const p of phases){
     const l=X(Math.max(lo,p.a)),r=X(Math.min(hi,p.b));
     if(r<=l)continue;
-    const accent=Math.abs(p.d)<.001?'#a8b2c0':p.d>0?'#ff6485':LAB_C.g;
+    const accent=Math.abs(p.d)<.001?'#b6b0a9':p.d>0?'#fa7f87':LAB_C.g;
     c.fillStyle=accent+'0b';c.fillRect(l,0,r-l,H-leg);
     c.fillStyle=accent;c.fillRect(l,0,Math.max(0,r-l-1),2);
-    labLine(c,[[l,2],[l,H-leg]],'#6c737f',.8,[3,5]);
+    labLine(c,[[l,2],[l,H-leg]],'#76726c',.8,[3,5]);
   }
-  SS.forEach((s,ix)=>{const t=ix*rh,bm=t+rh,mid=t+rh/2;c.fillStyle='#16191f';c.fillRect(0,t,x0-12,rh);labLine(c,[[0,bm],[w,bm]],'#30333d');
-    c.save();c.beginPath();c.rect(8,t,x0-58,rh);c.clip();labTxt(c,s.label,12,mid-10,'#e0e2e8','600 13px '+LAB_C.sans);c.restore();labTxt(c,s.unit,x0-23,mid-10,'#adb3c1','11px '+LAB_C.mono,'right');
-    if(!s.ok){labTxt(c,'assente in questa sessione',x0+12,mid,'#8f93a0','12px '+LAB_C.sans);return;}
+  SS.forEach((s,ix)=>{const t=ix*rh,bm=t+rh,mid=t+rh/2;c.fillStyle='#1b1916';c.fillRect(0,t,x0-12,rh);labLine(c,[[0,bm],[w,bm]],'#363330');
+    c.save();c.beginPath();c.rect(8,t,x0-58,rh);c.clip();labTxt(c,s.label,12,mid-10,'#e8e1d9','600 13px '+LAB_C.sans);c.restore();labTxt(c,s.unit,x0-23,mid-10,'#b8b2ab','11px '+LAB_C.mono,'right');
+    if(!s.ok){labTxt(c,'assente in questa sessione',x0+12,mid,'#98928b','12px '+LAB_C.sans);return;}
     // the range: from the values in view (both laps)
     let vals=[];const ga=labPts(D,'A',s,s.key,lo,hi,x=>x,y=>y,1e9),gb=s.key==='@dt'?null:labPts(D,'B',s,s.key,lo,hi,x=>x,y=>y,1e9);
-    [ga,gb].forEach(o=>o&&o.P.forEach(p=>Number.isFinite(p[1])&&vals.push(p[1])));if(!vals.length){labTxt(c,'nessun campione nel tratto',x0+12,mid,'#8f93a0','12px '+LAB_C.sans);return;}
+    [ga,gb].forEach(o=>o&&o.P.forEach(p=>Number.isFinite(p[1])&&vals.push(p[1])));if(!vals.length){labTxt(c,'nessun campione nel tratto',x0+12,mid,'#98928b','12px '+LAB_C.sans);return;}
     let [l,r]=labRange(vals);if(['Throttle Pos','Brake Pos','Throttle Pos Game'].includes(s.key)){l=0;r=100;}if(s.key==='TC Active'){l=0;r=1;}if(s.key==='@dt'){l=Math.min(l,0);r=Math.max(r,0);}if(r-l<1e-6){r+=1;l-=1;}
     const Y=v=>bm-9-((v-l)/((r-l)||1))*(rh-18),pr=s.key==='@dt'?3:Math.abs(r-l)<8&&s.key!=='TC Active'?Math.max(1,s.n):s.n;
-    labTxt(c,labF(r,pr),w-6,t+10,'#adb5c2','11px '+LAB_C.mono,'right');labTxt(c,labF(l,pr),w-6,bm-10,'#adb5c2','10.5px '+LAB_C.mono,'right');
-    if(l<0&&r>0)labLine(c,[[x0,Y(0)],[x1,Y(0)]],'#606674',.9,[3,5]);
+    labTxt(c,labF(r,pr),w-6,t+10,'#bab3ac','11px '+LAB_C.mono,'right');labTxt(c,labF(l,pr),w-6,bm-10,'#bab3ac','10.5px '+LAB_C.mono,'right');
+    if(l<0&&r>0)labLine(c,[[x0,Y(0)],[x1,Y(0)]],'#6a6560',.9,[3,5]);
     if(s.key==='@dt'){const P=labPts(D,'A',s,s.key,lo,hi,X,Y,x1-x0).P;c.beginPath();c.moveTo(x0,Y(0));P.forEach(p=>c.lineTo(p[0],p[1]));c.lineTo(x1,Y(0));c.closePath();
-      const gr=c.createLinearGradient(0,t,0,bm),v=labCap((Y(0)-t)/rh,0,1);gr.addColorStop(0,'#e752715a');gr.addColorStop(v,'#b3b8c410');gr.addColorStop(1,'#58d8a44d');c.fillStyle=gr;c.fill();
-      labLine(c,P,'#e6e9f2',1.8);const dv=labDl(D,z,md);labDot(c,X(md),Y(dv),4,dv>0?'#ff6485':LAB_C.g);labTxt(c,labSg(dv)+' s',12,mid+10,dv>0?'#ff6485':LAB_C.g,'bold 15px '+LAB_C.mono);return;}
+      const gr=c.createLinearGradient(0,t,0,bm),v=labCap((Y(0)-t)/rh,0,1);gr.addColorStop(0,'#fa7f875a');gr.addColorStop(v,'#bcb6ae10');gr.addColorStop(1,'#58d8a44d');c.fillStyle=gr;c.fill();
+      labLine(c,P,'#ede8e4',1.8);const dv=labDl(D,z,md);labDot(c,X(md),Y(dv),4,dv>0?'#fa7f87':LAB_C.g);labTxt(c,labSg(dv)+' s',12,mid+10,dv>0?'#fa7f87':LAB_C.g,'bold 15px '+LAB_C.mono);return;}
     for(const [who,col,dash,lw] of [['B',LAB_C.b,[],2.45],['A',LAB_C.a,[6,4],1.6]]){const o=labPts(D,who,s,s.key,lo,hi,X,Y,x1-x0);
-      if(!o){labTxt(c,(who==='B'?'B':'A')+' assente',who==='B'?x0-23:12,mid+10,'#8f93a0','12px '+LAB_C.mono,who==='B'?'right':'left');continue;}
-      labLine(c,o.P,col,lw,dash);const v=labVal(D,who,s,md);if(Number.isFinite(v))labDot(c,X(md),Y(v),who==='B'?4.7:3.2,col,'#101218',1.2);
+      if(!o){labTxt(c,(who==='B'?'B':'A')+' assente',who==='B'?x0-23:12,mid+10,'#98928b','12px '+LAB_C.mono,who==='B'?'right':'left');continue;}
+      labLine(c,o.P,col,lw,dash);const v=labVal(D,who,s,md);if(Number.isFinite(v))labDot(c,X(md),Y(v),who==='B'?4.7:3.2,col,'#14120f',1.2);
       labTxt(c,who+' '+labF(v,s.n),who==='B'?x0-23:12,mid+10,col,'bold 12px '+LAB_C.mono,who==='B'?'right':'left');}});
   if(LAB.edit)[z.s,z.h].forEach(b=>{if(b<lo||b>hi)return;const k=X(b);c.fillStyle=LAB_C.b+'22';c.fillRect(k-3,0,6,H-leg);labLine(c,[[k,0],[k,H-leg]],LAB_C.b,2);labPill(c,k+4,12,(b===z.s?'inizio ':'fine ')+b+' m');});
   if(md>=lo&&md<=hi){
-    labLine(c,[[X(md),0],[X(md),H-leg]],LAB.lock?'#ffffff':'#c8ceda99',1,[3,3]);
+    labLine(c,[[X(md),0],[X(md),H-leg]],LAB.lock?'#ffffff':'#d3cdc499',1,[3,3]);
     const v=labCap(X(md),x0+37,x1-37);
-    c.fillStyle='#e6e9f1';c.beginPath();c.roundRect(v-36,H-21,72,20,4);c.fill();
-    labTxt(c,Math.round(md)+' m',v,H-11,'#181b23','600 12px '+LAB_C.mono,'center');
+    c.fillStyle='#ede8e3';c.beginPath();c.roundRect(v-36,H-21,72,20,4);c.fill();
+    labTxt(c,Math.round(md)+' m',v,H-11,'#1d1b18','600 12px '+LAB_C.mono,'center');
   }}
 // the cursor stays on the 2 m grid; a picked peak keeps its exact distance
 function labMark(D){return LAB.peak!=null&&Math.abs(LAB.peak-LAB.d)<2.01?LAB.peak:LAB.d;}
@@ -730,18 +730,18 @@ function labPair(D){const so=srcOf(D.B.S);if(!so)return;const {P,D:Dk,r}=so,[c,w
   const z=labZ(),tr=lapTrace(P,l),tt=z?timeAtDist(tr,[z.s,z.h]):[0,l.time],t0=l.t0+tt[0],t1=l.t0+tt[1];const key=LAB.pc||'Ground Speed';
   const own=n=>Object.getOwnPropertyDescriptor(P.ch,n)?.value?.from?null:P.ch[n];
   const ca=key==='@pg'?own('Throttle Pos'):own(key),cb=key==='@pg'?Dk.ch['Throttle Pos Game']:Dk.ch[key];
-  if(!ca||!cb){labTxt(c,'Canale presente in una sola fonte',w/2,H/2,'#abadb8','12px '+LAB_C.sans,'center');$('#labPm').textContent='';return;}
+  if(!ca||!cb){labTxt(c,'Canale presente in una sola fonte',w/2,H/2,'#b3ada5','12px '+LAB_C.sans,'center');$('#labPm').textContent='';return;}
   const off=LAB.raw?(r.offRaw??P.src.off):P.src.off,dr=LAB.raw?0:(P.src.drift||0),tm=r.checks[0]?.t||0,N=Math.min(600,Math.round((t1-t0)*50));
   const A=[],B=[];for(let i=0;i<=N;i++){const t=t0+(t1-t0)*i/N;A.push(sampleAt(ca,t));const x=t-off-dr*(t-tm);B.push(x<0||x>Dk.dur?NaN:sampleAt(cb,x));}
   const [lo,hi]=labRange([...A,...B]),X=i=>40+i/N*(w-50),Y=v=>H-14-(v-lo)/((hi-lo)||1)*(H-28);
-  labTxt(c,labF(hi,1),4,12,'#adb5c2','10.5px '+LAB_C.mono);labTxt(c,labF(lo,1),4,H-12,'#adb5c2','10.5px '+LAB_C.mono);
+  labTxt(c,labF(hi,1),4,12,'#bab3ac','10.5px '+LAB_C.mono);labTxt(c,labF(lo,1),4,H-12,'#bab3ac','10.5px '+LAB_C.mono);
   labLine(c,B.map((v,i)=>[X(i),Y(v)]),LAB_C.b,2.4);labLine(c,A.map((v,i)=>[X(i),Y(v)]),LAB_C.a,1.6,[6,4]);
   let e=0,n=0;A.forEach((v,i)=>{if(Number.isFinite(v)&&Number.isFinite(B[i])){e+=Math.abs(v-B[i]);n++;}});const u=key==='@pg'||/Throttle/.test(key)?'%':key==='Ground Speed'?'km/h':'mm';
   $('#labPm').textContent=`Errore medio ${labF(n?e/n:NaN,3)} ${u} · ${LAB.raw?'solo orologio':'allineato'}`;
   $('#labPt').textContent=key==='@pg'?'Il pedale (richiesta del pilota) e il gas applicato dal gioco differiscono quando intervengono limitatore, TC o la mappa motore: non è un errore di abbinamento.':LAB.raw?'Grezzo: il DuckDB spostato solo dalla differenza di orologio (fuso incluso). Lo scarto residuo è la latenza tra i due registratori.':'Allineato: il DuckDB spostato dello scarto misurato sui segnali. Le linee coincidono se è la stessa registrazione.';}
 
 // ---------- the page in the menu: Telemetria opens on the Laboratorio, the classic Telemetria stays next to it ----------
-PRO_ICONS.lab='<path d="M3 17c3-7 6-10 9-10s4 4 6 4 3-2 3-2"/><circle cx="12" cy="7" r="1.6"/><path d="M3 21h18"/>';
+PRO_ICONS.lab='<path d="M4 20C4 11 8.6 5.6 20 4.6"/><path stroke-dasharray="2.4 2.4" d="M9.6 20c0-5.6 3.4-9 10.4-9.8"/><circle class="f" cx="8.6" cy="9.8" r="1.9"/>';
 (function(){const k=PRO_NAV.findIndex(n=>n[0]==='tel');PRO_NAV.splice(k<0?1:k,0,['lab','Analisi curva','Confronto, assetto e fonti',['lab']]);
   PRO_SEC.splice(PRO_SEC.findIndex(x=>x[0]==='tel'),0,['lab','Confronto curve','Giri, traiettorie e assetto 3D',['lab']]);
   const tabs=$('.tabs');if(tabs&&!$('#t-lab')){const b=document.createElement('button');b.className='tab';b.setAttribute('role','tab');b.id='t-lab';b.dataset.view='lab';b.setAttribute('aria-selected','false');b.textContent=tr('Analisi curva');b.onclick=()=>showView('lab');tabs.appendChild(b);}

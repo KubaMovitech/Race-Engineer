@@ -44,6 +44,8 @@ const [base,file]=process.argv.slice(2);const html=fs.readFileSync(file,'utf8');
     assert(/ignorati|non possibile|Servono/.test(pl.m)||/Servono|Giri alla bandiera/.test(pl.t),`${tag}: sosta a mano su un giro passato non segnalata (${pl.m})`);checks+=3;
     await p.evaluate(()=>document.querySelector('#v-live .lvtabs [data-sub="ops"]')?.click());await p.waitForTimeout(600);
     await p.evaluate(()=>raceMode(true));await p.waitForTimeout(600);assert.equal(await p.evaluate(()=>!!document.querySelector('#raceMode')),true);checks++;
+    const rm=await p.evaluate(()=>({t:document.querySelector('#rmGrid').innerText,n:document.querySelectorAll('#raceMode .dhk').length}));
+    assert(!/Nessun dato in diretta/.test(rm.t)&&rm.n>=3&&/Autonomia/.test(rm.t)&&/Gomme/.test(rm.t),`${tag}: Modalità gara vuota (${rm.t.slice(0,80)})`);checks++;
     await p.evaluate(()=>raceMode(false));
     await p.evaluate(()=>document.querySelector('#lvInviteLink')?.click());await p.waitForTimeout(500);
     await p.evaluate(()=>document.querySelectorAll('.modal').forEach(m=>m.hidden=true));

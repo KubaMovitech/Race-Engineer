@@ -29,7 +29,10 @@ function trackRecord(S){if(!S?.meta?.venue)return null;let best=null;lds().forEa
 function raceMode(on){let o=$('#raceMode');if(!on){if(o){o.remove();clearInterval(raceMode.t);}if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});return;}
   if(!o){o=document.createElement('div');o.id='raceMode';o.innerHTML=`<div class="rmtop"><div id="rmHead"></div><div class="rmclock" id="rmClock"></div><button class="btn" type="button" id="rmExit">${tr('Esci')} · Esc</button></div><div id="rmGrid" class="rmgrid"></div><div id="rmAlert" class="rmalert"></div>`;document.body.appendChild(o);
     $('#rmExit').onclick=()=>raceMode(false);document.documentElement.requestFullscreen?.().catch(()=>{});}
-  const prev={};const pull=()=>{const h=$('#lvHead');$('#rmHead').innerHTML=h?h.innerHTML:'';const tm=[...$$('#v-live .lvhdr .cchip, #v-live .cchip')].find(c=>/tempo|time/i.test(c.textContent));$('#rmClock').textContent=tm?tm.querySelector('b')?.textContent||'':'';
+  $('#v-live .lvtabs [data-sub="ops"]')?.click();
+  const prev={};const pull=()=>{const R=typeof opsRace==='function'?opsRace():null;o.classList.toggle('desk',!!R);
+    if(R){for(const [id,h] of [['rmHead',R.head],['rmClock',R.clock],['rmGrid',R.body],['rmAlert','']]){const e=$('#'+id);if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h;}}return;}
+    const h=$('#lvHead');$('#rmHead').innerHTML=h?h.innerHTML:'';const tm=[...$$('#v-live .lvhdr .cchip, #v-live .cchip')].find(c=>/tempo|time/i.test(c.textContent));$('#rmClock').textContent=tm?tm.querySelector('b')?.textContent||'':'';
     const tiles=[...$$('#lvKpi .kpi')];$('#rmGrid').innerHTML=tiles.map(k=>`<div class="kpi ${k.className.replace('kpi','')}">${k.innerHTML}</div>`).join('')||`<div class="muted">${tr('Nessun dato in diretta')}</div>`;
     $$('#rmGrid .kpi').forEach((k,i)=>{const v=k.querySelector('.v')?.textContent;if(prev[i]!==undefined&&prev[i]!==v)k.classList.add('flash');prev[i]=v;});
     const al=$('#lvAlerts');$('#rmAlert').innerHTML=al&&!al.hidden?al.innerHTML:'';};
@@ -43,7 +46,7 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 
 (function(){const st=document.createElement('style');st.textContent=`
 .wstats{margin:4px 0 16px}
-#raceMode{position:fixed;inset:0;z-index:95;background:radial-gradient(1000px 500px at 50% -10%,rgba(255,30,30,.12),transparent 60%),linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px) 0 0/100% 40px,#030405;display:flex;flex-direction:column;padding:18px 22px;gap:16px;overflow:auto}
+#raceMode{position:fixed;inset:0;z-index:95;background:radial-gradient(1000px 500px at 50% -10%,rgba(170,132,64,.12),transparent 60%),linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px) 0 0/100% 40px,#030405;display:flex;flex-direction:column;padding:18px 22px;gap:16px;overflow:auto}
 #raceMode .rmtop{display:flex;align-items:center;gap:18px;border-bottom:1px solid var(--edge2);padding-bottom:12px}
 #raceMode #rmHead{flex:1;min-width:0}#raceMode #rmHead h2{font-family:var(--f-display);font-size:2.2rem;letter-spacing:.04em;text-transform:uppercase}
 #raceMode .rmclock{font-family:var(--f-mono);font-size:2.4rem;font-weight:700;color:var(--cyan);text-shadow:0 0 20px var(--glowc)}

@@ -73,7 +73,7 @@ class Stack{
         c.stroke();
         if(s.fill){const z=Y(Math.min(hi,Math.max(lo,0)));c.lineTo(this.xToPx(this.x[i1]),z);c.lineTo(this.xToPx(this.x[i0]),z);c.closePath();c.globalAlpha=0.14;c.fillStyle=s.color;c.fill();}
         c.globalAlpha=1;c.shadowBlur=0;
-        c.setLineDash([]);if(this.cursor!=null&&this.cursor>=i0&&this.cursor<=i1&&Number.isFinite(s.data[this.cursor])){const xx=this.xToPx(this.x[this.cursor]),yy=Y(s.data[this.cursor]);c.fillStyle=s.color;c.strokeStyle='#05070A';c.lineWidth=1.5;c.beginPath();c.arc(xx,yy,3.5,0,7);c.fill();c.stroke();}});
+        c.setLineDash([]);if(this.cursor!=null&&this.cursor>=i0&&this.cursor<=i1&&Number.isFinite(s.data[this.cursor])){const xx=this.xToPx(this.x[this.cursor]),yy=Y(s.data[this.cursor]);c.fillStyle=s.color;c.strokeStyle='#080605';c.lineWidth=1.5;c.beginPath();c.arc(xx,yy,3.5,0,7);c.fill();c.stroke();}});
       c.restore();
       c.textAlign='left';c.textBaseline='top';c.font='600 11.5px "Barlow Condensed",sans-serif';const lab=p.label.toUpperCase();
       const lw=c.measureText(lab).width;c.fillStyle=tok('panel');c.globalAlpha=.85;c.fillRect(this.padL+2,top-5,lw+8,15);c.globalAlpha=1;c.fillStyle=muted;c.fillText(lab,this.padL+6,top-3);c.font='11px "JetBrains Mono",monospace';
@@ -178,13 +178,13 @@ class TrackMap{
     // start / finish: chequered block
     const p0=P.find(Boolean);if(p0){const q=6;for(let a=0;a<2;a++)for(let b=0;b<2;b++){c.fillStyle=(a+b)%2?'#000':'#fff';c.fillRect(p0[0]-q+a*q,p0[1]-q+b*q,q,q);}}
     c.font='700 11px "Barlow Condensed",sans-serif';c.textAlign='center';c.textBaseline='middle';
-    this.extra.forEach(m=>{const p=P[m.i];if(!p)return;c.fillStyle='rgba(8,11,15,.92)';c.strokeStyle=tok('accent');c.lineWidth=1;c.beginPath();c.moveTo(p[0]-9,p[1]-7);c.lineTo(p[0]+6,p[1]-7);c.lineTo(p[0]+9,p[1]-4);c.lineTo(p[0]+9,p[1]+7);c.lineTo(p[0]-6,p[1]+7);c.lineTo(p[0]-9,p[1]+4);c.closePath();c.fill();c.stroke();c.fillStyle=tok('ink');c.fillText(m.label,p[0],p[1]+.5);});
-    const dot=(p,col)=>{if(!p)return;c.save();c.shadowBlur=12;c.shadowColor=col;c.fillStyle=col;c.strokeStyle='#05070A';c.lineWidth=2;c.beginPath();c.arc(p[0],p[1],6,0,7);c.fill();c.stroke();c.restore();};
+    this.extra.forEach(m=>{const p=P[m.i];if(!p)return;c.fillStyle='rgba(12,10,8,.92)';c.strokeStyle=tok('accent');c.lineWidth=1;c.beginPath();c.moveTo(p[0]-9,p[1]-7);c.lineTo(p[0]+6,p[1]-7);c.lineTo(p[0]+9,p[1]-4);c.lineTo(p[0]+9,p[1]+7);c.lineTo(p[0]-6,p[1]+7);c.lineTo(p[0]-9,p[1]+4);c.closePath();c.fill();c.stroke();c.fillStyle=tok('ink');c.fillText(m.label,p[0],p[1]+.5);});
+    const dot=(p,col)=>{if(!p)return;c.save();c.shadowBlur=12;c.shadowColor=col;c.fillStyle=col;c.strokeStyle='#080605';c.lineWidth=2;c.beginPath();c.arc(p[0],p[1],6,0,7);c.fill();c.stroke();c.restore();};
     // HUD: scale and, with a second line, the gap between the lines
     c.textAlign='left';c.textBaseline='bottom';c.font='10px "JetBrains Mono",monospace';c.fillStyle=tok('faint');const bar=gm*scale<200?gm:gm/2;c.fillRect(10,h-12,bar*scale,2);c.fillText(bar+' m',10,h-15);
     if(this.cursor!=null&&P[this.cursor]){
       if(P2&&P2[this.cursor]){dot(P2[this.cursor],c2);dot(P[this.cursor],c1);
-        const g=this.lineGap(this.cursor);if(g){const txt=g.m<0.3?'stessa linea':`${me2?'B':'A'} ${g.m.toFixed(1)} m ${g.inside==null?(g.left?'a sinistra':'a destra'):g.inside?'più all\'interno':'più all\'esterno'}`;c.font='600 12px "JetBrains Mono",monospace';const tw=c.measureText(txt).width;c.fillStyle='rgba(5,7,10,.88)';c.fillRect(8,8,tw+16,22);c.fillStyle=c2;c.fillRect(8,8,3,22);c.fillStyle=tok('ink');c.textBaseline='middle';c.fillText(txt,16,19);}}
+        const g=this.lineGap(this.cursor);if(g){const txt=g.m<0.3?'stessa linea':`${me2?'B':'A'} ${g.m.toFixed(1)} m ${g.inside==null?(g.left?'a sinistra':'a destra'):g.inside?'più all\'interno':'più all\'esterno'}`;c.font='600 12px "JetBrains Mono",monospace';const tw=c.measureText(txt).width;c.fillStyle='rgba(8,6,5,.88)';c.fillRect(8,8,tw+16,22);c.fillStyle=c2;c.fillRect(8,8,3,22);c.fillStyle=tok('ink');c.textBaseline='middle';c.fillText(txt,16,19);}}
       else dot(P[this.cursor],tok('accent'));}
     if(P2&&!lines&&w>=460){c.font='10px "JetBrains Mono",monospace';c.fillStyle=c2;c.textAlign='right';c.textBaseline='bottom';c.fillText('zoom su una curva per le due linee',w-46,h-8);}
   }

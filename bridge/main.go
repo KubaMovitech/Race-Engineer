@@ -19,7 +19,7 @@ import (
 	"time"
 )
 
-const VERSION = "3.2.0"
+const VERSION = "3.3.0"
 
 //go:embed app.html
 var appHTML []byte
@@ -34,7 +34,7 @@ var icon512 []byte
 var appICO []byte
 
 // installable app (Chrome / Edge: "Install Data Engineer") when opened from http://localhost
-const manifestJSON = `{"name":"Data Engineer","short_name":"Data Engineer","start_url":"/","display":"standalone","background_color":"#0C0D0F","theme_color":"#590D22","icons":[{"src":"/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}`
+const manifestJSON = `{"name":"Data Engineer","short_name":"Data Engineer","start_url":"/","display":"standalone","background_color":"#080808","theme_color":"#0A0908","icons":[{"src":"/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}`
 const swJS = `self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>self.clients.claim());self.addEventListener('fetch',()=>{});`
 
 type Config struct {

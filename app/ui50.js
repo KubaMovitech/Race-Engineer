@@ -11,8 +11,8 @@ function carTopUse(model){const id='carTop-'+model;if(!document.getElementById(i
   return `<use href="#${id}" width="200" height="400"/>`;}
 // wheelFill(k) = one colour, or three from the left to the right edge of the tread as seen from above; null = no data
 function carTopG({model='f499',wheels=true,wheelFill=null}={}){
-  const wh=wheels?Object.entries(CAR_ALTO[model].w).map(([k,[x,y,w,h]])=>{const f=wheelFill?.(k),c=Array.isArray(f)?f:[f||'#2b2f36'],n=c.length,l=x-w/2,t=y-h/2,b=n>1?.7:0,q=(w-b*(n-1))/n;
-    return `<rect x="${(l-2).toFixed(1)}" y="${(t-2).toFixed(1)}" width="${(w+4).toFixed(1)}" height="${h+4}" rx="6.5" fill="#07080a"/><g clip-path="inset(0 round 5px)">${c.map((v,i)=>`<rect x="${(l+i*(q+b)).toFixed(1)}" y="${t.toFixed(1)}" width="${q.toFixed(1)}" height="${h}" fill="${v||'#2b2f36'}"/>`).join('')}</g><rect x="${l.toFixed(1)}" y="${t.toFixed(1)}" width="${w}" height="${h}" rx="5" fill="url(#carTop-${model}-t)"/>`;}).join(''):'';
+  const wh=wheels?Object.entries(CAR_ALTO[model].w).map(([k,[x,y,w,h]])=>{const f=wheelFill?.(k),c=Array.isArray(f)?f:[f||'#312e2b'],n=c.length,l=x-w/2,t=y-h/2,b=n>1?.7:0,q=(w-b*(n-1))/n;
+    return `<rect x="${(l-2).toFixed(1)}" y="${(t-2).toFixed(1)}" width="${(w+4).toFixed(1)}" height="${h+4}" rx="6.5" fill="#0a0806"/><g clip-path="inset(0 round 5px)">${c.map((v,i)=>`<rect x="${(l+i*(q+b)).toFixed(1)}" y="${t.toFixed(1)}" width="${q.toFixed(1)}" height="${h}" fill="${v||'#312e2b'}"/>`).join('')}</g><rect x="${l.toFixed(1)}" y="${t.toFixed(1)}" width="${w}" height="${h}" rx="5" fill="url(#carTop-${model}-t)"/>`;}).join(''):'';
   return carTopUse(model)+wh;}
 // the box is cut around the car
 function carTopSVG(o={}){return `<svg viewBox="22 5 156 386" class="${o.cls||'pcarv'}" role="img" aria-label="Auto vista dall'alto">${carTopG(o)}${o.over||''}</svg>`;}

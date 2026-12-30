@@ -1,27 +1,27 @@
 // ================= THEME / SETTINGS =================
-// one look: its accent (ruby on bordeaux) is written here so the older rules that read --accent follow it
-const ACCENT=['#BD3957','#E0566F','#F4F5F7','#590D22'];
+// one look, gold on warm black (3.3): the colours are in grafite.css and paddock.css; here only the density of the tables
 function applyUI(){const u=LS.get('ui',{});
-  deApplyTheme();
   document.body.classList.remove('d-compact','d-large');if(u.density&&u.density!=='normal')document.body.classList.add('d-'+u.density);}
-function openModal(id){const m=$(id);m.hidden=false;m.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{m.hidden=true;});m.onclick=e=>{if(e.target===m)m.hidden=true;};}
+// Every window opens here: the same head (monogram, title, ✕), the focus goes inside and comes back to where it was,
+// Esc and a click outside close it. Closing takes 130 ms (oro.css .closing), none with reduced motion.
+function closeModal(m){if(m.hidden||m._out)return;const end=()=>{m._out=0;m.hidden=true;m.classList.remove('closing');const f=m._from;m._from=null;if(f&&f.isConnected&&f.offsetParent)f.focus({preventScroll:true});};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return end();m.classList.add('closing');m._out=setTimeout(end,130);}
+function openModal(id){const m=$(id),box=m.querySelector('.mbox'),h=m.querySelector('.panel-h');
+  if(m._out){clearTimeout(m._out);m._out=0;m.classList.remove('closing');}if(m.hidden)m._from=document.activeElement;m.hidden=false;
+  if(h&&!h.querySelector('.mmark'))h.insertAdjacentHTML('afterbegin','<span class="mmark delogo" aria-hidden="true"></span>');
+  m.querySelectorAll('[data-close]').forEach(b=>{b.onclick=()=>closeModal(m);
+    if(h?.contains(b)&&!b.classList.contains('mx')){b.classList.add('mx');b.title=tr('Chiudi');b.setAttribute('aria-label',b.title);b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';}});
+  if(box){box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');const t=h?.querySelector('h2');if(t&&!box.hasAttribute('aria-labelledby')){t.id=t.id||id.slice(1)+'Title';box.setAttribute('aria-labelledby',t.id);}
+    box.tabIndex=-1;box.focus({preventScroll:true});}
+  m.onclick=e=>{if(e.target===m)closeModal(m);};m.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();closeModal(m);}};}
 function initSettings(){
   const u=()=>LS.get('ui',{});
-  const colours=$('#cA2')?.closest('.row');
-  if(colours&&!$('#deThemes')){
-    colours.insertAdjacentHTML('beforebegin',`<div id="deThemes" role="group" aria-label="Logo e colore predefinito del giro B">
-      ${Object.entries(DE_THEMES).map(([k,t])=>`<button type="button" data-theme="${k}" aria-pressed="${deTheme()===k}">${deLogo(k)}${t.name}</button>`).join('')}</div>
-      <p class="small muted">La palette cambia logo, comandi e traccia B. I colori personalizzati dei giri hanno la precedenza.</p>`);
-    $$('#deThemes button').forEach(b=>b.onclick=()=>{
-      LS.set('de:theme',b.dataset.theme);deApplyTheme();render();redrawAll();
-    });
-  }
   const render=()=>{const cur=u();
     $('#cA2').value=toHex(tok('lapA'));$('#cB2').value=toHex(tok('lapB'));
     $$('#segDensity button').forEach(b=>b.setAttribute('aria-pressed',(cur.density||'normal')===b.dataset.d));
     $$('#segDensity button').forEach(b=>b.onclick=()=>{LS.set('ui',{...u(),density:b.dataset.d});applyUI();render();redrawAll();});};
   const setAB=()=>{LS.set('colors',{A:$('#cA2').value,B:$('#cB2').value});applyColors();redrawAll();};$('#cA2').oninput=setAB;$('#cB2').oninput=setAB;
-  $('#uiReset').onclick=()=>{LS.set('ui',{});LS.set('colors',{});document.documentElement.removeAttribute('style');LS.set('de:theme','gold');deApplyTheme();applyUI();applyColors();render();redrawAll();};
+  $('#uiReset').onclick=()=>{LS.set('ui',{});LS.set('colors',{});document.documentElement.removeAttribute('style');deMarks();applyUI();applyColors();render();redrawAll();};
   $('#bkExport').onclick=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('pitwall:'))o[k]=localStorage.getItem(k);}}catch(e){}
     openCode({title:'Backup',help:'Copia questo codice o salvalo come file: contiene impostazioni, note, abbinamenti setup, progressi e piani di squadra (non i file di telemetria).',text:JSON.stringify({app:'data-engineer',v:1,data:o}),file:'data-engineer-backup.json'});};
   $('#bkImport').onclick=()=>openCode({title:'Importa backup',help:'Incolla qui il codice del backup (oppure apri il file .json) e premi OK.',text:'',onOk:t=>{const j=JSON.parse(t);if(!j.data)throw new Error('codice non valido');Object.entries(j.data).forEach(([k,v])=>{try{localStorage.setItem(k,v);}catch(e){}});toast('Backup importato');setTimeout(()=>location.reload(),600);}});

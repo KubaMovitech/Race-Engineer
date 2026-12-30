@@ -43,7 +43,7 @@ function inviteFriend(){
   let m=$('#mInvite');if(!m){m=document.createElement('div');m.id='mInvite';m.className='modal';m.hidden=true;document.body.append(m);}
   const code=LS.get('live:team','');const team=!liveOff()&&teamParse(code);const url=team?teamInviteUrl():'';const web=team?engineerUrl():'';const txt=friendMessage();
   m.innerHTML=`<div class="mbox invitebox" role="dialog" aria-modal="true" aria-labelledby="inviteTitle">
-    <div class="panel-h"><div><div class="ey">${tr('CORRI IN SQUADRA')}</div><h2 id="inviteTitle">${tr('Invita un compagno')}</h2></div><button type="button" class="btn" data-close>${tr('Chiudi')}</button></div>
+    <div class="panel-h"><div><div class="ey">${tr('Corri in squadra')}</div><h2 id="inviteTitle">${tr('Invita un compagno')}</h2></div><button type="button" class="btn" data-close>${tr('Chiudi')}</button></div>
     <p class="inviteintro">${tr('Un messaggio pronto, poi siete nello stesso Muretto')}</p>
     <ol class="invitesteps"><li><b>01</b><span>${tr('Scarica Data Engineer')}<small>${tr('Il programma va avviato sul PC del compagno')}</small></span></li><li><b>02</b><span>${tr('Apri il link squadra')}<small>${tr('Con Data Engineer acceso, il link apre il suo Muretto locale')}</small></span></li><li><b>03</b><span>${tr('Controlla il collegamento')}<small>${tr('Stato del Muretto mostra quando arrivano i dati dei compagni')}</small></span></li></ol>
     ${team?`<div class="invitelink"><div class="inviteheading"><b>${esc(team.n||tr('Squadra'))}</b><span class="tst good">${tr('Link pronto')}</span></div><label for="inviteUrl">${tr('Link per chi guida (con il programma acceso)')}</label><div class="invitecopy"><input id="inviteUrl" type="text" readonly value="${esc(url)}"><button type="button" class="btn primary" id="inviteLinkCopy">${tr('Copia link squadra')}</button></div><p class="muted small">${tr('Il link funziona sul PC di chi lo apre, con Data Engineer avviato. Condividilo solo con la squadra.')}</p></div>
@@ -68,7 +68,7 @@ setTimeout(()=>{const nav=$('#proNav');if(nav&&!$('#proInvite')){const b=documen
 .advbar{display:flex;align-items:center;gap:12px;margin:4px 0 16px;padding:10px 0;border-top:1px dashed var(--line)}
 .advbar .btn{height:34px}
 .pinv{display:none}
-html[data-look="pro"] .pinv{display:flex;align-items:center;gap:10px;margin:10px 4px 0;padding:9px 12px;border:1px dashed var(--line);border-radius:10px;background:transparent;color:var(--psil,#C9CDD3);cursor:pointer;font:600 .86rem var(--f-body);text-align:left}
+html[data-look="pro"] .pinv{display:flex;align-items:center;gap:10px;margin:10px 4px 0;padding:9px 12px;border:1px dashed var(--line);border-radius:10px;background:transparent;color:var(--psil,#d2ccc4);cursor:pointer;font:600 .86rem var(--f-body);text-align:left}
 html[data-look="pro"] .pinv:hover{border-color:var(--pacc);color:#fff}
 html[data-look="pro"] .pinv svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;flex:none}
 html[data-look="pro"] #proNav .pinv{margin-top:auto}html[data-look="pro"] #proNav .pinv+#proLogo{margin-top:12px}

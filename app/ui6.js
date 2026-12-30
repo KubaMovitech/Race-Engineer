@@ -2,8 +2,8 @@
 function tHeat(t){const lo=+cfg().tmin||75,hi=+cfg().tmax||95;if(!Number.isFinite(t))return tok('panel2');
   if(t<lo)return lerpColor(tok('t-cold'),tok('t-ok'),Math.max(0,Math.min(1,(t-(lo-25))/25)));if(t<=hi)return tok('t-ok');return lerpColor(tok('t-ok'),tok('t-hot'),Math.min(1,(t-hi)/15));}
 function lapClass(l,t,best){if(l.invalid)return 't-bad';if(l.type!=='lanciato')return 't-dim';if(!best||!Number.isFinite(t))return '';if(l===best)return 't-best';if(t<=best.time+0.4)return 't-pb';if(t<=best.time*1.01)return '';return 't-slow';}
-function lapColor(l,t,best){if(l.type==='rientro box'||l.type==='uscita box')return null;if(l.invalid)return tok('bad');if(l.type!=='lanciato')return tok('faint');if(l===best)return tok('best');if(t<=best.time+0.4)return tok('good');if(t<=best.time*1.01)return '#C9D1D9';if(t<=best.time*1.03)return tok('warn');return tok('lapB');}
-const CMPC={Soft:'#FF3B3B',Medium:'#F5C518',Hard:'#F2F4F6',Wet:'#3A8DFF',Inter:'#19D26B',Intermediate:'#19D26B'};
+function lapColor(l,t,best){if(l.type==='rientro box'||l.type==='uscita box')return null;if(l.invalid)return tok('bad');if(l.type!=='lanciato')return tok('faint');if(l===best)return tok('best');if(t<=best.time+0.4)return tok('good');if(t<=best.time*1.01)return '#d5cfc7';if(t<=best.time*1.03)return tok('warn');return tok('lapB');}
+const CMPC={Soft:'#FF3B3B',Medium:'#F5C518',Hard:'#f7f3ee',Wet:'#3A8DFF',Inter:'#19D26B',Intermediate:'#19D26B'};
 function q4(vals,fmt,color){return `<span class="q4 ${color?'':'txt'}">${W.map(w=>`<span${color?` style="background:${color(vals[w])}"`:''} title="${w}">${fmt(vals[w])}</span>`).join('')}</span>`;}
 function stintLD(S,body){
   const laps=S.laps.filter(l=>l.complete||l.start);
@@ -48,7 +48,7 @@ function stintLD(S,body){
   <div class="panel"><div class="kpis">${kp}</div></div>
   <div class="panel"><div class="panel-h"><h3>Giro per giro</h3><span class="hint">passa sopra un giro per il tempo</span></div>
     <div class="strip">${strip}</div>
-    <div class="slegend"><span><i style="background:var(--best)"></i>miglior giro</span><span><i style="background:var(--good)"></i>entro 0,4 s</span><span><i style="background:#C9D1D9"></i>entro 1%</span><span><i style="background:var(--warn)"></i>entro 3%</span><span><i style="background:var(--lapB)"></i>più lento</span><span><i style="background:var(--bad)"></i>non valido</span><span><i style="background:repeating-linear-gradient(45deg,var(--panel2) 0 3px,var(--line) 3px 6px)"></i>box</span><span><i style="background:var(--t-cold);height:4px;vertical-align:4px"></i>pioggia / bagnato</span></div>
+    <div class="slegend"><span><i style="background:var(--best)"></i>miglior giro</span><span><i style="background:var(--good)"></i>entro 0,4 s</span><span><i style="background:#d5cfc7"></i>entro 1%</span><span><i style="background:var(--warn)"></i>entro 3%</span><span><i style="background:var(--lapB)"></i>più lento</span><span><i style="background:var(--bad)"></i>non valido</span><span><i style="background:repeating-linear-gradient(45deg,var(--panel2) 0 3px,var(--line) 3px 6px)"></i>box</span><span><i style="background:var(--t-cold);height:4px;vertical-align:4px"></i>pioggia / bagnato</span></div>
     <div class="stints" style="margin-top:16px">${cards}</div></div>
   <div class="grid2">
     <div class="panel"><h3>Tempi sul giro</h3><canvas class="mini" id="stL0"></canvas><div class="legend"><span><i style="background:var(--lapA)"></i>validi</span><span><i style="background:var(--bad)"></i>non validi</span><span><i style="background:var(--best)"></i>best</span></div></div>

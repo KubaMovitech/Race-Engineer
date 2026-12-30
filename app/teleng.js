@@ -8,7 +8,7 @@
 
 const TE_PH=EN_PH.map(p=>p[0]);
 function teCell(v,max){if(!Number.isFinite(v))return `<td class="na" title="${esc(tr('fase assente in questa curva (per esempio senza frenata)'))}">—</td>`;const a=Math.min(1,Math.abs(v)/Math.max(0.02,max));
-  const col=v>0?`rgba(255,90,95,${(0.12+0.6*a).toFixed(2)})`:`rgba(61,214,140,${(0.12+0.6*a).toFixed(2)})`;
+  const col=v>0?`rgba(255,90,95,${(0.10+0.42*a).toFixed(2)})`:`rgba(61,214,140,${(0.10+0.42*a).toFixed(2)})`;
   return `<td style="background:${Math.abs(v)<0.005?'transparent':col}" title="${fsign(v,3)} s">${Math.abs(v)<0.005?'<span class="muted">0</span>':fsign(v,2)}</td>`;}
 function teZoom(D,i0,i1){if(!TW.tr||!TW.map)return;const a=Math.max(0,D.gA.d[Math.max(0,i0)]-40),b=D.gA.d[Math.min(D.n-1,i1)]+40;TW.tr.setRange(a,b,true);
   TW.map.fitRange(Math.round(a/D.step),Math.round(b/D.step));twCursor(Math.round((i0+i1)/2),'corner');}

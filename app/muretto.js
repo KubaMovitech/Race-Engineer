@@ -12,7 +12,7 @@ document.documentElement.dataset.app='muretto';
   const sv=showView;window.showView=showView=function(){sv('live');};
   document.title=tr('Muretto')+' · Data Engineer';
   // brand: «Data Engineer» + the page name
-  const bt=$('.brand .bt');if(bt&&!$('.mubadge'))bt.insertAdjacentHTML('afterend',`<span class="mubadge">${tr('Muretto')}</span>`);
+  const bt=$('.brand');if(bt&&!$('.mubadge'))bt.insertAdjacentHTML('beforeend',`<span class="mubadge">${tr('Muretto')}</span>`);
   const brand=$('.brand');if(brand)brand.setAttribute('aria-label','Data Engineer · '+tr('Muretto'));
   // a newer version on the web: this page is the web page, so reloading is enough (no file to download)
   if(!isBridgeHost()&&/^https?:$/.test(location.protocol)&&typeof DEFAULT_UPD==='string'&&DEFAULT_UPD){
