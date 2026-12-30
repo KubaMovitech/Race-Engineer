@@ -139,7 +139,7 @@ html[data-look="pro"][data-pal="grafite"] .seg button[aria-pressed="true"]{backg
 #v-lab .labsrc td em{font:600 12px var(--f-ui,inherit);color:#e9c17a;margin-left:6px}
 #v-lab .labtimes tbody tr{cursor:pointer}#v-lab .labtimes tbody tr:hover{background:#1d1a17}#v-lab .labtimes tbody tr.on{background:#24221f}
 #v-lab .labsrc table td{vertical-align:middle}
-#v-lab .labwho td:first-child{width:32%}
+#v-lab .labwho td:first-child{width:28%}
 #v-lab .labseg{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 #v-lab .labseg button{border:1px solid var(--lbd);background:#161311;border-radius:6px;padding:6px 11px;font-size:14px;color:#ccc5be}
 #v-lab .labseg button[aria-pressed=true]{border-color:#e9c17a;color:#f7e7c8;background:#2a2418}

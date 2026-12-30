@@ -121,7 +121,7 @@ function dataQuality(S){const L=S.laps.filter(l=>l.complete&&l.type==='lanciato'
   const tr_=c.track&&Number.isFinite(c.track.max-c.track.min)?c.track.max-c.track.min:0;
   if(tr_>4){lv=Math.max(0,lv-1);why.push(`${tr('pista cambiata di')} ${fx(tr_,0)} °C`);}else if(c.track)why.push(tr('pista stabile'));
   if(c.wet&&c.wet.max>0&&c.wet.min!=null&&c.wet.max-c.wet.min>0.1){lv=Math.max(0,lv-1);why.push(tr('asciutto e bagnato mischiati'));}
-  why.push(S.merged?tr('giri non validi ufficiali dal .xml'):tr('senza .xml: giri non validi stimati'));
+  why.push(S.merged?tr('giri non validi ufficiali dal .xml'):S.ch['Last Laptime']?tr('giri non validi secondo il gioco'):tr('senza .xml: giri non validi non segnalati'));
   return {lv,label:tr(['Bassa','Media','Alta'][lv]),why};}
 // pace: median of the good flying laps (valid, within 107% of the best); one lap = that lap
 function proPace(S){const b=S.best;if(!b)return null;let L=S.laps.filter(l=>l.complete&&l.type==='lanciato'&&!l.invalid&&l.time<=b.time*1.07);if(!L.length)L=[b];return {t:median(L.map(l=>l.time)),n:L.length};}

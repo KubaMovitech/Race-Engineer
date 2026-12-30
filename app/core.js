@@ -26,6 +26,9 @@ function parseLD(buf){
       // unit and conversion from the file's metadata (chq.js): radians → degrees, metres → mm, m/s² → G …, each one recorded in c.conv
       const P=chqPrepare(name,unit,f||1,n,(dta===7?'float':'int')+size*8);
       const c={f:f||1,u:P.u,n,_v:null,_k:P.k,_nil:P.nil,raw:P.raw,conv:P.conv,src:'misurato'};Object.defineProperty(c,'v',{get(){if(!this._v){this._v=decode();const k=this._k,z=this._nil;if(k!==1)for(let i=0;i<this._v.length;i++)this._v[i]*=k;if(z!=null)for(let i=0;i<this._v.length;i++)if(this._v[i]<=z)this._v[i]=NaN;}return this._v;}});
+      // one sample without reading the whole channel (chqDead)
+      Object.defineProperty(c,'_at',{enumerable:false,value:i=>{if(c._v)return c._v[i];const o=dp+i*size;let x;if(dta===7)x=size===4?dv.getFloat32(o,true):f16(dv.getUint16(o,true));else x=(size===1?dv.getInt8(o):size===2?dv.getInt16(o,true):dv.getInt32(o,true))*k+sh;
+        x=Math.fround(Math.fround(x)*c._k);return c._nil!=null&&x<=c._nil?NaN:x;}});
       ch[name]=c;
     }
     if(next===p)break;p=next;
@@ -39,12 +42,18 @@ function sampleAt(c,t){const x=t*c.f,v=c.v,n=v.length;if(x<=0)return v[0];if(x>=
 function sampleStep(c,t){const n=c.v.length;let i=Math.round(t*c.f);if(i<0)i=0;if(i>n-1)i=n-1;return c.v[i];}
 const STEP_CH=/Gear|Lap Number|Current Sector|In Pits|Flag|State|Compound|Activated|TC Active|ABS Active|TC Level|TC Cut|TC Slip|ABS Level|Speed Limiter/;
 
+// The MoTeC gets the place on the track 5 times a second and repeats it in between: read as it is it comes 0.1 s late (7 m at
+// 250 km/h). A straight line from one new value to the next takes the delay away (measured against the DuckDB of the same
+// runs: from 0.17 to 0.03 m). Jumps (the edge changes side) stay jumps.
+function srcUnhold(S){for(const name of ['Path Lateral','Track Edge']){const c=S.ch[name];if(!c?.v||c.f<20)continue;const v=c.v,n=v.length,most=Math.round(c.f*.3);let up=0;for(let i=1;i<n;i++)if(v[i]!==v[i-1])up++;
+  if(up/n>.5)continue;const o=Float32Array.from(v);for(let i=1,a=0;i<n;i++)if(v[i]!==v[i-1]){const s=Math.max(a,i-most);if(Math.abs(v[i]-v[a])<2)for(let j=s+1;j<i;j++)o[j]=v[a]+(v[i]-v[a])*(j-s)/(i-s);a=i;}c._v=o;c._k=1;c._nil=null;if(c.v!==o)c.v=o;}}
 function buildSession(parsed,name){
   const ch=parsed.ch,sp=ch['Ground Speed'];
   const dur=sp.v.length/sp.f;
   const S={id:'ld:'+name,kind:'ld',name,meta:parsed.meta,ch,dur,laps:[],cache:new Map()};
   // physical channels that never move carry no information: treated as missing, listed in «Qualità telemetria»
   chqDead(S);
+  srcUnhold(S);
   const ln=ch['Lap Number'];
   const cuts=[0];const nums=[];
   if(ln){let prev=ln.v[0];nums.push(prev);for(let i=1;i<ln.v.length;i++){if(ln.v[i]!==prev){cuts.push(i/ln.f);prev=ln.v[i];nums.push(prev);}}}
@@ -64,7 +73,9 @@ function buildSession(parsed,name){
     let type=complete?'lanciato':(isStart?'partenza':'parziale');if(complete&&pitS)type='uscita box';if(complete&&pitE)type='rientro box';
     const L={i:S.laps.length,num:nums[k],t0,t1,time:t1-t0,complete,type,et:S.et0+t0,flags:[],start:isStart};
     const ll=ch['Last Laptime'];if(S._llq==null&&ll){let q=0,m=0;const v=ll.v;for(let i=0;i<v.length;i+=Math.max(1,ll.f)){if(v[i]>10){m++;if(Math.abs(v[i]*10-Math.round(v[i]*10))<1e-3)q++;}}S._llq=m>0&&q/m>0.9;}
-    if(ll&&complete&&!S._llq){const v=sampleStep(ll,Math.min(dur-0.01,t1+0.6));if(Math.abs(v-L.time)<0.3){L.time=v;L.official=true;}}
+    if(ll&&complete){const v=sampleStep(ll,Math.min(dur-0.01,t1+0.6));if(!S._llq&&Math.abs(v-L.time)<0.3){L.time=v;L.official=true;}
+      // the game writes no time for a lap that does not count (track limits): −1 in the MoTeC, 0 in the DuckDB
+      if(S.meta.fmt==='duckdb'?v===0:v<0)L.invalid=L.noGame=true;}
     S.laps.push(L);
   }
   // distance per lap for sanity (reject laps shorter than 85% of median)

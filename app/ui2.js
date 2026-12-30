@@ -205,19 +205,26 @@ async function boot(){
   // the daily opening (intro.js) first: what follows blocks the page and would stop its drawing half way
   if(window.INTRO_GONE){await window.INTRO_GONE;await nextPaint();}
   const SAMPLES=[['samples/imola_p1.ld.gz.b64.txt','Imola P1 (telemetria).ld.gz'],['samples/imola_p1.xml.txt','Imola P1 (risultati).xml'],['samples/fuji_q.ld.gz.b64.txt','GO V1.4.2 Cadillac Fuji Q.ld.gz'],['samples/fuji_r.svm','GO V1.4.2 Cadillac Fuji R.svm']];
-  const saved=await IDB.all();
+  const names=await IDB.names();names.forEach(n=>SAVED.names.add(n));const meta=LS.get('files:meta',{}),fo=LS.get('lab:focus',null);
+  const plan=savedPlan(names,meta,[LS.get('sess',null),LS.get('tab','')==='lab'||LS.get('tab','')==='tel'?fo?.A:'',LS.get('tab','')==='lab'||LS.get('tab','')==='tel'?fo?.B:''],names.map(n=>'ld:'+n).filter(id=>LS.get('ref:'+id,false)));
   await Promise.all(SAMPLES.map(async([u,n])=>{try{const r=await fetch(u);if(!r.ok)throw 0;let buf;if(u.endsWith('.b64.txt')){const s=atob((await r.text()).trim());const a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);buf=a.buffer;}else buf=await r.arrayBuffer();await addFile(n,buf,{sample:true});}catch(e){console.warn('sample',u,e);}}));
-  // the saved sessions, counted on the start screen (wait.js). Each .ld blocks the page while it is read, so the screen is
-  // drawn again before the next file, but only after one that took a while (a frame costs ~16 ms, a background tab none)
-  const own=saved.filter(s=>s.buf);bootStep(0,own.length);await nextPaint();let drawn=performance.now();
+  // what is needed now, counted on the start screen (wait.js); the rest after the app is on screen
+  const own=plan.first;bootStep(0,own.length);await nextPaint();let drawn=performance.now();
   for(let k=0;k<own.length;k++){bootStep(k,own.length);if(performance.now()-drawn>50){await nextPaint();drawn=performance.now();}
-    try{await addFile(own[k].name,own[k].buf);}catch(e){console.warn(e);}}
+    try{await savedOpen(own[k]);}catch(e){console.warn(e);}}
   bootStep(own.length,own.length);
   store.items.sort((a,b)=>(a.sample?1:0)-(b.sample?1:0));
   relink();learnPitLoss();renderLib();fillSelects();
   const savedId=LS.get('sess',null),want=byId(savedId)?.dupOf||savedId;if(want&&[...$('#gSess').options].some(o=>o.value===want))$('#gSess').value=want;
   let tab=LS.get('tab',!window.MURETTO_PAGE&&!lds().some(s=>!s.sample)?'lib':'stint');if(location.hash&&RENDER[location.hash.slice(1)])tab=location.hash.slice(1);
   showView(tab);
+  if(plan.rest.length)bootRest(plan.rest);
 }
+// The other saved files, one at a time while the page has nothing to do. What is on screen is drawn again only if it changed.
+async function bootRest(list){SAVED.left=list.length;const now=()=>{const S=active()?.S;return S?S.id+'|'+(S.merged?.R.id||'')+'|'+(S.src?.twin||''):'';},was=now();
+  for(const n of list){await savedIdle();SAVED.left--;const id=(isTele(n)?'ld:':'xml:')+n;if(byId(id)||!SAVED.names.has(n))continue;try{await savedOpen(n);}catch(e){console.warn(n,e);}}
+  store.items.sort((a,b)=>(a.sample?1:0)-(b.sample?1:0));relink();learnPitLoss();renderLib();fillSelects();
+  const v=curView(),typing=/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'');if(!typing&&(v==='lib'||now()!==was)){if(now()!==was)renderHero();RENDER[v]();}
+  document.dispatchEvent(new Event('saved-open'));}
 // the start screen goes when the app is on screen, also if the start failed (the error stays in the console)
 boot().finally(()=>bootEnd());

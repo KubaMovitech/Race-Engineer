@@ -33,8 +33,35 @@ const IDB={db:null,
   // true when the file is really on disk: the space can run out while it is written
   put(o){return new Promise(res=>{const no=e=>{saveFail(`${tr('File aperto ma non salvato')}: ${o.name}. ${/quota/i.test(e?.name||'')?tr('Lo spazio del browser è pieno: togli qualche telemetria.'):tr('Alla prossima apertura andrà ricaricato.')}`);res(false);};
     if(!this.db)return no();try{const t=this.db.transaction('files','readwrite');t.oncomplete=()=>res(true);t.onabort=()=>no(t.error);t.objectStore('files').put(o);}catch(e){no(e);}});},
-  del(n){try{this.db&&this.tx('readwrite').delete(n);}catch(e){}}
+  del(n){SAVED.names.delete(n);try{this.db&&this.tx('readwrite').delete(n);}catch(e){}},
+  names(){return new Promise(res=>{if(!this.db)return res([]);try{const r=this.tx('readonly').getAllKeys();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>res([]);}catch(e){res([]);}});},
+  get(n){return new Promise(res=>{if(!this.db)return res(null);try{const r=this.tx('readonly').get(n);r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null);}catch(e){res(null);}});}
 };
+// ---------- the files kept in this browser ----------
+// A telemetry takes time and memory. At the start only the session in use is opened before the app shows; the others open
+// after, one at a time while the page is idle, up to SAVED_OPEN telemetries. The rest stay closed: the Libreria lists them
+// from what was written down the last time they were open ('files:meta') and opens them on request.
+const SAVED={names:new Set(),left:0},SAVED_OPEN=10,isTele=n=>/\.(ld|duckdb)(\.gz)?$/i.test(n);
+// names: every saved file · meta: what is known of them · want: ids of the sessions in use · refs: ids of the references
+function savedPlan(names,meta,want=[],refs=[]){const has=new Set(names),first=[],add=(L,n)=>{if(has.has(n)&&!first.includes(n)&&!L.includes(n))L.push(n);};
+  const age=n=>meta[n]?meta[n].added||0:Infinity,tele=names.filter(isTele).sort((a,b)=>refs.includes('ld:'+b)-refs.includes('ld:'+a)||age(b)-age(a));
+  for(const id of want){const n=String(id||'').replace(/^(ld|xml):/,'').replace(/\|\d+$/,'');add(first,n);}
+  if(!first.some(isTele)&&tele.length)add(first,tele[0]);
+  for(const n of [...first])for(const w of meta[n]?.with||[])add(first,w);
+  const rest=[];names.filter(n=>!isTele(n)).forEach(n=>add(rest,n));let k=first.filter(isTele).length;const closed=[];
+  // a file never opened by this version is read once, to know what it is; the two recordings of a run open together
+  for(const n of tele){if(first.includes(n)||rest.includes(n))continue;const g=[n,...(meta[n]?.with||[]).filter(w=>isTele(w)&&has.has(w)&&!first.includes(w)&&!rest.includes(w))];
+    if(meta[n]&&k+g.length>SAVED_OPEN)continue;g.forEach(x=>add(rest,x));k+=g.length;}
+  tele.forEach(n=>{if(!first.includes(n)&&!rest.includes(n))closed.push(n);});return {first,rest,closed};}
+// what the lists need of a file that stays closed
+function savedNote(){const old=LS.get('files:meta',{}),m={};for(const n of SAVED.names){if(old[n])m[n]=old[n];}
+  for(const S of store.items)if(S.kind==='ld'&&!S.sample&&SAVED.names.has(S.file)){const x=S.meta,o=srcOf(S),L=S.laps.filter(l=>l.complete);
+    m[S.file]={date:x.date,time:x.time,driver:x.driver,car:x.car,venue:x.venue,s:S.size,laps:L.length,...(S.best?{best:+S.best.time.toFixed(3)}:{}),added:S.addedAt||old[S.file]?.added||0,
+      with:[o?(o.P===S?o.D:o.P).file:'',(S.merged||(o?.P.merged))?.R.file||''].filter(n=>n&&SAVED.names.has(n))};}
+  if(JSON.stringify(m)!==JSON.stringify(old))LS.set('files:meta',m);}
+const savedClosed=()=>{const m=LS.get('files:meta',{});return [...SAVED.names].filter(n=>isTele(n)&&m[n]&&!byId('ld:'+n)).map(n=>({...m[n],p:n,saved:true}));};
+const savedIdle=()=>new Promise(r=>window.requestIdleCallback?requestIdleCallback(()=>r(),{timeout:600}):setTimeout(r,40));
+async function savedOpen(name){const f=await IDB.get(name);if(!f?.buf)throw new Error('il file non è più nel browser: caricalo di nuovo');const it=await addFile(name,f.buf);it.addedAt=f.added;return it;}
 async function gunzip(buf){const ds=new DecompressionStream('gzip');return await new Response(new Blob([buf]).stream().pipeThrough(ds)).arrayBuffer();}
 function extOf(n){const m=n.toLowerCase().match(/\.(ld|duckdb|xml|svm)(\.gz)?$/);return m?m[1]:null;}
 
@@ -52,42 +79,44 @@ async function addFile(name,buf,{persist=false,sample=false}={}){
   // A re-import may reuse the filename. Never reuse a match referencing an earlier recording.
   if(typeof SRC!=='undefined')for(const [k,r] of SRC.m)if(r.P.id===item.id||r.D.id===item.id)SRC.m.delete(k);
   const old=store.items.findIndex(x=>x.id===item.id);if(old>=0)store.items.splice(old,1,item);else store.items.push(item);
-  if(persist)IDB.put({name,buf:orig,added:Date.now()});
+  if(persist){item.addedAt=Date.now();SAVED.names.add(name);IDB.put({name,buf:orig,added:item.addedAt});}
   return item;
 }
 function sessLabel(S){const m=S.meta;return `${m.venue||'Pista'}${m.car?' · '+m.car:''} · ${m.date?m.date.slice(0,5):''} ${m.time?m.time.slice(0,5):''}`.trim();}
 const lds=()=>store.items.filter(x=>x.kind==='ld'&&!x.dupOf),   // 2.33: a file joined to another (srcmatch.js) is counted once
       xmls=()=>store.items.filter(x=>x.kind==='xml'),svms=()=>store.items.filter(x=>x.kind==='svm');
 const byId=id=>store.items.find(x=>x.id===id);
-function relink(){if(typeof srcLink==='function')srcLink();lds().forEach(S=>{mergeResults(S,xmls());});}
+function relink(){if(typeof srcLink==='function')srcLink();lds().forEach(S=>{mergeResults(S,xmls());});if(typeof srcOf==='function')savedNote();}
 const active=()=>{const v=$('#gSess').value;if(!v)return null;if(v.startsWith('xml:')){const [id,si]=v.split('|');return {xml:byId(id),si:+si};}return {S:byId(v)};};
 
 // ---------- the files panel: three groups, what each one is for, where LMU saves them ----------
 const LIB_KINDS=[
   ['ld','Telemetria','.ld · .duckdb','Giri, tracce, mappa, Coach e Confronto. Un file per sessione: MoTeC (.ld) o il formato di LMU (.duckdb).','Le Mans Ultimate\\LOG (MoTeC) · UserData\\Telemetry (.duckdb)'],
-  ['xml','Risultati','.xml','Giri non validi ufficiali, energia virtuale e tempi di tutti i piloti. Si unisce da solo alla telemetria della stessa sessione.','Le Mans Ultimate\\UserData\\Log\\Results'],
+  ['xml','Risultati','.xml','Tempi ufficiali, energia virtuale e tempi di tutti i piloti. Si unisce da solo alla telemetria della stessa sessione.','Le Mans Ultimate\\UserData\\Log\\Results'],
   ['svm','Setup','.svm','Per la scheda Setup: leggerlo, confrontarlo, chiedere consigli.','Le Mans Ultimate\\UserData\\player\\Settings\\<pista>']];
 const mb=n=>n>0?(n/1048576>=1?fx(n/1048576,1)+' MB':Math.max(1,Math.round(n/1024))+' KB'):'';
 function libRemove(list){const set=new Set(list);store.items=store.items.filter(x=>!set.has(x));list.forEach(it=>{if(!it.sample)IDB.del(it.file);});relink();refreshAll();}
 function renderLib(){
-  const el=$('#lib');$('#nFiles').textContent=store.items.filter(x=>!x.sample).length;const cur=$('#gSess')?.value||'';
+  const closed=savedClosed();const el=$('#lib');$('#nFiles').textContent=store.items.filter(x=>!x.sample).length+closed.length;const cur=$('#gSess')?.value||'';
   const card=([k,title,ext,what,where])=>{const its=store.items.filter(x=>x.kind===k).sort((a,b)=>(a.sample?1:0)-(b.sample?1:0));
     const row=it=>{const on=k==='ld'?it.id===cur:k==='xml'?cur.startsWith(it.id+'|')||lds().some(S=>S.merged?.R===it&&S.id===cur):false;
       const tw=k==='ld'&&typeof srcOf==='function'?srcOf(it):null;const info=k==='ld'?(it.dupOf&&tw?`${tr('stessa sessione di')} ${esc(tw.P.label)} · ${tr('i giri contano una volta')}`:`${(tw?it.src.pairs.length+' '+tr('giri unici')+' · MoTeC + DuckDB':it.laps.filter(l=>l.complete).length+' '+tr('giri'))}${it.merged?' · '+tr('con risultati'):''}`):k==='xml'?(lds().some(S=>S.merged?.R===it)?tr('unito alla telemetria'):tr('solo risultati')):'';
       return `<div class="lbrow${on?' on':''}" data-id="${esc(it.id)}"><div class="lbn"><b title="${esc(it.file)}">${esc(it.label)}</b><small>${[info,mb(it.size),it.sample?tr('esempio'):''].filter(Boolean).join(' · ')}</small></div>
         ${tw&&!it.dupOf?`<button type="button" class="btn" data-a="split" title="${esc(tr('Torna a due sessioni distinte'))}">${tr('Separa')}</button>`:''}${k!=='svm'&&!it.dupOf?`<button type="button" class="btn" data-a="open">${tr('Apri')}</button>`:''}${k==='ld'?`<button type="button" class="btn${isRef(it)?' on':''}" data-a="ref" title="${esc(tr('Giro di riferimento nel Coach'))}">${isRef(it)?'★':'☆'}</button>`:''}<button type="button" class="btn" data-a="del" aria-label="${esc(tr('Rimuovi'))}">×</button></div>`;};
-    return `<div class="lbcard" data-k="${k}"><div class="lbh"><b>${tr(title)}</b><span class="mono">${ext} · ${its.length}</span></div><p class="muted small">${tr(what)}</p>
-      <div class="lblist">${its.map(row).join('')||`<div class="muted small">${tr('Nessun file')}</div>`}</div><p class="small" style="color:var(--faint)">${tr('In LMU di solito in')}: <span class="mono">${esc(where)}</span></p></div>`;};
-  const nLd=lds().filter(x=>!x.sample).length;const samples=store.items.filter(x=>x.sample);
+    return `<div class="lbcard" data-k="${k}"><div class="lbh"><b>${tr(title)}</b><span class="mono">${ext} · ${its.length+(k==='ld'?closed.length:0)}</span></div><p class="muted small">${tr(what)}</p>
+      <div class="lblist">${its.map(row).join('')+(k==='ld'?closed.map(f=>`<div class="lbrow" data-saved="${esc(f.p)}"><div class="lbn"><b title="${esc(f.p)}">${esc([f.venue,f.car,(f.date||'').slice(0,5)+' '+(f.time||'').slice(0,5)].filter(x=>x&&x.trim()).join(' · '))}</b><small>${tr('chiusa')} · ${f.laps} ${tr('giri')} · ${mb(f.s)}</small></div><button type="button" class="btn" data-a="open">${tr('Apri')}</button><button type="button" class="btn" data-a="del" aria-label="${esc(tr('Rimuovi'))}">×</button></div>`).join(''):'')||`<div class="muted small">${tr('Nessun file')}</div>`}</div><p class="small" style="color:var(--faint)">${tr('In LMU di solito in')}: <span class="mono">${esc(where)}</span></p></div>`;};
+  const samples=store.items.filter(x=>x.sample);
   el.innerHTML=`<div class="lbtop"><button type="button" class="btn primary" data-a="add">${tr('Aggiungi file')}</button><span class="muted small">${tr('oppure trascinali qui (.ld · .duckdb · .xml · .svm, anche più insieme)')}</span><span class="sp"></span>
       ${samples.length?`<button type="button" class="btn" data-a="nosamples">${tr('Togli gli esempi')}</button>`:''}${store.items.some(x=>!x.sample)?`<button type="button" class="btn" data-a="clear">${tr('Togli tutti i miei file')}</button>`:''}</div>
-    ${nLd>12?`<div class="warnbar">${nLd} ${tr('telemetrie caricate: l\'app si apre più lentamente. Puoi toglierle: Progressi, tempo di sosta e passo sul bagnato restano salvati.')}</div>`:''}
+    ${closed.length?`<p class="muted small">${tr('All\'avvio si riaprono le ultime')} ${SAVED_OPEN} ${tr('telemetrie. Le altre restano salvate e chiuse: si aprono da qui o dalla Libreria.')}</p>`:''}
     <div class="lbgrid">${LIB_KINDS.map(card).join('')}</div>
     <p class="muted small" style="margin:6px 0 0">${tr('I file restano solo in questo browser. Progressi, tempo di sosta per pista e passo sul bagnato si salvano a parte: restano anche se togli i file.')}</p>`;
   el.querySelector('[data-a="add"]').onclick=()=>$('#fileIn').click();
   const ns=el.querySelector('[data-a="nosamples"]');if(ns)ns.onclick=()=>libRemove(samples);
-  const cl=el.querySelector('[data-a="clear"]');if(cl)cl.onclick=()=>{if(confirm(tr('Togliere tutti i file caricati? Progressi e dati imparati restano.')))libRemove(store.items.filter(x=>!x.sample));};
-  el.querySelectorAll('.lbrow').forEach(r=>{const it=byId(r.dataset.id);if(!it)return;
+  const cl=el.querySelector('[data-a="clear"]');if(cl)cl.onclick=()=>{if(confirm(tr('Togliere tutti i file caricati? Progressi e dati imparati restano.'))){savedClosed().forEach(f=>IDB.del(f.p));libRemove(store.items.filter(x=>!x.sample));}};
+  el.querySelectorAll('[data-saved]').forEach(r=>{const n=r.dataset.saved;r.querySelector('[data-a="del"]').onclick=()=>{IDB.del(n);savedNote();renderLib();};
+    r.querySelector('[data-a="open"]').onclick=e=>withBusy(e.currentTarget,async()=>{try{const it=await savedOpen(n);relink();const v=it.dupOf||it.id;$('#gSess').dataset.want=v;LS.set('sess',v);refreshAll();}catch(x){toast(n+': '+x.message);}});});
+  el.querySelectorAll('.lbrow[data-id]').forEach(r=>{const it=byId(r.dataset.id);if(!it)return;
     r.querySelectorAll('button').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
       if(a==='del')libRemove([it]);
       else if(a==='split'){const o=srcOf(it);if(o&&confirm(tr('Separare MoTeC e DuckDB? Torneranno due sessioni distinte.'))){srcSet(o.P,o.D,'split');relink();refreshAll();}}

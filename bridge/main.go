@@ -19,7 +19,7 @@ import (
 	"time"
 )
 
-const VERSION = "3.4.1"
+const VERSION = "3.5.0"
 
 //go:embed app.html
 var appHTML []byte
@@ -116,6 +116,7 @@ func (h *Hub) routes(id string) http.Handler {
 	mux.HandleFunc("/libstatus", handleLibStatus)
 	mux.HandleFunc("/libdir", handleLibDir)
 	mux.HandleFunc("/backup", handleBackup)
+	mux.HandleFunc("/duckdb/", handleDuck)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {
 			http.NotFound(w, r)
@@ -480,6 +481,19 @@ func main() {
 		} else {
 			team = t
 		}
+	}
+	if !*demo {
+		go func() { // the reader of the .duckdb files, once, for who has them
+			time.Sleep(30 * time.Second)
+			duckPrefetch(func() bool {
+				d, err := telemetryDir()
+				if err != nil {
+					return false
+				}
+				m, _ := filepath.Glob(filepath.Join(d, "*.duckdb"))
+				return len(m) > 0
+			})
+		}()
 	}
 	if !*demo && !gui {
 		fmt.Println("Per cambiare squadra: incolla qui il nuovo codice e premi Invio (scrivi 0 e Invio per toglierlo).")

@@ -280,7 +280,8 @@ pezzo di comportamento che dipende dall'ordine.
 ## Telemetria LMU .duckdb (dalla 2.31)
 - `app/duck.js` viene subito dopo `chq.js`, solo nella build principale: il Muretto non apre telemetrie.
 - `parseDuck(buf)` è asincrona:
-  - carica duckdb-wasm (`duckDb()`, una volta sola) dal CDN jsDelivr;
+  - carica duckdb-wasm (`duckDb()`, una volta sola) dal programma (`/duckdb/1.32.0/…`, `bridge/duckdb.go`: scaricato una volta, impronta SHA-256
+    controllata, poi sul PC), o dal CDN jsDelivr sulla pagina web; `tools/duckdb-lib.sh` rifà il modulo quando si cambia versione;
   - `window.DUCK_CDN` sostituisce l'indirizzo: i test servono gli stessi file in locale;
   - legge `channelsList`, `eventsList`, `metadata` e tutte le tabelle;
   - poi chiama `duckBuild()`.
@@ -408,3 +409,17 @@ pezzo di comportamento che dipende dall'ordine.
   campi numerici resta `toFixed`.
 - **DuckDB**: `DUCK_FIX` (`duck.js`) porta `G Force Long` alla convenzione del MoTeC (+ in frenata).
 
+
+## 3.5.0: unione delle fonti e avvio
+
+- **Abbinamento** (`srcMatch` in `srcmatch.js`): gli orologi e i giri con lo stesso tempo dicono dove cercare; decide lo scarto medio di velocità su tutta
+  l'uscita (sotto 0,3 km/h; stessa uscita ≤ 0,055, uscite diverse ≥ 0,67 su file veri), poi freno, sterzo e deriva. I giri completi non servono.
+  `r.fit` = i segnali sono stati confrontati (abilita «Abbina a mano»), `r.tm` = istante a cui vale `r.off`.
+- **Fonte migliore** (`SRC_BEST`, `srcJoin`): questi canali vengono dal DuckDB anche se il MoTeC li ha; `P.src.own` tiene gli originali, `P.src.dead` quelli
+  fermi nel MoTeC, `P.src.laps` i tempi propri: `srcUnjoin` rimette tutto com'era. Per leggere il canale di un file solo: `srcOwn(S,nome)`.
+- **Longitudine** (`srcGeo`): il DuckDB la scrive al millimetre con un'altra origine; una retta la porta sulla scala del MoTeC. Oltre 4 m di residuo non si unisce.
+- **Posizione del MoTeC** (`srcUnhold` in `core.js`): 5 valori al secondo ripetuti; si uniscono con una retta, senza ritardo.
+- **Giri non validi** (`l.noGame`): dopo il traguardo il gioco scrive −1 (MoTeC) o 0 (DuckDB) se il giro non conta. 158 uscite con XML: 253 giri, nessuna eccezione.
+- **Avvio** (`savedPlan` in `ui1.js`, `boot`/`bootRest` in `ui2.js`): prima la sessione in uso, poi le altre una alla volta; oltre `SAVED_OPEN` telemetrie restano
+  chiuse, con i dati per la Libreria in `files:meta`. `chqMoves` evita di leggere per intero i canali vivi.
+- **Banco di prova** sui file veri, solo in locale: `python3 tools/banco_unione.py` (una decina di secondi, stampa solo numeri).

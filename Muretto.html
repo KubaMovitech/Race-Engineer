@@ -2276,7 +2276,7 @@ html[data-look="pro"][data-pal="grafite"] .seg button[aria-pressed="true"]{backg
 #v-lab .labsrc td em{font:600 12px var(--f-ui,inherit);color:#e9c17a;margin-left:6px}
 #v-lab .labtimes tbody tr{cursor:pointer}#v-lab .labtimes tbody tr:hover{background:#1d1a17}#v-lab .labtimes tbody tr.on{background:#24221f}
 #v-lab .labsrc table td{vertical-align:middle}
-#v-lab .labwho td:first-child{width:32%}
+#v-lab .labwho td:first-child{width:28%}
 #v-lab .labseg{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 #v-lab .labseg button{border:1px solid var(--lbd);background:#161311;border-radius:6px;padding:6px 11px;font-size:14px;color:#ccc5be}
 #v-lab .labseg button[aria-pressed=true]{border-color:#e9c17a;color:#f7e7c8;background:#2a2418}
@@ -3083,6 +3083,9 @@ function parseLD(buf){
       // unit and conversion from the file's metadata (chq.js): radians → degrees, metres → mm, m/s² → G …, each one recorded in c.conv
       const P=chqPrepare(name,unit,f||1,n,(dta===7?'float':'int')+size*8);
       const c={f:f||1,u:P.u,n,_v:null,_k:P.k,_nil:P.nil,raw:P.raw,conv:P.conv,src:'misurato'};Object.defineProperty(c,'v',{get(){if(!this._v){this._v=decode();const k=this._k,z=this._nil;if(k!==1)for(let i=0;i<this._v.length;i++)this._v[i]*=k;if(z!=null)for(let i=0;i<this._v.length;i++)if(this._v[i]<=z)this._v[i]=NaN;}return this._v;}});
+      // one sample without reading the whole channel (chqDead)
+      Object.defineProperty(c,'_at',{enumerable:false,value:i=>{if(c._v)return c._v[i];const o=dp+i*size;let x;if(dta===7)x=size===4?dv.getFloat32(o,true):f16(dv.getUint16(o,true));else x=(size===1?dv.getInt8(o):size===2?dv.getInt16(o,true):dv.getInt32(o,true))*k+sh;
+        x=Math.fround(Math.fround(x)*c._k);return c._nil!=null&&x<=c._nil?NaN:x;}});
       ch[name]=c;
     }
     if(next===p)break;p=next;
@@ -3096,12 +3099,18 @@ function sampleAt(c,t){const x=t*c.f,v=c.v,n=v.length;if(x<=0)return v[0];if(x>=
 function sampleStep(c,t){const n=c.v.length;let i=Math.round(t*c.f);if(i<0)i=0;if(i>n-1)i=n-1;return c.v[i];}
 const STEP_CH=/Gear|Lap Number|Current Sector|In Pits|Flag|State|Compound|Activated|TC Active|ABS Active|TC Level|TC Cut|TC Slip|ABS Level|Speed Limiter/;
 
+// The MoTeC gets the place on the track 5 times a second and repeats it in between: read as it is it comes 0.1 s late (7 m at
+// 250 km/h). A straight line from one new value to the next takes the delay away (measured against the DuckDB of the same
+// runs: from 0.17 to 0.03 m). Jumps (the edge changes side) stay jumps.
+function srcUnhold(S){for(const name of ['Path Lateral','Track Edge']){const c=S.ch[name];if(!c?.v||c.f<20)continue;const v=c.v,n=v.length,most=Math.round(c.f*.3);let up=0;for(let i=1;i<n;i++)if(v[i]!==v[i-1])up++;
+  if(up/n>.5)continue;const o=Float32Array.from(v);for(let i=1,a=0;i<n;i++)if(v[i]!==v[i-1]){const s=Math.max(a,i-most);if(Math.abs(v[i]-v[a])<2)for(let j=s+1;j<i;j++)o[j]=v[a]+(v[i]-v[a])*(j-s)/(i-s);a=i;}c._v=o;c._k=1;c._nil=null;if(c.v!==o)c.v=o;}}
 function buildSession(parsed,name){
   const ch=parsed.ch,sp=ch['Ground Speed'];
   const dur=sp.v.length/sp.f;
   const S={id:'ld:'+name,kind:'ld',name,meta:parsed.meta,ch,dur,laps:[],cache:new Map()};
   // physical channels that never move carry no information: treated as missing, listed in «Qualità telemetria»
   chqDead(S);
+  srcUnhold(S);
   const ln=ch['Lap Number'];
   const cuts=[0];const nums=[];
   if(ln){let prev=ln.v[0];nums.push(prev);for(let i=1;i<ln.v.length;i++){if(ln.v[i]!==prev){cuts.push(i/ln.f);prev=ln.v[i];nums.push(prev);}}}
@@ -3121,7 +3130,9 @@ function buildSession(parsed,name){
     let type=complete?'lanciato':(isStart?'partenza':'parziale');if(complete&&pitS)type='uscita box';if(complete&&pitE)type='rientro box';
     const L={i:S.laps.length,num:nums[k],t0,t1,time:t1-t0,complete,type,et:S.et0+t0,flags:[],start:isStart};
     const ll=ch['Last Laptime'];if(S._llq==null&&ll){let q=0,m=0;const v=ll.v;for(let i=0;i<v.length;i+=Math.max(1,ll.f)){if(v[i]>10){m++;if(Math.abs(v[i]*10-Math.round(v[i]*10))<1e-3)q++;}}S._llq=m>0&&q/m>0.9;}
-    if(ll&&complete&&!S._llq){const v=sampleStep(ll,Math.min(dur-0.01,t1+0.6));if(Math.abs(v-L.time)<0.3){L.time=v;L.official=true;}}
+    if(ll&&complete){const v=sampleStep(ll,Math.min(dur-0.01,t1+0.6));if(!S._llq&&Math.abs(v-L.time)<0.3){L.time=v;L.official=true;}
+      // the game writes no time for a lap that does not count (track limits): −1 in the MoTeC, 0 in the DuckDB
+      if(S.meta.fmt==='duckdb'?v===0:v<0)L.invalid=L.noGame=true;}
     S.laps.push(L);
   }
   // distance per lap for sanity (reject laps shorter than 85% of median)
@@ -4119,8 +4130,35 @@ const IDB={db:null,
   // true when the file is really on disk: the space can run out while it is written
   put(o){return new Promise(res=>{const no=e=>{saveFail(`${tr('File aperto ma non salvato')}: ${o.name}. ${/quota/i.test(e?.name||'')?tr('Lo spazio del browser è pieno: togli qualche telemetria.'):tr('Alla prossima apertura andrà ricaricato.')}`);res(false);};
     if(!this.db)return no();try{const t=this.db.transaction('files','readwrite');t.oncomplete=()=>res(true);t.onabort=()=>no(t.error);t.objectStore('files').put(o);}catch(e){no(e);}});},
-  del(n){try{this.db&&this.tx('readwrite').delete(n);}catch(e){}}
+  del(n){SAVED.names.delete(n);try{this.db&&this.tx('readwrite').delete(n);}catch(e){}},
+  names(){return new Promise(res=>{if(!this.db)return res([]);try{const r=this.tx('readonly').getAllKeys();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>res([]);}catch(e){res([]);}});},
+  get(n){return new Promise(res=>{if(!this.db)return res(null);try{const r=this.tx('readonly').get(n);r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null);}catch(e){res(null);}});}
 };
+// ---------- the files kept in this browser ----------
+// A telemetry takes time and memory. At the start only the session in use is opened before the app shows; the others open
+// after, one at a time while the page is idle, up to SAVED_OPEN telemetries. The rest stay closed: the Libreria lists them
+// from what was written down the last time they were open ('files:meta') and opens them on request.
+const SAVED={names:new Set(),left:0},SAVED_OPEN=10,isTele=n=>/\.(ld|duckdb)(\.gz)?$/i.test(n);
+// names: every saved file · meta: what is known of them · want: ids of the sessions in use · refs: ids of the references
+function savedPlan(names,meta,want=[],refs=[]){const has=new Set(names),first=[],add=(L,n)=>{if(has.has(n)&&!first.includes(n)&&!L.includes(n))L.push(n);};
+  const age=n=>meta[n]?meta[n].added||0:Infinity,tele=names.filter(isTele).sort((a,b)=>refs.includes('ld:'+b)-refs.includes('ld:'+a)||age(b)-age(a));
+  for(const id of want){const n=String(id||'').replace(/^(ld|xml):/,'').replace(/\|\d+$/,'');add(first,n);}
+  if(!first.some(isTele)&&tele.length)add(first,tele[0]);
+  for(const n of [...first])for(const w of meta[n]?.with||[])add(first,w);
+  const rest=[];names.filter(n=>!isTele(n)).forEach(n=>add(rest,n));let k=first.filter(isTele).length;const closed=[];
+  // a file never opened by this version is read once, to know what it is; the two recordings of a run open together
+  for(const n of tele){if(first.includes(n)||rest.includes(n))continue;const g=[n,...(meta[n]?.with||[]).filter(w=>isTele(w)&&has.has(w)&&!first.includes(w)&&!rest.includes(w))];
+    if(meta[n]&&k+g.length>SAVED_OPEN)continue;g.forEach(x=>add(rest,x));k+=g.length;}
+  tele.forEach(n=>{if(!first.includes(n)&&!rest.includes(n))closed.push(n);});return {first,rest,closed};}
+// what the lists need of a file that stays closed
+function savedNote(){const old=LS.get('files:meta',{}),m={};for(const n of SAVED.names){if(old[n])m[n]=old[n];}
+  for(const S of store.items)if(S.kind==='ld'&&!S.sample&&SAVED.names.has(S.file)){const x=S.meta,o=srcOf(S),L=S.laps.filter(l=>l.complete);
+    m[S.file]={date:x.date,time:x.time,driver:x.driver,car:x.car,venue:x.venue,s:S.size,laps:L.length,...(S.best?{best:+S.best.time.toFixed(3)}:{}),added:S.addedAt||old[S.file]?.added||0,
+      with:[o?(o.P===S?o.D:o.P).file:'',(S.merged||(o?.P.merged))?.R.file||''].filter(n=>n&&SAVED.names.has(n))};}
+  if(JSON.stringify(m)!==JSON.stringify(old))LS.set('files:meta',m);}
+const savedClosed=()=>{const m=LS.get('files:meta',{});return [...SAVED.names].filter(n=>isTele(n)&&m[n]&&!byId('ld:'+n)).map(n=>({...m[n],p:n,saved:true}));};
+const savedIdle=()=>new Promise(r=>window.requestIdleCallback?requestIdleCallback(()=>r(),{timeout:600}):setTimeout(r,40));
+async function savedOpen(name){const f=await IDB.get(name);if(!f?.buf)throw new Error('il file non è più nel browser: caricalo di nuovo');const it=await addFile(name,f.buf);it.addedAt=f.added;return it;}
 async function gunzip(buf){const ds=new DecompressionStream('gzip');return await new Response(new Blob([buf]).stream().pipeThrough(ds)).arrayBuffer();}
 function extOf(n){const m=n.toLowerCase().match(/\.(ld|duckdb|xml|svm)(\.gz)?$/);return m?m[1]:null;}
 
@@ -4138,42 +4176,44 @@ async function addFile(name,buf,{persist=false,sample=false}={}){
   // A re-import may reuse the filename. Never reuse a match referencing an earlier recording.
   if(typeof SRC!=='undefined')for(const [k,r] of SRC.m)if(r.P.id===item.id||r.D.id===item.id)SRC.m.delete(k);
   const old=store.items.findIndex(x=>x.id===item.id);if(old>=0)store.items.splice(old,1,item);else store.items.push(item);
-  if(persist)IDB.put({name,buf:orig,added:Date.now()});
+  if(persist){item.addedAt=Date.now();SAVED.names.add(name);IDB.put({name,buf:orig,added:item.addedAt});}
   return item;
 }
 function sessLabel(S){const m=S.meta;return `${m.venue||'Pista'}${m.car?' · '+m.car:''} · ${m.date?m.date.slice(0,5):''} ${m.time?m.time.slice(0,5):''}`.trim();}
 const lds=()=>store.items.filter(x=>x.kind==='ld'&&!x.dupOf),   // 2.33: a file joined to another (srcmatch.js) is counted once
       xmls=()=>store.items.filter(x=>x.kind==='xml'),svms=()=>store.items.filter(x=>x.kind==='svm');
 const byId=id=>store.items.find(x=>x.id===id);
-function relink(){if(typeof srcLink==='function')srcLink();lds().forEach(S=>{mergeResults(S,xmls());});}
+function relink(){if(typeof srcLink==='function')srcLink();lds().forEach(S=>{mergeResults(S,xmls());});if(typeof srcOf==='function')savedNote();}
 const active=()=>{const v=$('#gSess').value;if(!v)return null;if(v.startsWith('xml:')){const [id,si]=v.split('|');return {xml:byId(id),si:+si};}return {S:byId(v)};};
 
 // ---------- the files panel: three groups, what each one is for, where LMU saves them ----------
 const LIB_KINDS=[
   ['ld','Telemetria','.ld · .duckdb','Giri, tracce, mappa, Coach e Confronto. Un file per sessione: MoTeC (.ld) o il formato di LMU (.duckdb).','Le Mans Ultimate\\LOG (MoTeC) · UserData\\Telemetry (.duckdb)'],
-  ['xml','Risultati','.xml','Giri non validi ufficiali, energia virtuale e tempi di tutti i piloti. Si unisce da solo alla telemetria della stessa sessione.','Le Mans Ultimate\\UserData\\Log\\Results'],
+  ['xml','Risultati','.xml','Tempi ufficiali, energia virtuale e tempi di tutti i piloti. Si unisce da solo alla telemetria della stessa sessione.','Le Mans Ultimate\\UserData\\Log\\Results'],
   ['svm','Setup','.svm','Per la scheda Setup: leggerlo, confrontarlo, chiedere consigli.','Le Mans Ultimate\\UserData\\player\\Settings\\<pista>']];
 const mb=n=>n>0?(n/1048576>=1?fx(n/1048576,1)+' MB':Math.max(1,Math.round(n/1024))+' KB'):'';
 function libRemove(list){const set=new Set(list);store.items=store.items.filter(x=>!set.has(x));list.forEach(it=>{if(!it.sample)IDB.del(it.file);});relink();refreshAll();}
 function renderLib(){
-  const el=$('#lib');$('#nFiles').textContent=store.items.filter(x=>!x.sample).length;const cur=$('#gSess')?.value||'';
+  const closed=savedClosed();const el=$('#lib');$('#nFiles').textContent=store.items.filter(x=>!x.sample).length+closed.length;const cur=$('#gSess')?.value||'';
   const card=([k,title,ext,what,where])=>{const its=store.items.filter(x=>x.kind===k).sort((a,b)=>(a.sample?1:0)-(b.sample?1:0));
     const row=it=>{const on=k==='ld'?it.id===cur:k==='xml'?cur.startsWith(it.id+'|')||lds().some(S=>S.merged?.R===it&&S.id===cur):false;
       const tw=k==='ld'&&typeof srcOf==='function'?srcOf(it):null;const info=k==='ld'?(it.dupOf&&tw?`${tr('stessa sessione di')} ${esc(tw.P.label)} · ${tr('i giri contano una volta')}`:`${(tw?it.src.pairs.length+' '+tr('giri unici')+' · MoTeC + DuckDB':it.laps.filter(l=>l.complete).length+' '+tr('giri'))}${it.merged?' · '+tr('con risultati'):''}`):k==='xml'?(lds().some(S=>S.merged?.R===it)?tr('unito alla telemetria'):tr('solo risultati')):'';
       return `<div class="lbrow${on?' on':''}" data-id="${esc(it.id)}"><div class="lbn"><b title="${esc(it.file)}">${esc(it.label)}</b><small>${[info,mb(it.size),it.sample?tr('esempio'):''].filter(Boolean).join(' · ')}</small></div>
         ${tw&&!it.dupOf?`<button type="button" class="btn" data-a="split" title="${esc(tr('Torna a due sessioni distinte'))}">${tr('Separa')}</button>`:''}${k!=='svm'&&!it.dupOf?`<button type="button" class="btn" data-a="open">${tr('Apri')}</button>`:''}${k==='ld'?`<button type="button" class="btn${isRef(it)?' on':''}" data-a="ref" title="${esc(tr('Giro di riferimento nel Coach'))}">${isRef(it)?'★':'☆'}</button>`:''}<button type="button" class="btn" data-a="del" aria-label="${esc(tr('Rimuovi'))}">×</button></div>`;};
-    return `<div class="lbcard" data-k="${k}"><div class="lbh"><b>${tr(title)}</b><span class="mono">${ext} · ${its.length}</span></div><p class="muted small">${tr(what)}</p>
-      <div class="lblist">${its.map(row).join('')||`<div class="muted small">${tr('Nessun file')}</div>`}</div><p class="small" style="color:var(--faint)">${tr('In LMU di solito in')}: <span class="mono">${esc(where)}</span></p></div>`;};
-  const nLd=lds().filter(x=>!x.sample).length;const samples=store.items.filter(x=>x.sample);
+    return `<div class="lbcard" data-k="${k}"><div class="lbh"><b>${tr(title)}</b><span class="mono">${ext} · ${its.length+(k==='ld'?closed.length:0)}</span></div><p class="muted small">${tr(what)}</p>
+      <div class="lblist">${its.map(row).join('')+(k==='ld'?closed.map(f=>`<div class="lbrow" data-saved="${esc(f.p)}"><div class="lbn"><b title="${esc(f.p)}">${esc([f.venue,f.car,(f.date||'').slice(0,5)+' '+(f.time||'').slice(0,5)].filter(x=>x&&x.trim()).join(' · '))}</b><small>${tr('chiusa')} · ${f.laps} ${tr('giri')} · ${mb(f.s)}</small></div><button type="button" class="btn" data-a="open">${tr('Apri')}</button><button type="button" class="btn" data-a="del" aria-label="${esc(tr('Rimuovi'))}">×</button></div>`).join(''):'')||`<div class="muted small">${tr('Nessun file')}</div>`}</div><p class="small" style="color:var(--faint)">${tr('In LMU di solito in')}: <span class="mono">${esc(where)}</span></p></div>`;};
+  const samples=store.items.filter(x=>x.sample);
   el.innerHTML=`<div class="lbtop"><button type="button" class="btn primary" data-a="add">${tr('Aggiungi file')}</button><span class="muted small">${tr('oppure trascinali qui (.ld · .duckdb · .xml · .svm, anche più insieme)')}</span><span class="sp"></span>
       ${samples.length?`<button type="button" class="btn" data-a="nosamples">${tr('Togli gli esempi')}</button>`:''}${store.items.some(x=>!x.sample)?`<button type="button" class="btn" data-a="clear">${tr('Togli tutti i miei file')}</button>`:''}</div>
-    ${nLd>12?`<div class="warnbar">${nLd} ${tr('telemetrie caricate: l\'app si apre più lentamente. Puoi toglierle: Progressi, tempo di sosta e passo sul bagnato restano salvati.')}</div>`:''}
+    ${closed.length?`<p class="muted small">${tr('All\'avvio si riaprono le ultime')} ${SAVED_OPEN} ${tr('telemetrie. Le altre restano salvate e chiuse: si aprono da qui o dalla Libreria.')}</p>`:''}
     <div class="lbgrid">${LIB_KINDS.map(card).join('')}</div>
     <p class="muted small" style="margin:6px 0 0">${tr('I file restano solo in questo browser. Progressi, tempo di sosta per pista e passo sul bagnato si salvano a parte: restano anche se togli i file.')}</p>`;
   el.querySelector('[data-a="add"]').onclick=()=>$('#fileIn').click();
   const ns=el.querySelector('[data-a="nosamples"]');if(ns)ns.onclick=()=>libRemove(samples);
-  const cl=el.querySelector('[data-a="clear"]');if(cl)cl.onclick=()=>{if(confirm(tr('Togliere tutti i file caricati? Progressi e dati imparati restano.')))libRemove(store.items.filter(x=>!x.sample));};
-  el.querySelectorAll('.lbrow').forEach(r=>{const it=byId(r.dataset.id);if(!it)return;
+  const cl=el.querySelector('[data-a="clear"]');if(cl)cl.onclick=()=>{if(confirm(tr('Togliere tutti i file caricati? Progressi e dati imparati restano.'))){savedClosed().forEach(f=>IDB.del(f.p));libRemove(store.items.filter(x=>!x.sample));}};
+  el.querySelectorAll('[data-saved]').forEach(r=>{const n=r.dataset.saved;r.querySelector('[data-a="del"]').onclick=()=>{IDB.del(n);savedNote();renderLib();};
+    r.querySelector('[data-a="open"]').onclick=e=>withBusy(e.currentTarget,async()=>{try{const it=await savedOpen(n);relink();const v=it.dupOf||it.id;$('#gSess').dataset.want=v;LS.set('sess',v);refreshAll();}catch(x){toast(n+': '+x.message);}});});
+  el.querySelectorAll('.lbrow[data-id]').forEach(r=>{const it=byId(r.dataset.id);if(!it)return;
     r.querySelectorAll('button').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
       if(a==='del')libRemove([it]);
       else if(a==='split'){const o=srcOf(it);if(o&&confirm(tr('Separare MoTeC e DuckDB? Torneranno due sessioni distinte.'))){srcSet(o.P,o.D,'split');relink();refreshAll();}}
@@ -5820,9 +5860,10 @@ const tr=s=>s;
 document.documentElement.lang='it';
 const AI_LANG=()=>'';
 // ================= VERSIONE, NOVITÀ E AGGIORNAMENTI =================
-const APP_VERSION='3.4.1';
+const APP_VERSION='3.5.0';
 const DEFAULT_UPD='https://raw.githubusercontent.com/KubaMovitech/Race-Engineer/main/';   // update channel (folder with version.json), set when the team repository exists
 const CHANGELOG=[
+{v:'3.5.0',d:'30/12/2026',items:['MoTeC e DuckDB della stessa uscita si uniscono sempre, anche se non hai finito nemmeno un giro. L\'app confronta la velocità di tutta l\'uscita: provato su 77 coppie vere, tutte unite, e su 154 coppie sbagliate, nessuna unita.','Di ogni dato si usa il file che lo registra meglio: pedali, gomme e sospensioni dal MoTeC; posizione in pista, vento, carburante e usura dal DuckDB. In «Fonti» la colonna «In uso» dice quale.','Posizione in pista molto più precisa: la linea passa da mezzo metro a 2 cm di errore, e con il solo MoTeC non è più in ritardo di un decimo.','Giri non validi riconosciuti anche senza i risultati XML: il gioco non dà il tempo a un giro tagliato. Prima un giro non valido poteva diventare il tuo miglior giro.','I tempi sul giro sono quelli del gioco, al millesimo.','Avvio veloce: si apre subito la sessione in uso, le altre dopo, senza bloccare. Aprire un file MoTeC richiede un quarto del tempo. Oltre le ultime 10, le telemetrie restano salvate e chiuse in Libreria: si aprono con un clic.','I file DuckDB si aprono anche senza internet: il programma tiene sul PC il lettore.']},
 {v:'3.4.1',d:'30/12/2026',items:['Aggiornamenti firmati: il programma installa solo versioni con la firma dell\'autore e risponde solo alla propria app. Il canale degli aggiornamenti non si cambia più.','Telemetrie DuckDB lette come le MoTeC: G longitudinale con lo stesso segno (+ in frenata), ripartizione dei freni in %, limitatore non più inventato. Con il solo DuckDB bloccaggi e pattinamento risultano «non misurabili»: prima apparivano quasi sempre a zero.','Corretto: con i file MoTeC le cambiate sui rettilinei non venivano mai contate. Ora vedi durata e velocità persa.','A è sempre il giro di riferimento (il migliore), B quello da analizzare, in tutte le pagine. Prima in Telemetria erano al contrario.','Copia automatica su questo PC di storico, note, prove e impostazioni, da ripristinare in Personalizza. Se qualcosa non viene salvato, ora l\'app lo dice.','Numeri con la virgola ovunque. I due pannelli dell\'assistente che non potevano rispondere non si vedono più.']},
 {v:'3.4.0',d:'30/12/2026',items:['Telemetria, eventi: bloccaggi, pattinamenti, sbandate, TC, ABS, tratti senza pedali e lift-and-coast segnati sui grafici e sulla mappa, con durata e curva. Cliccando un evento si va in quel punto.','Driver Coach, curva per curva: quanto ci metti ad arrivare al picco di frenata e quanto ti costa, i secondi senza pedali, e i consigli su ripartizione dei freni, TC e ABS.','Race Engineer, cause: sottosterzo e sovrasterzo divisi per ingresso, centro e uscita e per curve lente, medie e veloci. Per ogni problema le cause possibili, il dato che le conferma o le esclude, e cosa cambiare per primo.','Corretto: i consigli sul differenziale si contraddicevano tra due pagine. Ora la regola è una sola.','Telemetria, linea ideale: la linea più veloce possibile sulla tua pista, con la tua auto e il tuo grip, contro la tua. Per ogni curva dice i metri in ingresso, alla corda e in uscita e quanto vale. Si vede in pianta, sulla mappa e in 3D da dietro, dal volante e dall\'alto. È una stima: l\'app mostra quanto sbaglia il modello e quali punti non hai mai provato.','Telemetria, tratti: tempi curva per curva e rettilineo per rettilineo con il giro migliore possibile, accelerazioni e frenate da una velocità all\'altra, minimo, massimo e media di ogni canale. Sotto i grafici, la barra con curve e rettilinei.','Muretto, tre pannelli nuovi nella Postazione. Arrivo: dove cade la bandiera e quanti secondi mancano a un giro in più. Durata gomme: se reggono un altro stint o altri due. Giri e stint: ogni giro contro la media dello stint.','Le curve hanno lo stesso numero in tutti i giri della sessione, anche se in un giro alzi il piede sul dritto.','Mappa più precisa: la posizione del file MoTeC va a scatti di oltre un metro, ora è corretta con la forza laterale.','Corrette le unità di recupero, forza e spessore dei freni e ripartizione automatica nei file DuckDB.']},
 {v:'3.3.1',d:'30/12/2026',items:['Corretto: in Libreria potevano mancare tutte le telemetrie MoTeC. La cartella LOG del gioco veniva cercata dentro UserData invece che accanto. Ora le uscite mostrano di nuovo MoTeC, DuckDB e risultati insieme.','Corretto: un taglio di pista in un giro mai finito annullava il giro buono prima, a volte proprio il migliore. Un giro a cui il gioco ha dato il tempo ora resta valido.']},
@@ -7318,7 +7359,7 @@ function dataQuality(S){const L=S.laps.filter(l=>l.complete&&l.type==='lanciato'
   const tr_=c.track&&Number.isFinite(c.track.max-c.track.min)?c.track.max-c.track.min:0;
   if(tr_>4){lv=Math.max(0,lv-1);why.push(`${tr('pista cambiata di')} ${fx(tr_,0)} °C`);}else if(c.track)why.push(tr('pista stabile'));
   if(c.wet&&c.wet.max>0&&c.wet.min!=null&&c.wet.max-c.wet.min>0.1){lv=Math.max(0,lv-1);why.push(tr('asciutto e bagnato mischiati'));}
-  why.push(S.merged?tr('giri non validi ufficiali dal .xml'):tr('senza .xml: giri non validi stimati'));
+  why.push(S.merged?tr('giri non validi ufficiali dal .xml'):S.ch['Last Laptime']?tr('giri non validi secondo il gioco'):tr('senza .xml: giri non validi non segnalati'));
   return {lv,label:tr(['Bassa','Media','Alta'][lv]),why};}
 // pace: median of the good flying laps (valid, within 107% of the best); one lap = that lap
 function proPace(S){const b=S.best;if(!b)return null;let L=S.laps.filter(l=>l.complete&&l.type==='lanciato'&&!l.invalid&&l.time<=b.time*1.07);if(!L.length)L=[b];return {t:median(L.map(l=>l.time)),n:L.length};}
@@ -8844,20 +8885,27 @@ async function boot(){
   // the daily opening (intro.js) first: what follows blocks the page and would stop its drawing half way
   if(window.INTRO_GONE){await window.INTRO_GONE;await nextPaint();}
   const SAMPLES=[['samples/imola_p1.ld.gz.b64.txt','Imola P1 (telemetria).ld.gz'],['samples/imola_p1.xml.txt','Imola P1 (risultati).xml'],['samples/fuji_q.ld.gz.b64.txt','GO V1.4.2 Cadillac Fuji Q.ld.gz'],['samples/fuji_r.svm','GO V1.4.2 Cadillac Fuji R.svm']];
-  const saved=await IDB.all();
+  const names=await IDB.names();names.forEach(n=>SAVED.names.add(n));const meta=LS.get('files:meta',{}),fo=LS.get('lab:focus',null);
+  const plan=savedPlan(names,meta,[LS.get('sess',null),LS.get('tab','')==='lab'||LS.get('tab','')==='tel'?fo?.A:'',LS.get('tab','')==='lab'||LS.get('tab','')==='tel'?fo?.B:''],names.map(n=>'ld:'+n).filter(id=>LS.get('ref:'+id,false)));
   await Promise.all(SAMPLES.map(async([u,n])=>{try{const r=await fetch(u);if(!r.ok)throw 0;let buf;if(u.endsWith('.b64.txt')){const s=atob((await r.text()).trim());const a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);buf=a.buffer;}else buf=await r.arrayBuffer();await addFile(n,buf,{sample:true});}catch(e){console.warn('sample',u,e);}}));
-  // the saved sessions, counted on the start screen (wait.js). Each .ld blocks the page while it is read, so the screen is
-  // drawn again before the next file, but only after one that took a while (a frame costs ~16 ms, a background tab none)
-  const own=saved.filter(s=>s.buf);bootStep(0,own.length);await nextPaint();let drawn=performance.now();
+  // what is needed now, counted on the start screen (wait.js); the rest after the app is on screen
+  const own=plan.first;bootStep(0,own.length);await nextPaint();let drawn=performance.now();
   for(let k=0;k<own.length;k++){bootStep(k,own.length);if(performance.now()-drawn>50){await nextPaint();drawn=performance.now();}
-    try{await addFile(own[k].name,own[k].buf);}catch(e){console.warn(e);}}
+    try{await savedOpen(own[k]);}catch(e){console.warn(e);}}
   bootStep(own.length,own.length);
   store.items.sort((a,b)=>(a.sample?1:0)-(b.sample?1:0));
   relink();learnPitLoss();renderLib();fillSelects();
   const savedId=LS.get('sess',null),want=byId(savedId)?.dupOf||savedId;if(want&&[...$('#gSess').options].some(o=>o.value===want))$('#gSess').value=want;
   let tab=LS.get('tab',!window.MURETTO_PAGE&&!lds().some(s=>!s.sample)?'lib':'stint');if(location.hash&&RENDER[location.hash.slice(1)])tab=location.hash.slice(1);
   showView(tab);
+  if(plan.rest.length)bootRest(plan.rest);
 }
+// The other saved files, one at a time while the page has nothing to do. What is on screen is drawn again only if it changed.
+async function bootRest(list){SAVED.left=list.length;const now=()=>{const S=active()?.S;return S?S.id+'|'+(S.merged?.R.id||'')+'|'+(S.src?.twin||''):'';},was=now();
+  for(const n of list){await savedIdle();SAVED.left--;const id=(isTele(n)?'ld:':'xml:')+n;if(byId(id)||!SAVED.names.has(n))continue;try{await savedOpen(n);}catch(e){console.warn(n,e);}}
+  store.items.sort((a,b)=>(a.sample?1:0)-(b.sample?1:0));relink();learnPitLoss();renderLib();fillSelects();
+  const v=curView(),typing=/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'');if(!typing&&(v==='lib'||now()!==was)){if(now()!==was)renderHero();RENDER[v]();}
+  document.dispatchEvent(new Event('saved-open'));}
 // the start screen goes when the app is on screen, also if the start failed (the error stays in the console)
 boot().finally(()=>bootEnd());
 // ================= MURETTO: the page for whoever runs the pit wall (muretto.html) =================
