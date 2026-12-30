@@ -11,7 +11,7 @@
  html[data-look="pro"] #techP .tsg{min-height:38px;font-size:13px;line-height:1.45}
  html[data-look="pro"] #techP .thist{max-height:150px}
  html[data-look="pro"][data-pnav="tel"] .pstrip .pmain{display:none}
- html[data-look="pro"] .twhead{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px}
+ 
  html[data-look="pro"] .twhead .twtitle{grid-column:1/-1;min-height:0}
  html[data-look="pro"] .twbest{display:flex;align-items:baseline;gap:10px}
  html[data-look="pro"] .twbest b{font-size:1.1rem}
@@ -27,10 +27,10 @@
  html[data-look="pro"] #techP .tcards{grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr))}
 }
 .tworkflow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
-.tstep{display:flex;gap:10px;text-align:left;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:10px;background:linear-gradient(135deg,var(--panel2),transparent);color:var(--ink);cursor:pointer;font:inherit;min-width:0}
+.tstep{display:flex;gap:10px;text-align:left;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:10px;color:var(--ink);cursor:pointer;font:inherit;min-width:0}
 .tstep:hover,.tstep:focus-visible{border-color:var(--pacc);outline-offset:3px}
 .tstep>span:nth-child(2){flex:1;min-width:0}.tstepn{font:600 12px var(--f-mono);color:var(--pacc);padding-top:2px}
-.tstep b,.tstep strong,.tstep small{display:block}.tstep b{font-size:14px}.tstep strong{font:500 13px var(--f-mono);margin:6px 0;color:var(--psil)}.tstep small{font-size:12px;color:var(--muted);line-height:1.4}
+.tstep b,.tstep strong,.tstep small{display:block}.tstep b{font-size:14px}.tstep strong{font:500 13px var(--f-mono);margin:6px 0}.tstep small{font-size:12px;color:var(--muted);line-height:1.4}
 .tused{flex:1 1 260px;font-size:13px;color:var(--psil)}.tused b{color:var(--ink)}
 .tbrief{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13px;margin-top:8px;color:var(--psil)}.tbrief .bad{color:var(--bad)}.tbrief .good{color:var(--good)}
 .tproposal{padding:10px 12px;border-radius:6px;background:var(--panel2);font-size:14px;line-height:1.5}.tproposal small{color:var(--muted)}

@@ -2,147 +2,137 @@
    Night blue engineering screen: side menu with icons, a top bar with car / track / session, rounded panels,
    blue for what is selected, red only for the brand and for problems. Only looks change here. */
 /* colours and materials: grafite.css (the only look since 2.23) */
-html[data-look="pro"]{--f-display:"Titillium Web","Barlow Condensed",sans-serif}
-html[data-look="pro"] body{background:linear-gradient(180deg,var(--pbody1),var(--pbody2) 60%) fixed;}
-
 
 /* ---------- top bar ---------- */
-html[data-look="pro"] .top{position:sticky;top:0;background:var(--ptopbg);backdrop-filter:blur(10px);border-bottom:1px solid var(--hdr-line);box-shadow:none}
+html[data-look="pro"] .top{position:sticky;top:0;box-shadow:none}
 html[data-look="pro"] .top::after{display:none}
 html[data-look="pro"] .top-in{max-width:none;min-height:var(--ptop);padding:0 18px 0 0;gap:10px 14px;flex-wrap:nowrap}
-html[data-look="pro"] .brand{width:var(--pnw);flex:0 0 var(--pnw);padding-left:20px;box-sizing:border-box;align-self:stretch;display:flex;align-items:center;border-right:1px solid var(--hdr-line)}
-html[data-look="pro"] .brand .logo{filter:none}
-html[data-look="pro"] .brand b{font-family:"Titillium Web",var(--f-display);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:1.3rem;color:#fff}
-html[data-look="pro"] .brand b span{color:var(--pbrand)}
-html[data-look="pro"] .brand small{letter-spacing:.32em;color:var(--muted)}
+html[data-look="pro"] .brand{align-self:stretch}
+
+html[data-look="pro"] .brand b{text-transform:uppercase}
+
 html[data-look="pro"] .mtabs{display:none!important}
-html[data-look="pro"] .psel{display:flex;gap:10px;min-width:0;flex:1 1 auto}
-html[data-look="pro"] .pf{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:0 6px 0 12px;height:40px;min-width:0;flex:0 1 220px}
-html[data-look="pro"] .pf.pfs{flex:1 1 300px;max-width:420px}
+html[data-look="pro"] .psel{display:flex;gap:10px}
+html[data-look="pro"] .pf{display:flex;align-items:center;gap:8px;border:1px solid var(--line);padding:0 6px 0 12px;height:40px}
+
 html[data-look="pro"] .pf svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--psil);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 html[data-look="pro"] .pf select{flex:1;min-width:0;border:0!important;background:transparent!important;color:#fff;height:38px;font:600 .9rem var(--f-body);box-shadow:none!important;padding-left:2px}
 html[data-look="pro"] .pf select option{background:var(--panel);color:#fff}
 html[data-look="pro"] .pf:focus-within{border-color:var(--pacc)}
 html[data-look="pro"] .hdr-tools{flex-wrap:nowrap;gap:8px}
-html[data-look="pro"] .hdr-tools .btn{border-radius:8px;height:38px;clip-path:none;background:var(--panel);border:1px solid var(--line);color:var(--psil2);font:600 .8rem var(--f-body);letter-spacing:.06em;text-transform:uppercase;box-shadow:none}
-html[data-look="pro"] .hdr-tools .btn:hover{border-color:var(--edge2);background:var(--panel2)}
-html[data-look="pro"] #btnLoad{background:linear-gradient(180deg,var(--pbtn1),var(--pbtn2));border-color:var(--pbtnb);color:var(--pbtnt);font-weight:600;display:inline-flex;gap:8px;align-items:center;padding:0 16px}
-html[data-look="pro"] #btnLoad svg{width:17px;height:17px;fill:none;stroke:var(--pbtnt);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html[data-look="pro"] .hdr-tools .btn{height:38px;clip-path:none;border:1px solid var(--line);color:var(--psil2);box-shadow:none}
+
+html[data-look="pro"] #btnLoad{display:inline-flex;gap:8px;align-items:center;padding:0 16px}
+html[data-look="pro"] #btnLoad svg{width:17px;height:17px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 html[data-look="pro"] .verchip{background:transparent;border:0;color:var(--psil);font:600 .85rem var(--f-mono)}
 html[data-look="pro"] .psync{display:flex;flex-direction:column;line-height:1.15;padding-left:10px;min-width:150px}
 html[data-look="pro"] .psync b{font:600 .78rem var(--f-body);display:flex;align-items:center;gap:6px;color:var(--psil);white-space:nowrap}
 html[data-look="pro"] .psync b i{width:8px;height:8px;border-radius:50%;background:var(--faint)}
-html[data-look="pro"] .psync.on b{color:#4CC38A}html[data-look="pro"] .psync.on b i{background:#4CC38A;box-shadow:0 0 8px #4CC38A}
+
 html[data-look="pro"] .psync.off b i{background:var(--bad,#E5484D)}
 @media (max-width:1500px){html[data-look="pro"] .psync small{display:none}html[data-look="pro"] .psync{min-width:0}}
 html[data-look="pro"] .psync small{font-size:.7rem;color:var(--muted);white-space:nowrap}
 
 /* ---------- side menu ---------- */
-#proNav{display:none}
-html[data-look="pro"] #proNav{display:flex;flex-direction:column;position:fixed;left:0;top:var(--ptop);bottom:0;width:var(--pnw);z-index:25;padding:14px 12px;box-sizing:border-box;
-  background:linear-gradient(180deg,var(--pside1),var(--pbody2));border-right:1px solid var(--hdr-line);overflow:auto}
-html[data-look="pro"] #proNav::after{display:none;content:"";position:absolute;left:-40px;bottom:120px;width:260px;height:140px;background:radial-gradient(closest-side,var(--psideglow),transparent);pointer-events:none}
-html[data-look="pro"] #proNav nav{display:flex;flex-direction:column;gap:4px}
+
+html[data-look="pro"] #proNav{display:flex;box-sizing:border-box}
+html[data-look="pro"] #proNav::after{content:"";position:absolute;left:-40px;bottom:120px;width:260px;height:140px;background:radial-gradient(closest-side,var(--psideglow),transparent);pointer-events:none}
+html[data-look="pro"] #proNav nav{display:flex}
 html[data-look="pro"] .pn{display:flex;gap:14px;align-items:center;text-align:left;border:0;background:transparent;color:var(--psil);border-radius:10px;padding:11px 12px;cursor:pointer;border-left:3px solid transparent}
 html[data-look="pro"] .pn svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
 html[data-look="pro"] .pn b{display:flex;align-items:center;gap:6px;font:600 .98rem var(--f-body);color:#fff}
-html[data-look="pro"] .pn small{display:block;font-size:.76rem;color:var(--muted);margin-top:1px}
+html[data-look="pro"] .pn small{display:block;color:var(--muted);margin-top:1px}
 html[data-look="pro"] .pn:hover{background:rgba(255,255,255,.04)}
 html[data-look="pro"] .pn[aria-current="page"]{background:linear-gradient(90deg,var(--psel),var(--psel2));border-left-color:var(--pacc);color:#fff}
 html[data-look="pro"] .pn[aria-current="page"] svg{opacity:1;stroke:#fff}
 html[data-look="pro"] .pn .livedot{width:7px;height:7px;border-radius:50%;background:#E5354B;display:inline-block}
-html[data-look="pro"] .pfoot{margin-top:auto;padding:24px 10px 6px;font:600 .9rem var(--f-display);letter-spacing:.42em;color:var(--psil3);line-height:1.7;position:relative;z-index:1}
-html[data-look="pro"] main{max-width:none;margin:0 0 0 var(--pnw);padding:18px 22px 64px}
+html[data-look="pro"] .pfoot{margin-top:auto;padding:24px 10px 6px;font:600 .9rem var(--f-display);line-height:1.7;position:relative;z-index:1}
+html[data-look="pro"] main{max-width:none}
 html[data-look="pro"] .drawer{margin-left:var(--pnw)}
 
 /* second row of tabs (Telemetria · Giro · Confronto) on top of the page */
 html[data-look="pro"] main>.tabs.subtabs{display:flex;gap:6px;margin:0 0 14px;padding:0;background:none;border:0;min-height:0}
 html[data-look="pro"] main>.tabs.subtabs[hidden]{display:none}
-html[data-look="pro"] main>.tabs.subtabs .tab{min-height:36px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font:600 .82rem var(--f-body);letter-spacing:.06em;clip-path:none;box-shadow:none}
-html[data-look="pro"] main>.tabs.subtabs .tab[aria-selected="true"]{background:var(--psel);border-color:var(--pacc);color:#fff}
+html[data-look="pro"] main>.tabs.subtabs .tab{clip-path:none}
 
 /* ---------- session strip ---------- */
-html[data-look="pro"] .hero.pstrip{display:flex;align-items:stretch;gap:0;padding:0;margin:0 0 16px;background:linear-gradient(180deg,var(--pg1),var(--pg2));border:1px solid var(--line);border-left:3px solid var(--pacc);border-radius:10px;overflow:hidden;min-height:96px}
+html[data-look="pro"] .hero.pstrip{display:flex;align-items:stretch;gap:0;padding:0;margin:0 0 16px;overflow:hidden}
 html[data-look="pro"] .pstrip .ps{padding:14px 18px;border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;min-width:0}
 html[data-look="pro"] .pstrip .ps:last-child{border-right:0}
 html[data-look="pro"] .pstrip .ps1{flex:1.5 1 260px}
-html[data-look="pro"] .pstrip .pl{font:600 .7rem var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
 html[data-look="pro"] .pstrip .pn1{font:600 1.45rem "Titillium Web",sans-serif;color:#fff;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:2px}
 html[data-look="pro"] .pstrip .pm{font-size:.8rem;color:var(--muted)}
 html[data-look="pro"] .plive{display:inline-flex;align-items:center;gap:6px;font:600 .78rem var(--f-body);color:#4CC38A}
-html[data-look="pro"] .plive i{width:8px;height:8px;border-radius:50%;background:#4CC38A;box-shadow:0 0 8px #4CC38A}
+html[data-look="pro"] .plive i{width:8px;height:8px;border-radius:50%;background:#4CC38A}
 html[data-look="pro"] .pstrip .ps2{flex-direction:row;align-items:center;gap:12px;flex:1 1 200px}
 html[data-look="pro"] .pstrip .ps2 b{display:block;font:600 .95rem "Titillium Web",sans-serif;color:#fff;line-height:1.2}
 html[data-look="pro"] .pstrip .ps2>div{min-width:0}
 html[data-look="pro"] .pstrip .ps2 small{color:var(--muted);font-size:.78rem}
 html[data-look="pro"] .pcar{width:92px;height:32px;flex:none}
 html[data-look="pro"] .ptrk{width:46px;height:32px;flex:none;color:var(--psil)}
-html[data-look="pro"] .pstrip .pv{font:600 1.55rem var(--f-mono);color:#fff;line-height:1.2;white-space:nowrap}
+html[data-look="pro"] .pstrip .pv{font:600 1.55rem var(--f-mono);line-height:1.2;white-space:nowrap}
 html[data-look="pro"] .pstrip .pv small{font-size:.9rem;color:var(--psil)}
-html[data-look="pro"] .pstrip .pv.best{color:#B07CFF}html[data-look="pro"] .pstrip .pv.good{color:#4CC38A}
+
 html[data-look="pro"] .pstrip .pwx small{white-space:nowrap}
-html[data-look="pro"] .pstrip .ps>small{font-size:.76rem;color:var(--muted);white-space:nowrap}
+html[data-look="pro"] .pstrip .ps>small{color:var(--muted);white-space:nowrap}
 html[data-look="pro"] .pbar{height:5px;background:var(--line);border-radius:3px;margin:5px 0 4px;min-width:110px}
 html[data-look="pro"] .pbar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#20C673,#4CC38A)}
 html[data-look="pro"] .pstrip .pwx{flex-direction:row;align-items:center;gap:12px}
 html[data-look="pro"] .pstrip .pwx svg{width:34px;height:34px;fill:none;stroke:#F2C230;stroke-width:1.7;stroke-linecap:round}
 html[data-look="pro"] .pstrip .pbtn{flex-direction:column;gap:6px;justify-content:center}
-html[data-look="pro"] .pstrip .pbtn .btn{height:32px;border-radius:8px;clip-path:none;font:600 .74rem var(--f-body);letter-spacing:.08em;text-transform:uppercase;background:var(--panel2);border:1px solid var(--line);color:var(--psil2);box-shadow:none}
+html[data-look="pro"] .pstrip .pbtn .btn{height:32px;clip-path:none;font:600 .74rem var(--f-body);border:1px solid var(--line);box-shadow:none}
 html[data-look="pro"] .pstrip .pbtn .btn:hover{border-color:var(--pacc)}
 html[data-look="pro"] .hero:not(.pstrip){border-radius:10px}
 
 /* ---------- panels and controls ---------- */
-html[data-look="pro"] .panel,html[data-look="pro"] .wcard,html[data-look="pro"] .lbcard,html[data-look="pro"] .suscard{background:linear-gradient(180deg,var(--pg1),var(--pg2));border:1px solid var(--line);border-radius:10px;box-shadow:none;clip-path:none}
+html[data-look="pro"] .panel,html[data-look="pro"] .wcard,html[data-look="pro"] .lbcard,html[data-look="pro"] .suscard{border:1px solid var(--line);clip-path:none}
 html[data-look="pro"] .panel::before,html[data-look="pro"] .wcard::before{display:none}
-html[data-look="pro"] .panel:hover{border-color:var(--edge2)}
-html[data-look="pro"] .panel>.panel-h:first-child,html[data-look="pro"] .panel>h3:first-child{background:transparent;border-bottom:1px solid var(--line);border-radius:10px 10px 0 0}
-html[data-look="pro"] .panel-h h2,html[data-look="pro"] .panel-h h3,html[data-look="pro"] .panel>h3,html[data-look="pro"] .dt{font-family:"Titillium Web",var(--f-display);font-weight:600;font-size:.86rem;letter-spacing:.12em;text-transform:uppercase;color:#fff}
+
+html[data-look="pro"] .panel>.panel-h:first-child,html[data-look="pro"] .panel>h3:first-child{background:transparent;border-bottom:1px solid var(--line)}
+html[data-look="pro"] .panel-h h2,html[data-look="pro"] .panel-h h3,html[data-look="pro"] .panel>h3,html[data-look="pro"] .dt{font-family:"Titillium Web",var(--f-display)}
 html[data-look="pro"] .panel-h h3::before,html[data-look="pro"] .panel-h h2::before,html[data-look="pro"] .panel>h3::before{display:none}
-html[data-look="pro"] .btn{clip-path:none;border-radius:8px;background:var(--panel2);border:1px solid var(--line);box-shadow:none}
-html[data-look="pro"] .btn:hover{border-color:var(--edge2);background:var(--psel)}
-html[data-look="pro"] .btn.primary{background:linear-gradient(180deg,var(--pbtn1),var(--pbtn2));border-color:var(--pbtnb);color:var(--pbtnt)}
-html[data-look="pro"] select,html[data-look="pro"] input[type=number],html[data-look="pro"] input[type=text],html[data-look="pro"] input:not([type]),html[data-look="pro"] textarea{background:var(--pinput)!important;border-color:var(--line)!important;border-radius:8px!important}
+html[data-look="pro"] .btn{clip-path:none;border:1px solid var(--line);box-shadow:none}
+
+html[data-look="pro"] select,html[data-look="pro"] input[type=number],html[data-look="pro"] input[type=text],html[data-look="pro"] input:not([type]),html[data-look="pro"] textarea{background:var(--pinput)!important;border-color:var(--line)!important}
 html[data-look="pro"] select:focus,html[data-look="pro"] input:focus,html[data-look="pro"] textarea:focus{border-color:var(--pacc)!important;box-shadow:0 0 0 2px var(--pfocus)}
-html[data-look="pro"] .seg button[aria-pressed="true"],html[data-look="pro"] .tog[aria-pressed="true"]{background:var(--psel);border-color:var(--pacc);color:#fff}
-html[data-look="pro"] .kpi{background:linear-gradient(180deg,var(--pg1),var(--pg2));border:1px solid var(--line);border-radius:10px;clip-path:none}
+
+html[data-look="pro"] .kpi{border:1px solid var(--line);clip-path:none}
 html[data-look="pro"] .kpi::after{display:none}
-html[data-look="pro"] th{background:var(--pth)!important;color:var(--muted)}
+
 html[data-look="pro"] td{border-bottom-color:var(--pline2)}
-html[data-look="pro"] .sutabs button{clip-path:none;border-radius:8px;border:1px solid var(--line);background:var(--panel);font:600 .8rem var(--f-body);letter-spacing:.08em}
-html[data-look="pro"] .sutabs button[aria-selected="true"]{background:var(--psel);border-color:var(--pacc);color:#fff}
+html[data-look="pro"] .sutabs button{clip-path:none}
+
 html[data-look="pro"] .sutabs[hidden]{display:none}
-html[data-look="pro"] .modal .mbox{border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+
 html[data-look="pro"] .lookrow{margin:4px 0 14px}
 html[data-look="pro"] .dred{background:var(--pacc)!important}
 
 /* ---------- phone and narrow screens: the side menu becomes a row under the top bar ---------- */
 @media (max-width:1100px){
-  html[data-look="pro"]{--pnw:76px}
-  html[data-look="pro"] .brand{padding-left:12px}html[data-look="pro"] .brand .bt{display:none}
+  
+  html[data-look="pro"] .brand .bt{display:none}
   html[data-look="pro"] .pn{justify-content:center;padding:12px 6px}html[data-look="pro"] .pn span{display:none}
   html[data-look="pro"] .pfoot{display:none}
   html[data-look="pro"] .psync{display:none}
 }
 
-
-html[data-look="pro"] #rcBar{left:var(--pnw)}
-
 /* team logo: big at the bottom of the side menu; in the header only on the phone */
-#proLogo{display:none}
+
 html[data-look="pro"] #proLogo{display:flex;justify-content:center;margin-top:auto;padding:18px 8px 0;position:relative;z-index:1}
 html[data-look="pro"] #proLogo img{max-width:150px;max-height:110px;object-fit:contain;filter:drop-shadow(0 6px 18px rgba(0,0,0,.6))}
 html[data-look="pro"] #proLogo+.pfoot{margin-top:0}
-html[data-look="pro"] .brand .teamlogo{display:none}
+
 @media (max-width:1100px){html[data-look="pro"] #proLogo img{max-width:52px;max-height:52px}}
 
 /* page title (welcome page and the titles of the old pages): silver, with the eyebrow in the accent colour */
-html[data-look="pro"] .hero h1{background:none;color:var(--ink);text-shadow:none}
-html[data-look="pro"] .hero .ey{color:var(--pacc);text-shadow:none}
+html[data-look="pro"] .hero h1{background:none;text-shadow:none}
+html[data-look="pro"] .hero .ey{text-shadow:none}
 html[data-look="pro"] .hero.welcome::after,html[data-look="pro"] .hero::after{background:var(--pacc)!important;box-shadow:none!important}
 
 /* ---------- 2.9: hierarchy of the session strip ---------- */
 html[data-look="pro"] .pstrip .pk{flex:0 0 auto;min-width:168px}
-html[data-look="pro"] .pstrip .pk .pv{font-size:2rem;font-weight:600}
+html[data-look="pro"] .pstrip .pk .pv{font-weight:600}
 html[data-look="pro"] .pstrip .psec{flex:1 1 280px;gap:4px;justify-content:center}
 html[data-look="pro"] .pstrip .psec>div{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;min-width:0}
 html[data-look="pro"] .pstrip .psec b{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -150,18 +140,17 @@ html[data-look="pro"] .pstrip .psec small{flex-basis:100%;padding-left:74px}
 html[data-look="pro"] .pstrip .psec span{color:var(--muted);font-size:.8rem;min-width:64px}
 html[data-look="pro"] .pstrip .psec b{color:var(--psil);font:600 .9rem var(--f-body)}
 html[data-look="pro"] .pstrip .psec small{color:var(--muted);font-size:.78rem}
-html[data-look="pro"] .pq.q2{color:#4CC38A!important}html[data-look="pro"] .pq.q1{color:var(--pwarn)!important}html[data-look="pro"] .pq.q0{color:#EE6B6F!important}
-@media (max-width:1300px){html[data-look="pro"] .pstrip .pk{min-width:140px}html[data-look="pro"] .pstrip .pk .pv{font-size:1.6rem}}
-
+html[data-look="pro"] .pq.q1{color:var(--pwarn)!important}
+@media (max-width:1300px){html[data-look="pro"] .pstrip .pk{min-width:140px}}
 
 /* ---------- 2.9: readability: bigger secondary text, less letter spacing ---------- */
-html[data-look="pro"] .pstrip .pl{font-size:.78rem;letter-spacing:.06em}
+
 html[data-look="pro"] .pstrip .ps>small{font-size:.82rem}
-html[data-look="pro"] .panel-h h2,html[data-look="pro"] .panel-h h3,html[data-look="pro"] .panel>h3,html[data-look="pro"] .dt,html[data-look="pro"] .dash .dt{font-size:.92rem;letter-spacing:.06em}
+
 html[data-look="pro"] .pn small{font-size:.8rem}
 html[data-look="pro"] .small,html[data-look="pro"] .muted.small,html[data-look="pro"] .hint{font-size:.86rem}
-html[data-look="pro"] th{font-size:.78rem;letter-spacing:.03em}
-html[data-look="pro"] .kpi .l{font-size:.8rem;letter-spacing:.05em}html[data-look="pro"] .kpi .s{font-size:.8rem}
+
+html[data-look="pro"] .kpi .s{font-size:.8rem}
 html[data-look="pro"] .pinfo span,html[data-look="pro"] .pcv span,html[data-look="pro"] .dl{font-size:.78rem;letter-spacing:.05em}
 html[data-look="pro"] .pfr small,html[data-look="pro"] .pcn,html[data-look="pro"] .ppl small{font-size:.86rem}
 html[data-look="pro"] .pcw>div,html[data-look="pro"] .pcb>div{font-size:.88rem}
@@ -172,22 +161,21 @@ html[data-look="pro"] .hero.pstrip{flex-direction:column;min-height:0}
 html[data-look="pro"] .pstrip .pmain{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr)}
 html[data-look="pro"] .pstrip .pmain .pk{min-width:0;padding:14px 20px}
 html[data-look="pro"] .pstrip .pmain .pk .pv{font-size:2.1rem}
-html[data-look="pro"] .pstrip .pv.warn{color:var(--pwarn)}html[data-look="pro"] .pstrip .pv.bad{color:#EE6B6F}
+html[data-look="pro"] .pstrip .pv.warn{color:var(--pwarn)}
 html[data-look="pro"] .pstrip .pprob{cursor:pointer;border-right:0}
 html[data-look="pro"] .pstrip .pprob:hover{background:rgba(255,255,255,.025)}
 html[data-look="pro"] .pstrip .pt{font:600 1.15rem var(--f-body);color:#fff;line-height:1.25;margin:4px 0 2px}
-html[data-look="pro"] .pstrip .pt.s2{color:#EE6B6F}html[data-look="pro"] .pstrip .pt.s1{color:var(--pwarn)}html[data-look="pro"] .pstrip .pt.ok{color:#4CC38A}
+html[data-look="pro"] .pstrip .pt.s1{color:var(--pwarn)}
 html[data-look="pro"] .pstrip .pprob small{white-space:normal;display:block}
-html[data-look="pro"] .pstrip .pline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:8px 20px;border-top:1px solid var(--line);font-size:.86rem;color:var(--muted)}
+html[data-look="pro"] .pstrip .pline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:8px 20px;font-size:.86rem;color:var(--muted)}
 html[data-look="pro"] .pstrip .pline>b{color:var(--psil);font-size:.9rem}
 html[data-look="pro"] .pstrip .pline span b{color:var(--psil)}
 html[data-look="pro"] .pstrip .pline .pbtn{margin-left:auto;display:flex;flex-direction:row;gap:6px;padding:0;border:0}
 html[data-look="pro"] .pstrip .pline .pbtn .btn{height:30px}
 @media (max-width:900px){html[data-look="pro"] .pstrip .pmain{grid-template-columns:1fr 1fr}html[data-look="pro"] .pstrip .pprob{grid-column:1/-1;border-top:1px solid var(--line)}}
 
-
 /* ---------- 2.10: data states: missing, old, normal look different ---------- */
-.dmiss{display:inline-block;font:italic 500 .8em var(--f-body);color:var(--faint);border:1px dashed var(--faint);border-radius:6px;padding:0 8px;letter-spacing:0;vertical-align:middle}
+.dmiss{display:inline-block;border-radius:6px;letter-spacing:0;vertical-align:middle}
 .dold{color:var(--pwarn,#F2C230)}.dold::before{content:"◷ ";font-style:normal}
 
 /* ---------- 2.10: side menu grouped by activity; on the phone four places and «Altro» ---------- */
@@ -195,8 +183,6 @@ html[data-look="pro"] .pgh{font:600 .74rem var(--f-body);letter-spacing:.12em;te
 html[data-look="pro"] .pgh:first-child{padding-top:2px}
 html[data-look="pro"] .pmore{display:none}
 @media (max-width:1100px){html[data-look="pro"] .pgh{font-size:0;padding:6px 0;border-top:1px solid var(--line);margin:4px 8px}html[data-look="pro"] .pgh:first-child{border:0}}
-
-
 
 /* ---------- 2.10: text density (Personalizza): Compatta for a laptop, Comoda for a tablet or a far monitor ---------- */
 html[data-dens="compatta"]{font-size:14.5px}html[data-dens="compatta"] body{font-size:14px}
@@ -218,8 +204,7 @@ html[data-look="pro"] .ea .eah h3{font:600 .92rem var(--f-body)}
 html[data-look="pro"] .twtitle .ey{color:var(--muted)}
 /* Muretto: the timing-wall layout stays, the colours follow the look */
 html[data-look="pro"][data-skin="wall"] .lvtabs button[aria-selected="true"]{background:linear-gradient(0deg,color-mix(in srgb,var(--pacc) 16%,transparent),transparent 70%);border-bottom-color:var(--pacc)}
-html[data-look="pro"] #rcBar{background:var(--hdr);border-top-color:var(--line)}
-html[data-look="pro"] #rcBar .rcl{background:var(--pacc);color:#111}
+
 html[data-look="pro"][data-skin="wall"] .panel-h h3::before,html[data-look="pro"][data-skin="wall"] .panel-h h2::before{display:none}
 /* tables: our car and the best values */
 html[data-look="pro"] table.boptab tr.ours td{background:color-mix(in srgb,var(--pacc) 12%,transparent)!important}
@@ -229,7 +214,6 @@ html[data-look="pro"] .pos,html[data-look="pro"] .dn,html[data-look="pro"] b.dn{
 @media (max-height:860px){html[data-look="pro"] .pfoot{display:none}html[data-look="pro"] #proLogo img{max-height:64px}html[data-look="pro"] .pn{padding-top:8px;padding-bottom:8px}}
 /* phone: one line for the top bar, car and track filters behind a button */
 .pfbtn{display:none}
-
 
 html[data-look="pro"] .ecount span{letter-spacing:.05em}
 
@@ -248,13 +232,13 @@ html[data-look="pro"] .btn:disabled,html[data-look="pro"] .btn[aria-disabled="tr
 html[data-look="pro"] .pcard:hover,html[data-look="pro"] .pab:hover,html[data-look="pro"] .psb:hover,html[data-look="pro"] .pvr:hover{border-color:var(--edge2);background-color:rgba(255,255,255,.04)}
 
 /* focus: a gold ring for the keyboard only */
-html[data-look="pro"] :is(button,a,select,input,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--pacc);outline-offset:2px;border-radius:8px}
+html[data-look="pro"] :is(button,a,select,input,textarea,summary,[tabindex]):focus-visible{border-radius:8px}
 html[data-look="pro"] .pn:focus-visible{outline-offset:-2px}
 
 /* overlays: dialogs and the «Altro» sheet enter in 200 ms */
 @keyframes mIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 html[data-look="pro"] .modal:not([hidden]){animation:fIn var(--m-200) var(--m-out)}
-html[data-look="pro"] .modal:not([hidden]) .mbox{animation:mIn var(--m-200) var(--m-out)}
+
 @keyframes sheetIn{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
 
 html[data-look="pro"] details[open]>:not(summary){animation:fIn var(--m-150) var(--m-out)}
@@ -283,7 +267,6 @@ html[data-look="pro"] #toastStack .toast[data-kind="info"] .tk{color:var(--pacc)
   html[data-look="pro"] .btn:active,html[data-look="pro"] .pn:active,html[data-look="pro"] .seg button:active{transform:none}
 }
 
-
 /* ================= 2.17: audit fixes ================= */
 /* top bar: the long session name shrinks with an ellipsis instead of pushing the buttons out of the window */
 html[data-look="pro"] .top-in{min-width:0}
@@ -303,13 +286,12 @@ html[data-look="pro"] small,html[data-look="pro"] .small{font-size:max(12px,.8em
 html[data-look="pro"] .twlap small,html[data-look="pro"] .twlap i,html[data-look="pro"] .twlap em{font-size:12px}
 html[data-look="pro"] #v-live .lvhead .k,html[data-look="pro"] #v-live .cchip span{font-size:12px}
 html[data-look="pro"] .twlap .n,html[data-look="pro"] .twlap .ss i{font-size:12px}
-html[data-look="pro"] .cchip span,html[data-look="pro"] .badge{font-size:12px!important;letter-spacing:.04em}
+html[data-look="pro"] .cchip span,html[data-look="pro"] .badge{font-size:12px!important}
 html[data-look="pro"] .twlaps .tag{font-weight:600}
 /* the last labels under 12 px */
 html[data-look="pro"] :is(.ebadge,.ecount span,.enow,.enow .mono,.tag,.q4 span,.twbest span,.sxc .sx,.bars i,.gwv i,.tt span,td.u,.dmiss){font-size:12px}
 html[data-look="pro"] :is(.pg text,text.pc){font-size:12px}
 /* phone: nothing wider than the screen */
-
 
 /* ---------- 2.22: four sections in the side menu ---------- */
 .psectabs{display:none}
