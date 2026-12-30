@@ -59,7 +59,7 @@ function stintLD(S,body){
   <div class="panel">
   <div class="panel-h"><h3>Tabella tempi</h3>${S.merged?'<span class="badge">tempi e settori ufficiali dal .xml</span>':''}</div>
   <div class="tw"><table><thead><tr><th>Giro</th><th class="l">Tipo</th><th>Tempo</th>${hasSec?'<th>S1</th><th>S2</th><th>S3</th>':''}<th>V max</th><th class="l">Carburante</th>${hasVE?'<th>NRG</th>':''}${hasBat?'<th>Batt.</th>':''}<th>Pista</th><th class="l">Carcassa °C</th><th class="l">Gomma I/C/E ant.</th><th class="l">Pressione kPa</th><th class="l">Usura %</th><th class="l">Freni °C</th><th class="l">Note</th></tr></thead><tbody>
-  ${st.map((s,k)=>{const l=s.lap,c=cond[k];const sc=i=>{const v=l.s?.[i];if(!Number.isFinite(v))return '<td class="t-dim">—</td>';return `<td class="${v===bestSec[i]?'t-best':v<=bestSec[i]+0.1?'t-pb':''}">${v.toFixed(3)}</td>`;};
+  ${st.map((s,k)=>{const l=s.lap,c=cond[k];const sc=i=>{const v=l.s?.[i];if(!Number.isFinite(v))return '<td class="t-dim">—</td>';return `<td class="${v===bestSec[i]?'t-best':v<=bestSec[i]+0.1?'t-pb':''}">${numIt(v,3)}</td>`;};
     const sep=stints.length>1&&stints.some(z=>z.from===k)?`<tr class="sep"><td colspan="30">Stint ${stints.findIndex(z=>z.from===k)+1}</td></tr>`:'';
     const cap=Math.max(...st.map(q=>q.fuelEnd).filter(Number.isFinite));
     return sep+`<tr><td>${l.num}</td><td class="l"><span class="tag ${l.type==='lanciato'?'info':l.type==='partenza'?'good':'warn'}">${l.type}</span></td><td class="lt ${lapClass(l,s.time,best)}">${fmtLap(s.time)}</td>${hasSec?sc(0)+sc(1)+sc(2):''}<td>${fx(s.vmax,0)}</td>
@@ -79,5 +79,5 @@ function stintLD(S,body){
   lineChart($('#stL1'),{x,series:W.map((w,i)=>({data:st.map(s=>s.w[w].carc),color:C[i]})),yfmt:v=>v.toFixed(0),band:[+cfg().tmin,+cfg().tmax]});
   lineChart($('#stL2'),{x,series:W.map((w,i)=>({data:st.map(s=>s.w[w].p),color:C[i]})),yfmt:v=>v.toFixed(0)});
   if(trackVar>0.3)lineChart($('#stL3'),{x,series:[{data:cond.map(c=>c.track),color:tok('accent')},{data:cond.map(c=>c.air),color:tok('lapA')}],yfmt:v=>v.toFixed(0)});
-  else lineChart($('#stL3'),{x,series:W.map((w,i)=>({data:st.map(s=>s.w[w].wearEnd),color:C[i]})),yfmt:v=>v.toFixed(1)});
+  else lineChart($('#stL3'),{x,series:W.map((w,i)=>({data:st.map(s=>s.w[w].wearEnd),color:C[i]})),yfmt:v=>numIt(v,1)});
 }

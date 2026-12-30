@@ -11,7 +11,7 @@ const ctx={TextDecoder,TextEncoder,console,Float32Array,Float64Array,Int8Array,I
   document:{head:{appendChild(){}},createElement:()=>({}),documentElement:{classList:{add(){},toggle(){}}},addEventListener(){}},
   LS:{get:(k,d)=>k in mem?JSON.parse(mem[k]):d,set:(k,v)=>{mem[k]=JSON.stringify(v);}}};
 ctx.window=ctx;vm.createContext(ctx);
-vm.runInContext("var tr=s=>s;var fx=(v,d=1,u='')=>Number.isFinite(v)?v.toFixed(d)+(u?' '+u:''):'—';var esc=s=>String(s);var $=()=>null;var $$=()=>[];var cfg=()=>({rh:3});var store={items:[]};var byId=id=>store.items.find(x=>x.id===id);var lds=()=>store.items.filter(x=>x.kind==='ld'&&!x.dupOf);",ctx);
+vm.runInContext("var tr=s=>s;var fx=(v,d=1,u='')=>Number.isFinite(v)?numIt(v,d)+(u?' '+u:''):'—';var esc=s=>String(s);var $=()=>null;var $$=()=>[];var cfg=()=>({rh:3});var store={items:[]};var byId=id=>store.items.find(x=>x.id===id);var lds=()=>store.items.filter(x=>x.kind==='ld'&&!x.dupOf);",ctx);
 for(const f of ['core.js','chq.js','duck.js','srcmatch.js','vdyn.js','engine.js','events.js','cause.js','sections.js','line.js','strat.js','ui51.js'])vm.runInContext(fs.readFileSync(path.join(A,f),'utf8'),ctx,{filename:f});
 vm.runInContext('this.ANA=ANA;this.VD_EV=VD_EV;this.EN_FIX=EN_FIX;this.EN_PROF_DEF=EN_PROF_DEF;this.EN_PH=EN_PH;this.ST_DEF=ST_DEF;',ctx);
 const C=ctx;let fails=0,n=0;

@@ -17,6 +17,14 @@ Ogni versione pubblicata deve avere app e bridge nuovi, creati insieme da `relea
 Mai cambiare a mano solo `version.json` o solo `Data_Engineer.html`: un bridge che vede una versione più nuova della sua si sostituisce e si riavvia.
 Dalla 2.0.2 il bridge non si sostituisce se l'exe pubblicato è identico al suo, ma i bridge 2.0.1 e precedenti si riavvierebbero all'infinito.
 
+### Firma degli aggiornamenti (dalla 3.4.1)
+- `release.sh` firma `version.json` (Ed25519, campo `sig`) con la chiave privata in `~/.data-engineer/update-main.key`
+  (`DE_SIGN_DIR` cambia la cartella, `DE_SIGN_KEY=spare` usa quella di riserva). Le chiavi pubbliche accettate sono in `bridge/upd/upd.go`.
+- Le chiavi private non vanno mai nel repository. Se si perdono entrambe, chi ha una versione dalla 3.4.1 in poi non può più
+  aggiornarsi da solo: va scaricato a mano il programma nuovo.
+- Controllo a mano: `cd bridge && go run ./upd/sign -check ../version.json`.
+- Il canale è fisso: non si cambia più da `databridge.json` né dall'app. Per le prove c'è solo l'opzione `-updates <indirizzo>`.
+
 ## Ordine dei file e funzioni avvolte
 I file di `app/` non sono moduli: build.sh li unisce in un solo script e molti file successivi prendono una funzione
 di un file precedente e la avvolgono (`window.renderHero=renderHero=function(){rh(); …}`, `RENDER.stint=()=>{rs(); …}`).
@@ -387,3 +395,16 @@ pezzo di comportamento che dipende dall'ordine.
   I pannelli sono `fin`, `dur` e `gir`. Chi ha una disposizione propria li trova tra i pannelli nascosti.
 - **Freni**: nei DuckDB veri il disco perde circa 0,002 mm a giro, quindi nessuna previsione di durata. Il valore che il gioco dà per la sosta ha un'unità
   non verificata.
+
+## Accesso al bridge, copie di sicurezza, giri A e B, numeri (dalla 3.4.1)
+- **`bridge/guard.go`** avvolge tutti gli indirizzi: accetta solo l'Host locale e la propria origine; ogni richiesta che non è GET deve essere
+  `application/json`. Un indirizzo nuovo va registrato in `routes()`, così passa di lì.
+- **`bridge/backup.go`** + `app/backup.js`: l'app manda una copia dei dati salvati (`pitwall:*`, senza telemetrie) in `%LOCALAPPDATA%\DataEngineer\backup`,
+  poco dopo ogni modifica. Per ogni browser restano le ultime 5 e l'ultima di ognuno degli ultimi 14 giorni. Con `-demo` non si salva niente.
+- `LS.set` e `IDB.put` (`ui1.js`) avvisano con `saveFail` quando il salvataggio non riesce; `LS.n` conta le modifiche.
+- **`lapPair(S, giro?)`** (`core.js`) è l'unica regola per i due giri: A = riferimento, il migliore; B = giro da analizzare. In Telemetria i nomi
+  interni restano invertiti (`TW.a` = giro da analizzare, mostrato come B; `TW.b` = riferimento, mostrato come A): si passa da `twPair`.
+- **`numIt(v, decimali)`** (`core.js`) scrive i numeri a schermo: virgola e segno meno vero. `fx`, `fsign`, `fmtLap` la usano. Per SVG, stili e
+  campi numerici resta `toFixed`.
+- **DuckDB**: `DUCK_FIX` (`duck.js`) porta `G Force Long` alla convenzione del MoTeC (+ in frenata).
+

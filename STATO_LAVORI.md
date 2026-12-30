@@ -260,8 +260,9 @@ su piste vere (la pista di prova ha fasi di curva di pochi metri).
 **Limiti**
 - Il file `.duckdb` non ha l'imbardata («Local Rotation Y»): il sottosterzo si misura (sterzo e G laterale),
   il sovrasterzo no.
-- Il raggio delle ruote non c'è: la rotazione è derivata dalla velocità della ruota. Le analisi di bloccaggio e
-  pattinamento stimano il raggio dai dati, come per il `.ld`.
+- La rotazione delle ruote non c'è: `Wheel Speed` del file è la velocità del terreno sotto la ruota (fattore 1,000 su
+  file veri), quindi bloccaggi e pattinamento dal solo `.duckdb` sono «non misurabili» (dalla 3.4.1; prima risultavano
+  quasi sempre zero). Serve il MoTeC della stessa uscita.
 - Il setup dentro il file (`CarSetup`, formato REST del garage) è letto e conservato nella sessione (`meta.setup`),
   ma l'analisi del setup usa ancora solo i `.svm`.
 - La prova nel browser usa una copia locale del lettore DuckDB (questo ambiente non raggiunge jsDelivr). Il

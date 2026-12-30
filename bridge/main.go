@@ -19,7 +19,7 @@ import (
 	"time"
 )
 
-const VERSION = "3.4.0"
+const VERSION = "3.4.1"
 
 //go:embed app.html
 var appHTML []byte
@@ -115,6 +115,7 @@ func (h *Hub) routes(id string) http.Handler {
 	mux.HandleFunc("/setuplog", handleSetupLog)
 	mux.HandleFunc("/libstatus", handleLibStatus)
 	mux.HandleFunc("/libdir", handleLibDir)
+	mux.HandleFunc("/backup", handleBackup)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {
 			http.NotFound(w, r)

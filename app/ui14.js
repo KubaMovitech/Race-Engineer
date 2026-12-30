@@ -30,7 +30,7 @@ function secClassBest(rows){const b={};rows.forEach(r=>{const pb=secPB(r);pb.for
 function secCells(r,cb,tag='td'){const pb=secPB(r);return secLive(r).map((s,k)=>{let c='',tt='';if(Number.isFinite(s.t)){const best=cb[r.cls+k],p=pb[k];c=best&&s.t<=best+0.0005?'sp':s.t<=p+0.0005?'sg':'sy';
     tt=`${tr('Settore')} ${k+1}: ${fx(s.t,3)} · ${tr('personale')} ${Number.isFinite(p)?fx(p,3):'—'}${best?` · ${tr('classe')} ${fx(best,3)}`:''}${Number.isFinite(p)&&s.t>p+0.0005?` (+${fx(s.t-p,3)})`:''}`;}
   return `<${tag} class="sxc"><span class="sx ${c}${s.old?' old':''}${s.run?' run':''}" title="${esc(tt)}">${Number.isFinite(s.t)?fx(s.t,3):'—'}</span></${tag}>`;}).join('');}
-const sgn=(v,d=1)=>Number.isFinite(v)?(v>0?'+':'')+v.toFixed(d):'—';
+const sgn=(v,d=1)=>Number.isFinite(v)?(v>0?'+':'')+numIt(v,d):'—';
 
 // per-car numbers from the lap history every bridge keeps
 function carStats(veh,r){const mk='cs|'+veh+'|'+(r?r.laps:'');if(LIVE.memo&&LIVE.memo.has(mk))return LIVE.memo.get(mk);const out=carStats_(veh,r);if(LIVE.memo)LIVE.memo.set(mk,out);return out;}

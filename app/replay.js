@@ -38,7 +38,7 @@ function twBarHTML(){const sp=String(LS.get('tw:spd',1));
   return `<div class="twrp" id="twRp">
     <button class="rpb" type="button" id="twHome" title="${esc(tr('Torna all\'inizio del giro'))}" aria-label="${esc(tr('Torna all\'inizio del giro'))}">${twIco('home')}</button>
     <button class="rpb pl" type="button" id="twPlay" title="${esc(tr('Avvia o ferma il replay (barra spaziatrice)'))}" aria-label="${esc(tr('Avvia il replay'))}">${twIco('play')}</button>
-    <span class="rpt" id="twT">0:00.000</span>
+    <span class="rpt" id="twT">0:00,000</span>
     <div class="rps"><span class="rpk" id="twTicks"></span><input type="range" id="twScrub" min="0" max="1" step="1" value="0" aria-label="${esc(tr('Posizione nel giro'))}"></div>
     <select id="twSpd" title="${esc(tr('Velocità del replay'))}" aria-label="${esc(tr('Velocità del replay'))}">${['0.5','1','2','4','8'].map(v=>`<option value="${v}"${v===sp?' selected':''}>${v.replace('.',',')}×</option>`).join('')}</select>
     <span class="rpsep"></span>

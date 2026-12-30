@@ -185,7 +185,7 @@ const guideCls=c=>/gt3|lmgt3/i.test(c||'')?'gt3':/lmp2|oreca/i.test(c||'')?'lmp2
 
 // ---------- 5. the card, with the numbers of the open session and of the library ----------
 function guideTele(id,S){if(!S||!S.ch)return'';const ch=S.ch;const W=['FL','FR','RL','RR'];const avg=n=>{const c=ch[n];if(!c)return NaN;const v=c.v;let s=0,k=0;for(let i=0;i<v.length;i+=3){if(Number.isFinite(v[i])){s+=v[i];k++;}}return k?s/k:NaN;};
-  const q=(n,p)=>{const c=ch[n];if(!c)return NaN;const a=[...c.v].filter(Number.isFinite).sort((x,y)=>x-y);return a.length?a[Math.floor(p*(a.length-1))]:NaN;};const f=(x,d=1)=>Number.isFinite(x)?x.toFixed(d):'—';
+  const q=(n,p)=>{const c=ch[n];if(!c)return NaN;const a=[...c.v].filter(Number.isFinite).sort((x,y)=>x-y);return a.length?a[Math.floor(p*(a.length-1))]:NaN;};const f=(x,d=1)=>Number.isFinite(x)?numIt(x,d):'—';
   const row=(lab,fn)=>`<tr><td class="l">${lab}</td>${W.map(w=>`<td>${fn(w)}</td>`).join('')}</tr>`;const tab=rows=>`<div class="tw"><table class="lbt"><thead><tr><th></th>${W.map(w=>`<th>${w}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
   if(id==='camber')return tab(row(tr('Interno − esterno °C'),w=>f(avg(`Tyre Temp ${w} Inner`)-avg(`Tyre Temp ${w} Outer`)))+row(tr('Campanatura in pista °'),w=>f(avg(`Camber ${w}`),2)));
   if(id==='press'||id==='tyre')return tab(row(tr('Pressione a caldo kPa'),w=>f(avg(`Tyre Pressure ${w}`)))+row(tr('Carcassa °C'),w=>f(avg(`Tyre Carcass Temp ${w}`),0))+row(tr('Usura %'),w=>{const c=ch[`Tyre Wear ${w}`];return c?f(c.v[0]-c.v[c.v.length-1],2):'—';}));

@@ -236,3 +236,8 @@
 :root[data-look="pro"][data-pal="grafite"][data-skin] #raceMode .opaut{flex:1;align-content:center}
 :root[data-look="pro"][data-pal="grafite"][data-skin] #raceMode .dhk>em{white-space:normal}
 :root[data-look="pro"][data-pal="grafite"][data-skin]{--carbon:none}
+/* a message that stays until it is closed, and the panels that cannot work here */
+#toastStack .toast.sticky{pointer-events:auto;display:flex;gap:10px;align-items:center;max-width:min(680px,92vw);border-left-color:var(--warn)!important}
+#toastStack .toast.sticky span{flex:1}
+.panel.noai{display:none!important}
+.bklist{max-height:46vh;overflow:auto;margin:8px 0}.bklist .lvrow{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center}

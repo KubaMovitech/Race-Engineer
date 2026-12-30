@@ -366,6 +366,12 @@ function setupText(su){
   return lines.filter(Boolean).join('\n');
 }
 
+// every number on screen: decimal comma and a real minus sign
+const numIt=(v,d=0)=>v.toFixed(d).replace('.',',').replace('-','−');
+// The two laps every page opens on: A = the reference, the best lap; B = the lap to look at, the next best or the one
+// asked for (then A is the best of the others). One rule for Telemetria, Confronto, Libreria and Confronto curve.
+function lapPair(S,mine,pool){const L=(pool||S.laps.filter(l=>l.complete)).slice().sort((x,y)=>!!x.invalid-!!y.invalid||(y.type==='lanciato')-(x.type==='lanciato')||x.time-y.time);
+  let A=L.includes(S.best)?S.best:L[0];if(mine&&mine===A)A=L.find(l=>l!==mine);return {A,B:mine||L.find(l=>l!==A)};}
 function pickBest(S){const fl=S.laps.filter(l=>l.complete&&l.type==='lanciato'&&!l.invalid);S.best=fl.length?fl.reduce((a,b)=>a.time<b.time?a:b):null;}
 
 // ---- track conditions from telemetry
