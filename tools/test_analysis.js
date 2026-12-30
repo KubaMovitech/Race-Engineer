@@ -12,7 +12,7 @@ const ctx={TextDecoder,TextEncoder,console,Float32Array,Float64Array,Int8Array,I
   LS:{get:(k,d)=>k in mem?JSON.parse(mem[k]):d,set:(k,v)=>{mem[k]=JSON.stringify(v);}}};
 ctx.window=ctx;vm.createContext(ctx);
 vm.runInContext("var tr=s=>s;var fx=(v,d=1,u='')=>Number.isFinite(v)?v.toFixed(d)+(u?' '+u:''):'—';var esc=s=>String(s);var $=()=>null;var $$=()=>[];var cfg=()=>({rh:3});var store={items:[]};var byId=id=>store.items.find(x=>x.id===id);var lds=()=>store.items.filter(x=>x.kind==='ld'&&!x.dupOf);",ctx);
-for(const f of ['core.js','chq.js','duck.js','srcmatch.js','vdyn.js','engine.js','strat.js','ui51.js'])vm.runInContext(fs.readFileSync(path.join(A,f),'utf8'),ctx,{filename:f});
+for(const f of ['core.js','chq.js','duck.js','srcmatch.js','vdyn.js','engine.js','events.js','strat.js','ui51.js'])vm.runInContext(fs.readFileSync(path.join(A,f),'utf8'),ctx,{filename:f});
 vm.runInContext('this.ANA=ANA;this.VD_EV=VD_EV;this.EN_FIX=EN_FIX;this.EN_PROF_DEF=EN_PROF_DEF;this.EN_PH=EN_PH;this.ST_DEF=ST_DEF;',ctx);
 const C=ctx;let fails=0,n=0;
 const ok=(c,msg)=>{n++;if(!c){fails++;console.log('  ✗ '+msg);}else console.log('  ✓ '+msg);};
@@ -429,7 +429,9 @@ console.log('30. Fonti: segnali, totale del giro, abbinamento MoTeC + DuckDB');
   const Z=remake(base,{name:'gt3.ld',extra:n=>['Grip Fract FL','Lat Force RR','Engine Torque','Battery Charge Level','Motor Torque'].map(name=>({name,unit:'',f:50,v:new Array(n).fill(0)})).concat([{name:'Fuel Level',unit:'l',f:50,v:new Array(n).fill(11)}])});
   ok(['Grip Fract FL','Lat Force RR','Engine Torque','Battery Charge Level','Motor Torque'].every(k=>!Z.ch[k]&&/sempre zero/.test(Z.deadCh[k]?.why)),'canali sempre a zero (LMGT3): mancanti, non zero');
   ok(Z.ch['Fuel Level']&&Z.ch['Fuel Level'].v[5]===11,'benzina ferma con i consumi spenti: resta un valore vero');
-  ok(!!wearS.ch['Regen Rate'].doubt&&wearS.sem.some(x=>x.ch==='Regen Rate'),'Regen Rate con valori impossibili: escluso e spiegato');
+  ok(near(Math.max(...wearS.ch['Regen Rate'].v),160,1e-3)&&wearS.ch['Regen Rate'].u==='kW'&&wearS.sem.some(x=>x.ch==='Regen Rate'),'Regen Rate: il file dice kW ma scrive watt, 160000 → 160 kW, spiegato');
+  const bu=remake(base,{name:'bu.ld',extra:n=>['FL','FR','RL','RR'].flatMap(w=>[{name:'Brake Force '+w,unit:'%',f:50,v:Array.from({length:n},(_,i)=>i%2?.5235:0)},{name:'Brake Thickness '+w,unit:'%',f:50,v:Array.from({length:n},(_,i)=>3.8-i/n*.01)}]).concat([{name:'Brake Migration',unit:'',f:50,v:new Array(n).fill(-0.025)}])});
+  ok(near(Math.max(...bu.ch['Brake Force FL'].v),52.35,.01)&&near(bu.ch['Brake Thickness RR'].v[0],38,1e-3)&&bu.ch['Brake Thickness RR'].u==='mm'&&near(bu.ch['Brake Migration'].v[9],-2.5,1e-4),'freni: quota in %, disco in mm, migrazione in %');
   ok(C.carSame('Genesis #397','')===null&&C.carSame('Genesis GMR-001 #397','Genesis #397')===true&&C.carSame('Ferrari 499P','Genesis #397')===false,'auto: nome vuoto = sconosciuta, numero di gara ignorato');
   const Mo=remake(base,{name:'run.ld',meta:{date:'13/12/2026',time:'23:16:15',car:''}});
   const Dk=remake(base,{name:'run.duckdb',shift:0.10,fmt:'duckdb',meta:{date:'13/12/2026',time:'22:16:15',car:'Genesis #397'},extra:n=>[{name:'TC Active',unit:'',f:50,v:Array.from({length:n},(_,i)=>i%500<20?1:0)}]});
@@ -518,4 +520,54 @@ console.log('\n32. Muretto endurance: traffico in 30/60/90 s, soste ora/+1/+2, r
   const lc=run('stLiftCoast')([{n:'A',v:300},{n:'B',v:200},{n:'C',v:250},{n:'D',v:100}],0.03,3,0.06,{saveCost:0.35});
   ok(lc.pts.length===3&&lc.pts[0].n==='A'&&near(lc.tl,1.5,1e-9)&&near(lc.cost,0.105,1e-9)&&near(lc.pts.reduce((a,z)=>a+z.lift,0),1.5,1e-9),'lift-and-coast: le 3 frenate più veloci, rilascio e costo ripartiti');
   ok(!Number.isFinite(run('stLiftCoast')([{n:'A',v:300}],0.03,3,NaN).tl),'lift-and-coast: senza consumo a gas pieno la durata del rilascio non è inventata');}
+
+console.log('\n33. Eventi del giro: bloccaggi, pattinamenti, sbandate, TC, ABS, senza pedali, LICO');
+{const run=x=>vm.runInContext(x,C);
+  // a lap of 60 s at 100 Hz: base = constant speed, full throttle; at(name, from, to, value) writes a stretch
+  const mk=(o={})=>{const f=100,T=o.T||60,N=T*f*(o.laps||1),ch={};const set=(n,v)=>{ch[n]={f,u:'',v:new Float32Array(N).fill(v)};};
+    set('Ground Speed',216);set('Throttle Pos',100);set('Brake Pos',0);set('G Force Lat',0);set('G Force Long',0);set('Steering',0);set('Gear',5);set('Path Lateral',0);
+    for(const w of ['FL','FR','RL','RR']){set('Long Ground Vel '+w,-60);set('Long Patch Vel '+w,0);set('Lat Ground Vel '+w,0);set('Tyre Load '+w,5000);}
+    const laps=Array.from({length:o.laps||1},(_,i)=>({i,num:i+1,t0:i*T,t1:(i+1)*T,time:T,complete:true,type:'lanciato'}));
+    const S={id:'ev',ch,laps,meta:{},cache:new Map()};S.at=(n,a,b,v)=>{const c=ch[n].v;for(let i=Math.round(a*f);i<Math.round(b*f);i++)c[i]=typeof v==='function'?v(i/f-a):v;return S;};S.set=set;return S;};
+  const ev=(S,k)=>C.enEvents(S,S.laps[0]).L.filter(x=>!k||x.k===k);
+  let S=mk();S.at('Throttle Pos',5,6,0).at('Brake Pos',5,6,80).at('Long Patch Vel FL',5.2,5.5,-15).at('Long Patch Vel FR',5.2,5.5,-3);
+  let L=ev(S,'lock');ok(L.length===1&&L[0].ax==='F'&&near(L[0].dur,.3,.021)&&near(L[0].pk,-.25,.01)&&L[0].wh.join()==='FL','bloccaggio: ruota, asse, durata e slittamento dal canale del gioco');
+  ok(C.enEvents(S,S.laps[0]).has.lock==='mis','la fonte è «misurato» con la velocità dell’impronta');
+  S=mk();S.at('Throttle Pos',5,6,0).at('Brake Pos',5,6,80).at('Long Patch Vel FL',5.2,5.22,-15);ok(!ev(S,'lock').length,'due centesimi sotto soglia non sono un bloccaggio');
+  S=mk();S.at('Throttle Pos',5,6,0).at('Brake Pos',5,6,80).at('Long Patch Vel FL',5.2,5.5,-15).at('Tyre Load FL',5.1,5.6,100);ok(!ev(S,'lock').length,'ruota in aria sul cordolo: non è un bloccaggio');
+  S=mk();S.at('Long Patch Vel FL',5.2,5.5,-15);ok(!ev(S,'lock').length,'senza freno premuto non è un bloccaggio');
+  S=mk();S.at('Long Patch Vel RR',8,8.4,12).at('Tyre Load RR',7,9,2000).at('Long Patch Vel RL',20,20.3,12).at('Long Patch Vel RR',20,20.3,11);
+  L=ev(S,'spin');ok(L.length===2&&L[0].inner===true&&L[0].wh.join()==='RR'&&near(L[0].dur,.4,.021),'pattinamento della sola ruota interna (la più scarica)');ok(L[1].both>.9&&L[1].inner===null&&L[1].wh.length===2,'pattinamento di tutte e due le ruote dietro');
+  S=mk({laps:2});S.at('Lat Ground Vel RL',10,10.5,8).at('Lat Ground Vel RR',10,10.5,8);for(let t=0;t<120;t+=4)S.at('G Force Lat',t,t+2,1.5).at('Lat Ground Vel RL',t,t+2,t>8&&t<12?8:2).at('Lat Ground Vel RR',t,t+2,t>8&&t<12?8:2);
+  L=ev(S,'slide');ok(L.length===1&&near(L[0].pk,7.6,.2)&&!L[0].spun,'sbandata: deriva dietro oltre il limite della sessione');
+  S=mk();S.set('TC Active',0);S.set('Throttle Pos Game',100);S.at('TC Active',12,12.5,1).at('Throttle Pos Game',12,12.5,70);
+  L=ev(S,'tc');ok(L.length===1&&near(L[0].dur,.5,.011)&&near(L[0].cut,30,1),'TC: durata dal segnale del gioco e gas tolto (pedale − gas applicato)');
+  S=mk();S.set('TC Active',0);for(let t=12;t<12.8;t+=.08)S.at('TC Active',t,t+.04,1);L=ev(S,'tc');ok(L.length===1&&near(L[0].dur,.4,.03)&&L[0].t1-L[0].t0>.7,'TC che lavora a impulsi: un evento solo, ma si contano solo i secondi in cui è acceso');
+  ok(C.enEvents(S,S.laps[0]).has.abs===null&&C.enEvents(mk(),{...mk().laps[0]}).has.tc===null,'senza DuckDB TC e ABS sono «non disponibili», non zero');
+  S=mk();S.set('ABS Active',0);S.set('ABS Level',0);ok(C.enEvents(S,S.laps[0]).has.abs==='no','auto senza ABS riconosciuta (livello 0, mai attivo)');
+  // pedals: 0.5 s before the brakes from full throttle = LICO; 0.2 s = the foot moving; after the brakes = no pedals
+  S=mk();S.at('Throttle Pos',10,12,0).at('Brake Pos',10.5,12,90).at('Ground Speed',10,10.5,t=>216-10*t).at('Ground Speed',10.5,12,t=>211-90*t).at('Ground Speed',12,60,76);
+  L=ev(S);ok(L.filter(x=>x.k==='lico').length===1&&near(L.find(x=>x.k==='lico').dur,.5,.03),'LICO: gas lasciato mezzo secondo prima di frenare');
+  const li=L.find(x=>x.k==='lico');ok(li.loss>0&&li.loss<.1,'LICO: il costo stimato è piccolo e positivo');
+  S=mk();S.at('Throttle Pos',10,12,0).at('Brake Pos',10.2,12,90);ok(!ev(S,'lico').length&&!ev(S,'coast').length,'il piede che passa dal gas al freno (0,2 s) non è LICO');
+  S=mk();S.at('Throttle Pos',10,12,0).at('Brake Pos',10.05,11.4,90);L=ev(S,'coast');ok(L.length===1&&near(L[0].dur,.6,.03)&&L[0].after==='freno','senza pedali tra freno e gas');
+  S=mk();delete S.ch['Brake Pos'];ok(!C.enEvents(S,S.laps[0]).has.lock&&!C.enEvents(S,S.laps[0]).has.coast,'senza il canale del freno: nessun evento inventato');
+  // brake ramp: 0.3 s linear to 100 %, 30 m/s² at the peak → about 7 m earlier and a few thousandths
+  S=mk();{let v=60;const c=S.ch['Ground Speed'].v,b=S.ch['Brake Pos'].v;for(let i=1000;i<1150;i++){const p=Math.min(1,(i-1000)/30);b[i]=100*p;v-=30*p*.01;c[i]=v*3.6;}for(let i=1150;i<6000;i++)c[i]=v*3.6;}S.at('Throttle Pos',9.9,12,0);
+  const r=C.evRise(C.evLap(S,S.laps[0]),10,11.5);ok(near(r.T,.27,.03)&&r.m>3&&r.m<9&&r.loss>0&&r.loss<.01,'tempo al picco del freno: durata, metri prima e costo stimato');
+  // the advice
+  const fake=(rows,o={})=>{const R=rows.map(r=>({lf:[],lr:[],sp:[],co:[],li:[],sl:[],lockF:0,lockR:0,spin:0,tc:0,abs:0,coast:0,lico:0,T:10,...r}));
+    return {k:1,n:R.length,rows:R,noBrake:false,fitCoast:{n:0},fitTc:{n:0},fitLock:{n:0},fitSpin:{n:0},med:k=>run("evMed")(R.map(r=>r[k])),hit:(k,m=0)=>R.filter(r=>r[k]>m).length,...o};};
+  const lk=(ax,turn)=>({ax,turn,dur:.2}),adv=(c,x)=>C.evAdvice(c,x);
+  let A=adv(fake([0,1,2,3].map(()=>({lockF:.2,lf:[lk('F',.2)]}))));ok(A[0].ar==='bias'&&/posteriore/.test(A[0].t)&&!/anteriore/.test(A[0].t),'blocca davanti dritto → ripartizione verso il posteriore');
+  A=adv(fake([0,1,2,3].map(()=>({lockR:.2,lr:[lk('R',.2)],soc:99}))));ok(A[0].ar==='bias'&&/verso l’anteriore/.test(A[0].t)&&/batteria piena/.test(A[0].t),'blocca dietro → verso l’anteriore, e la batteria piena è detta');
+  A=adv(fake([0,1,2,3].map(()=>({lockF:.2,lf:[lk('F',1.5)],lockR:.2,lr:[lk('R',.2)]}))));ok(A[0].ar==='brk'&&!A.some(a=>a.ar==='bias'),'bloccano tutti e due gli assi → non è la ripartizione');
+  A=adv(fake([{lockF:.2,lf:[lk('F',.2)]},{},{},{},{},{},{},{}]));ok(!A.some(a=>a.ar==='bias'),'un bloccaggio in un giro su otto non cambia la ripartizione');
+  A=adv(fake([0,1,2,3].map(()=>({spin:.3,sp:[{dur:.3,inner:true,both:0}]}))));ok(A[0].ar==='diff'&&/più chiuso/.test(A[0].t),'pattina solo l’interna → differenziale più chiuso');
+  A=adv(fake([0,1,2,3].map(()=>({spin:.3,sp:[{dur:.3,inner:null,both:.9}]}))));ok(A[0].ar==='tc'&&!/chiuso/.test(A[0].t),'pattinano tutte e due → gas e TC, non il differenziale più chiuso');
+  A=adv(fake([0,1,2,3].map(()=>({tc:.6,tcSlip:.03}))),{has:{tc:'mis'}});ok(A.some(a=>a.ar==='tc'&&/più basso/.test(a.t)),'TC che taglia con poco slittamento → livello più basso');
+  A=adv(fake([0,1,2,3].map(()=>({coast:.5}))));ok(!A.length,'senza pedali ma senza prove che costi: nessun consiglio');
+  const co=[.2,.3,.4,.5,.6,.7,.8],R7=co.map(x=>({coast:x,T:10+x*.5}));A=adv(fake(R7,{fitCoast:C.evFit(co,R7.map(r=>r.T))}));ok(A[0]?.ar==='ped'&&A[0].cost>.05&&A[0].cost<.2,'senza pedali che nei giri costa tempo → consiglio con il costo letto dai giri');
+  // same numbers everywhere: the setup pages read these events
+  S=mk({laps:2});for(const t of [5,65])S.at('Throttle Pos',t,t+1,0).at('Brake Pos',t,t+1,80).at('Long Patch Vel FL',t+.2,t+.5,-15);const Z=C.enEvents(S,S.laps[1]);ok(Z.L.filter(x=>x.k==='lock').length===1&&near(Z.L.find(x=>x.k==='lock').t0,5.2,.02),'secondo giro: tempi contati dall’inizio del suo giro');}
 console.log(`\n${n-fails}/${n} controlli superati`);process.exit(fails?1:0);

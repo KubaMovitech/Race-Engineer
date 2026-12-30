@@ -1,18 +1,6 @@
-// ================= PRO TELEMETRIA: events along the lap, sector comparison, three insights, corner cards =================
+// ================= PRO TELEMETRIA: events by corner (evview.js), sector comparison, three insights, corner cards =================
 // All of it comes from the two laps already chosen in Telemetria (A and, if set, B).
 
-// stretches of the lap where something happens: [name, colour, test(i)]
-function proEvents(g){const br=g.get('Brake Pos'),th=g.get('Throttle Pos'),mt=g.get('Motor Torque'),v=g.get('Ground Speed');const n=g.n;
-  const E=[['Zone di frenata','#E5484D',i=>br&&br[i]>5],
-    ['Sollevamenti','#F2C230',i=>th&&br&&th[i]<90&&th[i]>3&&br[i]<3&&v&&v[i]>120],
-    ['Deploy ibrido','#B07CFF',i=>mt&&mt[i]>15],
-    ['Recupero ibrido','#4FB3C8',i=>mt&&mt[i]<-15]];
-  return E.map(([l,c,f])=>{const Z=[];let s=-1;for(let i=0;i<=n;i++){const on=i<n&&!!f(i);if(on&&s<0)s=i;if(!on&&s>=0){if(g.d[i-1]-g.d[s]>=4)Z.push([g.d[s],g.d[i-1]]);s=-1;}}return {l,c,Z,has:l==='Zone di frenata'?!!br:l==='Sollevamenti'?!!(th&&br):!!mt};}).filter(e=>e.has);}
-function proEventsSVG(D){const W=1000,len=D.gA.d[D.n-1]||1;const X=m=>(m/len*W).toFixed(1);const EA=proEvents(D.gA),EB=D.gB?proEvents(D.gB):null;
-  const row=(E,y,h)=>E.map((e,k)=>e.Z.map(([a,b])=>`<rect x="${X(a)}" y="${y+k*h}" width="${Math.max(1.5,X(b)-X(a))}" height="${h-3}" rx="1.5" fill="${e.c}"/>`).join('')).join('');
-  const h=9,ya=4,yb=ya+EA.length*h+8;const H=(EB?yb+EB.length*h:ya+EA.length*h)+22;
-  const tick=len>4000?1000:500;let ax='';for(let m=0;m<=len;m+=tick)ax+=`<text x="${X(m)}" y="${H-4}" text-anchor="middle">${m}</text><line x1="${X(m)}" x2="${X(m)}" y1="0" y2="${H-16}"/>`;
-  return {svg:`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="pevs" style="height:${H*1.1}px"><g class="pg">${ax}</g>${row(EA,ya,h)}${EB?`<text x="2" y="${yb-2}" class="pbl">A</text>`+row(EB,yb,h):''}</svg>`,E:EA};}
 function proSecTable(){const A=TW.SA,B=TW.SB;const lA=A?.laps.find(l=>l.i===TW.a),lB=B?.laps.find(l=>l.i===TW.b);if(!lA)return '';
   const sa=twLapSectors(A,lA),sb=lB?twLapSectors(B,lB):null;const f=x=>x==null||!Number.isFinite(x)?'—':x.toFixed(3);
   const d=(a,b)=>a==null||b==null?'':Math.abs(a-b)<5e-4?'<b class="muted">0.000</b>':`<b class="${a-b>0?'up':'dn'}">${a-b>0?'+':'−'}${Math.abs(a-b).toFixed(3)}</b>`;
@@ -34,17 +22,15 @@ function proCornerCards(D){return `<div class="pcc">${D.corners.map(c=>{const b=
 
 (function(){const rt=RENDER.tele;RENDER.tele=()=>{rt();const D=TW.D;const body=$('#twBody');if(!D||!body||!proLook())return;
   try{const tr_=body.querySelector('.twtr');if(!tr_)return;
-    const ev=proEventsSVG(D);
-    tr_.insertAdjacentHTML('afterend',`<div class="panel pevp"><div class="panel-h"><h3>${tr('Eventi sul giro')}</h3><div class="pevl">${ev.E.map(e=>`<span><i style="background:${e.c}"></i>${tr(e.l)}</span>`).join('')}${D.gB?`<span class="muted">${tr('sopra B (il tuo giro), sotto A (riferimento)')}</span>`:''}</div></div>${ev.svg}</div>
+    tr_.insertAdjacentHTML('afterend',`<div class="panel pevp"><div class="panel-h"><h3>${tr('Eventi curva per curva')}</h3><span class="muted small">${D.gB?tr('secondi: il tuo giro B, accanto il riferimento A · clic per zoomare'):tr('secondi nel giro · clic per zoomare')}</span></div>${evTable(D)}</div>
       <div class="pcmpr"><div class="panel"><div class="panel-h"><h3>${tr('Confronto giri')}</h3><span class="muted small">${tr('tempi settore')}</span></div>${proSecTable()}</div>
       <div class="panel pai2"><div class="panel-h"><h3>${tr('Analisi automatica')}</h3><span class="muted small">${D.gB?tr('B contro A'):tr('dalla telemetria')}</span></div>${proTeleInsights(D)}</div></div>`);
     const low=body.querySelector('.twlow');if(low)low.insertAdjacentHTML('beforebegin',`<div class="panel pccp"><div class="panel-h"><h3>${tr('Analisi curva per curva')}</h3><span class="muted small">${D.gB?tr('Δ = B − A: + perdi, − guadagni'):tr('scegli un riferimento A per i Δ')}</span></div>${proCornerCards(D)}</div>`);
-    body.querySelectorAll('.pcard[data-c],.pai2 .pfr[data-c]').forEach(b=>b.onclick=()=>{twZoomCorner(D.corners.find(c=>c.k===+b.dataset.c));$('.twmapp')?.scrollIntoView({behavior:'smooth',block:'start'});});
+    body.querySelectorAll('.evt tr[data-c]').forEach(b=>b.onkeydown=e=>{if(e.key==='Enter')b.click();});
+    body.querySelectorAll('.pcard[data-c],.pai2 .pfr[data-c],.evt tr[data-c]').forEach(b=>b.onclick=()=>{twZoomCorner(D.corners.find(c=>c.k===+b.dataset.c));$('.twmapp')?.scrollIntoView({behavior:'smooth',block:'start'});});
   }catch(e){console.error(e);}};})();
 
 (function(){const st=document.createElement('style');st.textContent=`
-.pevp .panel-h{flex-wrap:wrap;gap:8px}.pevl{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--psil)}.pevl i{display:inline-block;width:12px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
-.pevs{width:100%;display:block}.pevs .pg line{stroke:rgba(255,255,255,.06)}.pevs .pg text{fill:var(--muted);font:10px "JetBrains Mono",monospace}.pevs .pbl{fill:#F59E0B;font:600 9px sans-serif}
 .pcmpr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:16px 0}
 .psec td,.psec th{text-align:right}.psec .l{text-align:left}.psec b.up{color:#EE6B6F}.psec b.dn{color:#4CC38A}.psec .ptot td{border-top:1px solid var(--line);font-weight:600}
 .pai2 .psp{color:var(--pacc2)}.pai2 .pfr{cursor:pointer}.pai2 .pfr:hover{border-color:var(--edge2)}

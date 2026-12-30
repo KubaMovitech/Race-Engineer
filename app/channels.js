@@ -53,9 +53,9 @@ Brakes Core Temp #|Disco, all'interno|°C|0
 Brake Air Temp #|Aria del freno|°C|0
 Brake Pressure #|Pressione freno|%|1
 Brake Force #|Forza frenante|%|1
-Brake Thickness #|Spessore del freno|%|2
+Brake Thickness #|Spessore del disco|mm|2
 Brake Bias Rear|Ripartizione post.|%|1
-Brake Migration|Migrazione della frenata||1`,
+Brake Migration|Migrazione della frenata|%|1`,
 sos:`Susp Pos #|Sospensione|mm|1
 Susp Force #|Forza sosp.|kN|2
 Damper Vel #|Velocità ammortizzatore|mm/s|0

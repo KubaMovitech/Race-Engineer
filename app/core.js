@@ -113,10 +113,18 @@ function lapGrid(S,lap,step=2,refLen){
 function smooth(a,w){const n=a.length,o=new Float32Array(n);let s=0,c=0;const h=w>>1;for(let i=0;i<n+h;i++){if(i<n){s+=a[i];c++;}if(i-w>=0){s-=a[i-w];c--;}const j=i-h;if(j>=0&&j<n)o[j]=s/c;}return o;}
 
 // ---- corners
-function detectCorners(g){
+// The corners of a session are the same on every lap: the slow points found on at least half of its good laps (a small lift
+// or a slide on one lap does not add a corner and shift the numbers of the others). Distances of the apexes, or null.
+function trackApexes(S){if(!S?.laps||!S.cache)return null;if(S.cache.has('apx'))return S.cache.get('apx');S.cache.set('apx',null);
+  const all=S.laps.filter(l=>l.complete&&l.time>0),bt=Math.min(...all.map(l=>l.time)),L=all.filter(l=>l.time<=bt*1.07).slice(0,12);if(L.length<3)return null;
+  const C=[];try{L.forEach((l,j)=>detectCorners(lapGrid(S,l,2),true).forEach(c=>{let b=null;for(const q of C){const m=median(q.d);if(Math.abs(m-c.dApex)<60&&(!b||Math.abs(m-c.dApex)<Math.abs(median(b.d)-c.dApex)))b=q;}if(b){b.d.push(c.dApex);b.l.add(j);}else C.push({d:[c.dApex],l:new Set([j])});}));}catch(e){return null;}
+  const r=C.filter(q=>q.l.size>=L.length/2).map(q=>median(q.d)).sort((x,y)=>x-y);const o=r.length?r:null;S.cache.set('apx',o);return o;}
+function detectCorners(g,raw){
   const step=g.d[1]-g.d[0],v=smooth(g.get('Ground Speed'),Math.max(3,Math.round(24/step))),br=g.get('Brake Pos'),th=g.get('Throttle Pos'),gear=g.get('Gear'),n=g.n;
   const win=Math.round(70/step),look=Math.round(300/step);const apex=[];
-  for(let i=win;i<n-win;i++){
+  const fix=raw?null:trackApexes(g.S);
+  if(fix){const a=fix.map(d=>Math.round((d-g.d[0])/step));a.forEach((c,k)=>{const h=Math.round(60/step),lo=Math.max(1,c-h,k?Math.ceil((a[k-1]+c)/2):0),hi=Math.min(n-2,c+h,k<a.length-1?Math.floor((a[k+1]+c)/2):n);if(hi<=lo)return;let m=lo;for(let q=lo;q<=hi;q++)if(v[q]<v[m])m=q;apex.push(m);});}
+  else for(let i=win;i<n-win;i++){
     let isMin=true;for(let j=i-win;j<=i+win;j++){if(v[j]<v[i]){isMin=false;break;}}
     if(!isMin)continue;
     let mx=0;for(let j=Math.max(0,i-look);j<i;j++)mx=Math.max(mx,v[j]);
@@ -404,7 +412,8 @@ function norm(s){return String(s||'').toLowerCase().replace(/#\d+$/,'').replace(
 // ---- automatic setup checks from telemetry (+ setup values when available)
 function wheelRadius(g,w){const sp=g.get('Ground Speed'),ws=g.get('Wheel Rot Speed '+w),th=g.get('Throttle Pos'),br=g.get('Brake Pos');if(!ws)return NaN;const r=[];for(let i=0;i<g.n;i++){if(sp[i]>110&&(th?th[i]<5:true)&&(br?br[i]<2:true)&&Math.abs(ws[i])>1)r.push(sp[i]/3.6/Math.abs(ws[i]));}
   if(r.length<20){for(let i=0;i<g.n;i++){if(sp[i]>80&&th&&th[i]>99&&Math.abs(ws[i])>1)r.push(sp[i]/3.6/Math.abs(ws[i]));}}return median(r);}
-function slipEvents(S,laps){
+// seconds per lap of locked and spinning wheels; the events themselves are in events.js (one definition in the whole app)
+function slipEvents(S,laps){if(typeof evSlipSum==='function')return evSlipSum(S,laps);
   const out={lockF:0,lockR:0,spin:0,time:0,where:{},radius:{}};
   for(const lap of laps){
     const g=lapGrid(S,lap,2),sp=g.get('Ground Speed'),th=g.get('Throttle Pos'),br=g.get('Brake Pos');if(!g.get('Wheel Rot Speed FL')||!br)return null;

@@ -131,7 +131,7 @@ class TWMap{
           for(const p of list){const r=c.ph[p];if(r)for(let i=Math.max(0,r[0]);i<Math.min(n,r[1]);i++)out[i]=col;}}});return out;}
       if(kind==='delta'){const d=D.delta;const out=new Array(D.n);const W=12;for(let i=0;i<D.n;i++){const a=d[Math.max(0,i-W)],b=d[Math.min(D.n-1,i+W)];const r=(b-a)/(2*W*D.step)*1000;out[i]=r>0.15?'#FF5A5F':r<-0.15?'#3DD68C':r>0.04?'#E88A9A':r<-0.04?'#8FD9B0':'#74706a';}return out;}return null;};
     if(D.B){const cb=m==='inputs'?cols(D.gB,'inputs'):null;if(cb)this.colored(c,D.B,cb,lw*0.75,[6,4]);else this.line(c,D.B,0,n-1,tB,lw*0.8,typeof bDash==='function'&&bDash()?[6,4]:null);}
-    const ca=m==='line'?null:cols(D.gA,m);if(ca)this.colored(c,D.A,ca,lw);else this.line(c,D.A,0,n-1,tA,lw);
+    const evm=m==='ev'&&typeof evDrawMap==='function';const ca=m==='line'||evm?null:cols(D.gA,m);if(ca)this.colored(c,D.A,ca,lw);else this.line(c,D.A,0,n-1,evm?'#a49c92':tA,evm?lw*.6:lw);if(evm)evDrawMap(this,c,lw);
     // brake and throttle points of each corner
     this.lbl=[];const dot=(S,i,col,shape,lab)=>{if(i==null||i<0)return;const [x,y]=this.P(S.x[i],S.y[i]);c.fillStyle=col;c.strokeStyle='#080605';c.lineWidth=1.5;c.beginPath();
       if(shape==='tri'){c.moveTo(x,y-6);c.lineTo(x+5.5,y+4);c.lineTo(x-5.5,y+4);c.closePath();}else c.arc(x,y,4.5,0,7);c.fill();c.stroke();
@@ -173,19 +173,19 @@ class TWTraces{
   setRange(a,b,emit){const x=this.D.gA.d,L=x[x.length-1];if(a==null){this.range=null;}else{let s=Math.max(30,b-a);a=Math.max(0,a);if(a+s>L)a=Math.max(0,L-s);this.range=s>=L-1?null:[a,a+s];}this.draw();if(emit)this.onRange?.(this.range);}
   ovMove(px){if(!this.range)return;const L=this.D.gA.d[this.D.n-1],W=this.ov.clientWidth;const c=px/W*L,s=this.range[1]-this.range[0];this.setRange(c-s/2,c+s/2,true);}
   setCursor(i,emit){this.cursor=i;this.draw();if(emit)this.onCursor?.(i);}
-  draw(){const cv=this.cv,D=this.D;if(!D)return;const dpr=window.devicePixelRatio||1,W=cv.clientWidth;const P=this.panels;const H=P.reduce((s,p)=>s+p.h,0)+40;cv.style.height=H+'px';cv.width=W*dpr;cv.height=H*dpr;
+  draw(){const cv=this.cv,D=this.D;if(!D)return;const dpr=window.devicePixelRatio||1,W=cv.clientWidth;const P=this.panels;const LH=typeof evLaneH==='function'?evLaneH(D):0,Y0=20+LH;const H=P.reduce((s,p)=>s+p.h,0)+40+LH;cv.style.height=H+'px';cv.width=W*dpr;cv.height=H*dpr;
     const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);const [lo,hi]=this.lohi();const L=this.padL,R=W-this.padR;const i0=Math.max(0,this.idx(lo)-1),i1=Math.min(D.n-1,this.idx(hi)+1);const x=D.gA.d;
-    const mono='12px "JetBrains Mono",monospace';let y=20;const cur=this.cursor;
+    const mono='12px "JetBrains Mono",monospace';let y=Y0;const cur=this.cursor;
     // sectors and corners as vertical guides
     const guides=()=>{c.strokeStyle='rgba(255,212,0,.25)';c.setLineDash([3,4]);D.sec.forEach(i=>{if(x[i]<lo||x[i]>hi)return;const px=this.xPx(x[i]);c.beginPath();c.moveTo(px,20);c.lineTo(px,H-20);c.stroke();});c.setLineDash([]);};
-    guides();
+    guides();if(LH)evDrawLanes(this,c,22);
     for(const p of P){const top=y,h=p.h,bot=top+h-6;let mn=Infinity,mx=-Infinity;for(const s of p.series)for(let i=i0;i<=i1;i++){const v=s.a[i];if(Number.isFinite(v)){if(v<mn)mn=v;if(v>mx)mx=v;}}
       if(p.zero){const m=Math.max(Math.abs(mn),Math.abs(mx),p.minSpan||0.05);mn=-m;mx=m;}if(p.fix){mn=p.fix[0];mx=p.fix[1];}if(!(mx>mn)){mn-=1;mx+=1;}const pad=(mx-mn)*0.08;mn-=pad;mx+=pad;
       const Y=v=>bot-(v-mn)/(mx-mn)*(h-14);
       c.fillStyle='rgba(255,255,255,.018)';c.fillRect(L,top+8,R-L,h-14);c.strokeStyle='rgba(255,255,255,.06)';c.beginPath();c.moveTo(L,bot+.5);c.lineTo(R,bot+.5);c.stroke();
       if(p.zero){c.strokeStyle='rgba(255,255,255,.25)';c.beginPath();c.moveTo(L,Y(0));c.lineTo(R,Y(0));c.stroke();}
       c.fillStyle='#b3ada6';c.font=mono;c.textAlign='right';c.fillText(twFmt(mx-pad,p.dec),L-6,top+16);c.fillText(twFmt(mn+pad,p.dec),L-6,bot);c.textAlign='left';
-      c.save();c.beginPath();c.rect(L,top,R-L,h);c.clip();
+      c.save();c.beginPath();c.rect(L,top,R-L,h);c.clip();if(LH)evDrawBands(this,c,p,top+8,h-14);
       if(p.fill){const a=p.series[0].a;c.beginPath();c.moveTo(this.xPx(x[i0]),Y(0));for(let i=i0;i<=i1;i++)c.lineTo(this.xPx(x[i]),Y(a[i]));c.lineTo(this.xPx(x[i1]),Y(0));c.closePath();
         const gr=c.createLinearGradient(0,Y(mx),0,Y(mn));gr.addColorStop(0,'rgba(255,45,85,.35)');gr.addColorStop(0.5,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(34,229,139,.35)');c.fillStyle=gr;c.fill();}
       for(const s of p.series){c.beginPath();let st=false;c._py=undefined;for(let i=i0;i<=i1;i++){const v=s.a[i];if(!Number.isFinite(v)){st=false;continue;}const px=this.xPx(x[i]),py=Y(v);if(!st){c.moveTo(px,py);st=true;}else if(p.step){c.lineTo(px,c._py??py);c.lineTo(px,py);}else c.lineTo(px,py);c._py=py;}
@@ -215,10 +215,10 @@ class TWTraces{
 
 // ---------- panels from the chosen channels ----------
 function twPanels(D,list){const tA=tok('lapA'),tB=tok('lapB');const out=[];
-  for(const id of list){if(id==='@delta'){if(D.delta)out.push({label:tr('Delta B − A'),unit:'s',dec:3,h:96,zero:true,fill:true,minSpan:0.1,series:[{a:D.delta,col:'#fff',w:1.6}]});continue;}
-    if(id.startsWith('4:')){const k=id.slice(2);const m=TWW[k]||[k.replace(' #',''),'',2];const ss=TW4.map((w,j)=>({a:twArr(D.gA,k.replace('#',w)),col:TW4C[j],tag:w,w:1.3})).filter(s=>s.a);if(ss.length)out.push({label:tr(m[0])+' · B',unit:m[1],dec:m[2],h:104,series:ss});continue;}
+  for(const id of list){if(id==='@delta'){if(D.delta)out.push({id,label:tr('Delta B − A'),unit:'s',dec:3,h:96,zero:true,fill:true,minSpan:0.1,series:[{a:D.delta,col:'#fff',w:1.6}]});continue;}
+    if(id.startsWith('4:')){const k=id.slice(2);const m=TWW[k]||[k.replace(' #',''),'',2];const ss=TW4.map((w,j)=>({a:twArr(D.gA,k.replace('#',w)),col:TW4C[j],tag:w,w:1.3})).filter(s=>s.a);if(ss.length)out.push({id,label:tr(m[0])+' · B',unit:m[1],dec:m[2],h:104,series:ss});continue;}
     const m=twMeta(id);const a=twArr(D.gA,id);if(!a)continue;const b=D.gB?twArr(D.gB,id):null;const step=STEP_CH.test(id);
-    out.push({label:tr(m[0]),unit:m[1],dec:m[2],h:id==='Ground Speed'?130:id==='Gear'?60:84,step,zero:id==='Path Lateral'||id==='Steering'||/G Force (Lat|Long)/.test(id),fix:/Throttle|Brake Pos/.test(id)?[0,100]:null,
+    out.push({id,label:tr(m[0]),unit:m[1],dec:m[2],h:id==='Ground Speed'?130:id==='Gear'?60:84,step,zero:id==='Path Lateral'||id==='Steering'||/G Force (Lat|Long)/.test(id),fix:/Throttle|Brake Pos/.test(id)?[0,100]:null,
       series:[...(b?[{a:b,col:tB,w:1.4,tag:'A',dash:typeof bDash==='function'&&bDash()?[6,4]:null}]:[]),{a,col:tA,w:1.7,tag:'B'}]});}
   return out;}
 
@@ -294,7 +294,7 @@ RENDER.tele=()=>{const el=$('#twBody');const SS=twSessions();if(TW.play)twPlay(f
      <div class="twlaps twref"><div class="tag b" title="${esc(tr('Riferimento'))}">A</div><label class="f">${tr('Riferimento')}<select id="twSB"><option value="">${tr('— nessun riferimento —')}</option>${sameVenue.map(S=>`<option title="${esc(S.label)}" value="${esc(S.id)}"${S===TW.SB?' selected':''}>${esc(twRunTitle(S))}</option>`).join('')}</select></label><div class="twlaprow">${TW.SB?twLapBtns(TW.SB,'B'):''}</div></div>
      <div class="twlaps twme"><div class="tag a" title="${esc(tr('Il tuo giro'))}">B</div><label class="f">${tr('Il tuo giro')}<select id="twSA">${SS.map(S=>`<option title="${esc(S.label)}" value="${esc(S.id)}"${S===TW.SA?' selected':''}>${esc(twRunTitle(S))}</option>`).join('')}</select></label><div class="twlaprow">${twLapBtns(TW.SA,'A')}</div></div>
      <div class="twmeta"><div class="twpace" id="twPace">${theo?`<span title="${esc(tr('somma dei migliori settori della sessione B'))}">${tr('Giro ideale per settori')} <b class="best">${twTm(theo)}</b></span>`:''}</div></div></div>
-   <div class="twmain"><div class="panel twmapp"><div class="twbar"><span class="seg" id="twMode">${[['line','Traiettoria'],['inputs','Comandi'],['delta','Delta'],['bal','Bilanciamento'],['speed','Velocità'],['gear','Marce']].map(([k,l])=>`<button type="button" data-m="${k}" aria-pressed="${k===mode}">${tr(l)}</button>`).join('')}</span><span class="sp"></span>
+   <div class="twmain"><div class="panel twmapp"><div class="twbar"><span class="seg" id="twMode">${[['line','Traiettoria'],['inputs','Comandi'],['delta','Delta'],['bal','Bilanciamento'],['speed','Velocità'],['gear','Marce'],['ev','Eventi']].map(([k,l])=>`<button type="button" data-m="${k}" aria-pressed="${k===mode}">${tr(l)}</button>`).join('')}</span><span class="sp"></span>
        <label class="chk small"><input type="checkbox" id="twFollow"${LS.get('tw:follow',true)?' checked':''}> ${tr('segui lo zoom')}</label></div>
      <div class="twmapw"><canvas id="twMap"></canvas>${twBarHTML()}</div><div class="twfoot"><div class="twleg" id="twLeg"></div></div></div>
      <div class="panel twins"><div class="panel-h"><span class="seg" id="twSide"><button type="button" data-v="loss" aria-pressed="${twSide()==='loss'}">${tr('Dove perdi tempo')}</button><button type="button" data-v="rp" aria-pressed="${twSide()==='rp'}">${tr('Replay')}</button><button type="button" data-v="det" aria-pressed="${twSide()==='det'}">${tr('Al cursore')}</button></span><span class="sp"></span><span class="seg" id="twWh"${twSide()==='det'?'':' hidden'}>${TW.SB?`<button type="button" data-w="B" aria-pressed="${!!TW.whB}" title="${esc(tr('Riferimento'))}">A</button>`:''}<button type="button" data-w="A" aria-pressed="${!TW.whB}" title="${esc(tr('Il tuo giro'))}">B</button></span></div>
@@ -302,7 +302,7 @@ RENDER.tele=()=>{const el=$('#twBody');const SS=twSessions();if(TW.play)twPlay(f
    <div class="panel twtr"><div class="twbar"><span class="seg" id="twPre">${Object.entries(TW_PREL).map(([k,l])=>`<button type="button" data-p="${k}" aria-pressed="${k===pre&&!LS.get('tw:list',null)}">${tr(l)}</button>`).join('')}</span>
        <details class="menu twadd"><summary class="btn">＋ ${tr('Canali')}</summary><div class="menu-list"><input type="text" id="twQ" placeholder="${esc(tr('Cerca tra i canali…'))}"><div id="twChList"></div></div></details><span class="sp"></span>
        <span class="muted small">${tr('trascina = zoom · rotellina · doppio clic = tutto il giro')}</span><button class="btn icon" type="button" aria-label="Ingrandisci le tracce" id="twZin">＋</button><button class="btn icon" type="button" aria-label="Riduci le tracce" id="twZout">－</button></div>
-     <canvas id="twTr"></canvas><canvas id="twOv" class="twov"></canvas></div>
+     <div class="twevs" id="twEvs"></div><canvas id="twTr"></canvas><canvas id="twOv" class="twov"></canvas></div>
    <div class="twlow"><div class="panel"><div class="panel-h"><h3>${tr('Curva per curva')}</h3><span class="muted small">${tr('clic su una curva per zoomare mappa e grafici')}</span></div><div class="tw">${'<div id="twCor"></div>'}</div></div>
      <div class="twside"><div class="panel"><div class="panel-h"><h3>${tr('Riepilogo giro')}</h3></div><div id="twSum"></div></div><div class="panel"><div class="panel-h"><h3>${tr('Diagramma G-G')}</h3><span class="muted small" id="twGGt"></span></div><canvas id="twGG"></canvas></div></div></div>
    <div class="panel" id="twAll" hidden></div></div>`;
@@ -318,7 +318,7 @@ RENDER.tele=()=>{const el=$('#twBody');const SS=twSessions();if(TW.play)twPlay(f
   if(!D.A){$('#twMap').remove();$('.twmapw').insertAdjacentHTML('afterbegin',`<div class="empty">${tr('Questa telemetria non ha la posizione GPS: la mappa non è disponibile')}</div>`);}else map.set(D,mode);
   trc.set(D,twPanels(D,list));$('#twCor').innerHTML=twCornersHTML(D);$('#twSum').innerHTML=twSummaryHTML(D);twGG($('#twGG'),D,null);$('#twGGt').textContent=tr('tutto il giro');
   $('#twCk').innerHTML=twCockpitHTML(D);twCockpitBind(D);twBarBind(D);twLoss(D);
-  $('#twLeg').innerHTML=twLegend(mode,!!D.gB);twCursor(TW.cur!=null&&TW.cur<D.n?TW.cur:D.corners[0]?.apex??0,'init');
+  $('#twLeg').innerHTML=twLegend(mode,!!D.gB);if(typeof evBar==='function')evBar(D);twCursor(TW.cur!=null&&TW.cur<D.n?TW.cur:D.corners[0]?.apex??0,'init');
   // wiring
   $$('.twlap').forEach(b=>b.onclick=()=>{const S=SS.find(x=>x.id===b.dataset.s);if(b.dataset.w==='A'){TW.SA=S;TW.a=+b.dataset.l;}else{TW.SB=S;TW.b=+b.dataset.l;}TW.auto=false;RENDER.tele();});
   $('#twSA').onchange=e=>{TW.SA=SS.find(x=>x.id===e.target.value);TW.a=TW.SA.best?.i??TW.SA.laps.find(l=>l.complete).i;TW.SB=null;TW.auto=true;RENDER.tele();};
@@ -344,7 +344,7 @@ function twPaceFill(S){const el=$('#twPace');if(!el||!S)return;const L=enLaps(S)
     +it('ideal',P.ideal,tr('somma dei migliori settori: settori di giri diversi, non sempre realizzabile'),'best')
     +(pot?it('pot',pot.pot,tr('tratti tra le uscite di curva, presi solo da giri entrati a velocità simile: nessun tratto contato due volte'),'best'):`<span class="muted" title="${esc(tr('servono almeno 2 giri confrontabili'))}">${tr(EN_PACE_L.pot)} —</span>`)
     +`<small class="muted">${P.n} ${P.n===1?tr('giro confrontabile'):tr('giri confrontabili')}</small>`;}
-function twLegend(m,hasB){const A=`<span><i style="background:var(--lapA)"></i>B · ${tr('il tuo giro')}</span>`,B=hasB?`<span><i style="background:${typeof bDash==='function'&&bDash()?'repeating-linear-gradient(90deg,var(--lapB) 0 5px,transparent 5px 8px)':'var(--lapB)'}"></i>A · ${tr('riferimento')}</span>`:'';
+function twLegend(m,hasB){if(m==='ev'&&typeof evLegend==='function')return evLegend(TW.D);const A=`<span><i style="background:var(--lapA)"></i>B · ${tr('il tuo giro')}</span>`,B=hasB?`<span><i style="background:${typeof bDash==='function'&&bDash()?'repeating-linear-gradient(90deg,var(--lapB) 0 5px,transparent 5px 8px)':'var(--lapB)'}"></i>A · ${tr('riferimento')}</span>`:'';
   const pts=`<span>● ${tr('frenata')}</span><span>▲ ${tr('gas pieno')}</span>`;
   if(m==='inputs')return `<span><i style="background:#FF2D55"></i>${tr('freno')}</span><span><i style="background:#22E58B"></i>${tr('gas pieno')}</span><span><i style="background:#9BE8B9"></i>${tr('gas parziale')}</span><span><i style="background:#97918a"></i>${tr('senza pedali')}</span>${hasB?`<span>- - A</span>`:''}`;
   if(m==='bal')return `<span><i style="background:#3D8BFF"></i>${tr('Sottosterzo')}</span><span><i style="background:#FF4D5A"></i>${tr('Sovrasterzo')}</span><span><i style="background:#88837e"></i>${tr('Neutro')}</span><span class="muted">${tr('sul giro B, per fase di curva · chiaro: oltre la soglia del Race Engineer, pieno: oltre il doppio')}</span>`;
@@ -357,7 +357,7 @@ function twZoomCorner(c){if(!c)return;const D=TW.D;const st=Math.min(c.brake??c.
 function twCursor(i,src){const D=TW.D;if(!D||i==null)return;i=Math.max(0,Math.min(D.n-1,i));TW.cur=i;const j=twBIdx(D,i);
   TW.map.cursor=i;TW.map.ghost=D.gB&&TW.sync==='t'?j:null;TW.map.draw();if(src!=='tr')TW.tr.setCursor(i,false);
   if(twSide()==='det'){$('#twIns').innerHTML=twInspect(D,i);$('#twWheels').innerHTML=twWheels(D,i,TW.whB);}else if(twSide()==='rp')twCockpit(D,i,j);
-  twBarSync(D,i);if(typeof twAllCursor==='function')twAllCursor(D,i,j);}
+  twBarSync(D,i);if(typeof evNow==='function')evNow(D,i);if(typeof twAllCursor==='function')twAllCursor(D,i,j);}
 function twChannelPicker(D,list){const all=Object.keys(D.gA.S.ch).filter(n=>!/Dent|Detached|Flag|Light|Impact|Headlights|Ignition|Anti Stall|Finish|Driver Type|Server|Game Phase|Place|Behind|Num |Best |Last |Cur Sector|Marker|Beacon|GPS|Session Elapsed|Lap Start/.test(n));
   const derived=['@power','@gsum','@speedD'];const box=$('#twChList');const draw=q=>{const qq=(q||'').toLowerCase();const items=[...derived,...all].filter(n=>!qq||n.toLowerCase().includes(qq)||tr(twMeta(n)[0]).toLowerCase().includes(qq)).slice(0,80);
     box.innerHTML=items.map(n=>`<label class="chk"><input type="checkbox" data-ch="${esc(n)}"${list.includes(n)?' checked':''}> ${esc(tr(twMeta(n)[0]))} <span class="muted small">${esc(n.startsWith('@')?tr('calcolato'):n)}</span></label>`).join('');

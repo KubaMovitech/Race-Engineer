@@ -32,7 +32,7 @@ function refSegments(g0){const cr=detectCorners(g0);const segs=[];if(!cr.length)
 // ================= COACH =================
 RENDER.coach=()=>{
   const S=active()?.S;const ids=['#coIdeal','#coTips','#coStyle','#coCons','#coGGtxt'];
-  if(!S){ids.forEach(i=>$(i).innerHTML='');$('#coIdeal').innerHTML='<div class="empty">Scegli una telemetria .ld in alto</div>';return;}
+  if(!S){ids.forEach(i=>$(i).innerHTML='');coPedals(null);$('#coIdeal').innerHTML='<div class="empty">Scegli una telemetria .ld in alto</div>';return;}
   const rs=$('#coRef');const newRef=rs.dataset.sess!==S.id;if(newRef){opt(rs,refOptions(S),false);rs.dataset.sess=S.id;}
   const ls=$('#coLap');if(ls.dataset.sess!==S.id||newRef){const prev=ls.dataset.sess===S.id?ls.value:null;opt(ls,lapOptions(S).filter(([i])=>S.laps[+i].complete),false);const b=bestValid(S),r0=pickRef(rs.value||'');
     let d=b;if(r0&&r0.S===S){const alt=S.laps.filter(l=>l.complete&&l.type==='lanciato'&&l!==r0.lap).sort((a,c)=>a.time-c.time)[0];if(alt)d=alt;}
@@ -74,7 +74,7 @@ RENDER.coach=()=>{
     const worst=Math.max(...rows.map(r=>r.ts));
     $('#coCons').innerHTML=`<table><thead><tr><th>Curva</th><th>Frenata ± m</th><th>Vel. min ± km/h</th><th>Gas pieno ± m</th><th>Tempo ± s</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.sg.name}${r.ts===worst?' <span class="tag warn">meno costante</span>':''}</td><td>${fx(r.bm,0)} ± ${fx(r.bs,0)}</td><td>${fx(r.vm,0)} ± ${fx(r.vs,1)}</td><td>± ${fx(r.fs,0)}</td><td>± ${fx(r.ts,3)}</td></tr>`).join('')}</tbody></table><p class="muted small">± = deviazione standard su ${grids.length} giri validi. Parti dalla curva meno costante: fissa un riferimento visivo per la frenata.</p>`;
   }else $('#coCons').innerHTML=`<div class="note">Servono almeno 3 giri validi lanciati (qui ${grids.length}).</div>`;
-  drawGG(gm,g0,same);
+  drawGG(gm,g0,same);coPedals(S,R);
 };
 function goCompare(RS,rl,S,lap,d){showView('cmp');$('#cmpSessA').value=RS.id;$('#cmpSessB').value=S.id;$('#cmpLapA').dataset.sess='';$('#cmpLapB').dataset.sess='';RENDER.cmp();$('#cmpLapA').value=String(rl.i);$('#cmpLapB').value=String(lap.i);RENDER.cmp();if(d!=null)cmpChart.setRange(d-300,d+250);}
 function envelope(glat,glong){const bins=new Array(36).fill(0).map(()=>[]);for(let i=0;i<glat.length;i++){const x=glat[i],y=glong[i];if(!Number.isFinite(x)||!Number.isFinite(y))continue;const r=Math.hypot(x,y);if(r<0.2)continue;const a=Math.atan2(y,x);const b=Math.floor(((a+Math.PI)/(2*Math.PI))*36)%36;bins[b].push(r);}return bins.map(b=>b.length>5?pct(b,0.97):NaN);}

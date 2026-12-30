@@ -3,7 +3,7 @@
 // ---------- 1. each busy page shows the main things; the rest opens with «Mostra dettagli» ----------
 // [view, setup tab or '', selectors of the panels that are details]
 const ADV=[['stint','',['#stBody>:not(.dash)']],
-  ['tele','',['#twBody .pevp','#twBody .twlow']],
+  ['tele','',['#twBody .twlow']],
   ['setup','eng',['#suEng .egrid','#suAI']],
   ['setup','set',['#suHistP','#suCmpP:has(#suCmp .empty)']]];
 const advKey=(v,t)=>'adv:'+v+(t?':'+t:'');

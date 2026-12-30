@@ -47,7 +47,7 @@ function enSegs(g){if(g._c['en:segs'])return g._c['en:segs'];const step=g.d[1]-g
   // the straight after each corner runs to the next corner's approach (the last one to the end of the lap)
   out.forEach((c,k)=>{const nx=out[k+1];const i1=nx?nx.B[0]:n-1;c.ph.str=[c.B[8],Math.max(c.B[8],i1)];});
   const straights=[];const first=out[0]?out[0].B[0]:n-1;if(first*step>=150)straights.push({k:0,name:'Rettilineo del traguardo',i0:0,i1:first});
-  out.forEach(c=>{const [i0,i1]=c.ph.str;if((i1-i0)*step>=150)straights.push({k:c.k,name:'Rettilineo dopo C'+c.k,i0,i1});});
+  out.forEach(c=>{const [i0,i1]=c.ph.str;if((i1-i0)*step>=150)straights.push({k:c.k,name:'Rettilineo dopo T'+c.k,i0,i1});});
   const r={corners:out,straights};g._c['en:segs']=r;return r;}
 
 // ---------- driving metrics of one corner on one lap ----------
@@ -74,9 +74,11 @@ function enCorner(g,c){const S=g.S||{};const sp=g.get('Ground Speed'),br=enCh(g,
   else ['steerMax','steerRate','steerCorr','counter'].forEach(k=>nd(k,''));
   if(gear){let gmin=99,down=0,up=0;for(let i=P.brk[0];i<=P.exi[1];i++){gmin=Math.min(gmin,gear[i]);if(i>P.brk[0]&&gear[i]<gear[i-1]&&i<=c.apex)down++;if(i>c.apex&&gear[i]>gear[i-1])up++;}mis('gearMin',gmin,'');der('down',down,'');der('up',up,'');}else['gearMin','down','up'].forEach(k=>nd(k,''));
   if(rpm)mis('rpmMin',Math.min(...rpm.subarray(P.brk[0],P.exi[1]+1)),'rpm');else nd('rpmMin','rpm');
-  // lock-ups (front wheel slower than the car while braking) and wheelspin (rear faster on throttle)
-  const R={};let wh=true;for(const w of ['FL','FR','RL','RR']){R[w]=typeof wheelRadius==='function'?wheelRadius(g,w):NaN;if(!Number.isFinite(R[w]))wh=false;}
-  if(wh&&br&&th){const slip=(w,i)=>{const ws=g.get('Wheel Rot Speed '+w);const vv=sp[i]/3.6;return vv>5?(Math.abs(ws[i])*R[w]-vv)/vv:0;};
+  // lock-ups of the front and wheelspin of the rear inside this corner: the events of the lap (events.js); a lap without
+  // its own times (an average) reads the wheels point by point
+  const ev=typeof evOnGrid==='function'?evOnGrid(g):null;const R={};let wh=true;for(const w of ['FL','FR','RL','RR']){R[w]=typeof wheelRadius==='function'?wheelRadius(g,w):NaN;if(!Number.isFinite(R[w]))wh=false;}
+  if(ev?.has.lock||ev?.has.spin){const sum=(k,a,b,f)=>ev.L.filter(x=>x.k===k&&x.i0>=a&&x.i0<=b&&(!f||f(x))).reduce((s,x)=>s+x.dur,0);der('lock',sum('lock',i0,c.apex,x=>x.ax==='F'),'s');der('spin',sum('spin',c.apex,i1),'s');}
+  else if(wh&&br&&th){const slip=(w,i)=>{const ws=g.get('Wheel Rot Speed '+w);const vv=sp[i]/3.6;return vv>5?(Math.abs(ws[i])*R[w]-vv)/vv:0;};
     der('lock',enTime(g,i0,c.apex+1,i=>br[i]>10&&Math.min(slip('FL',i),slip('FR',i))<-0.12),'s');der('spin',enTime(g,c.apex,i1,i=>th[i]>20&&Math.max(slip('RL',i),slip('RR',i))>0.10),'s');}
   else{nd('lock','s');nd('spin','s');}
   if(lat&&lon){const gs=enGsum(g);let p=[];for(let i=P.ent[0];i<P.exi[1];i++)p.push(gs.v[i]);der('grip',gs.p95>0?vdMedSafe(p)/gs.p95*100:NaN,'%');}else nd('grip','%');
