@@ -153,7 +153,7 @@
 /* the head of Telemetria keeps its own block with the time */
 
 /* ---------- small things in the same gold ---------- */
-:root[data-look="pro"][data-pal="grafite"][data-skin] :is(.btn.primary,#btnLoad,.labact button.pri):active{transform:scale(.98)}
+:root[data-look="pro"][data-pal="grafite"][data-skin] :is(.btn.primary,.labact button.pri):active{transform:scale(.98)}
 :root[data-look="pro"][data-pal="grafite"][data-skin] #btnLoad svg{stroke:#17140f}
 :root[data-look="pro"][data-pal="grafite"][data-skin] .hdr-tools .btn{text-transform:none;letter-spacing:0;font:600 var(--t3) var(--f-body)}
 :root[data-look="pro"][data-pal="grafite"][data-skin] .hdr-tools .btn:hover{border-color:#6d5836;background:var(--panel2)}

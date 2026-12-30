@@ -115,6 +115,8 @@ suTabsApply
     ui41.js    wrap
 toast
     ui46.js    wrap
+twEngine
+    teledeck.js wrap
 welcomeHTML
     ui30.js    wrap
 RENDER.bop
@@ -156,3 +158,4 @@ RENDER.tele
     ui40.js    wrap
     ui43.js    wrap
     ui45.js    wrap
+    teledeck.js wrap

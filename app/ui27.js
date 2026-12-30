@@ -24,8 +24,8 @@ function welcomeHTML(){const mine=lds().filter(x=>!x.sample).slice(-4).reverse()
     ${card('w1',tr('Analizza una sessione'),`<p>${tr('Importa MoTeC (.ld) e DuckDB insieme o separatamente. Risultati XML e setup SVM sono facoltativi.')}</p>${mine.length?`<div class="wlist">${mine.map(S=>`<button type="button" class="wsess" data-id="${esc(S.id)}">${esc(S.label)}</button>`).join('')}</div>`:''}`,
       `<button class="btn primary" type="button" data-w="load">${tr('Carica file')}</button><button class="btn" type="button" data-w="sync">${tr('Aggiorna da LMU')}</button>`)}
     ${card('w2',tr('Muretto live'),`<p><span class="dot ${local?'good':''}"></span> ${local?tr('Bridge di questo PC collegato'):tr('Apri il programma Data Engineer per la telemetria di questo PC')}</p><p><span class="dot ${team?'good':''}"></span> ${team?`${tr('Squadra')}: <b>${esc(team.n||tr('collegata'))}</b>`:tr('Nessuna squadra: creala o entra con il codice')}</p>`,
-      `<button class="btn primary" type="button" data-w="live">${tr('Apri il Muretto')}</button>`)}
-    ${card('w3',tr('Setup'),`<p>${nLib?`${nLib} ${tr('setup in libreria')}. `:''}${tr('Generatore di setup, dottore, confronto tra setup e analisi delle sospensioni.')}</p>`,`<button class="btn primary" type="button" data-w="setup">${tr('Apri Setup')}</button>`)}</div>`;}
+      `<button class="btn" type="button" data-w="live">${tr('Apri il Muretto')}</button>`)}
+    ${card('w3',tr('Setup'),`<p>${nLib?`${nLib} ${tr('setup in libreria')}. `:''}${tr('Generatore di setup, dottore, confronto tra setup e analisi delle sospensioni.')}</p>`,`<button class="btn" type="button" data-w="setup">${tr('Apri Setup')}</button>`)}</div>`;}
 (function(){const rh=renderHero;window.renderHero=renderHero=function(){rh();const h=$('#hero');if(!h)return;const a=active();h.classList.toggle('welcome',!a&&curView()==='stint');h.classList.toggle('slim',!a&&curView()!=='stint');
     if(a)return;
     if(curView()==='stint'){h.innerHTML=welcomeHTML();h.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const w=b.dataset.w;if(w==='load')$('#fileIn').click();else if(w==='sync')syncLMU();else showView(w);});

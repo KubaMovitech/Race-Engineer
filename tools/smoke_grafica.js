@@ -7,7 +7,7 @@ const {chromium}=require('playwright'),fs=require('fs');
 const [url,ld,mur]=process.argv.slice(2),only=process.argv.includes('--misura'),show=process.argv.find(a=>a.startsWith('--pagina='))?.slice(9);
 const measure=()=>{
   const lum=c=>{const f=x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4;};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2]);};
-  const rgb=s=>{const m=/rgba?\(([^)]+)\)/.exec(s);if(!m)return null;const a=m[1].split(/[ ,/]+/).filter(Boolean).map(Number);return [a[0],a[1],a[2],a[3]??1];};
+  const rgb=s=>{const k=/color\(srgb ([^)]+)\)/.exec(s);if(k){const a=k[1].split(/[ /]+/).filter(Boolean).map(Number);return [a[0]*255,a[1]*255,a[2]*255,a[3]??1];}const m=/rgba?\(([^)]+)\)/.exec(s);if(!m)return null;const a=m[1].split(/[ ,/]+/).filter(Boolean).map(Number);return [a[0],a[1],a[2],a[3]??1];};
   const over=(a,b)=>[0,1,2].map(i=>a[i]*a[3]+b[i]*(1-a[3])).concat(1);
   // the background behind an element: solid colours stacked; a gradient counts as the mean of its stops
   const back=e=>{const st=[];for(let x=e;x;x=x.parentElement){const s=getComputedStyle(x);const g=s.backgroundImage;if(g!=='none'&&/gradient/.test(g)){const cs=[...g.matchAll(/rgba?\([^)]+\)/g)].map(m=>rgb(m[0]));if(cs.length)st.push([0,1,2,3].map(i=>cs.reduce((t,c)=>t+c[i],0)/cs.length));}
@@ -38,13 +38,14 @@ const measure=()=>{
     if(r.gold.length>1)P.push(`pulsanti oro pieni ${r.gold.length}: ${[...new Set(r.gold)].slice(0,6).join(' · ')}`);
     if(only)console.log(`${tag}: altezza ${r.h} · misure ${Object.keys(r.size).length} · caratteri ${Object.keys(r.font).length} · angoli ${Object.keys(r.rad).length} · tagliati ${r.cut.length} · contrasto ${r.low.length} · oro ${r.gold.length}`+(show&&tag.includes(show)?'\n   '+P.join('\n   '):''));
     else if(P.length)bad.push(`${tag}\n   ${P.join('\n   ')}`);};
-  const app=async(w,h)=>{const p=await (await b.newContext({viewport:{width:w,height:h}})).newPage();p.on('pageerror',e=>bad.push('errore: '+e.message));
+  const app=async(w,h,half)=>{const p=await (await b.newContext({viewport:{width:w,height:h}})).newPage();p.on('pageerror',e=>bad.push('errore: '+e.message));
     await p.addInitScript(()=>{try{localStorage.setItem('pitwall:seenVer',JSON.stringify('9.9.9'));}catch(e){}});await p.goto(url);await p.waitForFunction(()=>typeof store!=='undefined'&&!document.getElementById('boot'));await p.waitForTimeout(600);
-    judge(`${w} avvio vuoto`,await p.evaluate(measure));
+    if(!half)judge(`${w} avvio vuoto`,await p.evaluate(measure));
     await p.setInputFiles('#fileIn',[ld]);await p.waitForFunction(()=>lds().some(S=>!S.sample&&S.laps.some(l=>l.complete)));await p.waitForTimeout(1200);
     await p.evaluate(()=>{document.querySelectorAll('.modal').forEach(m=>m.hidden=true);document.querySelectorAll('.toast,#toast').forEach(t=>t.remove());});
     const done=new Set(['prog','tech','bop']); // pages that are a tab of the one before
-    for(const k of await p.evaluate(()=>[...document.querySelectorAll('#proNav .pn[data-n]')].map(b=>b.dataset.n))){if(done.has(k))continue;
+    const all=(await p.evaluate(()=>[...document.querySelectorAll('#proNav .pn[data-n]')].map(b=>b.dataset.n))).filter(k=>!done.has(k));
+    for(const k of all.filter((k,i)=>i%2===half)){
       await p.evaluate(k=>document.querySelector(`#proNav .pn[data-n="${k}"]`).click(),k);await p.waitForTimeout(700);judge(`${w} ${k}`,await p.evaluate(measure));
       // the tabs of the page
       const tabs=done.has(k)?[]:await p.evaluate(()=>[...document.querySelectorAll('.psectabs button,.subtabs button,.sutabs button,#v-lab .labtabs button,.deTabs button')].filter(b=>b.offsetParent&&b.getAttribute('aria-selected')!=='true'&&b.getAttribute('aria-current')!=='true').map((b,i)=>{b.dataset.gt=i;return b.textContent.trim().slice(0,24);}));
@@ -55,6 +56,6 @@ const measure=()=>{
     await p.goto(url+'muretto.html');await p.waitForTimeout(2500);
     for(const s of ['ops','ov','lb','car','str','riv','wx','ev']){await p.evaluate(s=>document.querySelector(`#v-live .lvtabs [data-sub="${s}"]`)?.click(),s);await p.waitForTimeout(1100);judge(`${w} muretto ${s}`,await p.evaluate(measure));}
     await p.close();};
-  await Promise.all([[1920,1080],[1366,768]].flatMap(([w,h])=>[app(w,h),wall(w,h)]));await b.close();
+  await Promise.all([[1920,1080],[1366,768]].flatMap(([w,h])=>[app(w,h,0),app(w,h,1),wall(w,h)]));await b.close();
   console.log(`misure ${[...tot.size].map(Number).sort((a,b)=>a-b).join(' ')} · caratteri ${[...tot.font].join(', ')} · angoli ${[...tot.rad].join(' ')}`);
   if(bad.length&&!only){console.log(bad.join('\n'));console.log(`Grafica: ${bad.length} schermate da sistemare su ${n}`);process.exit(1);}console.log(`Grafica: ${n} schermate controllate`);})().catch(e=>{console.error(e);process.exit(1);});

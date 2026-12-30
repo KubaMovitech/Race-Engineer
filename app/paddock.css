@@ -11,7 +11,7 @@ html[data-look="pro"][data-pal="grafite"] .brand .logo{width:37px;height:30px}
 html[data-look="pro"][data-pal="grafite"] .wsctx .w1{color:var(--ink2);font-size:var(--t3)}
 html[data-look="pro"][data-pal="grafite"] .top .psel .pfs{max-width:min(385px,27vw)}
 html[data-look="pro"][data-pal="grafite"] :is(button,input,select,summary):focus-visible{outline:2px solid #d3b98e;outline-offset:2px}
-html[data-look="pro"][data-pal="grafite"] :is(.btn.primary,#btnLoad){border:1px solid #8f6f35;border-radius:var(--r2);box-shadow:inset 0 1px #ffffff18}
+html[data-look="pro"][data-pal="grafite"] .btn.primary{border:1px solid #8f6f35;border-radius:var(--r2);box-shadow:inset 0 1px #ffffff18}
 html[data-look="pro"][data-pal="grafite"]:not([data-app="muretto"]) #proNav{
   background:linear-gradient(180deg,#171512 62%,#131210e8),#151310;
   padding:12px 10px 14px;border-right-color:#312e2b}
@@ -119,7 +119,7 @@ html[data-look="pro"][data-pal="grafite"] .tw2 .deJump{color:#e9decc;border-colo
 #v-lab .labsrc td.mut,#v-lab .labsrc td .mut{color:var(--faint)}
 #v-lab .labsrc td small{margin-left:10px;font-size:var(--t1);color:var(--faint);white-space:nowrap}
 #v-lab .labwho td{padding-block:6px}#v-lab .labwho~p,#v-lab .labseg+p{margin:12px 0 0;max-width:none}
-#v-lab .labsrc td i{color:#69645f;font-style:normal}
+#v-lab .labsrc td i{color:var(--muted);font-style:normal}
 #v-lab .labsrc td em{font:600 var(--t1) var(--f-body);color:#e9c17a;margin-left:6px}
 #v-lab .labtimes tbody tr{cursor:pointer}#v-lab .labtimes tbody tr:hover{background:var(--panel)}#v-lab .labtimes tbody tr.on{background:var(--panel2)}
 #v-lab .labsrc table td{vertical-align:middle}
@@ -232,7 +232,7 @@ html[data-look="pro"][data-pal="grafite"] .tw2 .deJump{color:#e9decc;border-colo
 html[data-look="pro"][data-pal="grafite"][data-skin] #proNav .pmain[aria-current=true]{
   background:var(--gold-dim)!important;box-shadow:inset 3px 0 var(--gold);border-color:var(--gold-edge);color:var(--ink)}
 html[data-look="pro"][data-pal="grafite"][data-skin] #proNav .pmain[aria-current=true] svg{stroke:var(--gold)}
-html[data-look="pro"][data-pal="grafite"][data-skin] :is(#btnLoad,.btn.primary,.labact button.pri){background:var(--metal);border-color:var(--gold-edge)}
+html[data-look="pro"][data-pal="grafite"][data-skin] :is(.btn.primary,.labact button.pri){background:var(--metal);border-color:var(--gold-edge)}
 html[data-look="pro"][data-pal="grafite"][data-skin] :is(button,input,select,summary):focus-visible{outline-color:var(--gold)}
 html[data-look="pro"][data-pal="grafite"][data-skin] #v-lab .ey.hot,
 html[data-look="pro"][data-pal="grafite"][data-skin] .arLink{color:var(--gold)}
@@ -288,9 +288,9 @@ html[data-look="pro"][data-pal="grafite"] #v-lib #libBody{width:100%;max-width:1
 html[data-look="pro"][data-pal="grafite"] .twli em{font:600 var(--t4) var(--f-mono);color:var(--bad)}
 html[data-look="pro"][data-pal="grafite"] .twli b{max-width:13ch;overflow:hidden;text-overflow:ellipsis}
 /* Gold for selections and the analysed lap, coral/green for signed deltas. */
-html[data-look="pro"][data-pal="grafite"][data-skin] :is(.btn.primary,#btnLoad,.labact button.pri){
+html[data-look="pro"][data-pal="grafite"][data-skin] :is(.btn.primary,.labact button.pri){
   color:#17140f!important;background:var(--metal)!important;border-color:#e3ba76!important;text-shadow:none!important;font-weight:700}
-html[data-look="pro"][data-pal="grafite"][data-skin] :is(.btn.primary,#btnLoad,.labact button.pri):hover{filter:brightness(1.09)}
+html[data-look="pro"][data-pal="grafite"][data-skin] :is(.btn.primary,.labact button.pri):hover{filter:brightness(1.09)}
 html[data-look="pro"][data-pal="grafite"][data-skin] :is(.seg button[aria-pressed=true],.arEntry[aria-pressed=true],.labchips button.on,.arTabs button[aria-pressed=true],.labtools button.on){
   background:linear-gradient(105deg,#413323,#27241f)!important;color:#ffdfa3!important;border-color:#977244!important}
 html[data-look="pro"][data-pal="grafite"][data-skin] #proNav .pmain[aria-current=true]{

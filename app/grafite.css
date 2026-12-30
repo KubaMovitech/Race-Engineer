@@ -156,7 +156,7 @@ html[data-look="pro"][data-pal="grafite"] .brand b span{color:var(--ink)}
    over the big numbers (hero band, gaps, «Dati simulati», .deeb) are the one exception (2.29) ---------- */
 /* :not(#_) lifts the rule above the older class rules that still carry !important */
 html[data-pal="grafite"] body :not(svg *):not(#_):not(.dhe,.dhk>span,.opgx>span,.wsdemo,.deeb,.deeb *){text-transform:none!important;letter-spacing:normal!important}
-html[data-look="pro"][data-pal="grafite"] :is(.pstrip .pl,.kpi .l,.cchip span,.hero .ey,.lvhead .ey,label.f,.chip .k,.dsecs .dl,.pinfo span,.stbig .l,.ovh,.lvt-c small,.lvwn .t,.card .st,.sect,.grid3g h4,.pgh){font:400 .82rem/1.3 var(--f-body)!important;color:var(--muted)!important}
+html[data-look="pro"][data-pal="grafite"] :is(.kpi .l,.cchip span,.hero .ey,.lvhead .ey,label.f,.chip .k,.dsecs .dl,.pinfo span,.stbig .l,.ovh,.lvt-c small,.lvwn .t,.card .st,.sect,.grid3g h4){font:400 var(--t2)/1.3 var(--f-body)!important;color:var(--muted)!important}
 html[data-look="pro"][data-pal="grafite"] .lvt .lvt-c small{color:#0b0b0b!important}  /* on the temperature colour */
 html[data-look="pro"][data-pal="grafite"] th{font:400 var(--t2) var(--f-body)!important;color:var(--muted)!important}
 html[data-look="pro"][data-pal="grafite"] :is(.panel-h h2,.panel-h h3,.panel>h3,.dt,.dash .dt,.wcard h3){font:700 var(--t4)/1.3 var(--f-body);color:var(--ink)}

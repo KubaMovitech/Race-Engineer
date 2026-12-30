@@ -40,7 +40,7 @@ function proEngHTML(S,D,laps){const F=engFindings(D,S,D.su||null,laps);const P=e
         <button type="button" class="btn ppd" data-k="${esc(k)}" aria-pressed="${ok}">${ok?'✓ '+tr('Fatto'):tr('Segna come fatto')}</button></div>`;}).join('')+
         `<div class="ppb"><button type="button" class="btn primary" id="pToGen">${tr('Apri nel generatore')}</button><button type="button" class="btn" id="pToSet">${tr('Vai al Setup Builder')}</button></div>`
         :`<p class="small">${tr('Niente di urgente: il setup lavora nella finestra giusta. Per il tempo sul giro guarda Telemetria e Coach.')}</p>`}</div>
-    <div class="panel ptest" id="pTest"><div class="panel-h"><h3>${tr('Confronto ultimo test')}</h3></div></div></div>`;}
+    <div class="panel ptest" id="pTest"><div class="panel-h"><h3>${tr('Confronto ultimo test')}</h3></div><p class="small ptnone">${tr('Dopo una modifica gira di nuovo e apri la nuova uscita: qui leggi se ha funzionato.')}</p></div></div>`;}
 
 (function(){const re=renderEng;window.renderEng=renderEng=function(){re();const el=$('#suEng');const S=active()?.S;const D=typeof DIAG!=='undefined'?DIAG:null;if(!el||!S||!D||D.S!==S||!proLook())return;
   try{let laps=engLaps(S);

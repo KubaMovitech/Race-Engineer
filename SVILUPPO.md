@@ -423,3 +423,16 @@ pezzo di comportamento che dipende dall'ordine.
 - **Avvio** (`savedPlan` in `ui1.js`, `boot`/`bootRest` in `ui2.js`): prima la sessione in uso, poi le altre una alla volta; oltre `SAVED_OPEN` telemetrie restano
   chiuse, con i dati per la Libreria in `files:meta`. `chqMoves` evita di leggere per intero i canali vivi.
 - **Banco di prova** sui file veri, solo in locale: `python3 tools/banco_unione.py` (una decina di secondi, stampa solo numeri).
+
+## 3.6.0: grafica
+
+- **Una base sola** (`app/base.css`, primo foglio): misure `--t1`…`--t7`, angoli `--r1/2/3`, caratteri `--f-body/--f-mono`, colori. Negli altri file si usano
+  solo questi nomi: niente misure, colori o caratteri scritti a mano (eccezioni: `#raceMode` e la regia, che si leggono da lontano).
+- **Testata** (`app/head.js`, `app/head.css`): ogni pagina ha `#pgHead` con titolo, contesto e una risposta. La risposta di una pagina è in `PG_ANS[id](S)` e torna
+  `{k:'ok|warn|bad|info', t, s, b:[testo, azione]}`; quella senza sessione è in `PG_NONE[id]`. Una pagina nuova del menu vuole tutte e due.
+- **Un pulsante oro per pagina**: quello della risposta. Gli altri `.btn.primary` della pagina diventano contornati da soli (`head.css`).
+- **Schede della Telemetria** (`app/teledeck.js`): `TW_DECK` elenca i pannelli sotto i grafici, la scheda aperta è in `tw:deck`. Un pannello nuovo si aggiunge lì.
+- **Attributi su `<html>`**: `data-open` (c'è una sessione), `data-none` (pagina senza sessione: si vede solo la testata), `data-nosu` (nessun setup).
+- **Muretto**: quello che è già nella barra in alto porta la classe `d1` (sempre) o `d2` (solo schermi larghi) e non si ripete sotto.
+- **Prova**: `node tools/smoke_grafica.js <url-bridge> <fixture.ld> app/muretto-test.html` (una ventina di secondi) su 58 schermate a 1920×1080 e 1366×768:
+  misure e caratteri della scala, testi tagliati, contrasto ≥ 4,5, un solo pulsante oro. `--misura` stampa i numeri, `--pagina=coach` i dettagli di una pagina.

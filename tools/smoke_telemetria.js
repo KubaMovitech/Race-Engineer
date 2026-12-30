@@ -20,12 +20,12 @@ async function one(browser,w,h){const p=await (await browser.newContext({viewpor
   const a0=await p.evaluate(()=>document.querySelector('#twMma').getAttribute('aria-pressed'));await p.locator('#twMma').click();await p.waitForTimeout(200);
   ok(await p.evaluate(a=>document.querySelector('#twMma').getAttribute('aria-pressed')!==a,a0),`${tag}: minimo massimo media non si accende`);await p.locator('#twMma').click();
   // section times, accelerations, brakings
-  await p.locator('#twSx').scrollIntoViewIfNeeded();const tabs=await p.evaluate(()=>[...document.querySelectorAll('#twSx [data-sx]')].map(b=>b.dataset.sx));ok(tabs.length>=2,`${tag}: schede dei tratti`);
+  await p.locator('.twdk [data-k="sx"]').click();await p.locator('#twSx').scrollIntoViewIfNeeded();const tabs=await p.evaluate(()=>[...document.querySelectorAll('#twSx [data-sx]')].map(b=>b.dataset.sx));ok(tabs.length>=2,`${tag}: schede dei tratti`);
   for(const t of tabs){await p.locator(`#twSx [data-sx="${t}"]`).click();await p.waitForTimeout(150);ok(await p.evaluate(()=>document.querySelectorAll('#twSx tbody tr').length)>0,`${tag}: scheda ${t} vuota`);
     eq(await p.evaluate(()=>[...document.querySelectorAll('#twSx .tw')].filter(e=>e.scrollWidth>e.clientWidth+1).length),0,`${tag}: tabella ${t} più larga del riquadro`);}
   await wide('Telemetria');
   // ideal line: with the positions in the file it is calculated, without them it says why
-  await p.evaluate(()=>document.querySelector('#twLn').scrollIntoView());await p.waitForFunction(()=>LNV.R,null,{timeout:45000});const R=await p.evaluate(()=>({ok:LNV.R.ok,why:LNV.R.why||'',n:LNV.R.C?.length,t:LNV.R.V?.time,o:LNV.R.own?.time}));
+  await p.locator('.twdk [data-k="ln"]').click();await p.evaluate(()=>document.querySelector('#twLn').scrollIntoView());await p.waitForFunction(()=>LNV.R,null,{timeout:45000});const R=await p.evaluate(()=>({ok:LNV.R.ok,why:LNV.R.why||'',n:LNV.R.C?.length,t:LNV.R.V?.time,o:LNV.R.own?.time}));
   if(R.ok){ok(R.t<=R.o+1e-6,`${tag}: linea ideale più lenta della tua`);await p.waitForSelector('.lnt tbody tr');eq(await p.locator('.lnt tbody tr').count(),R.n,`${tag}: una riga per curva`);
     await p.locator('.lnt tbody tr').nth(Math.min(1,R.n-1)).click();ok((await p.locator('#lnTx').innerText()).length>10,`${tag}: consigli della curva`);
     for(const v of ['pianta','dietro','abit','alto']){await p.locator(`#twLn [data-v="${v}"]`).click();await p.waitForTimeout(v==='dietro'?900:250);eq(await p.evaluate(()=>LNV.view),v);await shot('linea-'+v);}

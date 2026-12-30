@@ -385,9 +385,9 @@ function opsRivals(x,D){const {me,kind,rows}=x;if(!me||kind!=='race'){opsSet('op
 
 // ---------- 8. weather and track ----------
 function opsWeather(x){const {I}=x;const t=$('#opWxT');if(t)t.textContent=[I.trk||tr('Pista'),SESN(I.ses)].filter(Boolean).join(' · ');const n=LIVE.wx?.nodes||[];const nx=n.find((z,i)=>i>0&&(z.rain>1?z.rain:z.rain*100)>=40);
-  const C=[['Aria',fx(I.air,1)+' °C'],['Asfalto',fx(I.tt,1)+' °C'],['Pioggia',Math.round((I.rain||0)*100)+'%'],['Bagnato',Math.round((I.wavg||0)*100)+'%'],['Grip',['verde','basso','medio','alto','gommata'][I.grip]||'—'],
-    ['Previsione',n.length?(nx?`${tr('pioggia')} ${fx(nx.rain>1?nx.rain:nx.rain*100,0)}%`:tr('asciutto')):'—'],['Tempo',hms(I.rem)],...(I.yel>0?[['Bandiera',`<span class="neg">FCY ${FCY[I.yel]||''}</span>`]]:[])];
-  opsSet('opWx',`<div class="opwx">${C.map(([l,v])=>`<span>${tr(l)} <b>${v}</b></span>`).join('')}</div>`);}
+  const C=[['Aria',fx(I.air,1)+' °C','d2'],['Asfalto',fx(I.tt,1)+' °C','d2'],['Pioggia',Math.round((I.rain||0)*100)+'%'],['Bagnato',Math.round((I.wavg||0)*100)+'%'],['Grip',['verde','basso','medio','alto','gommata'][I.grip]||'—'],
+    ['Previsione',n.length?(nx?`${tr('pioggia')} ${fx(nx.rain>1?nx.rain:nx.rain*100,0)}%`:tr('asciutto')):'—'],['Tempo',hms(I.rem),'d1'],...(I.yel>0?[['Bandiera',`<span class="neg">FCY ${FCY[I.yel]||''}</span>`]]:[])];
+  opsSet('opWx',`<div class="opwx">${C.map(([l,v,d])=>`<span class="${d||''}">${tr(l)} <b>${v}</b></span>`).join('')}</div>`);}
 
 // ---------- 9. the dock (2.33): profiles, cells with tabs, move, resize, expand, hide, lock, restore ----------
 const OPS_PANELS={lb:'Classifica',trf:'Traffico',riv:'Rivali',ev:'Eventi',drv:'Piloti',map:'Posizioni in pista',aut:'Autonomia',str:'Piani di sosta',stp:'Confronto soste',res:'Risorse',fin:'Arrivo',dur:'Durata gomme',gir:'Giri e stint'};

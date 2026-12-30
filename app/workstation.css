@@ -59,9 +59,9 @@ html[data-look="pro"][data-pal="grafite"] .verchip.fresh{position:relative;color
 html[data-look="pro"][data-pal="grafite"] .verchip.fresh::after{content:"";position:absolute;top:4px;right:0;width:6px;height:6px;border-radius:50%;background:var(--gold)}
 
 /* ---------- metallic gold: primary actions only ---------- */
-html[data-look="pro"][data-pal="grafite"] :is(.btn.primary,#btnLoad){background:var(--metal);color:var(--ink)}
-html[data-look="pro"][data-pal="grafite"] :is(.btn.primary,#btnLoad):hover{background:linear-gradient(180deg,#826123 0%,#6e5016 48%,#573e0f 100%)}
-html[data-look="pro"][data-pal="grafite"] :is(.btn.primary,#btnLoad) svg{stroke:var(--ink)}
+html[data-look="pro"][data-pal="grafite"] .btn.primary{background:var(--metal);color:var(--ink)}
+html[data-look="pro"][data-pal="grafite"] .btn.primary:hover{background:linear-gradient(180deg,#826123 0%,#6e5016 48%,#573e0f 100%)}
+html[data-look="pro"][data-pal="grafite"] .btn.primary svg{stroke:var(--ink)}
 
 /* ---------- pages of a section and views of a page: one slim row of tabs on top ---------- */
 
