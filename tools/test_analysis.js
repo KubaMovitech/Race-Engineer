@@ -452,7 +452,20 @@ console.log('30. Fonti: segnali, totale del giro, abbinamento MoTeC + DuckDB');
   const rl=C.srcMatch(...C.srcMain(Mo,Late));ok(rl.st==='no'&&rl.why.some(w=>/date/.test(w)),'MoTeC di 5 giorni dopo escluso');
   ok(C.srcMatch(...C.srcMain(Mo,Other)).st!=='ok','un\'altra uscita con tempi diversi non si abbina');
   const one=remake(base,{name:'one.duckdb',fmt:'duckdb',meta:{date:'13/12/2026',time:'22:16:15'},warp:(nm,x,i)=>nm==='Lap Number'&&i>N*0.45?x+50:x});
-  const r1=C.srcMatch(...C.srcMain(Mo,one));ok(r1.st!=='ok'||r1.pairs.length>=2,'un solo tempo simile non basta');
+  const r1=C.srcMatch(...C.srcMain(Mo,one));ok(r1.st==='ok'&&r1.pairs.length<flying(Mo).length,'stessa uscita con meno giri in comune: bastano orologio e velocità');
+  // no complete lap at all in either file (an out-lap and a few corners): the speed decides
+  const nolap=(nm,x)=>nm==='Lap Number'?1:x,sh=(n,o)=>remake(base,{name:n,warp:nolap,...o}),S0=sh('corta.ld',{meta:{date:'13/12/2026',time:'23:16:15'}}),S1=sh('corta.duckdb',{fmt:'duckdb',shift:.10,meta:{date:'13/12/2026',time:'22:16:13'}});
+  const r0=C.srcMatch(...C.srcMain(S0,S1));ok(S0.laps.every(l=>!l.complete)&&r0.st==='ok'&&!r0.pairs.length&&near(r0.off,-0.10,0.011),'nessun giro completo: abbinate lo stesso');
+  // same start, but the driver did something else: never joined
+  const else_=remake(circuit(k=>({late:20,slow:k})),{name:'altra.duckdb',fmt:'duckdb',meta:{date:'13/12/2026',time:'22:16:15'}});ok(C.srcMatch(...C.srcMain(Mo,else_)).st!=='ok','stesso orario ma guida diversa: non si uniscono');
+  // each channel from the file that records it better, and back as it was when the two are split
+  {const mk=(n,o)=>remake(base,{name:n,extra:N=>[{name:'Path Lateral',unit:'m',f:50,v:Array.from({length:N},(_,i)=>Math.sin((o.d?i:Math.floor(i/10)*10)/40)*4)},{name:'Track Edge',unit:'m',f:50,v:new Array(N).fill(0).map((_,i)=>6+Math.sin(i/90))},
+      {name:'Fuel Level',unit:'l',f:50,v:Array.from({length:N},(_,i)=>o.d?60-i/N*8:60-Math.floor(i/N*8*4)/4)},{name:'Wind Speed',unit:'m/s',f:50,v:Array.from({length:N},(_,i)=>o.d?7+Math.sin(i/500):0)}],...o});
+    const A=mk('m.ld',{meta:{date:'13/12/2026',time:'23:16:15'}}),B=mk('d.duckdb',{d:1,fmt:'duckdb',meta:{date:'13/12/2026',time:'22:16:15'}});B.laps.forEach(l=>{if(l.complete){l.time+=.002;l.official=true;}});
+    const pl=Float32Array.from(A.ch['Path Lateral'].v),t1=flying(A)[1],was=t1.time,fu=A.ch['Fuel Level'];let e=0;for(let i=100;i<4000;i++)e=Math.max(e,Math.abs(pl[i]-Math.sin(i/40)*4));ok(e<.2,'posizione aggiornata 5 volte al secondo: ritardo tolto (errore massimo '+e.toFixed(2)+' m, prima 0,9)');
+    const R=C.srcMatch(...C.srcMain(A,B));C.srcJoin(A,B,R);ok(R.st==='ok'&&A.ch['Fuel Level']!==fu&&near(C.sampleAt(A.ch['Fuel Level'],t1.t0),C.sampleAt(B.ch['Fuel Level'],t1.t0-R.off),.01)&&A.ch['Wind Speed'].v[500]>5&&A.ch['Ground Speed'].from!=='DuckDB','unione: carburante e vento dal DuckDB, velocità dal MoTeC');
+    ok(near(t1.time,was+.002,1e-4)&&near(t1.rec,was,1e-6),'tempi sul giro: valgono quelli del gioco, scritti nel DuckDB');
+    C.srcUnjoin(A);ok(A.ch['Fuel Level']===fu&&A.ch['Wind Speed'].v[500]===0&&near(t1.time,was,1e-9)&&!A.src,'separati: ogni canale e ogni tempo torna com\'era');}
   C.srcSet(Mo,Dk,'split');C.srcLink();ok(!Mo.src&&C.lds().includes(Dk),'Separa: i due file tornano distinti');
   C.srcSet(Mo,Dk,null);C.srcLink();ok(!!Mo.src,'annullata la scelta: di nuovo abbinati');
   // results: one lap with a similar time is not enough

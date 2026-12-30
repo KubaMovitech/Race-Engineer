@@ -648,7 +648,7 @@ const LAB_GAP=.005;   // s: files that agree stay well below (the XML rounds to 
 function labLapNote(l){const x=l.x;if(!x)return '';const o=[];if(x.invalid||l.invalid)o.push('<span class="bad">non valido</span>');if(x.pit)o.push('sosta');const k=(x.ev||[]).filter(e=>e.k==='hit').length;if(k)o.push(k===1?'1 contatto':k+' contatti');
   if((x.ev||[]).some(e=>e.k==='pen'))o.push('penalità');return o.join(' · ');}
 // one lap, the same quantities in the three files; the results only write some of them
-function labSrcOne(F,r){const end=(S,l,n)=>{const c=S?.ch[n];if(!c?.v||!l||Object.getOwnPropertyDescriptor(S.ch,n)?.value?.from||S.deadCh?.[n])return NaN;const a=Math.max(0,Math.round(l.t0*c.f)),b=Math.min(c.v.length-1,Math.round((l.t0+l.time)*c.f)-1);return [c.v[a],c.v[b],a,b,c];};
+function labSrcOne(F,r){const end=(S,l,n)=>{const c=S&&srcOwn(S,n);if(!c?.v||!l||S.deadCh?.[n])return NaN;const a=Math.max(0,Math.round(l.t0*c.f)),b=Math.min(c.v.length-1,Math.round((l.t0+l.time)*c.f)-1);return [c.v[a],c.v[b],a,b,c];};
   const top=(S,l)=>{const e=end(S,l,'Ground Speed');if(!e.length)return NaN;let m=-1;for(let i=e[2];i<=e[3];i++)if(e[4].v[i]>m)m=e[4].v[i];return m;};
   const used=(S,l,n)=>{const e=end(S,l,n);return e.length?e[0]-e[1]:NaN;},grow=(S,l,n)=>-used(S,l,n),lm=F.M?r.l:null,lk=F.M?r.t:r.l,x=r.l.x||{},sec=(S,l)=>S&&l?twLapSectors(S,l)||[]:[];
   const sm=sec(F.M,lm),sk=sec(F.K,lk),out=[['Tempo sul giro',r.m,r.k,r.x,3,'s',LAB_GAP]];[0,1,2].forEach(i=>out.push(['Settore '+(i+1),sm[i],sk[i],[x.s1,x.s2,x.s3][i],3,'s',.02]));
@@ -699,7 +699,7 @@ function labSrcHTML(D){const S=D.B.S,F=labSrcSet(S),{so,P}=F,Dk=F.D,m=S.meta||{}
     <h3>Verifica su più segnali</h3><p>La differenza media di velocità passa da ${labF(r.ev0,3)} a ${labF(r.ev,3)} km/h. Correlazione freno ${labF(r.eb,3)}, sterzo ${labF(r.es,3)}. Sono due registrazioni dello stesso evento: la confidenza non raddoppia.</p>
     <h3>Controllo negativo</h3><p>${cands.length?cands.slice(0,3).map(x=>`${esc((x.P===P?x.D:x.P).meta?.date||'')} ${esc((x.P===P?x.D:x.P).meta?.time||'')}: ${x.st==='ok'?'compatibile':esc(x.why.join(', ')||'escluso')}`).join('<br>'):'Nessun altro file della stessa pista vicino a questo orario.'}</p>
     <div class="labact"><button type="button" id="labSplit">Separa i due file</button><button type="button" id="labM10">−10 ms</button><button type="button" id="labP10">+10 ms</button></div></details></article>`
-  :cands.length?`<article class="panel wide"><h2>Abbinamento</h2><p>${cands.map(x=>{const o=x.P===P?x.D:x.P;return `<b>${esc(o.label||o.name)}</b> · ${esc(o.file||o.name)}: ${x.st==='ok'?'compatibile':esc([...x.why,...x.unk.map(u=>u+' non noto')].join(', '))} <button type="button" class="labbtn" data-pair="${esc(o.id)}" ${x.pairs.length?'':'disabled'}>Abbina a mano</button>`;}).join('<br>')}</p></article>`:''}
+  :cands.length?`<article class="panel wide"><h2>Abbinamento</h2><p>${cands.map(x=>{const o=x.P===P?x.D:x.P;return `<b>${esc(o.label||o.name)}</b> · ${esc(o.file||o.name)}: ${x.st==='ok'?'compatibile':esc([...x.why,...x.unk.map(u=>u+' non noto')].join(', '))} <button type="button" class="labbtn" data-pair="${esc(o.id)}" ${x.fit?'':'disabled'}>Abbina a mano</button>`;}).join('<br>')}</p></article>`:''}
   <article class="panel wide"><details class="labhow"><summary>Significato dei segnali</summary>
     ${sem.length?`<p>${sem.join('<br>')}</p>`:''}<p>Usura: consumo dall’inizio (0% = nuova); vita residua: quanto resta (100% = nuova). Il pedale è la richiesta del pilota, il gas del gioco è quello applicato. Il flag TC dice quando interviene; livello, taglio e slittamento sono regolazioni. Un dato assente resta assente: non diventa mai zero.</p>
     ${dead.length?`<p class="mut">Registrati ma senza dati utili: ${dead.slice(0,24).map(n=>esc(chRow(n).R.label)).filter((x,i,a)=>a.indexOf(x)===i).join(', ')}${dead.length>24?' …':''}</p>`:''}
@@ -725,10 +725,10 @@ function labSrcBind(D){$('#labBack')&&($('#labBack').onclick=()=>{LAB.tab=0;labS
 // the same lap in the two files: by time, the DuckDB moved by the clock only (raw) or by the measured offset (aligned)
 function labPair(D){const so=srcOf(D.B.S);if(!so)return;const {P,D:Dk,r}=so,[c,w,H]=labCtx('labPair');if(!c)return;const l=P.laps.find(x=>x.i===LAB.pl);if(!l)return;
   const z=labZ(),tr=lapTrace(P,l),tt=z?timeAtDist(tr,[z.s,z.h]):[0,l.time],t0=l.t0+tt[0],t1=l.t0+tt[1];const key=LAB.pc||'Ground Speed';
-  const own=n=>Object.getOwnPropertyDescriptor(P.ch,n)?.value?.from?null:P.ch[n];
+  const own=n=>srcOwn(P,n);
   const ca=key==='@pg'?own('Throttle Pos'):own(key),cb=key==='@pg'?Dk.ch['Throttle Pos Game']:Dk.ch[key];
   if(!ca||!cb){labTxt(c,'Canale presente in una sola fonte',w/2,H/2,'#b3ada5','12px '+LAB_C.sans,'center');$('#labPm').textContent='';return;}
-  const off=LAB.raw?(r.offRaw??P.src.off):P.src.off,dr=LAB.raw?0:(P.src.drift||0),tm=r.checks[0]?.t||0,N=Math.min(600,Math.round((t1-t0)*50));
+  const off=LAB.raw?(r.offRaw??P.src.off):P.src.off,dr=LAB.raw?0:(P.src.drift||0),tm=P.src.tm||0,N=Math.min(600,Math.round((t1-t0)*50));
   const A=[],B=[];for(let i=0;i<=N;i++){const t=t0+(t1-t0)*i/N;A.push(sampleAt(ca,t));const x=t-off-dr*(t-tm);B.push(x<0||x>Dk.dur?NaN:sampleAt(cb,x));}
   const [lo,hi]=labRange([...A,...B]),X=i=>40+i/N*(w-50),Y=v=>H-14-(v-lo)/((hi-lo)||1)*(H-28);
   labTxt(c,labF(hi,1),4,12,'#bab3ac','10.5px '+LAB_C.mono);labTxt(c,labF(lo,1),4,H-12,'#bab3ac','10.5px '+LAB_C.mono);

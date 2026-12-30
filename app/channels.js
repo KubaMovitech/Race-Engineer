@@ -182,7 +182,7 @@ function chRow(name){const k=CH_KEY.get(name);if(k)return k;
   const o={R,w:m?m[2]:''};CH_KEY.set(name,o);return o;}
 // the signals a recording holds by itself (with `twin` also the ones taken from the other file of the same run), by row: Map id → {R, ch:{wheel: name}, f}
 function chOwn(S,twin){const out=new Map();if(!S)return out;
-  for(const n of Object.getOwnPropertyNames(S.ch)){const d=Object.getOwnPropertyDescriptor(S.ch,n);if(!d.enumerable||!twin&&d.value?.from||S.deadCh?.[n])continue;const c=S.ch[n];if(!c)continue;
+  for(const n of Object.getOwnPropertyNames(S.ch)){let d=Object.getOwnPropertyDescriptor(S.ch,n);if(!twin&&d.value?.from)d=S.src?.own?.[n];if(!d?.enumerable||S.deadCh?.[n])continue;const c=d.get?d.get.call(S.ch):d.value;if(!c)continue;
     const {R,w}=chRow(n);let e=out.get(R.id);if(!e)out.set(R.id,e={R,ch:{},f:c.f,calc:c.src==='derivato'});if(!(w in e.ch)||n===R.names[0].replace('#',w))e.ch[w]=n;}
   out.forEach(e=>{e.ch=Object.fromEntries(['',...TW4].filter(w=>w in e.ch).map(w=>[w,e.ch[w]]));});   // always FL FR RL RR
   return out;}

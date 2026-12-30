@@ -3,17 +3,22 @@
 //   · track, driver, car and session type do not conflict (an empty field is unknown, never a difference);
 //   · the files start within 15 h of each other (the MoTeC time is local, the DuckDB one UTC: the hours of the time zone
 //     are found, not assumed);
-//   · at least 2 consecutive complete laps have the same time (within 0.06 s) and the same gap between the two clocks:
-//     one similar time is never enough;
-//   · speed, brake and steering coincide once aligned: the shift is searched ±0.5 s in 10 ms steps at the start, in the
-//     middle and at the end of the common laps (offset and drift).
-// When two candidates are possible, or a check fails, nothing is joined: the Fonti tab shows why and lets you pair,
-// split or move the offset by hand (LS 'src:pairs'). The original files stay as they are.
-// Joined: the MoTeC is the main session (its lap times and pedal); the DuckDB lends the channels the MoTeC does not
-// have (game throttle, TC, …) shifted by the offset, and its car name and setup. The DuckDB session leaves lds(): every
-// lap is counted once in pace, history and reliability.
+//   · the speed is the same along the whole run: the two clocks (and the laps with the same time) say where to look, the
+//     shift with the smallest difference is found to 5 ms, and what is left must stay under 0.3 km/h on average. Measured
+//     on 77 pairs of real files: the same run leaves at most 0.055, two different runs at least 0.67. Complete laps are
+//     not needed;
+//   · brake and steering coincide too, and the shift stays the same at the start, in the middle and at the end.
+// A car that hardly moves says little: joined only if the two files also start and last the same, otherwise proposed. Two equally good recordings: neither is joined, the Fonti
+// tab shows why and lets you pair, split or move the offset by hand (LS 'src:pairs'). The original files stay as they are.
+// Joined: the MoTeC is the main session. Each channel comes from the file that records it better (SRC_BEST):
+// the MoTeC for what the driver and the wheels do, the DuckDB for what only it has, for the place on the track, wind, fuel
+// and tyre wear, and for the lap times the game gives. The DuckDB session leaves lds(): every lap is counted once.
 const SRC={m:new Map()};   // key "idA|idB" → match result (cleared when the files change)
-const SRC_TOL=0.06,SRC_SH=0.5;
+const SRC_TOL=0.06,SRC_SH=0.5,SRC_V=0.3;   // s · s · km/h
+// Of the signals both files hold, the ones the DuckDB records better (measured on pairs of real files); all the others come
+// from the MoTeC (100 Hz against 10–50, pedals and steering not rounded). Place on the track: 10 real values a second against
+// 5, longitude to the millimetre against 1.7 m. Fuel 15 updates a second against 2. Wind: the MoTeC writes 0. Wear: more digits.
+const SRC_BEST=/^(Path Lateral|Track Edge|Lap Distance|GPS Longitude|Wind Speed|Wind Heading|Fuel Level|Tyre (Wear|Life) (FL|FR|RL|RR))$/;
 const srcKey=(a,b)=>[a.id,b.id].sort().join('|');
 const srcFmt=S=>S.meta?.fmt==='duckdb'?'DuckDB':'MoTeC';
 function srcAbs(S){const m=S.meta||{},d=String(m.date||''),t=String(m.time||'');let y,mo,da;
@@ -47,70 +52,97 @@ function srcShift(P,D,off,t,half=8,offRaw=off){const vp=P.ch['Ground Speed'],vd=
     return sx>1e-6&&sy>1e-6?sxy/Math.sqrt(sx*sy):null;};
   return {t,s:best.s,v:best.e,v0:(()=>{let e=0,n=0;for(let i=0;i<N;i+=5){const x=t-half+i*dt-offRaw;if(x<0||x>D.dur)continue;e+=Math.abs(a[i]-sampleAt(vd,x));n++;}return n?e/n:NaN;})(),
     b:corr(P.ch['Brake Pos'],D.ch['Brake Pos']),st:corr(P.ch['Steering'],D.ch['Steering'])};}
-// the whole check of two sessions: {st:'ok'|'amb'|'no', why[], unk[], pairs, off, drift, checks[]}
+// the speed of P at up to 2400 points of the run, and how far D is from it once moved by `off`
+function srcRun(P,D){const vp=P.ch['Ground Speed'],vd=D.ch['Ground Speed'];if(!vp||!vd)return null;const st=Math.max(.25,P.dur/2400),n=Math.max(0,Math.floor((P.dur-1)/st)),a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=sampleAt(vp,.5+i*st);
+  const need=.7*Math.min(P.dur,D.dur);
+  const err=off=>{let e=0,k=0;for(let i=0;i<n;i++){const x=.5+i*st-off;if(x<0||x>D.dur)continue;e+=Math.abs(a[i]-sampleAt(vd,x));k++;}return k*st>=need?e/k:Infinity;};
+  // the smallest difference between lo and hi: 50 ms steps, then 5 ms around the best
+  const find=(lo,hi)=>{let b={off:0,e:Infinity};for(let o=lo;o<=hi+1e-9;o+=.05){const e=err(o);if(e<b.e)b={off:o,e};}if(b.e<Infinity){const c=b.off;for(let o=c-.05;o<=c+.0501;o+=.005){const e=err(o);if(e<b.e)b={off:o,e};}}return b;};
+  return {a,st,n,err,find};}
+// the whole check of two sessions: {st:'ok'|'amb'|'no', why[], unk[], fit, pairs, off, tm, drift, checks[]}
+// off = seconds to add to a time of D to get the time of P, at the time tm of P; fit = the signals were compared
 function srcMatch(P,D){const k=srcKey(P,D);if(SRC.m.get(k)?.P===P&&SRC.m.get(k)?.D===D)return SRC.m.get(k);
-  const M=srcMetaCheck(P,D),r={P,D,st:'no',why:[...M.bad],unk:M.unk,pairs:[],off:0,drift:0,checks:[],tz:null};
+  const M=srcMetaCheck(P,D),r={P,D,st:'no',why:[...M.bad],unk:M.unk,fit:false,pairs:[],off:0,tm:0,drift:0,checks:[],tz:null};
   const done=x=>{SRC.m.set(k,x);return x;};
   if(M.bad.length)return done(r);
-  const runs=srcLapRuns(P,D);
-  // the clocks: with both start times known, the right run leaves only the hours of the time zone (± a few seconds);
-  // a run shifted by one lap leaves a whole lap time
-  const clock=x=>{if(!Number.isFinite(M.A)||!Number.isFinite(M.B))return null;const g=(M.A-M.B)+x.off;return Math.abs(g-Math.round(g/900)*900);};
-  runs.forEach(x=>x.cr=clock(x));let top=runs[0];
-  if(!top){r.why.push('nessun giro con lo stesso tempo');return done(r);}
-  const fit=runs.filter(x=>x.pairs.length>=top.pairs.length-1&&x.cr!=null&&top.cr!=null&&x.cr+20<top.cr).sort((a,b)=>a.cr-b.cr)[0];if(fit)top=fit;
-  r.pairs=top.pairs;r.off=top.off;
-  // the shops cut the MoTeC file to its one good lap: enough when the two files say the same start and the same time to
-  // the thousandth or so (speed, brake and steering are compared below in any case)
-  const [p0,d0]=top.pairs[0],cut=P.laps.filter(l=>l.complete).length===1&&Math.abs(M.A-M.B)<=5&&Math.abs(P.laps[p0].time-D.laps[d0].time)<=.005;
-  if(top.pairs.length<2&&!cut){r.why.push('un solo giro con un tempo simile: non basta per unire');r.st='amb';}
-  const other=runs.find(x=>x!==top&&x.pairs.length>=Math.max(2,top.pairs.length-1)&&Math.abs(x.off-top.off)>1&&(x.cr==null||top.cr==null||Math.abs(x.cr-top.cr)<20));
-  if(other){r.why.push(`due possibili corrispondenze (${top.pairs.length} e ${other.pairs.length} giri)`);r.st='amb';}
-  // time zone: the clock gap between the files is a whole number of hours (or quarter hours) plus a few seconds
-  if(Number.isFinite(M.A)&&Number.isFinite(M.B)){const g=(M.A-M.B)+top.off;const q=Math.round(g/900)*900;r.tz=cut?0:q/3600;if(!cut&&Math.abs(g-q)>180){r.why.push(`orari incompatibili: scarto di ${Math.round(Math.abs(g-q))} s oltre il fuso`);r.st='no';return done(r);}}
-  // signals at the start, middle and end of the common laps
-  const la=top.pairs.map(([a])=>P.laps[a]);const t1=la[0].t0+la[0].time*0.5,t3=la[la.length-1].t0+la[la.length-1].time*0.5,t2=(t1+t3)/2;
-  const ts=la.length>1?[t1,t2,t3]:[la[0].t0+la[0].time*0.3,la[0].t0+la[0].time*0.7];
-  r.offRaw=!cut&&Number.isFinite(M.A)&&Number.isFinite(M.B)&&r.tz!=null?(M.B-M.A)+r.tz*3600:top.off;
-  for(const t of ts){const c=srcShift(P,D,top.off,t,8,r.offRaw);if(c)r.checks.push(c);}
-  if(!r.checks.length){r.why.push('segnali non confrontabili');r.st='no';return done(r);}
-  const sh=r.checks.map(c=>c.s);r.shift=median(sh);
-  if(r.checks.length>1){const c0=r.checks[0],c1=r.checks[r.checks.length-1];r.drift=(c1.s-c0.s)/Math.max(1,c1.t-c0.t);}
-  r.off=top.off+r.shift;r.ev=mean(r.checks.map(c=>c.v));r.ev0=mean(r.checks.map(c=>c.v0));
-  const bs=r.checks.map(c=>c.b).filter(x=>x!=null),ss=r.checks.map(c=>c.st).filter(x=>x!=null);r.eb=bs.length?Math.min(...bs):null;r.es=ss.length?Math.min(...ss):null;
-  if(!(r.ev<1.5))r.why.push(`velocità diverse anche allineate (${fx(r.ev,2)} km/h di scarto medio)`);
-  if(r.eb!=null&&r.eb<0.9)r.why.push('freno diverso anche allineato');
-  if(r.es!=null&&r.es<0.9)r.why.push('sterzo diverso anche allineato');
-  if(Math.max(...sh)-Math.min(...sh)>0.1)r.why.push(`lo scarto cambia di ${Math.round((Math.max(...sh)-Math.min(...sh))*1000)} ms tra inizio e fine`);
-  const sigBad=!(r.ev<1.5)||(r.eb!=null&&r.eb<0.9)||(r.es!=null&&r.es<0.9)||Math.max(...sh)-Math.min(...sh)>0.1;
-  r.st=sigBad?'no':r.st==='amb'?'amb':'ok';
-  return done(r);}
+  // where to look: the clocks (both recorders start with the car: what is left after whole quarter hours is a few seconds)
+  // and every run of laps with the same time
+  const cl=Number.isFinite(M.A)&&Number.isFinite(M.B),q=cl?Math.round((M.A-M.B)/900)*900:0,left=cl?q-(M.A-M.B):NaN,win=[];
+  if(Math.abs(left)<=60){win.push([-3,3]);if(Math.abs(left)>3)win.push([left-3,left+3]);}
+  for(const x of srcLapRuns(P,D).slice(0,8))if(!win.some(([a,b])=>x.off>a&&x.off<b))win.push([x.off-SRC_SH,x.off+SRC_SH]);
+  if(!win.length){r.why.push(cl?'orari diversi e nessun giro con lo stesso tempo':'nessun giro con lo stesso tempo');return done(r);}
+  const R=srcRun(P,D);if(!R){r.why.push('segnali non confrontabili');return done(r);}
+  const found=win.map(([a,b])=>({...R.find(a,b)})).filter(x=>x.e<Infinity).sort((x,y)=>x.e-y.e);
+  if(!found.length){r.why.push('le due registrazioni hanno troppo poco in comune');return done(r);}
+  // laps driven all alike fit in more than one place: the clocks choose
+  const near=x=>Math.abs(left)<=60&&(Math.abs(x.off)<=3.1||Math.abs(x.off-left)<=3.1),alike=x=>x.e<Math.max(2*found[0].e,.1),top=found.find(x=>near(x)&&alike(x))||found[0];r.fit=true;r.off=top.off;r.ev=top.e;
+  // the laps both files have in full, at the same moment: more evidence, never a condition
+  for(const a of P.laps)if(a.complete){const b=D.laps.find(l=>l.complete&&Math.abs(a.t0-l.t0-r.off)<.6&&Math.abs(a.time-l.time)<.25);if(b)r.pairs.push([a.i,b.i]);}
+  // the shops cut the MoTeC file to its one good lap and leave the start of the whole run in it
+  const cut=cl&&Math.abs(M.A-M.B)<=5&&Math.abs(r.off)>60;
+  r.tz=cl?(cut?0:Math.round((M.A-M.B+r.off)/900)/4):null;r.offRaw=cl&&!cut?(M.B-M.A)+r.tz*3600:r.off;r.ev0=R.err(r.offRaw);if(r.ev0===Infinity)r.ev0=NaN;
+  // brake, steering and residual shift where the speed changes most, in each third of the common part
+  const lo=Math.max(0,r.off),hi=Math.min(P.dur,D.dur+r.off),len=hi-lo,w=16;let move=0,mv=0,n=0;for(let i=0;i<R.n;i++){const t=.5+i*R.st;if(t<lo||t>hi)continue;move+=R.a[i]/3.6*R.st;mv+=R.a[i];n++;}mv/=n||1;
+  let sd=0;for(let i=0;i<R.n;i++){const t=.5+i*R.st;if(t>=lo&&t<=hi)sd+=(R.a[i]-mv)**2;}sd=Math.sqrt(sd/(n||1));
+  for(let z=0;z<3;z++){const a=lo+len*z/3,b=lo+len*(z+1)/3;let best=null;for(let t=a+w/2;t<=b-w/2;t+=4){let mn=1e9,mx=-1e9;for(let i=Math.max(0,Math.ceil((t-w/2-.5)/R.st));i<R.n&&.5+i*R.st<=t+w/2;i++){mn=Math.min(mn,R.a[i]);mx=Math.max(mx,R.a[i]);}if(mx-mn>30&&(!best||mx-mn>best.g))best={t,g:mx-mn};}
+    if(best){const c=srcShift(P,D,r.off,best.t,w/2,r.offRaw);if(c)r.checks.push(c);}}
+  const sh=r.checks.map(c=>c.s),bs=r.checks.map(c=>c.b).filter(x=>x!=null),ss=r.checks.map(c=>c.st).filter(x=>x!=null);
+  r.eb=bs.length?Math.min(...bs):null;r.es=ss.length?Math.min(...ss):null;r.tm=r.checks.length?mean(r.checks.map(c=>c.t)):0;
+  const spread=sh.length?Math.max(...sh)-Math.min(...sh):0;if(sh.length>1){const c0=r.checks[0],c1=r.checks[sh.length-1];if(spread>=.02)r.drift=(c1.s-c0.s)/Math.max(1,c1.t-c0.t);}
+  const n0=r.why.length;
+  if(!(r.ev<SRC_V))r.why.push(`velocità diverse anche allineate (${fx(r.ev,2)} km/h di scarto medio)`);
+  else{if(r.eb!=null&&r.eb<0.9)r.why.push('freno diverso anche allineato');if(r.es!=null&&r.es<0.9)r.why.push('sterzo diverso anche allineato');
+    if(spread>0.1)r.why.push(`lo scarto cambia di ${Math.round(spread*1000)} ms tra inizio e fine`);}
+  if(r.why.length>n0)return done(r);
+  // enough movement to tell two runs apart, and no other place that fits as well (laps driven all alike, a simulation)
+  if((sd<15||move<1500||!r.checks.length)&&!(Math.abs(left)<=30&&Math.abs(r.off)<=3&&Math.abs(P.dur-D.dur)<2)){r.why.push('l\'auto si muove troppo poco: i segnali non bastano per unire da soli');r.st='amb';return done(r);}
+  const other=found.find(x=>Math.abs(x.off-top.off)>1&&alike(x)&&near(x)===near(top));
+  if(other){r.why.push('due punti della stessa registrazione combaciano allo stesso modo');r.st='amb';return done(r);}
+  r.st='ok';return done(r);}
 
 // ---------- joining: channels and names the main session lacks, laps marked twice ----------
 function srcMain(a,b){const fa=srcFmt(a),fb=srcFmt(b);if(fa!==fb)return fa==='MoTeC'?[a,b]:[b,a];return a.id<b.id?[a,b]:[b,a];}
-function srcShiftCh(name,c,P,off,drift,tm){const n=Math.max(1,Math.round(P.dur*c.f)),step=STEP_CH.test(name);
+// a channel of D on the clock of P. keep = the same channel of P, used where D has nothing (its first and last seconds)
+function srcShiftCh(name,c,P,off,drift,tm,keep,geo){const n=Math.max(1,Math.round(P.dur*c.f)),step=STEP_CH.test(name),wrap=name==='Lap Distance';
   const o={f:c.f,u:c.u,n,raw:c.raw,conv:c.conv,src:c.src,alias:c.alias,sem:c.sem,doubt:c.doubt,from:'DuckDB',_k:1,_nil:null};let v=null;
-  const fill=()=>{if(v)return v;v=new Float32Array(n);const D=c._D;for(let i=0;i<n;i++){const t=i/c.f,x=t-off-drift*(t-tm);v[i]=x<0||x>D.dur?NaN:(step?sampleStep(c,x):sampleAt(c,x));}return v;};
+  const at=x=>{if(step)return sampleStep(c,x);if(wrap){const i=Math.floor(x*c.f);if(i>=0&&i+1<c.v.length&&Math.abs(c.v[i+1]-c.v[i])>500)return sampleStep(c,x);}return sampleAt(c,x);};
+  const fill=()=>{if(v)return v;v=new Float32Array(n);const D=c._D;for(let i=0;i<n;i++){const t=i/c.f,x=t-off-drift*(t-tm);v[i]=x<0||x>D.dur?(keep?(step?sampleStep:sampleAt)(keep,t)-(geo?.m0||0):NaN):geo?geo.k*at(x)+geo.c:at(x);}return v;};
   Object.defineProperty(o,'v',{get:fill,enumerable:true,configurable:true});Object.defineProperty(o,'_v',{get:fill,enumerable:false,configurable:true});return o;}
-function srcJoin(P,D,r){const adj=(LS.get('src:pairs',{})[srcKey(P,D)]?.adj)||0,off=r.off+adj,tm=r.checks[0]?.t||0;
-  P.src={twin:D.id,fmt:srcFmt(P),off,drift:r.drift,pairs:r.pairs,r,filled:[],tz:r.tz};D.dupOf=P.id;D.src={main:P.id,fmt:srcFmt(D),off:-off};
-  const map=new Map(r.pairs.map(([a,b])=>[a,b]));P.laps.forEach(l=>{if(map.has(l.i))l.twin=map.get(l.i);});D.laps.forEach(l=>{if([...map.values()].includes(l.i))l.dup=P.id;});
-  for(const name of Object.getOwnPropertyNames(D.ch)){if(P.ch[name]||D.deadCh?.[name])continue;const c=D.ch[name];if(!c?.v)continue;c._D=D;
-    const o=srcShiftCh(name,c,P,off,r.drift,tm);Object.defineProperty(P.ch,name,{value:o,enumerable:Object.prototype.propertyIsEnumerable.call(D.ch,name),configurable:true,writable:true});P.src.filled.push(name);}
+// The two files write the position with a different origin: the MoTeC has a fine latitude (1 cm) and a coarse longitude
+// (1.7 m), the DuckDB the opposite. The longitude of D goes on the scale of P (a straight line through the whole run) and
+// loses the common start, which in single precision would bring the steps back. null when the two do not lie on a line.
+function srcGeo(P,D,off,drift,tm){const a=P.ch['GPS Longitude'],b=D.ch['GPS Longitude'],sp=P.ch['Ground Speed'];if(!a||!b||!P.ch['GPS Latitude']||!sp)return null;const X=[],Y=[];
+  const st=Math.max(.25,P.dur/6000);for(let t=1;t<P.dur-1;t+=st){const x=t-off-drift*(t-tm);if(x<0||x>D.dur||sampleAt(sp,t)<20)continue;const u=sampleAt(b,x),w=sampleAt(a,t);if(Number.isFinite(u)&&Number.isFinite(w)&&(u||w)){X.push(u);Y.push(w);}}
+  if(X.length<200)return null;const mx=mean(X),my=mean(Y);let xx=0,xy=0;X.forEach((u,i)=>{xx+=(u-mx)**2;xy+=(u-mx)*(Y[i]-my);});if(!(xx>0))return null;const k=xy/xx;let e=0;X.forEach((u,i)=>{e+=(Y[i]-my-k*(u-mx))**2;});
+  const m=Math.sqrt(e/X.length)*111320*Math.cos(sampleAt(P.ch['GPS Latitude'],P.dur/2)*Math.PI/180);if(!(m<4)||!(Math.abs(k)>.05))return null;return {k,c:-k*mx,m0:my,rms:m};}
+function srcJoin(P,D,r){const adj=(LS.get('src:pairs',{})[srcKey(P,D)]?.adj)||0,off=r.off+adj,tm=r.tm||0;
+  P.src={twin:D.id,fmt:srcFmt(P),off,drift:r.drift,tm,pairs:r.pairs,r,filled:[],own:{},dead:{},laps:new Map(),tz:r.tz};D.dupOf=P.id;D.src={main:P.id,fmt:srcFmt(D),off:-off};
+  const map=new Map(r.pairs),own=new Set(map.values());P.laps.forEach(l=>{if(map.has(l.i))l.twin=map.get(l.i);});D.laps.forEach(l=>{if(own.has(l.i))l.dup=P.id;});
+  const geo=srcGeo(P,D,off,r.drift,tm);P.src.geo=geo;
+  for(const name of Object.getOwnPropertyNames(D.ch)){if(D.deadCh?.[name])continue;const c=D.ch[name],mine=P.ch[name];if(!c?.v)continue;
+    if(mine&&(srcFmt(P)!=='MoTeC'||!SRC_BEST.test(name)||name==='GPS Longitude'&&!geo))continue;c._D=D;
+    if(mine)P.src.own[name]=Object.getOwnPropertyDescriptor(P.ch,name);
+    if(P.deadCh?.[name]){P.src.dead[name]=P.deadCh[name];delete P.deadCh[name];}   // fixed in P, alive in D
+    const o=srcShiftCh(name,c,P,off,r.drift,tm,mine,name==='GPS Longitude'?geo:null);Object.defineProperty(P.ch,name,{value:o,enumerable:Object.prototype.propertyIsEnumerable.call(D.ch,name),configurable:true,writable:true});P.src.filled.push(name);}
+  // the lap times the game gives are in the DuckDB; the MoTeC ones are a few ms off
+  for(const l of P.laps){const d=l.twin!=null&&D.laps.find(x=>x.i===l.twin);if(d?.official){P.src.laps.set(l.i,[l.time,l.rec,l.official]);l.rec??=l.time;l.time=d.rec??d.time;l.official=true;}}
+  pickBest(P);
   // names the MoTeC leaves empty: kept apart (meta.car stays as written in the file: it is part of the session's key)
   if(!P.meta.car&&D.meta.car)P.meta.carTwin=D.meta.car;
   if(D.meta.setup&&!P.meta.setup)P.src.setup=D.meta.setup;
   P.cache.clear();
   // the history keeps one entry per run
   try{const H=LS.get('hist',{}),k=D.id+'|'+D.meta.date+' '+D.meta.time;if(H[k]){delete H[k];LS.set('hist',H);}}catch(e){}}
-function srcUnjoin(S){if(S.src?.filled)for(const n of S.src.filled)delete S.ch[n];if(S.src?.twin){delete S.meta.carTwin;S.laps.forEach(l=>{delete l.twin;});S.cache.clear();}
+function srcUnjoin(S){const J=S.src;if(J?.filled){for(const n of J.filled)delete S.ch[n];for(const n in J.own)Object.defineProperty(S.ch,n,J.own[n]);Object.assign(S.deadCh||{},J.dead);
+    for(const l of S.laps){const w=J.laps.get(l.i);if(w){[l.time,l.rec,l.official]=w;if(l.rec==null)delete l.rec;}}pickBest(S);}
+  if(J?.twin){delete S.meta.carTwin;S.laps.forEach(l=>{delete l.twin;});S.cache.clear();}
   if(S.dupOf){S.laps.forEach(l=>{delete l.dup;});}delete S.src;delete S.dupOf;}
 // every telemetry file in the app, paired again (called by relink when files are added or removed)
 function srcLink(){const all=store.items.filter(x=>x.kind==='ld'&&!x.sample);all.forEach(srcUnjoin);
   const ids=new Set(all.map(x=>x.id));for(const k of [...SRC.m.keys()])if(!k.split('|').every(i=>ids.has(i)))SRC.m.delete(k);
   const dec=LS.get('src:pairs',{}),used=new Set(),out=[];
   const cand=[];for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){if(srcFmt(all[i])===srcFmt(all[j]))continue;const [P,D]=srcMain(all[i],all[j]);const d=dec[srcKey(P,D)]?.st;if(d==='split')continue;
-    const M=srcMetaCheck(P,D);if(M.far&&d!=='pair')continue;const r=srcMatch(P,D);if(r.st==='ok'||(d==='pair'&&r.pairs.length))cand.push(r);}
+    const M=srcMetaCheck(P,D);if(M.far&&d!=='pair')continue;const r=srcMatch(P,D);if(r.st==='ok'||(d==='pair'&&(r.fit||r.pairs.length)))cand.push(r);}
   // An explicit choice takes priority. Never break ties by directory order.
   // Keep the remaining equally compatible recordings separate until resolved.
   const manual=r=>dec[srcKey(r.P,r.D)]?.st==='pair';
@@ -128,7 +160,7 @@ function srcLink(){const all=store.items.filter(x=>x.kind==='ld'&&!x.sample);all
   for(const s of all)s.srcAmbiguous=blocked.has(s);
   return out;}
 // for the Fonti tab: the other files that could be the same run, with the reasons
-function srcCands(S){const all=store.items.filter(x=>x.kind==='ld'&&!x.sample&&x!==S&&srcFmt(S)!==srcFmt(x));return all.map(o=>{const [P,D]=srcMain(S,o);const M=srcMetaCheck(P,D);if(M.far)return null;return srcMatch(P,D);}).filter(r=>r&&(r.pairs.length||r.st!=='no'||r.why.length<3));}
+function srcCands(S){const all=store.items.filter(x=>x.kind==='ld'&&!x.sample&&x!==S&&srcFmt(S)!==srcFmt(x));return all.map(o=>{const [P,D]=srcMain(S,o);const M=srcMetaCheck(P,D);if(M.far)return null;return srcMatch(P,D);}).filter(r=>r&&(r.fit||r.st!=='no'||r.why.length<3)).sort((a,b)=>(a.ev??99)-(b.ev??99));}
 function srcSet(a,b,st,adj){const [P,D]=srcMain(a,b);const k=srcKey(P,D),dec=LS.get('src:pairs',{});
   if(st==='pair')for(const [key,v] of Object.entries(dec)){
     if(key!==k&&v.st==='pair'&&key.split('|').some(id=>id===P.id||id===D.id))delete dec[key];
@@ -136,6 +168,8 @@ function srcSet(a,b,st,adj){const [P,D]=srcMain(a,b);const k=srcKey(P,D),dec=LS.
   if(st==null)delete dec[k];else dec[k]={...(dec[k]||{}),st,...(adj!=null?{adj}:{})};LS.set('src:pairs',dec);SRC.m.delete(k);}
 // the two files of a session (main first) or null
 function srcOf(S){if(!S)return null;if(S.dupOf){const P=byId(S.dupOf);return P?{P,D:S,r:P.src?.r}:null;}if(S.src?.twin){const D=byId(S.src.twin);return D?{P:S,D,r:S.src.r}:null;}return null;}
+// the channel as S itself recorded it, even when the session now uses the one of the other file; null when only the other has it
+function srcOwn(S,n){const d=S.src?.own?.[n];if(d)return d.get?d.get.call(S.ch):d.value;return Object.getOwnPropertyDescriptor(S.ch,n)?.value?.from?null:S.ch[n]||null;}
 const lapsOnce=S=>S.laps.filter(l=>!l.dup);
 
 // ---------- geometry (2.33): one validated frame for two laps ----------
