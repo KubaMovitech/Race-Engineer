@@ -7,7 +7,7 @@ const ADV=[['stint','',['#stBody>:not(.dash)']],
   ['setup','set',['#suHistP','#suCmpP:has(#suCmp .empty)']]];
 const advKey=(v,t)=>'adv:'+v+(t?':'+t:'');
 let advQ=0;
-function advApply(){if(!proLook())return;const v=curView();const t=v==='setup'?LS.get('su:tab','eng'):'';
+function advApply(){const v=curView();const t=v==='setup'?LS.get('su:tab','eng'):'';
   $$('.adv-off').forEach(e=>e.classList.remove('adv-off'));$$('.advbar').forEach(b=>{if(b.dataset.k!==advKey(v,t))b.remove();});
   // the results-only view (.xml) is already short: nothing goes behind «Mostra dettagli»
   const R=v==="stint"&&active()?.xml?null:ADV.find(r=>r[0]===v&&r[1]===t);if(!R)return;const sec=$('#v-'+v);if(!sec)return;
@@ -58,6 +58,5 @@ function inviteFriend(){
   openModal('#mInvite');m.querySelector('[data-close]').focus();
   m.onkeydown=e=>{if(e.key==='Escape'){m.hidden=true;$('#proInvite')?.focus();}if(e.key==='Tab'){const els=[...m.querySelectorAll('button,input,textarea')].filter(x=>!x.disabled);const first=els[0],last=els[els.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}};
 }
-setTimeout(()=>{const nav=$('#proNav');if(nav&&!$('#proInvite')){const b=document.createElement('button');b.type='button';b.id='proInvite';b.className='pinv';b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M18 8v6M15 11h6"/></svg><span>${tr('Invita un compagno')}</span>`;b.onclick=inviteFriend;
-    const before=nav.querySelector('#proLogo')||nav.querySelector('.pfoot');before?before.before(b):nav.append(b);}
+setTimeout(()=>{const menu=$('#topMenu');if(menu&&!$('#proInvite')){const b=document.createElement('button');b.type='button';b.id='proInvite';b.className='popi';b.textContent=tr('Invita un compagno');b.onclick=inviteFriend;($('#wsFull')||$('#btnSettings')).before(b);}
   const row=$('#mSettings .lookrow');if(row&&!$('#setInvite')){row.insertAdjacentHTML('beforeend',`<button type="button" class="btn" id="setInvite">${tr('Invita un compagno')}</button>`);$('#setInvite').onclick=()=>{$('#mSettings').hidden=true;inviteFriend();};}},50);

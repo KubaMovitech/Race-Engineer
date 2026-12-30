@@ -84,7 +84,7 @@ function drawGG(gm,g0,same){
   const mx=Math.max(2,pct(la.map(Math.abs),0.995),pct(lo.map(Math.abs),0.995),pct(ra.map(Math.abs),0.995))*1.1;const cx=w/2,cy=h/2,sc=(Math.min(w,h)/2-18)/mx;
   c.strokeStyle=tok('grid');c.lineWidth=1;for(let r=0.5;r<=mx;r+=0.5){c.beginPath();c.arc(cx,cy,r*sc,0,7);c.stroke();}
   c.strokeStyle=tok('line');c.beginPath();c.moveTo(cx,10);c.lineTo(cx,h-10);c.moveTo(10,cy);c.lineTo(w-10,cy);c.stroke();
-  c.fillStyle=tok('faint');c.font='11px "IBM Plex Mono",monospace';c.textAlign='center';c.fillText('frenata',cx,14);c.fillText('trazione',cx,h-6);c.textAlign='left';c.fillText('1 G',cx+sc+3,cy-4);
+  c.fillStyle=tok('faint');c.font='11px "Titillium Web",sans-serif';c.textAlign='center';c.fillText('frenata',cx,14);c.fillText('trazione',cx,h-6);c.textAlign='left';c.fillText('1 G',cx+sc+3,cy-4);
   c.fillStyle=tok('lapA');c.globalAlpha=.25;for(let i=0;i<la.length;i+=2){c.fillRect(cx+la[i]*sc-1,cy-lo[i]*sc-1,2,2);}c.globalAlpha=1;
   const env=(E,col,dash)=>{c.strokeStyle=col;c.lineWidth=2;c.setLineDash(dash?[5,4]:[]);c.beginPath();let st=false;for(let k=0;k<=36;k++){const b=k%36,r=E[b];if(!Number.isFinite(r)){st=false;continue;}const a=(b+0.5)/36*2*Math.PI-Math.PI;const x=cx+Math.cos(a)*r*sc,y=cy-Math.sin(a)*r*sc;st?c.lineTo(x,y):c.moveTo(x,y);st=true;}c.stroke();c.setLineDash([]);};
   const Em=envelope(la,lo),Er=envelope(ra,ro);env(Er,tok('lapB'),true);env(Em,tok('lapA'),false);

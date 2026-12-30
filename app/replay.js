@@ -41,9 +41,6 @@ function twBarHTML(){const sp=String(LS.get('tw:spd',1));
     <span class="rpt" id="twT">0:00,000</span>
     <div class="rps"><span class="rpk" id="twTicks"></span><input type="range" id="twScrub" min="0" max="1" step="1" value="0" aria-label="${esc(tr('Posizione nel giro'))}"></div>
     <select id="twSpd" title="${esc(tr('Velocità del replay'))}" aria-label="${esc(tr('Velocità del replay'))}">${['0.5','1','2','4','8'].map(v=>`<option value="${v}"${v===sp?' selected':''}>${v.replace('.',',')}×</option>`).join('')}</select>
-    <span class="rpsep"></span>
-    <button class="rpb rpx" type="button" id="twRot" title="${esc(tr('Ruota la mappa'))}" aria-label="${esc(tr('Ruota la mappa'))}">${twIco('rot')}</button>
-    <button class="rpb rpx" type="button" id="twFit" title="${esc(tr('Tutta la pista'))}" aria-label="${esc(tr('Tutta la pista'))}">${twIco('fit')}</button>
     <button class="rpb" type="button" id="twFs" title="${esc(tr('Schermo intero'))}" aria-label="${esc(tr('Schermo intero'))}">${twIco('fs')}</button></div>`;}
 function twBarBind(D){const sc=$('#twScrub');if(!sc)return;sc.max=D.n-1;
   const L=D.gA.d[D.n-1]||1;$('#twTicks').innerHTML=D.sec.map(i=>`<i style="left:${(D.gA.d[i]/L*100).toFixed(2)}%"></i>`).join('');

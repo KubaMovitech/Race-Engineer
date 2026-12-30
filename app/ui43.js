@@ -20,8 +20,8 @@ function proCornerCards(D){return `<div class="pcc">${D.corners.map(c=>{const b=
     <div class="pcv"><span>${tr('Vel. min')}<b>${fx(c.vMin,0)} <small>km/h</small></b></span><span>${tr('Frenata')}<b>${c.brake!=null?Math.round(c.dApex-c.brake)+' <small>m</small>':'—'}</b></span></div>
     ${hint?`<div class="pcn"><i></i>${esc(hint)}</div>`:`<div class="pcn n">${tr('Marcia')} ${fx(c.gear,0)} · ${tr('uscita')} ${fx(c.vExit,0)} km/h</div>`}</button>`;}).join('')}</div>`;}
 
-(function(){const rt=RENDER.tele;RENDER.tele=()=>{rt();const D=TW.D;const body=$('#twBody');if(!D||!body||!proLook())return;
-  try{const tr_=body.querySelector('.twtr');if(!tr_)return;
+(function(){const rt=RENDER.tele;RENDER.tele=()=>{rt();const D=TW.D;const body=$('#twBody');if(!D||!body)return;
+  try{const tr_=body.querySelector('.twtop');if(!tr_)return;
     tr_.insertAdjacentHTML('afterend',`<div class="panel pevp"><div class="panel-h"><h3>${tr('Eventi curva per curva')}</h3><span class="muted small">${D.gB?tr('secondi: il tuo giro B, accanto il riferimento A · clic per zoomare'):tr('secondi nel giro · clic per zoomare')}</span></div>${evTable(D)}</div>
       <div class="panel" id="twLn"></div>
       <div class="panel" id="twSx"></div>

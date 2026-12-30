@@ -42,7 +42,7 @@ function proEngHTML(S,D,laps){const F=engFindings(D,S,D.su||null,laps);const P=e
         :`<p class="small">${tr('Niente di urgente: il setup lavora nella finestra giusta. Per il tempo sul giro guarda Telemetria e Coach.')}</p>`}</div>
     <div class="panel ptest" id="pTest"><div class="panel-h"><h3>${tr('Confronto ultimo test')}</h3></div><p class="small ptnone">${tr('Dopo una modifica gira di nuovo e apri la nuova uscita: qui leggi se ha funzionato.')}</p></div></div>`;}
 
-(function(){const re=renderEng;window.renderEng=renderEng=function(){re();const el=$('#suEng');const S=active()?.S;const D=typeof DIAG!=='undefined'?DIAG:null;if(!el||!S||!D||D.S!==S||!proLook())return;
+(function(){const re=renderEng;window.renderEng=renderEng=function(){re();const el=$('#suEng');const S=active()?.S;const D=typeof DIAG!=='undefined'?DIAG:null;if(!el||!S||!D||D.S!==S)return;
   try{let laps=engLaps(S);
     const head=el.querySelector('.ehead');if(!head)return;head.classList.add('pehead');head.insertAdjacentHTML('afterend',`<div class="pre">${proEngHTML(S,D,laps)}</div>`);
     // the comparison with the previous run goes in the right column, with the speed of both best laps when that session is loaded
@@ -86,7 +86,7 @@ function proVersions(su){const car=(su?.car||'').toLowerCase();const L=svms().fi
   const current=x=>x===su||(x.id===su.id&&svmHash(x.text||setupText(x))===svmHash(su.text||setupText(su)));
   const nd=(a,b)=>{let n=0;for(const [sec,it] of Object.entries(a.sec||{}))for(const i of it){const o=b.sec?.[sec]?.find(x=>x.key===i.key);if(o&&o.raw!==i.raw)n++;}return n;};
   return L.map(x=>`<button type="button" class="pvr${current(x)?' cur':''}" data-id="${esc(x.id)}"><i></i><div><b>${esc(x.label||x.name)}</b><small>${current(x)?tr('in uso'):nd(su,x)+' '+tr('differenze')}</small></div></button>`).join('')||`<p class="muted small">${tr('Carica altri .svm della stessa auto per vederli qui')}</p>`;}
-function proSetupPanel(){const old=$('#pSetCar');const su=analysisSetup();const nav=$('#suTabs');if(!nav||!proLook()){old?.remove();return;}
+function proSetupPanel(){const old=$('#pSetCar');const su=analysisSetup();const nav=$('#suTabs');if(!nav){old?.remove();return;}
   const S=active()?.S;const R=S?proFindings(S):null;const F=R?[...R.F].filter(f=>f.s>0).sort((a,b)=>b.s-a.s).slice(0,3):[];
   const car=(su?.car||'').toLowerCase();const run=typeof suRunOf==='function'?suRunOf(S):null,used=run?suFromRun(run):null,diff=used&&su?suUsedDiff(su,run.vals):[];
   const others=su?[...(used?[used]:[]),...svms().filter(x=>x!==su&&(!car||(x.car||'').toLowerCase()===car))]:[];const ref=others.find(x=>x.id===LS.get('setb:ref',''))||null;const T=S&&typeof suTrack==='function'?suTrack(S):null;

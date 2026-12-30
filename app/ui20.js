@@ -8,7 +8,7 @@ const TV_PRESETS={
   night:{name:'Notte',col:{acc:'#27F4D2',bg:'#05070B',ink:'#EAF6F4',sub:'#7F8C99',hl:'#27F4D2'},op:0.82,rad:6,font:'barlow',up:1},
   clean:{name:'Pulito',col:{acc:'#FFFFFF',bg:'#000000',ink:'#FFFFFF',sub:'#B0B0B0',hl:'#FFD000'},op:0.6,rad:0,font:'barlow',up:0},
   gold:{name:'Oro',col:{acc:'#C9A227',bg:'#101010',ink:'#F7F3E8',sub:'#A39A86',hl:'#E8C547'},op:0.9,rad:2,font:'titillium',up:1}};
-const TV_FONTS={titillium:'"Titillium Web",system-ui,sans-serif',barlow:'"Barlow Condensed","Arial Narrow",sans-serif',mono:'"JetBrains Mono",ui-monospace,monospace'};
+const TV_FONTS={titillium:'"Titillium Web",system-ui,sans-serif',barlow:'"Barlow Condensed","Arial Narrow",sans-serif',mono:'Consolas,"Liberation Mono",monospace'};
 const TV_G=[['tower','Classifica (torre)'],['bar','Barra sessione'],['card','Scheda pilota'],['battle','Duello 1 contro 1'],['ext','Gruppo in lotta'],['quali','Giro lanciato (qualifica)'],
   ['map','Mappa'],['wx','Meteo e previsioni'],['onb','Telemetria onboard'],['res','Risultati'],['flb','Banner giro veloce'],['rc','Banner direzione gara'],['pitb','Banner soste']];
 const TV_DEF={v:1,preset:'wec',col:{...TV_PRESETS.wec.col},op:0.9,rad:3,font:'titillium',up:1,sc:1,name:'init',title:'',

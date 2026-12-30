@@ -23,7 +23,7 @@ function teStraightsHTML(D){const R=D.gB,M=D.gA;const S=enSegs(R).straights;cons
   return `<table class="tet tes"><thead><tr><th class="l">${tr('Rettilineo')}</th><th>${tr('Lungo')}</th><th title="${esc(tr('distacco che arriva dalla velocità di uscita della curva prima'))}">${tr('Uscita')}</th><th>${tr('Cambiate')}</th><th>${tr('Accelerazione')}</th><th>${tr('Velocità max')}</th><th>${tr('Totale')}</th><th>${tr('V. max A / B')}</th><th class="l">${tr('Causa dai dati')}</th></tr></thead><tbody>
     ${L.map(({st,r})=>`<tr data-i0="${r.i0}" data-i1="${r.i1}"><td class="l"><b>${esc(tr(st.name))}</b></td><td>${Math.round(r.len)} m</td>${z(r.dz.exit)}${z(r.dz.shift)}${z(r.dz.acc)}${z(r.dz.top)}<td class="tot ${r.dt>0.005?'up':r.dt<-0.005?'dn':''}"><b>${fsign(r.dt,3)}</b></td>
       <td class="mono">${Math.round(r.A.vmax)} / ${Math.round(r.B.vmax)}</td><td class="l small">${esc(tr(r.cause?.txt||''))}</td></tr>`).join('')}</tbody></table>`;}
-function twEngine(D){const host=$('#twBody .twtr');if(!host)return;$('#twEng')?.remove();
+function twEngine(D){const host=$('#twBody .twtop');if(!host)return;$('#twEng')?.remove();
   const box=document.createElement('div');box.id='twEng';box.className='panel teng';
   if(!D.gB){box.innerHTML=`<div class="panel-h"><h3>${tr('Dove nasce il distacco')}</h3></div><p class="muted small">${tr('Scegli un riferimento A in alto: le tabelle dicono in quale fase di curva e in quale zona di rettilineo B perde o guadagna.')}</p>`;host.after(box);return;}
   let C='',S='';try{C=teCornersHTML(D);}catch(e){console.error(e);C=`<p class="muted small">${tr('Analisi delle curve non disponibile per questi giri')}</p>`;}

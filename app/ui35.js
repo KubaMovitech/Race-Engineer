@@ -5,7 +5,6 @@
 // A = the lap you study (cyan), B = the reference (orange). Everything is on A's distance grid (1 m).
 
 const TW={};   // selected laps, prepared data, map, traces, cursor
-const TW_BARH=56;   // the replay bar covers the bottom of the map: the track is fitted above it
 
 // ---------- channel catalogue: label, unit, decimals, conversion ----------
 const R2D=180/Math.PI;
@@ -56,6 +55,9 @@ function twSessions(){return lds().filter(S=>!S.sample&&S.laps.some(l=>l.complet
 const twLapSectors=(S,lap)=>enLapSectors(S,lap);
 function twXY(g,o){const la=g.get('GPS Latitude'),lo=g.get('GPS Longitude');if(!la||!lo)return null;const c=Math.cos(o.lat*Math.PI/180);const n=g.n,x=new Float32Array(n),y=new Float32Array(n);
   for(let i=0;i<n;i++){x[i]=(lo[i]-o.lon)*c*111320;y[i]=(la[i]-o.lat)*110574;}return {x:smooth(x,5),y:smooth(y,5)};}
+// the corners of your lap with those of the reference beside them, and what each one costs (dt, seconds: + = you lose)
+function twCorners(gA,gB){const cB=gB?detectCorners(gB):[];
+  return detectCorners(gA).map(c=>{const b=cB.reduce((best,x)=>!best||Math.abs(x.dApex-c.dApex)<Math.abs(best.dApex-c.dApex)?x:best,null);const B=b&&Math.abs(b.dApex-c.dApex)<90?b:null;return {...c,d0:gA.d[c.s],d1:gA.d[c.e],B,dt:B&&gB?(gA.t[c.e]-gB.t[c.e])-(gA.t[c.s]-gB.t[c.s]):null};});}
 function twPrep(){const SA=TW.SA,SB=TW.SB;const lA=SA.laps.find(l=>l.i===TW.a),lB=SB&&SB.laps.find(l=>l.i===TW.b);
   const gA=lapGrid(SA,lA,1),gB=lB?lapGrid(SB,lB,1,gA.len):null;const n=gA.n;
   // 2.33: one validated frame for the two laps (geoAlign, srcmatch.js): files with different GPS origins are fitted, and
@@ -70,8 +72,7 @@ function twPrep(){const SA=TW.SA,SB=TW.SB;const lA=SA.laps.find(l=>l.i===TW.a),l
   // 2.28, one rule in the whole app: A = reference (internal gB), B = your lap (internal gA), Delta = B − A, + = you lose
   const delta=gB?Float32Array.from(gA.t,(t,i)=>t-gB.t[i]):null;
   const sec=[];const cs=gA.get('Current Sector');if(cs)for(let i=30;i<n-30;i++)if(cs[i]!==cs[i-1])sec.push(i);
-  const cA=detectCorners(gA),cB=gB?detectCorners(gB):[];const step=gA.d[1]-gA.d[0];
-  const corners=cA.map(c=>{const b=cB.reduce((best,x)=>!best||Math.abs(x.dApex-c.dApex)<Math.abs(best.dApex-c.dApex)?x:best,null);const B=b&&Math.abs(b.dApex-c.dApex)<90?b:null;return {...c,B,dt:B&&gB?(gA.t[c.e]-gB.t[c.e])-(gA.t[c.s]-gB.t[c.s]):null};});
+  const step=gA.d[1]-gA.d[0],corners=twCorners(gA,gB);
   // B's position at A's time (ghost) and the gap between the lines (signed: + = B to the left of A)
   let gap=null;if(A&&B){gap=new Float32Array(n);for(let i=0;i<n;i++){let bd=Infinity,bj=i;for(let j=Math.max(0,i-25);j<Math.min(n,i+26);j++){const d=(B.x[j]-A.x[i])**2+(B.y[j]-A.y[i])**2;if(d<bd){bd=d;bj=j;}}gap[i]=Math.sqrt(bd)*Math.sign((B.x[bj]-A.x[i])*nx[i]+(B.y[bj]-A.y[i])*ny[i]||1);}}
   gA._c['tw:@delta']=delta;if(gB){const sa=gA.get('Ground Speed'),sb=gB.get('Ground Speed');gA._c['tw:@speedD']=Float32Array.from(sa,(v,i)=>v-sb[i]);}
@@ -91,15 +92,15 @@ class TWMap{
     cv.addEventListener('dblclick',()=>{TW.lock=false;this.reset();});new ResizeObserver(()=>this.draw()).observe(cv);}
   set(D,mode){this.D=D;this.mode=mode;if(!this.bb||this.bbKey!==D.gA.lap.i+'|'+D.n){const xs=[...(D.L?.x||D.A.x),...(D.R?.x||[])],ys=[...(D.L?.y||D.A.y),...(D.R?.y||[])];
       this.bb=[Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)];this.bbKey=D.gA.lap.i+'|'+D.n;if(this.rotUser==null){this.vz={k:1,cx:0,cy:0};this.rot=0;const s0=this.s();this.rot=Math.PI/2;const s1=this.s();this.rot=s1>s0*1.08?Math.PI/2:0;}this.vz={k:1,cx:(this.bb[0]+this.bb[1])/2,cy:(this.bb[2]+this.bb[3])/2};}this.draw();}
-  s(){const w=this.cv.clientWidth,h=this.cv.clientHeight,[x0,x1,y0,y1]=this.bb;const c=Math.cos(this.rot),sn=Math.sin(this.rot);const W=Math.abs((x1-x0)*c)+Math.abs((y1-y0)*sn),H=Math.abs((x1-x0)*sn)+Math.abs((y1-y0)*c);return Math.min((w-40)/W,(h-40-TW_BARH)/H)*this.vz.k;}
-  P(x,y){const s=this.s(),c=Math.cos(this.rot),sn=Math.sin(this.rot);const dx=x-this.vz.cx,dy=y-this.vz.cy;return [this.cv.clientWidth/2+(dx*c-dy*sn)*s,(this.cv.clientHeight-TW_BARH)/2-(dx*sn+dy*c)*s];}
-  unP(px,py){const s=this.s(),c=Math.cos(this.rot),sn=Math.sin(this.rot);const a=(px-this.cv.clientWidth/2)/s,b=-(py-(this.cv.clientHeight-TW_BARH)/2)/s;return [this.vz.cx+a*c+b*sn,this.vz.cy-a*sn+b*c];}
+  s(){const w=this.cv.clientWidth,h=this.cv.clientHeight,[x0,x1,y0,y1]=this.bb;const c=Math.cos(this.rot),sn=Math.sin(this.rot);const W=Math.abs((x1-x0)*c)+Math.abs((y1-y0)*sn),H=Math.abs((x1-x0)*sn)+Math.abs((y1-y0)*c);return Math.min((w-40)/W,(h-40)/H)*this.vz.k;}
+  P(x,y){const s=this.s(),c=Math.cos(this.rot),sn=Math.sin(this.rot);const dx=x-this.vz.cx,dy=y-this.vz.cy;return [this.cv.clientWidth/2+(dx*c-dy*sn)*s,(this.cv.clientHeight)/2-(dx*sn+dy*c)*s];}
+  unP(px,py){const s=this.s(),c=Math.cos(this.rot),sn=Math.sin(this.rot);const a=(px-this.cv.clientWidth/2)/s,b=-(py-(this.cv.clientHeight)/2)/s;return [this.vz.cx+a*c+b*sn,this.vz.cy-a*sn+b*c];}
   zoomAt(px,py,f){const [wx,wy]=this.unP(px,py);const k=Math.max(1,Math.min(80,this.vz.k*f));if(k===1){this.reset();return;}this.vz.k=k;const [nx,ny]=this.unP(px,py);this.vz.cx+=wx-nx;this.vz.cy+=wy-ny;this.draw();}
   reset(){this.vz={k:1,cx:(this.bb[0]+this.bb[1])/2,cy:(this.bb[2]+this.bb[3])/2};this.draw();}
   rotate(){this.rot=(this.rot+Math.PI/2)%(2*Math.PI);this.rotUser=this.rot;this.draw();}
   fitRange(i0,i1){const D=this.D;if(!D)return;i0=Math.max(0,i0);i1=Math.min(D.n-1,i1);let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;const src=[D.A,D.L,D.R].filter(Boolean);
     for(const s of src)for(let i=i0;i<=i1;i+=2){x0=Math.min(x0,s.x[i]);x1=Math.max(x1,s.x[i]);y0=Math.min(y0,s.y[i]);y1=Math.max(y1,s.y[i]);}
-    this.vz={k:1,cx:(x0+x1)/2,cy:(y0+y1)/2};const s1=this.s();const w=this.cv.clientWidth,h=this.cv.clientHeight-TW_BARH;const span=Math.max(x1-x0,y1-y0,60);this.vz.k=Math.max(1,Math.min(80,Math.min(w,h)*0.85/(span*s1)));this.draw();}
+    this.vz={k:1,cx:(x0+x1)/2,cy:(y0+y1)/2};const s1=this.s();const w=this.cv.clientWidth,h=this.cv.clientHeight;const span=Math.max(x1-x0,y1-y0,60);this.vz.k=Math.max(1,Math.min(80,Math.min(w,h)*0.85/(span*s1)));this.draw();}
   nearest(px,py){const D=this.D;if(!D)return null;let best=null,bd=900;for(let i=0;i<D.n;i+=2){const [x,y]=this.P(D.A.x[i],D.A.y[i]);const d=(x-px)**2+(y-py)**2;if(d<bd){bd=d;best=i;}}return best;}
   hitCorner(px,py){return (this.lbl||[]).find(l=>Math.hypot(l.x-px,l.y-py)<13)?.c||null;}
   line(c,S,i0,i1,col,w,dash){c.beginPath();for(let i=i0;i<=i1;i++){const [x,y]=this.P(S.x[i],S.y[i]);i===i0?c.moveTo(x,y):c.lineTo(x,y);}c.strokeStyle=col;c.lineWidth=w;c.setLineDash(dash||[]);c.stroke();c.setLineDash([]);}
@@ -117,8 +118,8 @@ class TWMap{
     // start / finish and sector lines across the track
     if(D.L&&D.R){const across=(i,col,lab)=>{const [a,b]=this.P(D.L.x[i],D.L.y[i]),[e,f]=this.P(D.R.x[i],D.R.y[i]);const mx=(a+e)/2,my=(b+f)/2,dx=(e-a),dy=(f-b),l=Math.hypot(dx,dy)||1,hl=Math.max(l/2,9);
         c.strokeStyle=col;c.lineWidth=3;c.setLineDash([3,3]);c.beginPath();c.moveTo(mx-dx/l*hl,my-dy/l*hl);c.lineTo(mx+dx/l*hl,my+dy/l*hl);c.stroke();c.setLineDash([]);
-        if(lab){c.fillStyle=col;c.font='700 11px "Titillium Web",sans-serif';c.fillText(lab,mx+dx/l*hl+4,my+dy/l*hl+4);}};
-      across(0,'#fff','START');D.sec.forEach((i,k)=>across(i,'#FFD400','S'+(k+2)));}
+        if(lab){c.fillStyle=col;c.font='700 11px "Titillium Web",sans-serif';const X=mx+dx/l*hl+4,tw=c.measureText(lab).width;c.fillText(lab,X+tw>w-4?mx-Math.abs(dx/l*hl)-tw-6:X,my+dy/l*hl+4);}};
+      across(0,'#fff',tr('Via'));D.sec.forEach((i,k)=>across(i,'#FFD400','S'+(k+2)));}
     // the racing lines
     const tA=tok('lapA'),tB=tok('lapB');const m=this.mode;
     const cols=(g,kind)=>{if(kind==='speed'){const v=g.get('Ground Speed');let lo=Infinity,hi=-Infinity;for(const x of v){lo=Math.min(lo,x);hi=Math.max(hi,x);}return Array.from(v,x=>TWSPD[Math.min(9,Math.floor((x-lo)/(hi-lo+1e-6)*10))]);}
@@ -135,7 +136,7 @@ class TWMap{
     // brake and throttle points of each corner
     this.lbl=[];const dot=(S,i,col,shape,lab)=>{if(i==null||i<0)return;const [x,y]=this.P(S.x[i],S.y[i]);c.fillStyle=col;c.strokeStyle='#080605';c.lineWidth=1.5;c.beginPath();
       if(shape==='tri'){c.moveTo(x,y-6);c.lineTo(x+5.5,y+4);c.lineTo(x-5.5,y+4);c.closePath();}else c.arc(x,y,4.5,0,7);c.fill();c.stroke();
-      if(lab&&k>=3){c.font='600 10px "JetBrains Mono",monospace';c.fillStyle=col;c.fillText(lab,x+8,y+3);}};
+      if(lab&&k>=3){c.font='600 10px "Titillium Web"';c.fillStyle=col;c.fillText(lab,x+8,y+3);}};
     const idx=d=>d==null?null:Math.round(d/D.step);
     D.corners.forEach(cn=>{dot(D.A,idx(cn.brake),tA,'dot',k>=3?'▼ '+Math.round(cn.brake)+' m':'');dot(D.A,idx(cn.fullThr),tA,'tri','');
       if(cn.B&&D.B){dot(D.B,idx(cn.B.brake),tB,'dot',k>=3&&cn.brake!=null&&cn.B.brake!=null?`${cn.B.brake-cn.brake>0?'+':''}${Math.round(cn.B.brake-cn.brake)} m`:'');dot(D.B,idx(cn.B.fullThr),tB,'tri','');}
@@ -150,7 +151,7 @@ class TWMap{
         if(this.ghost!=null){c.strokeStyle=tB;c.lineWidth=2;c.beginPath();c.arc(bx,by,9,0,7);c.stroke();c.font='700 11px "Titillium Web",sans-serif';c.fillText('A',bx+12,by-9);}}
       c.fillStyle=tA;c.shadowColor=tA;c.shadowBlur=0;c.beginPath();c.arc(ax,ay,6.5,0,7);c.fill();c.shadowBlur=0;c.strokeStyle='#080605';c.lineWidth=2;c.stroke();}
     // scale bar
-    c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=2;c.beginPath();c.moveTo(14,26);c.lineTo(14+gs*s,26);c.stroke();c.fillStyle='rgba(255,255,255,.7)';c.font='10px "JetBrains Mono",monospace';c.fillText(gs+' m',14,20);}
+    c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=2;c.beginPath();c.moveTo(14,26);c.lineTo(14+gs*s,26);c.stroke();c.fillStyle='rgba(255,255,255,.7)';c.font='10px "Titillium Web"';c.fillText(gs+' m',14,20);}
 }
 const TWSPD=['#3B4CC0','#4F6FD6','#64A6E8','#5CC8C0','#59D98B','#A6E05A','#E8D84A','#F5A63B','#F26B38','#E0303A'];
 const TWGEAR=['#888','#E0303A','#F26B38','#F5A63B','#E8D84A','#59D98B','#5CC8C0','#64A6E8','#B06BFF'];
@@ -161,7 +162,8 @@ class TWTraces{
     cv.addEventListener('pointerdown',e=>{const x=e.offsetX;this.sel={x0:x,x1:x};cv.setPointerCapture(e.pointerId);});
     cv.addEventListener('pointermove',e=>{const x=e.offsetX;if(this.sel&&(e.buttons&1)){this.sel.x1=x;this.draw();return;}this.setCursor(this.idx(this.pxX(x)),true);});
     cv.addEventListener('pointerup',()=>{const s=this.sel;this.sel=null;if(s&&Math.abs(s.x1-s.x0)>8){this.setRange(this.pxX(Math.min(s.x0,s.x1)),this.pxX(Math.max(s.x0,s.x1)),true);}else this.draw();});
-    cv.addEventListener('wheel',e=>{e.preventDefault();const c=this.pxX(e.offsetX);const [lo,hi]=this.lohi();const f=e.deltaY<0?0.7:1.4;this.setRange(c-(c-lo)*f,c+(hi-c)*f,true);},{passive:false});
+    // the wheel scrolls the page (the charts are taller than the screen); with Ctrl it zooms
+    cv.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();const c=this.pxX(e.offsetX);const [lo,hi]=this.lohi();const f=e.deltaY<0?0.7:1.4;this.setRange(c-(c-lo)*f,c+(hi-c)*f,true);},{passive:false});
     cv.addEventListener('dblclick',()=>this.setRange(null,null,true));
     ov.addEventListener('pointerdown',e=>{ov.setPointerCapture(e.pointerId);this.ovMove(e.offsetX);});ov.addEventListener('pointermove',e=>{if(e.buttons&1)this.ovMove(e.offsetX);});
     new ResizeObserver(()=>this.draw()).observe(cv);}
@@ -175,7 +177,7 @@ class TWTraces{
   setCursor(i,emit){this.cursor=i;this.draw();if(emit)this.onCursor?.(i);}
   draw(){const cv=this.cv,D=this.D;if(!D)return;const dpr=window.devicePixelRatio||1,W=cv.clientWidth;const P=this.panels;const LH=typeof evLaneH==='function'?evLaneH(D):0,Y0=20+LH;const H=P.reduce((s,p)=>s+p.h,0)+40+LH;cv.style.height=H+'px';cv.width=W*dpr;cv.height=H*dpr;
     const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);const [lo,hi]=this.lohi();const L=this.padL,R=W-this.padR;const i0=Math.max(0,this.idx(lo)-1),i1=Math.min(D.n-1,this.idx(hi)+1);const x=D.gA.d;
-    const mono='12px "JetBrains Mono",monospace';let y=Y0;const cur=this.cursor;
+    const mono='12px "Titillium Web"';let y=Y0;const cur=this.cursor;
     // sectors and corners as vertical guides
     const guides=()=>{c.strokeStyle='rgba(255,212,0,.25)';c.setLineDash([3,4]);D.sec.forEach(i=>{if(x[i]<lo||x[i]>hi)return;const px=this.xPx(x[i]);c.beginPath();c.moveTo(px,20);c.lineTo(px,H-20);c.stroke();});c.setLineDash([]);};
     guides();if(typeof sxBar==='function')sxBar(this,c,16);if(LH)evDrawLanes(this,c,22);
@@ -193,7 +195,7 @@ class TWTraces{
       c.restore();
       // label and the values under the cursor
       // label and the values under the cursor, on a dark plate so the traces never run through the words
-      const fL='600 13px "Titillium Web",sans-serif',fV='600 12px "JetBrains Mono",monospace';const lab=p.label+(p.unit?' ('+p.unit+')':'');
+      const fL='600 13px "Titillium Web",sans-serif',fV='600 12px "Titillium Web"';const lab=p.label+(p.unit?' ('+p.unit+')':'');
       c.font=fL;let wT=c.measureText(lab).width;const vals=cur!=null?p.series.map(s=>({t:(s.tag?s.tag+' ':'')+(p.zero&&!s.tag?twSg:twFmt)(s.a[cur],p.dec),col:s.col})):[];c.font=fV;vals.forEach(v=>{v.w=c.measureText(v.t).width;wT+=12+v.w;});
       c.fillStyle='rgba(8,8,10,.86)';c.fillRect(L+2,top+5,wT+12,19);
       c.font=fL;c.fillStyle='#d2ccc4';c.fillText(lab,L+8,top+19);let xx=L+8+c.measureText(lab).width+12;c.font=fV;vals.forEach(v=>{c.fillStyle=v.col;c.fillText(v.t,xx,top+19);xx+=v.w+12;});
@@ -268,7 +270,7 @@ function twSummaryHTML(D){const a=twSummary(D.gA),b=D.gB?twSummary(D.gB):null;co
 function twGG(cv,D,range){const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(Math.min(W,H)<30)return;  // not on screen (OBS overlay page): nothing to draw
   cv.width=W*dpr;cv.height=H*dpr;const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
   const cx=W/2,cy=H/2,r=Math.min(W,H)/2-14,G=4;c.strokeStyle='rgba(255,255,255,.12)';for(let g=1;g<=G;g++){c.beginPath();c.arc(cx,cy,r*g/G,0,7);c.stroke();}c.beginPath();c.moveTo(cx-r,cy);c.lineTo(cx+r,cy);c.moveTo(cx,cy-r);c.lineTo(cx,cy+r);c.stroke();
-  c.fillStyle='#b3ada6';c.font='10px "JetBrains Mono"';for(let g=1;g<=G;g++)c.fillText(g+'g',cx+r*g/G-14,cy-3);
+  c.fillStyle='#b3ada6';c.font='10px "Titillium Web"';for(let g=1;g<=G;g++)c.fillText(g+'g',cx+r*g/G-14,cy-3);
   const i0=range?Math.round(range[0]/D.step):0,i1=range?Math.round(range[1]/D.step):D.n-1;
   const pts=(g,col)=>{const la=g.get('G Force Lat'),lo=g.get('G Force Long');if(!la||!lo)return;c.fillStyle=col;for(let i=i0;i<=i1;i+=2)c.fillRect(cx+la[i]/G*r-1,cy-lo[i]/G*r-1,2,2);};
   c.globalAlpha=.55;if(D.gB)pts(D.gB,tok('lapB'));c.globalAlpha=.8;pts(D.gA,tok('lapA'));c.globalAlpha=1;
@@ -281,7 +283,14 @@ function twRunTitle(S){
 }
 function twLapBtns(S,which){const best=S.best;const secs=S.laps.filter(l=>l.complete).map(l=>twLapSectors(S,l)).filter(Boolean);const bs=[0,1,2].map(k=>Math.min(...secs.map(s=>s[k])));
   return S.laps.filter(l=>l.complete).map(l=>{const s=twLapSectors(S,l);const on=which==='A'?(TW.SA===S&&TW.a===l.i):(TW.SB===S&&TW.b===l.i);
-    return `<button type="button" class="twlap ${on?'on':''} ${l.invalid?'inv':''}" data-s="${esc(S.id)}" data-l="${l.i}" data-w="${which}"><span class="n">${tr('G')}${l.num}${l===best?' ★':''}</span><b>${labTm(l.time)}</b>${s?`<span class="ss">${s.map((x,k)=>`<i class="${Math.abs(x-bs[k])<0.0005?'p':''}">${labF(x,2)}</i>`).join('')}</span>`:''}</button>`;}).join('');}
+    return `<button type="button" class="twlap ${on?'on':''} ${l.invalid?'inv':''}" aria-pressed="${on}" data-s="${esc(S.id)}" data-l="${l.i}" data-w="${which}"><span class="n">${tr('G')}${l.num}${l===best?' ★':''}</span><b>${labTm(l.time)}</b>${s?`<span class="ss">${s.map((x,k)=>`<i class="${Math.abs(x-bs[k])<0.0005?'p':''}">${labF(x,2)}</i>`).join('')}</span>`:''}</button>`;}).join('');}
+// the two laps beside the answer of the page: a button each, which opens the choice of session and lap
+function twPairHead(){const side=(id,w,S,i)=>{const l=S?.laps.find(l=>l.i===i),own=w==='A'?tr('riferimento'):tr('il tuo giro');
+    return `<button type="button" id="${id}" class="twp ${w==='A'?'r':'m'}" title="${esc(l?twRunTitle(S):tr('Scegli un riferimento'))}"><i>${w}</i><span><b>${l?twTm(l.time):tr('Scegli')}</b><small>${own}${l?', '+tr('giro')+' '+l.num:''}</small></span></button>`;};
+  TW.head=document.createElement('div');TW.head.className='twpair';TW.head.innerHTML=side('twPA','A',TW.SB,TW.b)+side('twPB','B',TW.SA,TW.a);
+  popMenu(TW.head.children[0],$('#twPopA'));popMenu(TW.head.children[1],$('#twPopB'));
+  // a session changed in the panel: the panel opens again on its laps
+  const back=TW.pop;TW.pop=null;if(back)setTimeout(()=>{const b=$(back);if(b)b.click();},0);}
 // inside, «a» is the lap to look at (shown as B) and «b» the reference (shown as A)
 function twPair(S,mine){const {A,B}=lapPair(S,mine),y=B||A;TW.SA=S;TW.a=y.i;TW.SB=A&&A!==y?S:null;TW.b=TW.SB?A.i:null;}
 RENDER.tele=()=>{const el=$('#twBody');const SS=twSessions();if(TW.play)twPlay(false);$('.twmain.twfs')?.classList.remove('twfs');
@@ -289,33 +298,30 @@ RENDER.tele=()=>{const el=$('#twBody');const SS=twSessions();if(TW.play)twPlay(f
   const act=active()?.S;if(!TW.SA||!SS.includes(TW.SA))twPair(SS.includes(act)?act:SS[SS.length-1]);
   if(TW.SB===undefined||(TW.SB&&!SS.includes(TW.SB))){TW.SB=null;}
   if(TW.SB===null&&TW.auto!==false)twPair(TW.SA,TW.SA.laps.find(l=>l.i===TW.a&&l.complete));
-  const sameVenue=SS.filter(S=>S.meta?.venue===TW.SA.meta?.venue);const secsA=TW.SA.laps.filter(l=>l.complete).map(l=>twLapSectors(TW.SA,l)).filter(Boolean);
-  const theo=secsA.length?[0,1,2].reduce((s,k)=>s+Math.min(...secsA.map(x=>x[k])),0):null;
+  const sameVenue=SS.filter(S=>S.meta?.venue===TW.SA.meta?.venue);
   const mode=LS.get('tw:mode','line'),pre=LS.get('tw:pre','pil'),list=LS.get('tw:list',null)||TW_PRE[pre];
-  el.innerHTML=`<div class="tw2">
-   <div class="panel twhead">
-     <div class="twlaps twref"><div class="tag b" title="${esc(tr('Riferimento'))}">A</div><label class="f">${tr('Riferimento')}<select id="twSB"><option value="">${tr('— nessun riferimento —')}</option>${sameVenue.map(S=>`<option title="${esc(S.label)}" value="${esc(S.id)}"${S===TW.SB?' selected':''}>${esc(twRunTitle(S))}</option>`).join('')}</select></label><div class="twlaprow">${TW.SB?twLapBtns(TW.SB,'B'):''}</div></div>
-     <div class="twlaps twme"><div class="tag a" title="${esc(tr('Il tuo giro'))}">B</div><label class="f">${tr('Il tuo giro')}<select id="twSA">${SS.map(S=>`<option title="${esc(S.label)}" value="${esc(S.id)}"${S===TW.SA?' selected':''}>${esc(twRunTitle(S))}</option>`).join('')}</select></label><div class="twlaprow">${twLapBtns(TW.SA,'A')}</div></div>
-     <div class="twmeta"><div class="twpace" id="twPace">${theo?`<span title="${esc(tr('somma dei migliori settori della sessione B'))}">${tr('Giro ideale per settori')} <b class="best">${twTm(theo)}</b></span>`:''}</div></div></div>
-   <div class="twmain"><div class="panel twmapp"><div class="twbar"><span class="seg" id="twMode">${[['line','Traiettoria'],['inputs','Comandi'],['delta','Delta'],['bal','Bilanciamento'],['speed','Velocità'],['gear','Marce'],['ev','Eventi'],['ln','Linea ideale']].map(([k,l])=>`<button type="button" data-m="${k}" aria-pressed="${k===mode}">${tr(l)}</button>`).join('')}</span><span class="sp"></span>
-       <label class="chk small"><input type="checkbox" id="twFollow"${LS.get('tw:follow',true)?' checked':''}> ${tr('segui lo zoom')}</label></div>
-     <div class="twmapw"><canvas id="twMap"></canvas>${twBarHTML()}</div><div class="twfoot"><div class="twleg" id="twLeg"></div></div></div>
-     <div class="panel twins"><div class="panel-h"><span class="seg" id="twSide"><button type="button" data-v="loss" aria-pressed="${twSide()==='loss'}">${tr('Dove perdi tempo')}</button><button type="button" data-v="rp" aria-pressed="${twSide()==='rp'}">${tr('Replay')}</button><button type="button" data-v="det" aria-pressed="${twSide()==='det'}">${tr('Al cursore')}</button></span><span class="sp"></span><span class="seg" id="twWh"${twSide()==='det'?'':' hidden'}>${TW.SB?`<button type="button" data-w="B" aria-pressed="${!!TW.whB}" title="${esc(tr('Riferimento'))}">A</button>`:''}<button type="button" data-w="A" aria-pressed="${!TW.whB}" title="${esc(tr('Il tuo giro'))}">B</button></span></div>
-       <div id="twLoss"${twSide()==='loss'?'':' hidden'}></div><div id="twCk"${twSide()==='rp'?'':' hidden'}></div><div id="twDet"${twSide()==='det'?'':' hidden'}><div id="twWheels"></div><div id="twIns"></div></div></div></div>
-   <div class="panel twtr"><div class="twbar"><span class="seg" id="twPre">${Object.entries(TW_PREL).map(([k,l])=>`<button type="button" data-p="${k}" aria-pressed="${k===pre&&!LS.get('tw:list',null)}">${tr(l)}</button>`).join('')}</span>
-       <details class="menu twadd"><summary class="btn">＋ ${tr('Canali')}</summary><div class="menu-list"><input type="text" id="twQ" placeholder="${esc(tr('Cerca tra i canali…'))}"><div id="twChList"></div></div></details><button class="btn" type="button" id="twMma" aria-pressed="${sxMarksOn()}" title="${esc(tr('Minimo, media e massimo del tuo giro in quello che vedi, su ogni grafico'))}">${tr('Min · media · max')}</button><span class="sp"></span>
-       <span class="muted small">${tr('trascina = zoom · rotellina · doppio clic = tutto il giro')}</span><button class="btn icon" type="button" aria-label="Ingrandisci le tracce" id="twZin">＋</button><button class="btn icon" type="button" aria-label="Riduci le tracce" id="twZout">－</button></div>
-     <div class="twevs" id="twEvs"></div><canvas id="twTr"></canvas><canvas id="twOv" class="twov"></canvas></div>
-   <div class="twlow"><div class="panel"><div class="panel-h"><h3>${tr('Curva per curva')}</h3><span class="muted small">${tr('clic su una curva per zoomare mappa e grafici')}</span></div><div class="tw">${'<div id="twCor"></div>'}</div></div>
+  el.innerHTML=`<div class="tw2"><div class="twtop">
+   <div class="panel twtr"><div class="twbar"><span class="ptabs" id="twPre">${Object.entries(TW_PREL).map(([k,l])=>`<button type="button" data-p="${k}" aria-pressed="${k===pre&&!LS.get('tw:list',null)}">${tr(l)}</button>`).join('')}</span><span class="sp"></span>
+       <button type="button" class="btn" id="twAddB">${tr('Canali')}</button><div id="twAdd" class="twadd"><input type="text" id="twQ" placeholder="${esc(tr('Cerca tra i canali…'))}" aria-label="${esc(tr('Cerca tra i canali'))}"><div id="twChList"></div></div>
+       <button type="button" class="btn" id="twEvB">${tr('Eventi')}</button><div class="twevs" id="twEvs"></div>
+       <button type="button" class="btn more" id="twTrB" title="${esc(tr('Altro sui grafici'))}" aria-label="${esc(tr('Altro sui grafici'))}">${DOTS}</button><div id="twTrM"><button type="button" class="popi deJump">${tr('Apri questa curva in Confronto curve')}</button><button type="button" class="popi" id="twMma" data-stay aria-pressed="${sxMarksOn()}" title="${esc(tr('Minimo, media e massimo del tuo giro in quello che vedi, su ogni grafico'))}">${tr('Minimo, media e massimo')}</button><hr><button class="popi" type="button" data-stay id="twZin">${tr('Ingrandisci')}</button><button class="popi" type="button" data-stay id="twZout">${tr('Riduci')}</button><button class="popi" type="button" id="twZall">${tr('Tutto il giro')}</button><p class="muted small">${tr('Sul grafico: trascina, o Ctrl e rotellina, per ingrandire. Doppio clic per tornare al giro intero.')}</p></div></div>
+     <canvas id="twTr"></canvas><canvas id="twOv" class="twov"></canvas></div>
+   <div class="twmain"><div class="panel twmapp"><div class="twbar"><label class="selb">${tr('Mostra')} <select id="twMode">${[['line','Traiettoria'],['inputs','Comandi'],['delta','Delta'],['bal','Bilanciamento'],['speed','Velocità'],['gear','Marce'],['ev','Eventi'],['ln','Linea ideale']].map(([k,l])=>`<option value="${k}"${k===mode?' selected':''}>${tr(l)}</option>`).join('')}</select></label><span class="sp"></span>
+       <button type="button" class="btn more" id="twMapB" title="${esc(tr('Altro sulla mappa'))}" aria-label="${esc(tr('Altro sulla mappa'))}">${DOTS}</button><div id="twMapM"><button class="popi" type="button" id="twRot" data-stay>${tr('Ruota la mappa')}</button><button class="popi" type="button" id="twFit">${tr('Tutta la pista')}</button><label class="popi">${tr('Segui lo zoom dei grafici')} <input type="checkbox" id="twFollow"${LS.get('tw:follow',true)?' checked':''}></label></div></div>
+     <div class="twmapw"><canvas id="twMap"></canvas></div>${twBarHTML()}<div class="twleg" id="twLeg"></div></div>
+     <div class="panel twins"><div class="twbar"><span class="ptabs" id="twSide"><button type="button" data-v="loss" aria-pressed="${twSide()==='loss'}">${tr('Dove perdi tempo')}</button><button type="button" data-v="rp" aria-pressed="${twSide()==='rp'}">${tr('Replay')}</button><button type="button" data-v="det" aria-pressed="${twSide()==='det'}">${tr('Al cursore')}</button></span><span class="sp"></span><span class="seg" id="twWh"${twSide()==='det'?'':' hidden'}>${TW.SB?`<button type="button" data-w="B" aria-pressed="${!!TW.whB}" title="${esc(tr('Riferimento'))}">A</button>`:''}<button type="button" data-w="A" aria-pressed="${!TW.whB}" title="${esc(tr('Il tuo giro'))}">B</button></span></div>
+       <div class="twinb"><div id="twLoss"${twSide()==='loss'?'':' hidden'}></div><div id="twCk"${twSide()==='rp'?'':' hidden'}></div><div id="twDet"${twSide()==='det'?'':' hidden'}><div id="twWheels"></div><div id="twIns"></div></div></div></div></div></div>
+   <div class="twlow"><div class="panel"><div class="panel-h"><h3>${tr('Curva per curva')}</h3><span class="muted small">${tr('clic su una curva per zoomare mappa e grafici')}</span></div><div class="tw"><div id="twCor"></div></div></div>
      <div class="twside"><div class="panel"><div class="panel-h"><h3>${tr('Riepilogo giro')}</h3></div><div id="twSum"></div></div><div class="panel"><div class="panel-h"><h3>${tr('Diagramma G-G')}</h3><span class="muted small" id="twGGt"></span></div><canvas id="twGG"></canvas></div></div></div>
-   <div class="panel" id="twAll" hidden></div></div>`;
+   <div class="panel" id="twAll" hidden></div>
+   <div id="twPopA" class="twpop"><div class="twlaps twref"><label class="f">${tr('Riferimento')}<select id="twSB"><option value="">${tr('Nessun riferimento')}</option>${sameVenue.map(S=>`<option title="${esc(S.label)}" value="${esc(S.id)}"${S===TW.SB?' selected':''}>${esc(twRunTitle(S))}</option>`).join('')}</select></label><div class="twlaprow">${TW.SB?twLapBtns(TW.SB,'B'):''}</div></div><div class="twmeta"></div></div>
+   <div id="twPopB" class="twpop"><div class="twlaps twme"><label class="f">${tr('Il tuo giro')}<select id="twSA">${SS.map(S=>`<option title="${esc(S.label)}" value="${esc(S.id)}"${S===TW.SA?' selected':''}>${esc(twRunTitle(S))}</option>`).join('')}</select></label><div class="twlaprow">${twLapBtns(TW.SA,'A')}</div></div><div class="twpace" id="twPace"></div></div></div>`;
+  twPairHead();for(const [b,p] of [['#twAddB','#twAdd'],['#twEvB','#twEvs'],['#twTrB','#twTrM'],['#twMapB','#twMapM']])popMenu($(b),$(p));
   const D=twPrep();TW.D=D;
-  const jump=document.createElement('button');jump.className='btn deJump';jump.type='button';jump.textContent='Analizza curva';
-  jump.title='Apri il confronto alla distanza del cursore';
+  const jump=el.querySelector('.deJump');
   jump.onclick=()=>{const frac=(TW.cur||0)/Math.max(1,D.n-1);LAB.D=null;LAB.saved=null;LAB.view=null;LAB.range=null;LAB.mode=0;LAB.tab=0;LAB.garage=false;LAB.ask=null;LAB.edit=false;
     if(labPick()){const L=labData();if(L?.Z.length){const d=frac*L.len;const gap=L.Z.map(z=>Math.max(0,z.s-d,d-z.h));LAB.z=gap.indexOf(Math.min(...gap));LAB.trk=labTrk(L.A.S);LAB.d=labCap(Math.round(d/2)*2,L.Z[LAB.z].s,L.Z[LAB.z].h);LAB.lock=true;}}
     proGo('lab');};
-  el.querySelector('.twtr .twbar .sp').after(jump);
   const map=new TWMap($('#twMap'),{onCursor:i=>twCursor(i,'map')});map.onCorner=c=>twZoomCorner(c);TW.map=map;
   const trc=new TWTraces($('#twTr'),$('#twOv'),{onCursor:i=>twCursor(i,'tr'),onRange:r=>{TW.range=r;if($('#twFollow').checked){if(r)map.fitRange(Math.round(r[0]/D.step),Math.round(r[1]/D.step));else map.reset();}twGG($('#twGG'),D,r);$('#twGGt').textContent=r?`${Math.round(r[0])}–${Math.round(r[1])} m`:tr('tutto il giro');}});TW.tr=trc;
   if(!D.A){$('#twMap').remove();$('.twmapw').insertAdjacentHTML('afterbegin',`<div class="empty">${tr('Questa telemetria non ha la posizione GPS: la mappa non è disponibile')}</div>`);}else map.set(D,mode);
@@ -324,19 +330,18 @@ RENDER.tele=()=>{const el=$('#twBody');const SS=twSessions();if(TW.play)twPlay(f
   $('#twLeg').innerHTML=twLegend(mode,!!D.gB);if(typeof evBar==='function')evBar(D);twCursor(TW.cur!=null&&TW.cur<D.n?TW.cur:D.corners[0]?.apex??0,'init');
   // wiring
   $$('.twlap').forEach(b=>b.onclick=()=>{const S=SS.find(x=>x.id===b.dataset.s);if(b.dataset.w==='A'){TW.SA=S;TW.a=+b.dataset.l;}else{TW.SB=S;TW.b=+b.dataset.l;}TW.auto=false;RENDER.tele();});
-  $('#twSA').onchange=e=>{twPair(SS.find(x=>x.id===e.target.value));TW.auto=true;RENDER.tele();};
-  $('#twSB').onchange=e=>{const S=SS.find(x=>x.id===e.target.value);TW.auto=false;if(!S){TW.SB=null;TW.b=null;}else{TW.SB=S;const L=S.laps.filter(l=>l.complete&&!(S===TW.SA&&l.i===TW.a)).sort((x,y)=>x.time-y.time);TW.b=(L[0]||S.laps.find(l=>l.complete)).i;}RENDER.tele();};
-  $$('#twMode button').forEach(b=>b.onclick=()=>{LS.set('tw:mode',b.dataset.m);$$('#twMode button').forEach(x=>x.setAttribute('aria-pressed',x===b));map.mode=b.dataset.m;if(map.mode==='ln'&&typeof lnStart==='function')lnStart(D);map.draw();$('#twLeg').innerHTML=twLegend(b.dataset.m,!!D.gB);});
+  $('#twSA').onchange=e=>{TW.pop='#twPB';twPair(SS.find(x=>x.id===e.target.value));TW.auto=true;RENDER.tele();};
+  $('#twSB').onchange=e=>{TW.pop='#twPA';const S=SS.find(x=>x.id===e.target.value);TW.auto=false;if(!S){TW.SB=null;TW.b=null;}else{TW.SB=S;const L=S.laps.filter(l=>l.complete&&!(S===TW.SA&&l.i===TW.a)).sort((x,y)=>x.time-y.time);TW.b=(L[0]||S.laps.find(l=>l.complete)).i;}RENDER.tele();};
+  $('#twMode').onchange=e=>{const m=e.target.value;LS.set('tw:mode',m);map.mode=m;if(m==='ln'&&typeof lnStart==='function')lnStart(D);map.draw();$('#twLeg').innerHTML=twLegend(m,!!D.gB);};
   $('#twMma').onclick=e=>{LS.set('tw:mma',!sxMarksOn());e.currentTarget.setAttribute('aria-pressed',sxMarksOn());trc.draw();};
   $$('#twPre button').forEach(b=>b.onclick=()=>{LS.set('tw:pre',b.dataset.p);LS.set('tw:list',null);$$('#twPre button').forEach(x=>x.setAttribute('aria-pressed',x===b));trc.set(D,twPanels(D,TW_PRE[b.dataset.p]),true);});
   $$('#twWh button').forEach(b=>b.onclick=()=>{TW.whB=b.dataset.w==='B';$$('#twWh button').forEach(x=>x.setAttribute('aria-pressed',x===b));twCursor(TW.cur,'wh');});
   $$('#twSide button').forEach(b=>b.onclick=()=>{const v=b.dataset.v;LS.set('tw:side',v);$$('#twSide button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#twCk').hidden=v!=='rp';$('#twDet').hidden=v!=='det';$('#twLoss').hidden=v!=='loss';$('#twWh').hidden=v!=='det';twCursor(TW.cur,'side');});
   $('#twRot').onclick=()=>map.rotate();$('#twFit').onclick=()=>map.reset();$('#twFollow').onchange=e=>LS.set('tw:follow',e.target.checked);
-  $('#twZin').onclick=()=>{const [lo,hi]=trc.lohi();const c=TW.cur!=null?D.gA.d[TW.cur]:(lo+hi)/2;trc.setRange(c-(c-lo)*0.6,c+(hi-c)*0.6,true);};$('#twZout').onclick=()=>{const [lo,hi]=trc.lohi();const c=(lo+hi)/2;trc.setRange(c-(c-lo)*1.6,c+(hi-c)*1.6,true);};
+  $('#twZin').onclick=()=>{const [lo,hi]=trc.lohi();const c=TW.cur!=null?D.gA.d[TW.cur]:(lo+hi)/2;trc.setRange(c-(c-lo)*0.6,c+(hi-c)*0.6,true);};$('#twZall').onclick=()=>trc.setRange(null,null,true);$('#twZout').onclick=()=>{const [lo,hi]=trc.lohi();const c=(lo+hi)/2;trc.setRange(c-(c-lo)*1.6,c+(hi-c)*1.6,true);};
   $$('#twCor tr[data-c]').forEach(r=>r.onclick=()=>twZoomCorner(D.corners.find(c=>c.k===+r.dataset.c)));
   if(typeof twAllData==='function'){twPicker(D);twAllData(D);}else twChannelPicker(D,list);
-  // the chosen lap in view, once the rest of the header has taken its place
-  setTimeout(()=>{$$('.twlaprow .twlap.on').forEach(b=>{const r=b.parentNode;r.scrollLeft=Math.max(0,b.offsetLeft-r.offsetLeft-(r.clientWidth-b.offsetWidth)/2);});try{twPaceFill(TW.SA);}catch(e){console.error(e);}try{if(typeof twEngine==='function'&&TW.D===D)twEngine(D);}catch(e){console.error(e);}},0);
+  setTimeout(()=>{try{twPaceFill(TW.SA);}catch(e){console.error(e);}try{if(typeof twEngine==='function'&&TW.D===D)twEngine(D);}catch(e){console.error(e);}},0);
 };
 // the four pace numbers of your session, each with its own name (engine.js): mean, median, ideal by sectors,
 // potential by compatible pieces. Filled after the page is drawn: the potential reads every comparable lap.

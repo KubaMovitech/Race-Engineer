@@ -43,7 +43,7 @@ function evBar(D){const el=$('#twEvs');if(!el)return;const R=evRows(D);const chi
   const main=R.filter(r=>EV_K[r.k]&&r.has!=='no'),ex=R.filter(r=>EV_X[r.k]&&r.B);const miss=main.filter(r=>!r.B);
   el.innerHTML=`<span class="evl">${tr('Eventi')}</span>${main.map(chip).join('')}<span class="evs"></span>${ex.map(chip).join('')}${miss.length?`<span class="evm">${esc(miss.map(r=>tr(evName(r.k))).join(', '))}: ${esc(evWhy(miss[0].k,miss[0].has))}</span>`:''}<div class="evn"><span class="muted">${tr('Al cursore')}</span><span id="twEvNow"></span></div>`;
   el.querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>{const o={...evOn()};o[b.dataset.ev]=!evIsOn(b.dataset.ev);LS.set('tw:ev',o);b.setAttribute('aria-pressed',String(o[b.dataset.ev]));TW.tr.draw();TW.map?.draw();if(TW.map?.mode==='ev')$('#twLeg').innerHTML=evLegend(D);});
-  evNow(D,TW.cur);}
+  const n=main.reduce((s,r)=>s+(r.nB||0),0),b=$('#twEvB');if(b)b.innerHTML=`${tr('Eventi')} <small>${n}</small>`;evNow(D,TW.cur);}
 function evNow(D,i){const el=$('#twEvNow');if(!el||i==null)return;const L=evLanes(D).filter(r=>EV_K[r.k]).flatMap(r=>r.B.filter(x=>i>=x.i0-1&&i<=x.i1+1));el.innerHTML=L.length?L.map(x=>`<span><i style="background:${evCol(x.k)}"></i>${esc(evSay(x))}</span>`).join(''):`<span class="muted">${tr('nessun evento')}</span>`;}
 // where an event belongs: the corner whose stretch holds it; a lift before the brakes belongs to the corner that comes
 function evCornerOf(D,x){const C=D.corners;if(!C.length)return null;if(x.k==='lico')return C.find(c=>c.apex>=x.i1)||C[0];const d=D.gA.d[x.i0];return C.find(c=>x.i0>=c.s&&x.i0<c.e&&d>(c.brake??c.dApex-150)-120)||null;}

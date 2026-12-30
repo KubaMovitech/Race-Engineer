@@ -19,25 +19,25 @@ function welRun(fig){const svg=fig.querySelector('svg'),line=svg.querySelector('
   setTimeout(()=>{const t0=performance.now(),T=6000;const step=now=>{if(!fig.isConnected)return;const k=Math.min(1,(now-t0)/T);const q=line.getPointAtLength(k*L);dot.setAttribute('cx',q.x);dot.setAttribute('cy',q.y);
     if(k<1)requestAnimationFrame(step);else{fig.classList.add('wh-done');again.hidden=false;}};requestAnimationFrame(step);},1200);
   again.onclick=()=>welRun(fig);}
-(function(){const rh=renderHero;window.renderHero=renderHero=function(){rh();const h=$('#hero');if(!h||!h.classList.contains('welcome')||!proLook())return;
+(function(){const rh=renderHero;window.renderHero=renderHero=function(){rh();const h=$('#hero');if(!h||!h.classList.contains('welcome'))return;
   const top=h.querySelector('.wtop');if(!top||top.querySelector('.whero'))return;try{top.insertAdjacentHTML('beforeend',welHeroHTML());welRun(top.querySelector('.whero'));}catch(e){console.error(e);}};})();
 
 // ---------- Dashboard: run the best lap on the map ----------
 const DREP={raf:0,on:false,k:0};
 function drepStop(){cancelAnimationFrame(DREP.raf);DREP.on=false;}
 function drepButton(S){const m=$('#stBody .dmap');if(!m||m.querySelector('.drep'))return;
-  m.insertAdjacentHTML('beforeend',`<div class="drep"><button type="button" class="btn" aria-pressed="false">▶ ${tr('Guarda il giro')}</button><span class="drep-r" aria-live="off"></span></div>`);
-  const b=m.querySelector('.drep button');b.onclick=()=>{if(DREP.on){drepStop();b.setAttribute('aria-pressed','false');b.textContent='▶ '+tr('Riprendi');return;}drepPlay(S,b);};}
+  m.querySelector('.panel-h').insertAdjacentHTML('beforeend',`<div class="drep"><span class="drep-r" aria-live="off"></span><button type="button" class="btn" aria-pressed="false">${tr('Guarda il giro')}</button></div>`);
+  const b=m.querySelector('.drep button');b.onclick=()=>{if(DREP.on){drepStop();b.setAttribute('aria-pressed','false');b.textContent=tr('Riprendi');return;}drepPlay(S,b);};}
 function drepPlay(S,b){const d=dashData(S),svg=$('#dashMap');if(!d?.xy||!svg)return;const vb=svg.viewBox.baseVal;const W=vb.width,H=vb.height;
-  const P=dashFit(d.xy,W,H,Math.min(110,W*0.12));const t=d.g.t,n=Math.min(P.length,t.length);const gear=d.g.get('Gear');const lap=t[n-1]-t[0];
+  const P=dashFit(d.xy,W,H,dashPad(W,H));const t=d.g.t,n=Math.min(P.length,t.length);const gear=d.g.get('Gear');const lap=t[n-1]-t[0];
   let g=svg.querySelector('#dRep');if(!g){svg.insertAdjacentHTML('beforeend','<g id="dRep"><circle r="13" class="dr-halo"/><circle r="6.5" class="dr-dot"/><text class="dr-lbl" dy="-18" text-anchor="middle"></text></g>');g=svg.querySelector('#dRep');}
-  const readout=$('#stBody .drep-r');if(DREP.k>=1)DREP.k=0;DREP.on=true;b.setAttribute('aria-pressed','true');b.textContent='❚❚ '+tr('Pausa');
+  const readout=$('#stBody .drep-r');if(DREP.k>=1)DREP.k=0;DREP.on=true;b.setAttribute('aria-pressed','true');b.textContent=tr('Pausa');
   const SPEED=8;let last=performance.now();let i=0;
   const step=now=>{if(!DREP.on||!svg.isConnected){DREP.on=false;return;}DREP.k=Math.min(1,DREP.k+(now-last)/1000*SPEED/lap);last=now;
     const tt=t[0]+DREP.k*lap;while(i<n-1&&t[i+1]<tt)i++;while(i>0&&t[i]>tt)i--;const p=P[i];if(p){g.setAttribute('transform',`translate(${p[0].toFixed(1)},${p[1].toFixed(1)})`);
       const v=Math.round(d.speed[i]),gr=gear?Math.round(gear[i]):null;g.querySelector('text').textContent=`${v} km/h${gr!=null?' · '+gr+'ª':''}`;
       if(readout)readout.textContent=`${fmtLap(tt-t[0])} / ${fmtLap(lap)} · ×${SPEED}`;g.classList.toggle('brk',d.brk[i]>5);}
-    if(DREP.k<1)DREP.raf=requestAnimationFrame(step);else{DREP.on=false;b.setAttribute('aria-pressed','false');b.textContent='↻ '+tr('Rivedi');}};
+    if(DREP.k<1)DREP.raf=requestAnimationFrame(step);else{DREP.on=false;b.setAttribute('aria-pressed','false');b.textContent=tr('Rivedi');}};
   DREP.raf=requestAnimationFrame(step);}
-(function(){const rs=RENDER.stint;RENDER.stint=()=>{drepStop();rs();const S=active()?.S;if(S&&proLook()&&$('#dashMap'))try{DREP.k=0;drepButton(S);}catch(e){console.error(e);}};})();
+(function(){const rs=RENDER.stint;RENDER.stint=()=>{drepStop();rs();const S=active()?.S;if(S&&$('#dashMap'))try{DREP.k=0;drepButton(S);}catch(e){console.error(e);}};})();
 (function(){const sv=showView;window.showView=showView=function(v){if(v!=='stint')drepStop();sv(v);};})();

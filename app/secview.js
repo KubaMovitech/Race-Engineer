@@ -69,7 +69,7 @@ function sxValHTML(box,D){const {L,rest}=sxChannels(D);let ch=LS.get('sx:ch','Gr
 function sxBar(T,c,y){const D=T.D,d=D.gA.d,[lo,hi]=T.lohi();for(const s of sxSecs(D.gA)){const a=Math.max(lo,d[s.i0]),b=Math.min(hi,d[s.i1]);if(b<=a)continue;const p=T.xPx(a),q=T.xPx(b);c.fillStyle=s.type==='turn'?'#a8864f':'#3d3831';c.fillRect(p+.5,y,Math.max(1,q-p-1),4);}}
 const sxMarksOn=()=>LS.get('tw:mma',false)===true;
 // ▲ highest and ▼ lowest point of your lap in what you see, and a line for the mean
-function sxMarks(T,c,p,Y,i0,i1,top,h){if(!sxMarksOn()||p.id==='Gear'||p.id==='@delta')return;const many=p.series.length>2,s=many?null:p.series[p.series.length-1];const R=T.cv.clientWidth-T.padR,f='600 11px "JetBrains Mono",monospace';c.font=f;
+function sxMarks(T,c,p,Y,i0,i1,top,h){if(!sxMarksOn()||p.id==='Gear'||p.id==='@delta')return;const many=p.series.length>2,s=many?null:p.series[p.series.length-1];const R=T.cv.clientWidth-T.padR,f='600 11px "Titillium Web"';c.font=f;
   if(many){const t=p.series.map(q=>`${q.tag} ${twFmt(sxStats(T.D.gA,q.a,i0,i1).avg,p.dec)}`).join('  '),w=c.measureText('◆ '+t).width+12;c.fillStyle='rgba(8,8,10,.86)';c.fillRect(R-w,top+5,w,19);c.fillStyle='#d2ccc4';c.fillText('◆ '+t,R-w+6,top+18);return;}
   const x=sxStats(T.D.gA,s.a,i0,i1);if(!Number.isFinite(x.avg))return;const t=`▼ ${twFmt(x.min,p.dec)}  ◆ ${twFmt(x.avg,p.dec)}  ▲ ${twFmt(x.max,p.dec)}`,w=c.measureText(t).width+12;
   c.save();c.setLineDash([2,4]);c.strokeStyle='rgba(237,195,124,.7)';c.lineWidth=1;c.beginPath();c.moveTo(T.padL,Y(x.avg));c.lineTo(R,Y(x.avg));c.stroke();c.setLineDash([]);

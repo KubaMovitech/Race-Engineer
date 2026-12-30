@@ -48,7 +48,7 @@ class Stack{
     const hs=this.panels.map(p=>Math.round((p.h||110)*this.scale)),plotH=hs.reduce((a,b)=>a+b,0)+20,H=plotH+this.ovH+6;this.plotH=plotH;
     const {c,w,h}=fitCanvas(this.cv,H);this.w=w;this.padL=48;this.padR=12;
     const ink=tok('ink'),muted=tok('muted'),line=tok('line'),faint=tok('faint'),grid=tok('grid');
-    c.clearRect(0,0,w,h);c.font='11px "JetBrains Mono",monospace';
+    c.clearRect(0,0,w,h);c.font='11px "Titillium Web"';
     const i0=Math.max(0,this.idxOf(this.lo)-1),i1=Math.min(this.x.length-1,this.idxOf(this.hi)+1);
     let y=0;
     this.panels.forEach((p,pi)=>{
@@ -76,7 +76,7 @@ class Stack{
         c.setLineDash([]);if(this.cursor!=null&&this.cursor>=i0&&this.cursor<=i1&&Number.isFinite(s.data[this.cursor])){const xx=this.xToPx(this.x[this.cursor]),yy=Y(s.data[this.cursor]);c.fillStyle=s.color;c.strokeStyle='#080605';c.lineWidth=1.5;c.beginPath();c.arc(xx,yy,3.5,0,7);c.fill();c.stroke();}});
       c.restore();
       c.textAlign='left';c.textBaseline='top';c.font='600 11.5px "Titillium Web",sans-serif';const lab=p.label.toUpperCase();
-      const lw=c.measureText(lab).width;c.fillStyle=tok('panel');c.globalAlpha=.85;c.fillRect(this.padL+2,top-5,lw+8,15);c.globalAlpha=1;c.fillStyle=muted;c.fillText(lab,this.padL+6,top-3);c.font='11px "JetBrains Mono",monospace';
+      const lw=c.measureText(lab).width;c.fillStyle=tok('panel');c.globalAlpha=.85;c.fillRect(this.padL+2,top-5,lw+8,15);c.globalAlpha=1;c.fillStyle=muted;c.fillText(lab,this.padL+6,top-3);c.font='11px "Titillium Web"';
       if(this.cursor!=null){let xx=this.padL+6+lw+16;p.series.forEach(s=>{if(!s.data)return;const v=s.data[this.cursor];const txt=(s.name?s.name+' ':'')+(Number.isFinite(v)?(p.fmt?p.fmt(v):numIt(v,p.dp??0)):'—');const tw=c.measureText(txt).width;c.fillStyle=tok('panel');c.globalAlpha=.85;c.fillRect(xx-3,top-5,tw+6,15);c.globalAlpha=1;c.fillStyle=s.color;c.fillText(txt,xx,top-3);xx+=tw+14;});}
       y+=ph;
     });
@@ -84,7 +84,7 @@ class Stack{
     c.font='600 10.5px "Titillium Web",sans-serif';c.textAlign='center';c.textBaseline='top';
     this.marks.forEach(m=>{if(!m.label||m.x<this.lo||m.x>this.hi)return;const xx=this.xToPx(m.x);c.fillStyle=faint;c.fillText(m.label,xx,y+2);});
     // x axis ticks
-    c.font='11px "JetBrains Mono",monospace';c.fillStyle=faint;c.textBaseline='top';
+    c.font='11px "Titillium Web"';c.fillStyle=faint;c.textBaseline='top';
     niceTicks(this.lo,this.hi,Math.max(3,Math.round(w/150))).forEach(t=>{const xx=this.xToPx(t);if(xx<this.padL+20||xx>w-this.padR-10)return;c.textAlign='center';c.fillText(t+' m',xx,y+2+(this.marks.some(m=>m.label)?0:0));});
     // overview strip
     const oy=plotH+4,oh=this.ovH-6,[f0,f1]=this.full,OX=v=>this.padL+(v-f0)/(f1-f0)*(w-this.padL-this.padR);
@@ -172,7 +172,7 @@ class TrackMap{
     const lines=P2&&(zoom||v.k>=2.5||scale>1.5);
     if(lines){const lw=Math.max(2.5,Math.min(5,scale*1.2));
       c.save();c.shadowBlur=10*GL();c.shadowColor=c2;path(P2,lw,c2,1,!me2&&dsh?[8,5]:null);c.shadowColor=c1;path(P,lw,c1,1,me2&&dsh?[8,5]:null);c.restore();
-      c.fillStyle=tok('muted');c.font='11px "JetBrains Mono",monospace';c.textAlign='left';c.textBaseline='top';}
+      c.fillStyle=tok('muted');c.font='11px "Titillium Web"';c.textAlign='left';c.textBaseline='top';}
     else{const W0=this.win?this.win[0]:-1,W1=this.win?this.win[1]:n;const lw=Math.max(4,Math.min(8,scale*1.4));c.lineWidth=lw;
       for(let i=1;i<n;i++){const p0=P[i-1],p1=P[i];if(!p0||!p1)continue;c.globalAlpha=(i<W0||i>W1)?0.18:1;c.strokeStyle=this.colors[i]||tok('muted');c.beginPath();c.moveTo(p0[0],p0[1]);c.lineTo(p1[0],p1[1]);c.stroke();}c.globalAlpha=1;
       if(P2)path(P2,1.2,c2,.55,!me2&&dsh?[5,4]:null);}
@@ -182,12 +182,12 @@ class TrackMap{
     this.extra.forEach(m=>{const p=P[m.i];if(!p)return;c.fillStyle='rgba(12,10,8,.92)';c.strokeStyle=tok('gold');c.lineWidth=1;c.beginPath();c.moveTo(p[0]-9,p[1]-7);c.lineTo(p[0]+6,p[1]-7);c.lineTo(p[0]+9,p[1]-4);c.lineTo(p[0]+9,p[1]+7);c.lineTo(p[0]-6,p[1]+7);c.lineTo(p[0]-9,p[1]+4);c.closePath();c.fill();c.stroke();c.fillStyle=tok('ink');c.fillText(m.label,p[0],p[1]+.5);});
     const dot=(p,col)=>{if(!p)return;c.save();c.shadowBlur=12;c.shadowColor=col;c.fillStyle=col;c.strokeStyle='#080605';c.lineWidth=2;c.beginPath();c.arc(p[0],p[1],6,0,7);c.fill();c.stroke();c.restore();};
     // HUD: scale and, with a second line, the gap between the lines
-    c.textAlign='left';c.textBaseline='bottom';c.font='10px "JetBrains Mono",monospace';c.fillStyle=tok('faint');const bar=gm*scale<200?gm:gm/2;c.fillRect(10,h-12,bar*scale,2);c.fillText(bar+' m',10,h-15);
+    c.textAlign='left';c.textBaseline='bottom';c.font='10px "Titillium Web"';c.fillStyle=tok('faint');const bar=gm*scale<200?gm:gm/2;c.fillRect(10,h-12,bar*scale,2);c.fillText(bar+' m',10,h-15);
     if(this.cursor!=null&&P[this.cursor]){
       if(P2&&P2[this.cursor]){dot(P2[this.cursor],c2);dot(P[this.cursor],c1);
-        const g=this.lineGap(this.cursor);if(g){const txt=g.m<0.3?'stessa linea':`${me2?'B':'A'} ${numIt(g.m,1)} m ${g.inside==null?(g.left?'a sinistra':'a destra'):g.inside?'più all\'interno':'più all\'esterno'}`;c.font='600 12px "JetBrains Mono",monospace';const tw=c.measureText(txt).width;c.fillStyle='rgba(8,6,5,.88)';c.fillRect(8,8,tw+16,22);c.fillStyle=c2;c.fillRect(8,8,3,22);c.fillStyle=tok('ink');c.textBaseline='middle';c.fillText(txt,16,19);}}
+        const g=this.lineGap(this.cursor);if(g){const txt=g.m<0.3?'stessa linea':`${me2?'B':'A'} ${numIt(g.m,1)} m ${g.inside==null?(g.left?'a sinistra':'a destra'):g.inside?'più all\'interno':'più all\'esterno'}`;c.font='600 12px "Titillium Web"';const tw=c.measureText(txt).width;c.fillStyle='rgba(8,6,5,.88)';c.fillRect(8,8,tw+16,22);c.fillStyle=c2;c.fillRect(8,8,3,22);c.fillStyle=tok('ink');c.textBaseline='middle';c.fillText(txt,16,19);}}
       else dot(P[this.cursor],tok('gold'));}
-    if(P2&&!lines&&w>=460){c.font='10px "JetBrains Mono",monospace';c.fillStyle=c2;c.textAlign='right';c.textBaseline='bottom';c.fillText('zoom su una curva per le due linee',w-46,h-8);}
+    if(P2&&!lines&&w>=460){c.font='10px "Titillium Web"';c.fillStyle=c2;c.textAlign='right';c.textBaseline='bottom';c.fillText('zoom su una curva per le due linee',w-46,h-8);}
   }
 }
 function lerpColor(a,b,t){const pa=hex(a),pb=hex(b);return `rgb(${pa.map((v,i)=>Math.round(v+(pb[i]-v)*t)).join(',')})`;}
@@ -203,7 +203,7 @@ function lineChart(cv,{x,series,yfmt=v=>String(v).replace('.',',').replace('-','
   const xs=x.filter(Number.isFinite),xa=Math.min(...xs),xb=Math.max(...xs);
   const X=v=>L+(v-xa)/((xb-xa)||1)*(w-L-R),Y=v=>h-B-(v-lo)/(hi-lo)*(h-T-B);
   if(band&&Number.isFinite(band[0])){const y1=Math.max(T,Y(Math.min(hi,band[1]))),y0=Math.min(h-B,Y(Math.max(lo,band[0])));if(y0>y1){c.fillStyle=tok('t-ok');c.globalAlpha=.1;c.fillRect(L,y1,w-L-R,y0-y1);c.globalAlpha=1;}}
-  c.font='11px "JetBrains Mono",monospace';c.strokeStyle=tok('line');c.fillStyle=tok('faint');c.textAlign='right';c.textBaseline='middle';
+  c.font='11px "Titillium Web"';c.strokeStyle=tok('line');c.fillStyle=tok('faint');c.textAlign='right';c.textBaseline='middle';
   niceTicks(lo,hi,4).forEach(t=>{const y=Math.round(Y(t))+.5;c.beginPath();c.moveTo(L,y);c.lineTo(w-R,y);c.stroke();c.fillText(yfmt(t),L-5,y);});
   c.textAlign='center';c.textBaseline='top';x.forEach((v,i)=>{if(x.length<=30||i%Math.ceil(x.length/20)===0)c.fillText(v,X(v),h-B+6);});
   series.forEach(s=>{c.strokeStyle=s.color;c.fillStyle=s.color;c.lineWidth=s.nolines?0:1.8;c.shadowColor=s.color;c.shadowBlur=5*GL();c.beginPath();let st=false;s.data.forEach((v,i)=>{if(!Number.isFinite(v)){st=false;return;}const px=X(x[i]),py=Y(v);st?c.lineTo(px,py):c.moveTo(px,py);st=true;});if(!s.nolines)c.stroke();

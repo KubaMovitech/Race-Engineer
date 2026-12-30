@@ -1,13 +1,5 @@
 // ================= INTERFACCIA "PIT WALL" =================
 
-// ---------- 1. phone: the sections in a bar at the bottom ----------
-const NAV_ICONS={ana:'<path d="M3 17l5-6 4 4 5-7 4 5"/><path d="M3 21h18"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',prog:'<path d="M4 18l6-6 4 4 6-8"/><path d="M16 8h4v4"/>',live:'<circle cx="12" cy="12" r="2"/><path d="M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 19.1a10 10 0 0 1 0-14.2M19.1 4.9a10 10 0 0 1 0 14.2"/>'};
-function botnav(){if($('#botnav')||!$('.mtabs'))return;const n=document.createElement('nav');n.id='botnav';n.setAttribute('aria-label',tr('Sezioni'));
-  n.innerHTML=[...$$('.mtab')].map(b=>`<button type="button" data-group="${b.dataset.group}" aria-selected="${b.getAttribute('aria-selected')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${NAV_ICONS[b.dataset.group]||''}</svg>${esc(b.textContent.trim())}</button>`).join('');
-  document.body.appendChild(n);n.querySelectorAll('button').forEach(x=>x.onclick=()=>$(`.mtab[data-group="${x.dataset.group}"]`)?.click());
-  new MutationObserver(()=>n.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',$(`.mtab[data-group="${x.dataset.group}"]`)?.getAttribute('aria-selected')||'false'))).observe($('.mtabs'),{attributes:true,subtree:true,attributeFilter:['aria-selected']});}
-setTimeout(botnav,0);
-
 // ---------- 2. the session tiles: best lap against your record on the same track ----------
 function trackRecord(S){if(!S?.meta?.venue)return null;let best=null;lds().forEach(x=>{if(x===S||x.sample||x.meta?.venue!==S.meta.venue||!x.best?.time)return;if(!best||x.best.time<best.time)best={time:x.best.time,label:x.label};});return best;}
 (function(){const rs=RENDER.stint;RENDER.stint=()=>{rs();const S=active()?.S;if(!S?.best?.time)return;const R=trackRecord(S);if(!R)return;

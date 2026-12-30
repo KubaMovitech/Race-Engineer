@@ -1,79 +1,67 @@
-// ================= SESSIONE: the carbon dashboard on top of the session =================
-// Best lap with LED sectors and the ideal lap, the circuit drawn like a blueprint with a callout per corner,
-// the four tyres around the car, the telemetry of the best lap, the laps and the energy. Everything else of the
-// session view stays below it.
+// ================= PANORAMICA: where the time goes, on the track =================
+// The circuit coloured by what each stretch costs against your best lap, the pace with its sectors, the four tyres.
+// The two laps are the ones Telemetria opens with, and the corners are computed by the same function: the two pages agree.
 function dashData(S){const k='dash';if(S.cache.has(k))return S.cache.get(k);const B=S.best;if(!B)return null;
   const L=S.laps.filter(l=>l.complete);const g=lapGrid(S,B,5);const la=g.get('GPS Latitude'),lo=g.get('GPS Longitude');
   let xy=null;if(la&&lo){const c=Math.cos(la[0]*Math.PI/180);xy=Array.from(la,(v,i)=>[(lo[i]-lo[0])*c*111320,(v-la[0])*110574]);}
-  const sec=L.map(l=>typeof twLapSectors==='function'?twLapSectors(S,l):null);const okSec=sec.filter(Boolean);
+  const sec=L.map(l=>twLapSectors(S,l)),okSec=sec.filter(Boolean);
   const best3=okSec.length?[0,1,2].map(k=>Math.min(...okSec.map(s=>s[k]))):null;
-  const st=lapStats(S,B);const cor=detectCorners(g);
-  const d={car:carTopOf(S),B,L,g,xy,sec,best3,st,cor,bsec:typeof twLapSectors==='function'?twLapSectors(S,B):null,speed:g.get('Ground Speed'),thr:g.get('Throttle Pos'),brk:g.get('Brake Pos')};S.cache.set(k,d);return d;}
+  const d={car:carTopOf(S),B,L,g,xy,sec,best3,st:lapStats(S,B),cor:detectCorners(g),bsec:twLapSectors(S,B),speed:g.get('Ground Speed'),thr:g.get('Throttle Pos'),brk:g.get('Brake Pos')};S.cache.set(k,d);return d;}
+// what every corner costs: your lap against the reference chosen in Telemetria, else against your best one
+function dashLoss(S){const own=TW.SA===S&&TW.SB,mine=own?S.laps.find(l=>l.i===TW.a):null;let {A,B}=lapPair(S,null),SR=S;if(own&&mine){B=mine;SR=TW.SB;A=SR.laps.find(l=>l.i===TW.b);}
+  if(!A||!B||A===B)return null;const k=`loss:${B.i}:${SR.id}:${A.i}`;if(S.cache.has(k))return S.cache.get(k);
+  const gA=lapGrid(S,B,1),gB=lapGrid(SR,A,1,gA.len),C=twCorners(gA,gB).filter(c=>c.B&&Number.isFinite(c.dt));if(!C.length)return null;
+  const up=C.filter(c=>c.dt>.005),top=C.reduce((a,c)=>c.dt>a.dt?c:a),r={A,B,SR,C,top:top.dt>.005?top:null,lost:up.reduce((s,c)=>s+c.dt,0),d:B.time-A.time,len:gA.d[gA.n-1]||1};S.cache.set(k,r);return r;}
+// the same two laps in Telemetria, on that corner
+function dashOpen(S,k){const X=dashLoss(S);if(X){TW.SA=S;TW.a=X.B.i;TW.SB=X.SR;TW.b=X.A.i;TW.auto=false;}proGo('tel');const c=TW.D?.corners.find(c=>c.k===k);if(c)twZoomCorner(c);}
 function dashFit(xy,w,h,pad){const xs=xy.map(p=>p[0]),ys=xy.map(p=>p[1]);let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
   const rot=(x1-x0)<(y1-y0)*0.8&&w>h;const P=rot?xy.map(([x,y])=>[y,x]):xy.map(([x,y])=>[x,-y]);
   const X=P.map(p=>p[0]),Y=P.map(p=>p[1]);x0=Math.min(...X);x1=Math.max(...X);y0=Math.min(...Y);y1=Math.max(...Y);const k=Math.min((w-2*pad)/(x1-x0),(h-2*pad)/(y1-y0));const ox=(w-(x1-x0)*k)/2,oy=(h-(y1-y0)*k)/2;
   return P.map(([x,y])=>[ox+(x-x0)*k,oy+(y-y0)*k]);}
+const dashPad=(W,H)=>Math.max(56,Math.min(96,W*.11,H*.16));
 const dPath=(P,a=0,b=P.length-1)=>'M'+P.slice(a,b+1).map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L');
 const dTc=t=>!Number.isFinite(t)?'#333':t<70?'#5B8DEF':t<78?'#4FB3C8':t<92?'#4CC38A':t<102?'#F2C230':'#E5484D';
 // where a label of w × h goes near a point: outside the circuit first, never on the track nor on another label.
-// placed = boxes already there [x0,y0,x1,y1]; returns the centre of the label (the least bad one when nothing is free)
-function dashSpot(P,placed,p,dir,w,h,rs,W,H){const a0=Math.atan2(dir[1],dir[0]);let best=null;
-  for(const r of rs)for(const da of [0,.4,-.4,.8,-.8,1.2,-1.2,1.6,-1.6,2.2,-2.2,Math.PI]){const a=a0+da,x=p[0]+Math.cos(a)*(r+w/2*Math.abs(Math.cos(a))),y=p[1]+Math.sin(a)*(r+h/2*Math.abs(Math.sin(a)));const b=[x-w/2,y-h/2,x+w/2,y+h/2];
-    if(b[0]<4||b[1]<4||b[2]>W-4||b[3]>H-4)continue;let bad=0;for(const q of P)if(q[0]>b[0]-8&&q[0]<b[2]+8&&q[1]>b[1]-8&&q[1]<b[3]+8)bad++;for(const q of placed)if(b[0]<q[2]+4&&b[2]>q[0]-4&&b[1]<q[3]+3&&b[3]>q[1]-3)bad+=50;
-    if(!bad){placed.push(b);return [x,y];}if(!best||bad<best.bad)best={bad,x,y,b};}
-  if(best){placed.push(best.b);return [best.x,best.y];}return p;}
-const dashFree=(P,x,y,[w,h],W,H)=>x-w/2>4&&y-h/2>4&&x+w/2<W-4&&y+h/2<H-4&&!P.some(q=>q[0]>x-w/2-8&&q[0]<x+w/2+8&&q[1]>y-h/2-8&&q[1]<y+h/2+8);
-function dashMap(d,W,H){if(!d.xy)return `<text x="20" y="40" fill="#958f88">${tr('Questa telemetria non ha la posizione GPS: la mappa non è disponibile')}</text>`;
-  const P=dashFit(d.xy,W,H,Math.min(110,W*0.12));let m=`<defs><pattern id="dgr" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="rgba(255,255,255,.05)"/></pattern>
-    <pattern id="dck" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="2" height="2" fill="#fff"/><rect x="2" y="2" width="2" height="2" fill="#fff"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#dgr)"/>
-    <path d="${dPath(P)}Z" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="16" stroke-linejoin="round"/><path d="${dPath(P)}Z" fill="none" stroke="#110f0c" stroke-width="13" stroke-linejoin="round"/>`;
-  // racing line by inputs, grouped in runs of the same colour
-  const cs=P.map((_,i)=>d.brk[i]>5?'#E5484D':d.thr[i]>95?'#f8f3ee':'#958f88');let i=0;while(i<P.length-1){let j=i+1;while(j<P.length-1&&cs[j]===cs[i])j++;m+=`<path d="${dPath(P,i,j)}" stroke="${cs[i]}" stroke-width="3" fill="none"/>`;i=j;}
-  const cx=P.reduce((s,q)=>s+q[0],0)/P.length,cy=P.reduce((s,q)=>s+q[1],0)/P.length;const placed=[];const bw=150,bh=52;
-  const out=p=>{const dx=p[0]-cx,dy=p[1]-cy,L=Math.hypot(dx,dy)||1;return [dx/L,dy/L];};
-  // the corners with the least free room choose first
-  const sz=W<600?[56,14]:[bw,bh],rs=W<600?[14,20,28,38,50]:[34,55,80,110,150,190,240,300],room=c=>{const p=P[c.apex];if(!p)return 99;let n=0;for(const r of rs.slice(0,5))for(let a=0;a<6.2;a+=.4)if(dashFree(P,p[0]+Math.cos(a)*(r+sz[0]/2*Math.abs(Math.cos(a))),p[1]+Math.sin(a)*(r+sz[1]/2*Math.abs(Math.sin(a))),sz,W,H-26))n++;return n;};
-  const order=d.cor.map(c=>[c,room(c)]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
-  if(W<600)order.forEach(c=>{const p=P[c.apex];if(!p)return;const t=`T${c.k} ${Math.round(c.vMin)}`,[x,y]=dashSpot(P,placed,p,out(p),t.length*7.4+4,14,rs,W,H-26);
-      m+=`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#E5484D"/><text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="600" fill="#EDC37C">T${c.k}<tspan fill="#fff" font-weight="600"> ${Math.round(c.vMin)}</tspan></text>`;});
-  else order.forEach(c=>{const p=P[c.apex];if(!p)return;const [x,y]=dashSpot(P,placed,p,out(p),bw,bh,rs,W,H-32);const bx=x-bw/2,by=y-bh/2;
-    m+=`<line x1="${p[0]}" y1="${p[1]}" x2="${bx+bw/2}" y2="${by+bh/2}" stroke="rgba(255,255,255,.45)"/><circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#E5484D"/>
-     <polygon points="${bx+8},${by} ${bx+bw},${by} ${bx+bw},${by+bh-8} ${bx+bw-8},${by+bh} ${bx},${by+bh} ${bx},${by+8}" fill="rgba(14,12,9,.92)" stroke="rgba(255,255,255,.35)"/>
-     <text x="${bx+10}" y="${by+20}" fill="#EDC37C" font-weight="600" font-size="14">T${c.k}</text><text x="${bx+42}" y="${by+20}" fill="#fff" font-weight="600" font-size="15">${Math.round(c.vMin)} km/h</text>
-     <text x="${bx+10}" y="${by+40}" fill="#958f88" font-size="12">${c.brake!=null?tr('frenata')+' '+Math.round(c.brake)+' m':tr('senza frenata')}${c.gear>0?' · '+Math.round(c.gear)+'ª':''}</text>`;});
-  const s0=P[0];m+=`<rect x="${s0[0]-11}" y="${s0[1]-4}" width="22" height="8" fill="url(#dck)"/>
-    <g transform="translate(20,${H-18})" font-size="12" fill="#958f88"><rect width="14" height="3" y="-4" fill="#f8f3ee"/><text x="20">${tr('gas pieno')}</text><rect x="110" width="14" height="3" y="-4" fill="#E5484D"/><text x="130">${tr('freno')}</text><rect x="190" width="14" height="3" y="-4" fill="#958f88"/><text x="210">${tr('parziale')}</text></g>`;
-  return m;}
+// placed = boxes already there [x0,y0,x1,y1]; returns the centre of the label, null when no place is free
+function dashSpot(P,placed,p,dir,w,h,W,H){const a0=Math.atan2(dir[1],dir[0]);
+  for(const r of [16,24,34,46,62,84,110])for(const da of [0,.4,-.4,.8,-.8,1.2,-1.2,1.6,-1.6,2.2,-2.2,Math.PI]){const a=a0+da,x=p[0]+Math.cos(a)*(r+w/2*Math.abs(Math.cos(a))),y=p[1]+Math.sin(a)*(r+h/2*Math.abs(Math.sin(a)));const b=[x-w/2,y-h/2,x+w/2,y+h/2];
+    if(b[0]<6||b[1]<6||b[2]>W-6||b[3]>H-6)continue;
+    if(P.some(q=>q[0]>b[0]-11&&q[0]<b[2]+11&&q[1]>b[1]-11&&q[1]<b[3]+11)||placed.some(q=>b[0]<q[2]+5&&b[2]>q[0]-5&&b[1]<q[3]+3&&b[3]>q[1]-3))continue;
+    placed.push(b);return [x,y];}return null;}
+const dashSay=v=>(v>0?'+':v<0?'−':'')+numIt(Math.abs(v),3);
+function dashMap(d,X,W,H){if(!d.xy)return `<text x="20" y="40" class="dnone">${tr('Questa telemetria non ha la posizione GPS: la mappa non è disponibile')}</text>`;
+  const P=dashFit(d.xy,W,H,dashPad(W,H)),n=P.length;let m=`<path d="${dPath(P)}Z" class="dbed"/><path d="${dPath(P)}Z" class="dline"/>`;
+  const C=X?X.C:d.cor.map(c=>({...c,dt:0,at:c.apex/(n-1)})),max=X?Math.max(.02,...C.map(c=>Math.abs(c.dt))):1,at=x=>Math.max(0,Math.min(n-1,Math.round(x*(n-1))));
+  if(X)for(const c of C)if(Math.abs(c.dt)>.005)m+=`<path d="${dPath(P,at(c.d0/X.len),at(c.d1/X.len))}" class="${c.dt>0?'dbad':'dgood'}" style="opacity:${(.45+.55*Math.min(1,Math.abs(c.dt)/max)).toFixed(2)}"/>`;
+  const cx=P.reduce((s,q)=>s+q[0],0)/n,cy=P.reduce((s,q)=>s+q[1],0)/n,out=p=>{const x=p[0]-cx,y=p[1]-cy,L=Math.hypot(x,y)||1;return [x/L,y/L];},s0=P[0],placed=[[s0[0]-14,s0[1]-14,s0[0]+14,s0[1]+14]];
+  // the corners that weigh most choose their place first; where there is no room the small ones stay without a label
+  for(const c of [...C].sort((a,b)=>Math.abs(b.dt)-Math.abs(a.dt)||a.k-b.k)){const p=P[at(X?c.dApex/X.len:c.at)],top=X&&c===X.top,s=dashSpot(P,placed,p,out(p),top?78:58,top?46:36,W,H);if(!s)continue;
+    m+=`<g class="dcor${top?' top':''}"${X?` role="button" tabindex="0" data-k="${c.k}"`:''}><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${top?5:3}"/><rect x="${(s[0]-34).toFixed(1)}" y="${(s[1]-22).toFixed(1)}" width="68" height="44" rx="4"/><text x="${s[0].toFixed(1)}" y="${(s[1]-(top?5:3)).toFixed(1)}">T${c.k}</text><text x="${s[0].toFixed(1)}" y="${(s[1]+(top?17:14)).toFixed(1)}" class="${!X?'':c.dt>.005?'bad':c.dt<-.005?'good':'mid'}">${X?dashSay(c.dt):Math.round(c.vMin)}</text></g>`;}
+  const q=P[Math.min(4,n-1)],a=Math.atan2(q[1]-s0[1],q[0]-s0[0])+Math.PI/2;return m+`<line class="dstart" x1="${s0[0]-Math.cos(a)*12}" y1="${s0[1]-Math.sin(a)*12}" x2="${s0[0]+Math.cos(a)*12}" y2="${s0[1]+Math.sin(a)*12}"/>`;}
+// track facts measured on the best lap, in one sentence
+function dashFacts(S,d){const step=5;let run=0,best=0,full=0;const th=d.thr,br=d.brk;for(let i=0;i<th.length;i++){if(th[i]>95&&!(br&&br[i]>5)){run+=step;full+=step;best=Math.max(best,run);}else run=0;}
+  return `${numIt((S.trackLen||0)/1000,3)} km, ${d.cor.length} curve, ${d.cor.filter(c=>c.brake!=null).length} con frenata. In pieno per il ${Math.round(full/((th.length||1)*step)*100)}% del giro, il tratto più lungo è di ${Math.round(best)} m.`;}
 // the four tyres around the car, as seen from above: outer, centre, inner on the left side, the other way on the right
-function dashCar(d){const w=d.st.w,row=(l,v,c='')=>`<div><span>${l}</span><b${c?` style="color:${c}"`:''}>${v}</b></div>`;
-  const tyre=k=>{const t=w[k],o=k[1]==='L'?[t.O,t.C,t.I]:[t.I,t.C,t.O];return `<div class="dty"><h4>${{FL:'Ant. sinistra',FR:'Ant. destra',RL:'Post. sinistra',RR:'Post. destra'}[k]}</h4><div class="dtb">${o.map(v=>`<i style="--c:${dTc(v)}">${fx(v,0)}</i>`).join('')}</div>
-    ${row('Carcassa',fx(t.carc,0)+' °C')}${row('Pressione',fx(t.p,0)+' kPa')}${row('Freno max',fx(t.bMax,0)+' °C',t.bMax>(+cfg().bmax||600)?'var(--warn)':'')}${row('Usura',fx(t.wear,2)+' %')}</div>`;};
-  return `<div class="dtys">${tyre('FL')}${carTopSVG({cls:'dtcar',model:d.car,wheelFill:k=>carTopBands(k,w[k].I,w[k].C,w[k].O,dTc)})}${tyre('FR')}${tyre('RL')}${tyre('RR')}</div>`;}
-function dashStrip(d,Wt){const n=d.speed.length;const tr_=(a,h,lo,hi,dy)=>Array.from(a,(v,i)=>`${(i/(n-1)*Wt).toFixed(1)},${(dy+h-(v-lo)/(hi-lo)*h).toFixed(1)}`).join(' ');
-  let lo=Infinity,hi=-Infinity;for(const v of d.speed){lo=Math.min(lo,v);hi=Math.max(hi,v);}
-  let t=`<g stroke="rgba(255,255,255,.06)">${[0,1,2,3].map(i=>`<line x1="0" x2="${Wt}" y1="${i*36+2}" y2="${i*36+2}"/>`).join('')}</g><polyline points="${tr_(d.speed,110,lo-10,hi+5,0)}" fill="none" stroke="#fff" stroke-width="1.8"/>
-    <polyline points="${tr_(d.thr,34,0,100,124)}" fill="none" stroke="#4CC38A" stroke-width="1.4"/><polyline points="${tr_(d.brk,34,0,100,164)}" fill="none" stroke="#E5484D" stroke-width="1.4"/>`;
-  d.cor.forEach(c=>{const x=c.apex/(n-1)*Wt;t+=`<line x1="${x}" x2="${x}" y1="0" y2="200" stroke="rgba(170,132,64,.35)" stroke-dasharray="3 4"/><text x="${x+4}" y="210" fill="#958f88" font-size="11">T${c.k}</text>`;});
-  return t;}
-const dLeds=(f,c,n=22)=>`<div class="leds">${Array.from({length:n},(_,i)=>`<i style="${i<Math.round(Math.max(0,Math.min(1,f))*n)?`background:${c};box-shadow:0 0 6px ${c}`:''}"></i>`).join('')}</div>`;
-function dashHTML(S){const d=dashData(S);if(!d)return '';const B=d.B,st=d.st;const col={p:'var(--best)',g:'var(--good)',y:'var(--warn)'};
-  const cls=k=>{if(!d.best3||!d.bsec)return 'y';const v=d.bsec[k],b=d.best3[k];return Math.abs(v-b)<1e-4?'p':v-b<0.15?'g':'y';};
+const DTY={FL:'Ant. sinistra',FR:'Ant. destra',RL:'Post. sinistra',RR:'Post. destra'};
+function dashTyres(d){const w=d.st.w,lo=+cfg().tmin||75,hi=+cfg().tmax||95,odd=W.filter(k=>w[k].carc<lo||w[k].carc>hi),bm=+cfg().bmax||600;
+  const tyre=k=>{const t=w[k],o=k[1]==='L'?[t.O,t.C,t.I]:[t.I,t.C,t.O];return `<div class="dty"><h4>${DTY[k]}</h4><b class="${t.carc<lo?'cold':t.carc>hi?'hot':Number.isFinite(t.carc)?'ok':''}">${fx(t.carc,0)}°</b><div class="dtb" title="Superficie, da sinistra a destra">${o.map(v=>`<i style="--c:${dTc(v)}">${fx(v,0)}</i>`).join('')}</div>
+    <span>${fx(t.p,0)} kPa</span><span>usura ${fx(t.wear,2)}%</span><span${t.bMax>bm?' class="warm"':''}>freno ${fx(t.bMax,0)}°</span></div>`;};
+  return `<div class="panel-h"><h3>Gomme</h3><span class="muted small">${!Number.isFinite(w.FL.carc)?'':odd.length?odd.map(k=>`${DTY[k].toLowerCase()} ${w[k].carc<lo?'fredda':'calda'}`).join(', '):'tutte nella finestra'}</span></div>
+    <div class="dtys">${tyre('FL')}${carTopSVG({cls:'dtcar',model:d.car,wheelFill:k=>carTopBands(k,w[k].I,w[k].C,w[k].O,dTc)})}${tyre('FR')}${tyre('RL')}${tyre('RR')}</div>`;}
+// pace against the best lap, sector by sector
+function dashPace(S,d){const B=d.B,P=proPace(S),R=proRef(S),good=d.L.filter(l=>l.type==='lanciato'&&!l.invalid&&l.time<=B.time*1.07),sc=good.map(l=>twLapSectors(S,l)).filter(Boolean),big=(v,t)=>`<div><b>${v}</b><span>${t}</span></div>`;
   const ideal=d.best3?d.best3.reduce((a,b)=>a+b,0):null;
-  const secs=d.bsec?d.bsec.map((s,k)=>{const c=cls(k);return `<div><div class="dl">${tr('Settore')} ${k+1}</div><div class="dv" style="color:${col[c]}">${numIt(s,3)}</div>${dLeds(1-(s-d.best3[k])*4,col[c],12)}</div>`;}).join(''):'';
-  const fuel=st.fuel,bat=st.batEnd;const vmax=st.vmax;
-  return `<div class="dash">
-   <div class="panel dmap"><div class="dt">${tr('Circuito')} · <b>${esc(S.meta?.venue||'')}</b> · ${Math.round(S.trackLen||0)} m</div><svg id="dashMap" preserveAspectRatio="xMidYMid meet"></svg></div>
-   <div class="dside"><div class="panel dbest"><div class="dt">${tr('Miglior giro')} · <b>${tr('G')}${B.num}</b> · ${esc(S.meta?.driver||'')}</div><div class="dbig">${fmtLap(B.time)}</div><div class="dred"></div>
-      <div class="dsecs">${secs}</div>${ideal?`<div class="dideal"><span>${tr('Ideale')} <b style="color:var(--best)">${fmtLap(ideal)}</b></span><span>${tr('Potenziale')} <b style="color:var(--good)">−${numIt(B.time-ideal,3)}</b></span><span>${tr('Giri')} <b>${d.L.length}</b></span></div>`:''}</div>
-     <div class="panel dcar"><div class="dt">${tr('Gomme')} · <b>temperature viste dall'alto</b></div>${dashCar(d)}</div></div>
-   <div class="panel dtel"><div class="dt">${tr('Telemetria')} · <b>${tr('G')}${B.num}</b> · ${tr('velocità / gas / freno')}</div><svg id="dashTel" viewBox="0 0 900 214" preserveAspectRatio="none"></svg></div>
-   <div class="panel dlaps"><div class="dt">${tr('Giri')}</div><div class="dll">${d.L.map(l=>`<div class="kvr"><span>${tr('Giro')} ${l.num}</span><b style="color:${l===B?'var(--best)':l.invalid?'var(--bad)':'#fff'}">${fmtLap(l.time)}</b></div>`).join('')}</div></div>
-   <div class="panel den"><div class="dt">${tr('Energia')}</div>
-     ${Number.isFinite(fuel)?`<div class="kvr"><span>${tr('Carburante / giro')}</span><b>${fx(fuel,2)}<small> L</small></b></div>${dLeds(fuel/4,'#F2C230')}`:''}
-     ${Number.isFinite(bat)?`<div class="kvr"><span>${tr('Batteria fine giro')}</span><b>${fx(bat,0)}<small> %</small></b></div>${dLeds(bat/100,'#4CC38A')}`:''}
-     <div class="kvr"><span>${tr('Velocità max')}</span><b>${fx(vmax,0)}<small> km/h</small></b></div>${dLeds(vmax/340,'#f8f3ee')}</div></div>`;}
-function dashDraw(S){const d=dashData(S);const m=$('#dashMap');if(m){const r=m.getBoundingClientRect();const W=Math.max(300,Math.round(r.width)),H=Math.max(260,Math.round(r.height));m.setAttribute('viewBox',`0 0 ${W} ${H}`);m.innerHTML=dashMap(d,W,H);}
-  const t=$('#dashTel');if(t)t.innerHTML=dashStrip(d,900);}
+  return `<div class="dnum">${big(fmtLap(P.t),P.n===1?'passo, un giro buono':`passo, ${P.n} giri buoni`)}${big(fmtLap(B.time),`miglior giro, il ${B.num}`)}${R&&R.k!=='best'?big(`<i class="${P.t-R.t>.05?'bad':'good'}">${dashSay(P.t-R.t)}</i>`,`${R.k==='ref'?'dal riferimento':'dal tuo record qui'}, ${fmtLap(R.t)}`):''}</div>
+    ${d.bsec&&sc.length?`<table class="dsec"><thead><tr><th>Settore</th><th>Giro ${B.num}</th><th>Passo</th><th>Persi</th></tr></thead><tbody>${[0,1,2].map(k=>{const m=median(sc.map(s=>s[k])),v=m-d.bsec[k];return `<tr><td>${k+1}</td><td>${numIt(d.bsec[k],3)}</td><td>${numIt(m,3)}</td><td class="${v>5e-4?'bad':v<-5e-4?'good':''}">${dashSay(Math.abs(v)<5e-4?0:v)}</td></tr>`;}).join('')}</tbody></table>`:''}
+    ${ideal&&B.time-ideal>5e-4?`<p>Con i tuoi settori migliori insieme: <b>${fmtLap(ideal)}</b>, ${numIt(B.time-ideal,3)} s in meno.</p>`:''}`;}
+function dashHTML(S){const d=dashData(S);if(!d)return '';const X=dashLoss(S);
+  return `<div class="dash"><div class="panel dmap"><div class="panel-h"><h3>${X?'Dove perdi e dove guadagni':'Il circuito'}</h3><span class="muted small">${X?`giro ${X.B.num} contro il ${X.A.num}${X.SR===S?X.A===S.best?', il tuo migliore':'':' di riferimento'}`:'con un secondo giro completo vedi dove perdi tempo'}</span></div>
+     <svg id="dashMap" preserveAspectRatio="xMidYMid meet"></svg><p class="dfacts">${dashFacts(S,d)}</p></div>
+   <div class="dside"><div class="panel dpace">${dashPace(S,d)}</div><div class="panel dcar">${dashTyres(d)}</div></div></div>`;}
+function dashDraw(S){const d=dashData(S),m=$('#dashMap');if(!m)return;const r=m.getBoundingClientRect(),W=Math.max(300,Math.round(r.width)),H=Math.max(260,Math.round(r.height));m.setAttribute('viewBox',`0 0 ${W} ${H}`);m.innerHTML=dashMap(d,dashLoss(S),W,H);
+  m.querySelectorAll('.dcor[data-k]').forEach(g=>{g.setAttribute('aria-label',`Curva ${g.dataset.k}, ${g.querySelector('text:last-child').textContent} secondi: apri in Telemetria`);g.onclick=()=>dashOpen(S,+g.dataset.k);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();dashOpen(S,+g.dataset.k);}};});}
 (function(){const rs=RENDER.stint;RENDER.stint=()=>{rs();const S=active()?.S;const body=$('#stBody');if(!S||!body||!S.best||S.sample&&!S.best)return;
-  try{body.insertAdjacentHTML('afterbegin',dashHTML(S));dashDraw(S);}catch(e){console.error(e);}};})();
+  try{body.insertAdjacentHTML('afterbegin',dashHTML(S));dashDraw(S);
+    // the top speed joins the key numbers of the details
+    const v=dashData(S)?.st?.vmax,kp=$('#stBody .kpis');if(kp&&Number.isFinite(v)&&!kp.querySelector('.pvmax'))kp.insertAdjacentHTML('beforeend',`<div class="kpi pvmax"><div class="l">Velocità max</div><div class="v">${fx(v,0)} <small>km/h</small></div><div class="s">Giro ${S.best.num}</div></div>`);}catch(e){console.error(e);}};})();
 window.addEventListener('resize',()=>{if(curView()==='stint'&&$('#dashMap')){const S=active()?.S;if(S)dashDraw(S);}});

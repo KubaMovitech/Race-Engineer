@@ -131,7 +131,8 @@ async function updApply(){const R=UPD.remote;if(!R)return;UPD.state='working';up
     else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'text/html'}));a.download='Data_Engineer.html';document.body.appendChild(a);a.click();a.remove();UPD.state='done';updRender();toast(tr('Nuova versione scaricata: sostituisci il vecchio file'));}}
   catch(e){if(e.name==='AbortError'){UPD.state='available';}else{UPD.state='error';UPD.err=e.message||String(e);}updRender();}}
 
-function updRender(){const chip=$('#verChip');if(chip){const av=UPD.state==='available';chip.classList.toggle('upd',av);chip.textContent=av?`${tr('Aggiorna')} → v${UPD.remote.version}`:'v'+APP_VERSION;chip.title=av?tr('È disponibile una nuova versione'):tr('Novità e aggiornamenti');}
+function updRender(){const chip=$('#verChip');if(chip){const av=UPD.state==='available',menu=$('#topMenu');chip.classList.toggle('upd',av);chip.textContent=av?`${tr('Aggiorna alla')} ${UPD.remote.version}`:`${tr('Novità della')} ${APP_VERSION}`;
+    if(menu){if(av&&menu.contains(chip)){chip.className='btn upd';$('#btnLoad').before(chip);}else if(!av&&!menu.contains(chip)){chip.className='popi';menu.append(chip);}$('#topMore').classList.toggle('dot',chip.classList.contains('fresh'));}chip.title=av?tr('È disponibile una nuova versione'):tr('Novità e aggiornamenti');}
   const box=$('#updBox');if(!box)return;const R=UPD.remote;
   let h='';if(isHosted()){h=`<p class="muted small">${tr('Questa pagina su claude.ai si aggiorna da sola: è sempre l\'ultima versione.')}</p>`;box.innerHTML=h;return;}
   h+=`<div class="lvrow"><span>${tr('Versione dell\'app')}</span><b>v${APP_VERSION}</b></div>`;
@@ -151,7 +152,7 @@ function openNews(tab){let m=$('#mNews');if(!m){m=document.createElement('div');
   $('#newsList').innerHTML=CHANGELOG.map((c,i)=>`<div class="newsv${i===0?' cur':''}"><div class="nh"><b>v${c.v}</b><span>${c.d}</span>${c.v===APP_VERSION?`<i>${tr('installata')}</i>`:''}</div><ul>${c.items.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`).join('');
   updRender();openModal('#mNews');}
 
-(function(){const tools=$('.hdr-tools');if(tools&&!$('#verChip')){const b=document.createElement('button');b.type='button';b.id='verChip';b.className='verchip';b.textContent='v'+APP_VERSION;b.onclick=()=>openNews();tools.insertBefore(b,$('#btnSettings'));}
+(function(){const tools=$('.hdr-tools');if(tools&&!$('#verChip')){const b=document.createElement('button');b.type='button';b.id='verChip';b.className='verchip';b.textContent='v'+APP_VERSION;b.onclick=()=>{b.classList.remove('fresh');$('#topMore')?.classList.remove('dot');openNews();};tools.insertBefore(b,$('#btnSettings'));}
   // after an update (or on first run of a new version) show what changed
   // 2.28: no window on start; a new version only marks the chip, the notes open when you click it
   const seen=LS.get('seenVer','');if(seen&&seen!==APP_VERSION&&!window.MURETTO_PAGE){const c=$('#verChip');if(c){c.classList.add('fresh');c.title=tr('Novità di questa versione');}}LS.set('seenVer',APP_VERSION);

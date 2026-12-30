@@ -424,7 +424,7 @@ function lvWeather(x){const {I}=x;const wx=LIVE.wx;try{lvNow(x);}catch(e){consol
     $('#lvWx').innerHTML=`<div class="lvwx">${wx.nodes.map((n,i)=>{const fr=i/(nn-1),t=end*fr;const sky=Math.round(n.sky);const rc=n.rain>1?n.rain:n.rain*100;
       return `<div class="lvwn${Number.isFinite(I.et)&&Number.isFinite(t)&&I.et>=t&&(i===nn-1||I.et<end*(i+1)/(nn-1))?' cur':''}"><div class="t">${i===0?'inizio':i===nn-1?'fine':Math.round(fr*100)+'%'}${Number.isFinite(t)?`<small>${hms(t)}${Number.isFinite(tod0)?' · '+hhmm((tod0+t)/60):''}</small>`:''}</div>
         <div class="i">${SKYI[sky]||'·'}</div><div class="s">${esc(tr(SKY[sky]||''))}</div><div class="v">${fx(n.temp,0)} °C</div><div class="rb"><i style="width:${Math.min(100,rc||0)}%"></i></div><div class="s">pioggia ${fx(rc,0)}%</div>${n.hum>0&&n.hum<=100?`<div class="s">${tr('umidità')} ${fx(n.hum,0)}%</div>`:''}</div>`;}).join('')}</div>`;}
-  const H=LIVE.wxh||[];const cv=$('#lvWxC');if(!cv)return;const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(!r.width)return;cv.width=r.width*dpr;cv.height=r.height*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);c.font='11px "JetBrains Mono",monospace';
+  const H=LIVE.wxh||[];const cv=$('#lvWxC');if(!cv)return;const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(!r.width)return;cv.width=r.width*dpr;cv.height=r.height*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);c.font='11px "Titillium Web"';
   if(H.length<2){c.fillStyle=tok('muted');c.fillText(tr('Il grafico si riempie durante la sessione (un punto ogni 30 s)'),8,18);$('#lvWxNote').textContent='';return;}
   const L=40,Rr=40,T=12,B=22,W=r.width-L-Rr,Hh=r.height-T-B;const x0=H[0][0],x1=H[H.length-1][0];const X=t=>L+(t-x0)/((x1-x0)||1)*W;
   const temps=H.flatMap(h=>[h[1],h[2]]).filter(Number.isFinite);let t0=Math.floor(Math.min(...temps)-1),t1=Math.ceil(Math.max(...temps)+1);const Yt=v=>T+(1-(v-t0)/(t1-t0))*Hh,Yp=v=>T+(1-v)*Hh;
@@ -476,7 +476,7 @@ function carModalDraw(veh){let m=$('#mCar');if(!m){m=document.createElement('div
     <div style="margin-top:14px"><h3>Contatti e limiti</h3><div class="lvev" style="max-height:260px">${inc||`<p class="muted small">${tr('Nessun evento')}</p>`}</div></div></div>`;
   openModal('#mCar');
   // lap chart
-  const cv=$('#mCarC');const rr=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(!rr.width)return;cv.width=rr.width*dpr;cv.height=rr.height*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);g.font='11px "JetBrains Mono",monospace';
+  const cv=$('#mCarC');const rr=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(!rr.width)return;cv.width=rr.width*dpr;cv.height=rr.height*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);g.font='11px "Titillium Web"';
   const P=L.filter(l=>l[1]>0&&l[1]<best*1.15);if(P.length<2){g.fillStyle=tok('muted');g.fillText(tr('Servono almeno due giri'),8,18);return;}
   const x0=P[0][0],x1=P[P.length-1][0],y0=best*0.995,y1=Math.max(...P.map(l=>l[1]));const Lp=54,W=rr.width-Lp-10,H=rr.height-24;const X=n=>Lp+(n-x0)/((x1-x0)||1)*W,Y=t=>6+(1-(t-y0)/((y1-y0)||1))*H;
   g.strokeStyle=tok('grid');g.fillStyle=tok('faint');g.textAlign='right';niceTicks(y0,y1,4).forEach(t=>{const y=Y(t);g.beginPath();g.moveTo(Lp,y);g.lineTo(Lp+W,y);g.stroke();g.fillText(fmtLap(t).replace(/^0:/,''),Lp-4,y+3);});
@@ -492,16 +492,7 @@ function liveMapGhost(sc){const v=LIVE.ghost&&(sc?.v||[]).find(r=>r[2]===LIVE.gh
   const pad=16,s=Math.min((r.width-2*pad)/((x1-x0)||1),(r.height-2*pad)/((z1-z0)||1));const ox=(r.width-(x1-x0)*s)/2,oz=(r.height-(z1-z0)*s)/2;const a=ox+(v[21]-x0)*s,b=r.height-(oz+(v[22]-z0)*s);
   const c=cv.getContext('2d');c.save();c.setLineDash([3,3]);c.strokeStyle=tok('warn');c.lineWidth=2;c.beginPath();c.arc(a,b,12,0,7);c.stroke();c.restore();}
 
-// ---------- two-level main navigation ----------
-(function(){const GROUPS=[['ana','Analisi',['stint','tele','lap','cmp','coach']],['set','Setup',['setup','diary','bop']],['prog','Progressi',['prog']],['live','Muretto',['live']]];
-  const SUBL={str:'Solo',team:'Endurance'};const nav=$('.tabs');if(!nav||$('.mtabs'))return;
-  const main=document.createElement('nav');main.className='mtabs';main.setAttribute('role','tablist');main.innerHTML=GROUPS.map(([g,l])=>`<button type="button" class="mtab" data-group="${g}">${g==='live'?'<span class="livedot"></span>':''}${l}</button>`).join('');
-  nav.before(main);nav.classList.add('subtabs');
-  $$('.tabs .tab').forEach(t=>{if(SUBL[t.dataset.view])t.textContent=SUBL[t.dataset.view];});
-  const groupOf=v=>GROUPS.find(g=>g[2].includes(v))||GROUPS[0];
-  const sync=v=>{const g=groupOf(v);$$('.mtab').forEach(b=>b.setAttribute('aria-selected',b.dataset.group===g[0]));$$('.tabs .tab').forEach(t=>t.hidden=!g[2].includes(t.dataset.view));nav.hidden=g[2].length<2;};
-  $$('.mtab').forEach(b=>b.onclick=()=>{const g=GROUPS.find(x=>x[0]===b.dataset.group);const last=LS.get('grp:'+g[0],g[2][0]);showView(g[2].includes(last)?last:g[2][0]);});
-  const os=showView;window.showView=showView=function(v){os(v);LS.set('grp:'+groupOf(v)[0],v);sync(v);};
-  sync(LS.get('tab','stint'));})();
+// the tabs of the page groups (Telemetria, Giro, Confronto…): shown beside the title (head.js)
+(function(){const nav=$('.tabs');if(!nav)return;nav.classList.add('subtabs');const n={str:'Solo',team:'Endurance'};$$('.tabs .tab').forEach(t=>{if(n[t.dataset.view])t.textContent=n[t.dataset.view];});})();
 
 function liveClear(){const L=LIVE.L;L.drivers={};L.sc=null;L.scAt=0;L.buf={};L.field={ses:'',cars:{},stream:[],streamSet:new Set()};L.wx=null;L.wxh=[];L.rst=null;NOTIF.length=0;LIVE.dirty=true;renderLive(true);}
