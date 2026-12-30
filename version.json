@@ -1,19 +1,17 @@
 {
  "app": {
   "file": "Data_Engineer.html",
-  "sha256": "13d10a79c7013a722734115b354d14ce61b80dc26efb9d5b9a2efb33ff3c9aad"
+  "sha256": "7607d92659acd969fa008356631eaafc9d5033f678c47ebd51bac768e676f110"
  },
  "bridge": {
   "file": "DataEngineerBridge.exe",
-  "sha256": "ae38b5f72c061065b2fa39281267a38e1cc5127e6364c23812fdae356e71528e"
+  "sha256": "738bc540e75019389aa71f0c41686ae01f2fcac60d166e16d755679ada60a839"
  },
  "date": "2026-12-30",
  "notes": [
-  "Server della squadra tutto tuo: si pubblica gratis su Cloudflare e si sceglie in «Crea squadra», nelle impostazioni avanzate. L'app controlla l'indirizzo prima di creare il codice. I dati si cancellano dopo 48 ore.\r",
-  "Corretto: con le gomme fredde Race Engineer consigliava di alzare la pressione. Ora consiglia di abbassarla, come dice anche la guida, e non lo propone se sei già al minimo.\r",
-  "Corretto: nel Muretto le decisioni lunghe, come «Risparmia … per evitare una sosta», non vengono più tagliate.\r",
-  "Muretto riordinato all'interno: le schede sono uguali a prima, ma se un riquadro ha un problema gli altri continuano a funzionare.\r"
+  "Tempi veri: se il file ufficiale non dice la pista, l'app te la chiede. Prima ne proponeva una a caso.\r",
+  "Il confronto con le gare vere è stato controllato su una 6 ore del WEC: 35 macchine e 5.660 giri, tutti i passi giusti.\r"
  ],
- "sig": "IAgXQVl50R8ZhVe6eF4v74+QyXatpjwsVMby28FBA2y7kPW4mgzdq9YnWMz9Saogo4XZj6h6xuRrO4p0Tj8oBw==",
- "version": "3.8.1"
+ "sig": "rQNDjyeIVhKo3pt/FL9hk+IvUi1iUaE2WOF/77k32ULr/bDlrrWsgEX6EXHLyIdQikTAoaxLjXjIglEA8kHTCA==",
+ "version": "3.8.2"
 }

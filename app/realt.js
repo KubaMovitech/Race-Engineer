@@ -36,9 +36,10 @@ if(typeof RENDER!=='undefined')(function(){
     const nm=f.name.replace(/\.csv$/i,'').replace(/[_-]+/g,' ').replace(/^\d+ /,'').trim(),T=trks(),t=bopTrack(f.name)||trkOf(($('#pgKey')?.value||'').split('|')[0]);
     m.innerHTML=`<div class="mbox"><div class="panel-h"><h2>${tr('Tempi ufficiali')}</h2><button class="btn" type="button" data-close>${tr('Chiudi')}</button></div>
       <p>${R.cars.length} ${tr('macchine con un passo misurabile')}${R.all>R.cars.length?`, ${R.all-R.cars.length} ${tr('con meno di 5 giri puliti')}`:''}. ${tr('Il file non dice su che pista si è corso: controlla qui.')}</p>
-      <div class="rtf"><label class="f">${tr('Pista')}<select id="rtTrk">${T.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`).join('')}</select></label><label class="f">${tr('Nome della gara')}<input id="rtName" maxlength="60" value="${esc(nm)}"></label></div>
+      <div class="rtf"><label class="f">${tr('Pista')}<select id="rtTrk">${T.includes(t)?'':`<option value="" selected>${tr('Scegli la pista')}</option>`}${T.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`).join('')}</select></label><label class="f">${tr('Nome della gara')}<input id="rtName" maxlength="60" value="${esc(nm)}"></label></div>
       <div class="row"><button class="btn primary" type="button" id="rtSave">${tr('Salva la gara')}</button></div></div>`;
-    $('#rtSave').onclick=()=>{const name=$('#rtName').value.trim()||tr('Gara'),trk=$('#rtTrk').value,L=LS.get('real',[]).filter(r=>!(r.name===name&&r.trk===trk)),id=Date.now();L.push({id,name,trk,cars:R.cars});
+    $('#rtSave').onclick=()=>{if(!$('#rtTrk').value){$('#rtTrk').focus();return toast(tr('Errore: scegli la pista della gara'));}   // the official file does not say it: never a guess
+      const name=$('#rtName').value.trim()||tr('Gara'),trk=$('#rtTrk').value,L=LS.get('real',[]).filter(r=>!(r.name===name&&r.trk===trk)),id=Date.now();L.push({id,name,trk,cars:R.cars});
       LS.set('real',L.slice(-RT_MAX));Q.race=String(id);Q.cls='';closeModal(m);toast(tr('Salvata:')+' '+name);if(curView()==='prog')RENDER.prog();};
     openModal('#mReal');}
   window.rtImport=rtImport;
