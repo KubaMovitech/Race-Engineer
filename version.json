@@ -1,21 +1,22 @@
 {
  "app": {
   "file": "Data_Engineer.html",
-  "sha256": "9a6bef5930ef61e6890b282271f94fb2ed1aa6389afe4bb0ec58f62a1ecfca79"
+  "sha256": "39e1cfc07befdfe429ad2e4298f9dc0cb30cc5b2cf5d25959bed51ec70abedd4"
  },
  "bridge": {
   "file": "DataEngineerBridge.exe",
-  "sha256": "e8f04cd8c6be015b526400b90d90d43b0252b96188129efab5763b73de02ba7d"
+  "sha256": "0c32762679bd2c85c18d6963b51f44d77b86710399340fddb449866a19c4f8f8"
  },
  "date": "2026-12-30",
  "notes": [
-  "Aggiornamenti firmati: il programma installa solo versioni con la firma dell'autore",
-  "Telemetrie DuckDB lette come le MoTeC; con il solo DuckDB bloccaggi e pattinamento risultano non misurabili",
-  "Cambiate sui rettilinei viste anche nei file MoTeC",
-  "A è sempre il giro di riferimento, B quello da analizzare, in tutte le pagine",
-  "Copia automatica su questo PC di storico, note e impostazioni; avviso quando qualcosa non viene salvato",
-  "Numeri con la virgola ovunque"
+  "MoTeC e DuckDB della stessa uscita si uniscono sempre, anche se non hai finito nemmeno un giro. L'app confronta la velocità di tutta l'uscita: provato su 77 coppie vere, tutte unite, e su 154 coppie sbagliate, nessuna unita.\r",
+  "Di ogni dato si usa il file che lo registra meglio: pedali, gomme e sospensioni dal MoTeC; posizione in pista, vento, carburante e usura dal DuckDB. In «Fonti» la colonna «In uso» dice quale.\r",
+  "Posizione in pista molto più precisa: la linea passa da mezzo metro a 2 cm di errore, e con il solo MoTeC non è più in ritardo di un decimo.\r",
+  "Giri non validi riconosciuti anche senza i risultati XML: il gioco non dà il tempo a un giro tagliato. Prima un giro non valido poteva diventare il tuo miglior giro.\r",
+  "I tempi sul giro sono quelli del gioco, al millesimo.\r",
+  "Avvio veloce: si apre subito la sessione in uso, le altre dopo, senza bloccare. Aprire un file MoTeC richiede un quarto del tempo. Oltre le ultime 10, le telemetrie restano salvate e chiuse in Libreria: si aprono con un clic.\r",
+  "I file DuckDB si aprono anche senza internet: il programma tiene sul PC il lettore.\r"
  ],
- "sig": "252fQTaIAZglHJdMi+mF0/kebPxlWjW3b4o6KCOrN0abmVgLC88gZFBFsD3fqfTGKDHcZq7foS8FL263GHpTCg==",
- "version": "3.4.1"
+ "sig": "iB18f2sWw/LgbLUKjrUAVFyGOtXJZA6k0BbhcpeP3cu0VCcrgFfxfAW+zXKL6Bms+eL5pLn0y7jrqRWL3BrqCQ==",
+ "version": "3.5.0"
 }
