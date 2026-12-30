@@ -192,6 +192,9 @@
 :root[data-look="pro"][data-pal="grafite"][data-skin] #raceMode.desk .rmgrid{display:flex;flex-direction:column;gap:18px;min-height:0}
 :root[data-look="pro"][data-pal="grafite"][data-skin] #raceMode .dhero{min-height:190px}
 :root[data-look="pro"][data-pal="grafite"][data-skin] #raceMode .op-dec .dht{font-size:clamp(34px,3.4vw,66px)}
+/* the decision of the Postazione is never cut: a long one is a step smaller and takes two lines, its reason as many as it needs */
+:root[data-look="pro"][data-pal="grafite"][data-skin] .op-dec .dhs{display:block;overflow:visible}
+:root[data-look="pro"][data-pal="grafite"][data-skin] .op-dec .dht.long{font-size:var(--t5);line-height:1.2;white-space:normal;text-wrap:balance}:root[data-look="pro"][data-pal="grafite"][data-skin] #raceMode .op-dec .dht.long{font-size:clamp(24px,2.4vw,46px)}
 :root[data-look="pro"][data-pal="grafite"][data-skin] #raceMode :is(.dhe,.dhs){font-size:clamp(15px,1.05vw,21px)}
 :root[data-look="pro"][data-pal="grafite"][data-skin] #raceMode .dhk>:is(span,em){font-size:clamp(14px,.95vw,19px)}
 :root[data-look="pro"][data-pal="grafite"][data-skin] #raceMode .dhk>b{font-size:clamp(32px,3vw,58px)}

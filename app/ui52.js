@@ -76,10 +76,10 @@ function mqttProbe({host,wp,tls=true,user,pass},ms=6000){return new Promise(res=
 setTimeout(()=>{const m=$('#mLive');if(!m||$('#lvProbe'))return;const sel=$('#lvBroker');
   // the server choice is an advanced setting: the free public servers are not run by Data Engineer, so they are checked here first
   const g=sel?.closest('.setgrid');const box=document.createElement('details');box.className='muadv';box.innerHTML=`<summary>${tr('Impostazioni avanzate: server della squadra')}</summary><p class="muted small">${tr('I server pubblici gratuiti non sono gestiti da Data Engineer e possono essere lenti o non raggiungibili: prima di creare la squadra il collegamento viene provato da questo PC.')}</p>`;
-  if(g&&sel){const lab=sel.closest('label');box.append(lab);box.append($('#lvCustom'));g.after(box);}
+  if(g&&sel){const lab=sel.closest('label');box.append(lab);box.append($('#lvRelayBox'),$('#lvCustom'));g.after(box);}
   const row=$('#lvMake')?.parentElement;row?.insertAdjacentHTML('afterbegin',`<button type="button" class="btn" id="lvProbe">${tr('Prova il server')}</button><span id="lvProbeR" class="small" aria-live="polite"></span>`);
-  const cur=()=>{if(sel.value==='c')return {host:$('#lvH').value.trim(),wp:+$('#lvWP').value||8884,user:$('#lvU').value.trim(),pass:$('#lvP').value};const b=BROKERS[+sel.value]||BROKERS[0];return {host:b[1],wp:b[2]};};
-  const probe=async()=>{const o=cur();const r=$('#lvProbeR');if(!o.host){r.textContent=tr('Inserisci l\'indirizzo del server');return null;}r.className='small muted';r.textContent=tr('Provo il collegamento…');const x=await mqttProbe(o);
+  const cur=()=>{if(sel.value==='r'){const u=relayAddr($('#lvRelay').value);return {host:u&&new URL(u).hostname,relay:u};}if(sel.value==='c')return {host:$('#lvH').value.trim(),wp:+$('#lvWP').value||8884,user:$('#lvU').value.trim(),pass:$('#lvP').value};const b=BROKERS[+sel.value]||BROKERS[0];return {host:b[1],wp:b[2]};};
+  const probe=async()=>{const o=cur();const r=$('#lvProbeR');if(!o.host){r.className='small w';r.textContent=tr(sel.value==='r'?'Inserisci l\'indirizzo del server: comincia con https:// e di solito finisce con workers.dev':'Inserisci l\'indirizzo del server');return null;}r.className='small muted';r.textContent=tr('Provo il collegamento…');const x=o.relay?(await relayUp(o.relay)?{ok:true}:{ok:false,why:tr('qui non risponde il server di Data Engineer')}):await mqttProbe(o);
     r.className='small '+(x.ok?'pos':'w');r.textContent=x.ok?`✓ ${o.host}: ${tr('risponde da questo PC')}`:`✗ ${o.host}: ${x.why}`;return x;};
   $('#lvProbe').onclick=probe;
   // creating the team: check the server first; if it does not answer, say so and ask

@@ -32,7 +32,7 @@ const BROKERS=[['EMQX (pubblico, gratis)','broker.emqx.io',8084,8883],['HiveMQ (
 const b64u={enc:b=>btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),
   dec:s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0))};
 function teamParse(code){try{code=(code||'').trim();if(!code.startsWith('DE1-'))return null;const t=JSON.parse(new TextDecoder().decode(b64u.dec(code.slice(4))));if(!t.h||!t.t||!t.k||b64u.dec(t.k).length!==32)return null;return t;}catch(e){return null;}}
-function teamMake({name,host,wp,tp,user,pass,tls}){const r=n=>crypto.getRandomValues(new Uint8Array(n));const t={h:host,wp:+wp,tp:+tp||8883,t:b64u.enc(r(9)),k:b64u.enc(r(32))};if(name)t.n=name;if(user)t.u=user;if(pass)t.p=pass;if(tls===false)t.s=false;
+function teamMake({name,host,wp,tp,user,pass,tls,relay}){const r=n=>crypto.getRandomValues(new Uint8Array(n));const t={h:host,wp:+wp,tp:+tp||8883,t:b64u.enc(r(9)),k:b64u.enc(r(32))};if(name)t.n=name;if(user)t.u=user;if(pass)t.p=pass;if(tls===false)t.s=false;if(relay)t.r=relay;
   return 'DE1-'+b64u.enc(new TextEncoder().encode(JSON.stringify(t)));}
 
 // ---- tiny MQTT 3.1.1 client over WebSocket (subscribe only) ----
@@ -95,6 +95,7 @@ const LIVE_GATED=new Set(Object.keys(LIVE_STALE));
 function liveRegate(){Object.values(LIVE.gate||{}).forEach(g=>{g.live=false;g.pend=[];});}
 function liveIn_(id,kind,d,ret){
   if(kind==='id'){LIVE.myId=d;return;}
+  if(kind==='ovc'){if(d&&typeof d==='object')LIVE.ovc=d;return;}   // the Regia's commands (ui20.js)
   const G=LIVE.gate||(LIVE.gate={});const g=G[id]||(G[id]={live:false,pend:[],lastLive:0});
   if(ret===undefined){ // local bridge (Server-Sent Events): same PC, same clock
     if(LIVE_STALE[kind]&&d&&typeof d==='object'){if(d.t){if(Date.now()-d.t>LIVE_STALE[kind])return;}else if(Date.now()-(LIVE.subAt||0)<4000)return;}
@@ -159,6 +160,7 @@ function liveLine(){const L=LIVE.line;if(!L||!L.length)return null;const N=L.len
   return {runs:sm,cov:n/N,closed:runs.length===1&&closed,start:L[0]||null,next:L[1]||L[2]||null};}
 
 function liveStart(){
+  if(liveOff()){try{LIVE.conns.forEach(c=>c.close());LIVE.conns=[];}catch(e){}return;}
   LIVE.conns.forEach(c=>c.close());LIVE.conns=[];LIVE.status={local:'off',team:'off'};
   const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&location.port;
   if(local&&window.EventSource){const es=new EventSource('/live');LIVE.status.local='connecting';
@@ -209,9 +211,16 @@ function evText(e){const w=n=>tr(WN[n]||'');
 const EVC={pit_in:'info',pit_out:'info',hit:'bad',dent:'bad',flat:'bad',ovh:'bad',pen:'bad',blue:'warn',fcy:'warn',inv:'bad',drv_on:'good',drv_off:'info',ses:'info'};
 
 // ---- view: see ui14.js ----
-function liveNewTeam(){openModal('#mLive');const sel=$('#lvBroker');sel.innerHTML=BROKERS.map((b,i)=>`<option value="${i}">${esc(b[0])}</option>`).join('')+`<option value="c">${esc(tr('Server mio (es. HiveMQ Cloud gratuito)'))}</option>`;
-  const upd=()=>{$('#lvCustom').hidden=sel.value!=='c';};sel.onchange=upd;upd();
-  $('#lvMake').onclick=()=>{const name=$('#lvTName').value.trim();let o;if(sel.value==='c'){o={host:$('#lvH').value.trim(),wp:$('#lvWP').value||8884,tp:$('#lvTP').value||8883,user:$('#lvU').value.trim(),pass:$('#lvP').value};if(!o.host){toast(tr('Inserisci l\'indirizzo del server'));return;}}
+// the address of a team server: https only (http for a trial on this PC), without path; null if it is not one
+function relayAddr(x){try{const u=new URL(/^[a-z]+:\/\//i.test(x.trim())?x.trim():'https://'+x.trim()),here=/^(localhost|127\.0\.0\.1)$/.test(u.hostname);return u.protocol==='https:'&&u.hostname.includes('.')||here&&u.protocol==='http:'?u.origin:null;}catch(e){return null;}}
+async function relayUp(u){try{const r=await fetch(u+'/health',{cache:'no-store',signal:AbortSignal.timeout(8000)});return r.ok&&/^Data Engineer relay: ok/.test(await r.text());}catch(e){return false;}}
+function liveNewTeam(){openModal('#mLive');const sel=$('#lvBroker');sel.innerHTML=BROKERS.map((b,i)=>`<option value="${i}">${esc(b[0])}</option>`).join('')+`<option value="r">${esc(tr('Server mio su Cloudflare (gratuito)'))}</option><option value="c">${esc(tr('Server mio MQTT (es. HiveMQ Cloud)'))}</option>`;
+  const mine=LS.get('relay:mine','');if(mine){sel.value='r';$('#lvRelay').value=mine;}
+  const upd=()=>{$('#lvCustom').hidden=sel.value!=='c';$('#lvRelayBox').hidden=sel.value!=='r';};sel.onchange=upd;upd();
+  $('#lvMake').onclick=()=>{const name=$('#lvTName').value.trim();let o;
+    if(sel.value==='r'){const u=relayAddr($('#lvRelay').value);if(!u)return;   // address and answer are checked in ui52.js, before this
+      LS.set('relay:mine',u);o={host:new URL(u).hostname,wp:443,tp:443,relay:u};}
+    else if(sel.value==='c'){o={host:$('#lvH').value.trim(),wp:$('#lvWP').value||8884,tp:$('#lvTP').value||8883,user:$('#lvU').value.trim(),pass:$('#lvP').value};if(!o.host){toast(tr('Inserisci l\'indirizzo del server'));return;}}
     else{const b=BROKERS[+sel.value];o={host:b[1],wp:b[2],tp:b[3]};}
     const code=teamMake({name,...o});LS.set('live:team',code);$('#mLive').hidden=true;liveStart();
     openCode({title:tr('Codice squadra'),help:tr('Squadra creata. Manda questo codice ai compagni: in Data Engineer vanno in Muretto › Squadra › Entra con codice e lo incollano. Chi ha il codice vede i dati: non pubblicarlo.'),text:code});

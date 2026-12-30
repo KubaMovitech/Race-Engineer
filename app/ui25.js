@@ -70,15 +70,11 @@ function lvLightPanel(x){const el=$('#lvLight');if(!el)return;const L=lightInfo(
   el.innerHTML=`<div class="kpis">${k.join('')}</div><p class="muted small" style="margin:8px 0 0">${L.known?tr('Alba e tramonto sono una stima dalla posizione della pista e dalla data tipica della gara: il gioco non li comunica.'):tr('Pista non in elenco: niente alba e tramonto, solo l\'orario.')}</p>`;}
 
 // ---------- panels and alerts ----------
-(function(){const sk=liveSkeleton;window.liveSkeleton=liveSkeleton=function(){const v=$('#v-live');const fresh=!v.dataset.ok;sk();if(!fresh)return;
+function lvAddForecast(){const v=$('#v-live');
     const P=(id,t,sub)=>`<div class="panel"><div class="panel-h"><h3>${tr(t)}</h3>${sub?`<span class="muted small">${tr(sub)}</span>`:''}</div><div id="${id}"></div></div>`;
     const ov=v.querySelector('.lvsub[data-p="ov"]');const gwp=$('#lvGwOv')?.closest('.panel');if(gwp)gwp.insertAdjacentHTML('afterend',P('lvTraf','Traffico','classi diverse dalla nostra entro 15 s'));else if(ov)ov.insertAdjacentHTML('afterbegin',P('lvTraf','Traffico',''));
     const stp=$('#lvStint')?.closest('.panel');if(stp)stp.insertAdjacentHTML('afterend',P('lvFin','Arrivo previsto','nostra classe, alla bandiera'));
-    const cr=$('#lvCross')?.closest('.panel');if(cr)cr.insertAdjacentHTML('afterend',P('lvLight','Luce e orario',''));};
-  const oo=lvOverview;window.lvOverview=lvOverview=function(x){oo(x);try{lvTrafficPanel(x);}catch(e){console.error(e);}};
-  const os=lvStrategy;window.lvStrategy=lvStrategy=function(x){os(x);try{lvFinishPanel(x);}catch(e){console.error(e);}};
-  const ow=lvWeather;window.lvWeather=lvWeather=function(x){ow(x);try{lvLightPanel(x);}catch(e){console.error(e);}};
-  const og=gwOurs;window.gwOurs=gwOurs=function(c,stt,x){const h=og(c,stt,x);try{const d=gwDamage(stt,c);if(d&&h.endsWith('</div>'))return h.slice(0,-6)+d+'</div>';}catch(e){console.error(e);}return h;};})();
+    const cr=$('#lvCross')?.closest('.panel');if(cr)cr.insertAdjacentHTML('afterend',P('lvLight','Luce e orario',''));}
 setInterval(()=>{try{const sc=LIVE.sc;if(!sc||LIVE.rec||Date.now()-LIVE.scAt>15000)return;const I=sc.i||{};const rows=liveRows(sc),me=rows.find(r=>r.veh===LIVE.focus);if(!me)return;const ses=liveSes(sc);
   const T=trafficList(rows,me,I);if(T){T.behind.filter(o=>o.t>-3).forEach(o=>lvAlert(ses+'|trf|'+o.r.veh+'|'+me.laps,'warn',`${esc(o.r.cls)} ${tr('in arrivo')}`,`${esc(o.r.drv)} ${tr('a')} ${fx(-o.t,1)} s ${tr('dietro')}`));
     T.ahead.filter(o=>o.t<3).forEach(o=>lvAlert(ses+'|trs|'+o.r.veh+'|'+me.laps,'info',`${esc(o.r.cls)} ${tr('davanti')}`,`${esc(o.r.drv)} ${tr('a')} ${fx(o.t,1)} s`));}

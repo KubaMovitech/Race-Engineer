@@ -1,20 +1,19 @@
 {
  "app": {
   "file": "Data_Engineer.html",
-  "sha256": "fcf7d5ac4484178a7b62476686310d0db65a23e54a883ca636fbba0f65a9aed8"
+  "sha256": "13d10a79c7013a722734115b354d14ce61b80dc26efb9d5b9a2efb33ff3c9aad"
  },
  "bridge": {
   "file": "DataEngineerBridge.exe",
-  "sha256": "34b40fa2b1ab51baa6bd90a18150b7d1d50cddec00e558977ce78b007465898a"
+  "sha256": "ae38b5f72c061065b2fa39281267a38e1cc5127e6364c23812fdae356e71528e"
  },
  "date": "2026-12-30",
  "notes": [
-  "Muretto, scheda Auto: distacco dal vivo metro per metro mentre la macchina gira, contro il miglior giro della sessione, il tuo record o l'ultimo giro. Vedi il tempo previsto a fine giro e in quale curva stai perdendo.\r",
-  "Ingegnere IA, facoltativo: un modello di Anthropic legge i numeri già calcolati e scrive cosa provare. Lo trovi in Race Engineer, nella Telemetria e nel Debrief. È spento finché non inserisci una tua chiave Anthropic. Si paga a consumo sul tuo account, e sotto ogni risposta leggi quanto è costata.\r",
-  "Dell'IA partono solo tempi, curve, setup e diagnosi: mai i file, mai i nomi dei piloti. La chiave resta sul tuo PC, cifrata da Windows. Se il modello non risponde a una domanda, può rispondere al suo posto un altro modello di Anthropic.\r",
-  "Progressi: confronta il tuo passo con una gara vera del WEC o dell'ELMS. Scarichi il CSV dal sito dei tempi ufficiali, lo importi e vedi il distacco dalla tua classe e da ogni macchina.\r",
-  "Il programma pesa 6 MB in più per l'ingegnere IA. L'aggiornamento ora aspetta fino a 5 minuti, così arriva anche con una linea lenta.\r"
+  "Server della squadra tutto tuo: si pubblica gratis su Cloudflare e si sceglie in «Crea squadra», nelle impostazioni avanzate. L'app controlla l'indirizzo prima di creare il codice. I dati si cancellano dopo 48 ore.\r",
+  "Corretto: con le gomme fredde Race Engineer consigliava di alzare la pressione. Ora consiglia di abbassarla, come dice anche la guida, e non lo propone se sei già al minimo.\r",
+  "Corretto: nel Muretto le decisioni lunghe, come «Risparmia … per evitare una sosta», non vengono più tagliate.\r",
+  "Muretto riordinato all'interno: le schede sono uguali a prima, ma se un riquadro ha un problema gli altri continuano a funzionare.\r"
  ],
- "sig": "+kEaHKFvPLSIRahSRqM/nVBkZ9jkzu1lUgvhpa4cF1XhefddxoSeuoLfpYx6i0K/37cWH6dpwqeCsnJ+4czPCA==",
- "version": "3.8.0"
+ "sig": "IAgXQVl50R8ZhVe6eF4v74+QyXatpjwsVMby28FBA2y7kPW4mgzdq9YnWMz9Saogo4XZj6h6xuRrO4p0Tj8oBw==",
+ "version": "3.8.1"
 }

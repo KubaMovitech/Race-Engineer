@@ -16,3 +16,5 @@ release/
 node_modules/
 # chiavi di firma: mai nel repository
 *.key
+# strumenti di Claude Code: restano sul PC, non servono all'app
+.claude/

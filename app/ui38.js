@@ -47,9 +47,11 @@ function engFindings(D,S,su,laps){const F=[];const add=(a,s,t,ev,why,fx=[],o={})
     else add('gom',0,`${WN[w]}: ${tr('pressione equilibrata')}`,ev,'');});
   // temperature window by axle
   const ax=(a,b,k)=>(T[a]?.[k]+T[b]?.[k])/2;const cF=ax('FL','FR','carc'),cR=ax('RL','RR','carc');const tmin=+c.tmin||75,tmax=+c.tmax||95;
+  // a softer tyre bends more and warms up; not proposed when the hot pressure is already at the bottom of the window
+  const softer=(sec,a,b,dir)=>+c.pmin&&Math.min(T[a]?.p,T[b]?.p)<=+c.pmin+1?[]:[{key:'PressureSetting',sec,dir:tr(dir),why:tr('la carcassa lavora di più e scalda')}];
   [[cF,tr('anteriori'),'F'],[cR,tr('posteriori'),'R']].forEach(([v,n,a])=>{if(!Number.isFinite(v))return;
     if(v<tmin)add('gom',v<tmin-8?2:1,`${tr('Gomme')} ${n} ${tr('fredde')}`,[`${tr('carcassa')} ${fx(v,0)} °C (${tr('finestra')} ${tmin}–${tmax})`],tr('Fuori finestra la gomma non dà grip: sottosterzo o sovrasterzo che sparisce quando si scaldano.'),
-      a==='F'?[{key:'PressureSetting',sec:'FRONTLEFT',dir:tr('+1 click sulle anteriori'),why:tr('la carcassa lavora e scalda')},{key:'BrakeDuctSetting',sec:null,dir:tr('prese freni anteriori più chiuse'),why:tr('il calore dei freni passa al cerchio')}]:[{key:'PressureSetting',sec:'REARLEFT',dir:tr('+1 click sulle posteriori'),why:tr('la carcassa lavora e scalda')},{key:'BrakeDuctRearSetting',sec:null,dir:tr('prese freni posteriori più chiuse'),why:tr('più calore alle gomme')}]);
+      a==='F'?[...softer('FRONTLEFT','FL','FR','−1 click sulle anteriori, se non sei già al minimo'),{key:'BrakeDuctSetting',sec:null,dir:tr('prese freni anteriori più chiuse'),why:tr('il calore dei freni passa al cerchio')}]:[...softer('REARLEFT','RL','RR','−1 click sulle posteriori, se non sei già al minimo'),{key:'BrakeDuctRearSetting',sec:null,dir:tr('prese freni posteriori più chiuse'),why:tr('più calore alle gomme')}]);
     else if(v<=tmax)add('gom',0,`${tr('Gomme')} ${n} ${tr('nella finestra di temperatura')}`,[`${tr('carcassa')} ${fx(v,0)} °C (${tr('finestra')} ${tmin}–${tmax})`],'');
     else if(v>tmax)add('gom',v>tmax+8?2:1,`${tr('Gomme')} ${n} ${tr('troppo calde')}`,[`${tr('carcassa')} ${fx(v,0)} °C (${tr('finestra')} ${tmin}–${tmax})`],tr('Sopra la finestra il grip cala giro dopo giro e l\'usura sale.'),
       a==='F'?[{key:'FrontAntiSwaySetting',sec:null,dir:tr('barra anteriore più morbida'),why:tr('l\'anteriore scivola meno e scalda meno')},{key:'BrakeDuctSetting',sec:null,dir:tr('prese freni anteriori più aperte'),why:tr('meno calore dai freni')}]:[{key:'RearAntiSwaySetting',sec:null,dir:tr('barra posteriore più morbida'),why:tr('meno scivolamento in uscita')},{key:'TractionControlMapSetting',sec:null,dir:tr('TC un passo più alto'),why:tr('meno pattinamento')}]);});
@@ -97,7 +99,8 @@ function engFindings(D,S,su,laps){const F=[];const add=(a,s,t,ev,why,fx=[],o={})
       else add('bil',0,`${tr('Equilibrio')} ${PN[ph]}`,ev,'');});}
   // values of the setup, and the fixes for settings this car does not have are dropped
   F.forEach(f=>{f.fx=f.fx.filter(x=>x&&(!x.key||!su||setupVal(su,x.key,x.sec||undefined)!=null||!su.sec)).map(x=>({...x,label:x.label||SETUP_LABELS[x.key]||x.key,now:x.now??(x.key&&su?setupVal(su,x.key,x.sec||undefined):null)}));});
-  const seen={};[...F].sort((a,b)=>b.s-a.s).forEach(f=>f.fx.forEach(x=>{if(!x.key)return;const k=x.key+'|'+(x.sec||'');const o=seen[k];if(!o){seen[k]={f,dir:x.dir};return;}if(o.dir!==x.dir&&o.f!==f)x.conflict=o.f.t;}));
+  const sg=d=>/^\+/.test(d)?1:/^−/.test(d)?-1:0,same=(a,b)=>a===b||(sg(a)!==0&&sg(a)===sg(b));   // «−1 click» and «−1 click sulle anteriori» agree
+  const seen={};[...F].sort((a,b)=>b.s-a.s).forEach(f=>f.fx.forEach(x=>{if(!x.key)return;const k=x.key+'|'+(x.sec||'');const o=seen[k];if(!o){seen[k]={f,dir:x.dir};return;}if(!same(o.dir,x.dir)&&o.f!==f)x.conflict=o.f.t;}));
   return F;}
 
 // ---------- the report ----------

@@ -97,15 +97,15 @@ RENDER.bop=()=>{const el=$('#bopBody');if(!BOPV){el.innerHTML=`<div class="panel
   $$('[data-fpdel]').forEach(b=>b.onclick=()=>{const F=BOPFP();delete F[b.dataset.fpdel];LS.set('bop:fp',F);RENDER.bop();});};
 
 // ---------- Muretto › Auto: the BOP of our car on this track ----------
-(function(){const sk=liveSkeleton;window.liveSkeleton=liveSkeleton=function(){const fresh=!$('#v-live').dataset.ok;sk();if(!fresh||$('#lvBop'))return;
-  $('#v-live .lvsub[data-p="car"] .lvgrid3')?.insertAdjacentHTML('afterend',`<div class="panel"><div class="panel-h"><h3>BOP</h3><span class="muted small" id="lvBopT"></span></div><div id="lvBop"></div></div>`);};})();
-(function(){const lc=lvCar;window.lvCar=lvCar=function(x){lc(x);const el=$('#lvBop');if(!el)return;const c=x.c;const trk=bopTrack(x.I?.trk);const car=bopCar(c?.car||x.me?.label);
+function lvAddBop(){if($('#lvBop'))return;
+  $('#v-live .lvsub[data-p="car"] .lvgrid3')?.insertAdjacentHTML('afterend',`<div class="panel"><div class="panel-h"><h3>BOP</h3><span class="muted small" id="lvBopT"></span></div><div id="lvBop"></div></div>`);}
+function lvBopPanel(x){const el=$('#lvBop');if(!el)return;const c=x.c;const trk=bopTrack(x.I?.trk);const car=bopCar(c?.car||x.me?.label);
   $('#lvBopT').textContent=BOPV?`${tr('ufficiale')} ${BOPV.ver} · ${trk||tr('pista non trovata')}`:'';
   if(!BOPV||!trk||!car){el.innerHTML=`<div class="muted small">${!BOPV?tr('Nessun BOP caricato'):!trk?tr('Pista non presente nel BOP.'):tr('Auto non riconosciuta nel BOP.')}</div>`;return;}
   const r=bopRow(car.cls,car.model,trk);const day=new Date().toISOString().slice(0,10);const F=BOPFP();const id=`live|${car.model}|${trk}|${day}|${x.I?.ses??''}`;const e=F[id];
   const B=BOPLIVE.buf.get(id)||[];const v=e?bopVerdict(e,F):null;
   el.innerHTML=(r?bopTable(car.cls,[[`${r.mfr} ${r.model}`,r,'x']],'x',tr('Auto')):'')+
-   `<div class="lvrow" style="margin-top:8px"><span>${tr('Potenza misurata a gas pieno')}</span><b>${e?fx(e.kw,1)+' kW':B.length?`${tr('raccolta')} ${B.length}/40`:tr('serve un tratto a gas pieno')}</b></div>${v?`<div class="lvrow"><span>${tr('Controllo BOP')}</span><b class="bopv ${v.k}">${esc(v.t)}</b></div>`:''}`;};})();
+   `<div class="lvrow" style="margin-top:8px"><span>${tr('Potenza misurata a gas pieno')}</span><b>${e?fx(e.kw,1)+' kW':B.length?`${tr('raccolta')} ${B.length}/40`:tr('serve un tratto a gas pieno')}</b></div>${v?`<div class="lvrow"><span>${tr('Controllo BOP')}</span><b class="bopv ${v.k}">${esc(v.t)}</b></div>`:''}`;}
 
 (function(){const st=document.createElement('style');st.textContent=`
 .bopbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin-bottom:12px}.bopbar .sp{flex:1}

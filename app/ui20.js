@@ -165,12 +165,11 @@ function tvSend(st){LS.set('tv:state',st);LIVE.ovc={...st,at:Date.now()};tvQ=st;
 function tvFlush(){const st=tvQ;tvQ=null;if(!st)return;const js=JSON.stringify(st);if(js===tvLast)return;tvLast=js;const msg={...st,at:Date.now()};
   if(isBridgeHost())fetch('/ovc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(msg)}).catch(()=>{});
   const t=teamParse(LS.get('live:team',''));if(t&&LIVE.mq)liveSeal(t,msg).then(b=>LIVE.mq.pub('de/'+t.t+'/regia/ovc',b,true)).catch(()=>{});}
-(function(){const base=liveIn_;window.liveIn_=liveIn_=function(id,kind,d,ret){if(kind==='ovc'){if(d&&typeof d==='object')LIVE.ovc=d;return;}return base(id,kind,d,ret);};})();
 
 // ---------- the OBS page (#tv) ----------
 (function(){if(!/^#tv(&|$)/.test(location.hash))return;const p=new URLSearchParams(location.hash.replace(/^#tv&?/,''));document.documentElement.classList.add('ovmode','tvmode');
   const root=document.createElement('div');root.id='ovRoot';document.body.appendChild(root);const v=new TVView(root);
-  window.renderLive=renderLive=function(){};const t=p.get('t');if(t&&teamParse(t))LS.set('live:team',t);liveStart();
+  const t=p.get('t');if(t&&teamParse(t))LS.set('live:team',t);liveStart();
   const fix=()=>{root.style.width=innerWidth+'px';root.style.height=innerHeight+'px';};fix();addEventListener('resize',fix);
   setInterval(()=>{const st=tvMerge(TV_DEF,LIVE.ovc||LS.get('tv:state',{}));v.render(st);},250);})();
 
@@ -229,10 +228,9 @@ function lvRegiaSync(st,x){const g=$('#rgG');if(!g)return;
   v('#rgPmap',st.pos.map);v('#rgPbattle',st.pos.battle);v('#rgPcard',st.pos.card);v('#rgUrl',tvUrl());}
 // preview runs on its own timer while the Regia is open
 setInterval(()=>{const p=LIVE.tvPrev;if(!p||!p.root.isConnected||p.root.offsetParent===null)return;p.render(tvState());},300);
-// Muretto: new tab
-(function(){LV_SUBS.push(['tv','Regia TV']);const base=liveSkeleton;window.liveSkeleton=liveSkeleton=function(){const v=$('#v-live');const fresh=!v.dataset.ok;base();if(!fresh||$('#lvTv'))return;
-    const sub=LS.get('live:sub','ov');const d=document.createElement('div');d.className='lvsub';d.dataset.p='tv';d.hidden=sub!=='tv';d.innerHTML='<div id="lvTv"></div>';v.appendChild(d);};
-  const rl=renderLive;window.renderLive=renderLive=function(force){rl(force);if(!document.documentElement.classList.contains('ovmode')&&curView()==='live'&&LS.get('live:sub','ov')==='tv'){try{lvRegia({rows:liveRows(LIVE.sc)});}catch(e){console.error(e);}}};})();
+// the tab of the Regia
+function lvAddTv(){const v=$('#v-live');if($('#lvTv'))return;
+    const sub=LS.get('live:sub','ov');const d=document.createElement('div');d.className='lvsub';d.dataset.p='tv';d.hidden=sub!=='tv';d.innerHTML='<div id="lvTv"></div>';v.appendChild(d);}
 
 // keyboard: 1…8 switch the Muretto tabs (not while typing)
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||''))return;if(curView()!=='live')return;const i=+e.key;if(!(i>=1&&i<=LV_SUBS.length))return;const b=$$('#v-live .lvtabs button')[i-1];if(b){b.click();e.preventDefault();}});

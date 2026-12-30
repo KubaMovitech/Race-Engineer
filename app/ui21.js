@@ -31,7 +31,8 @@ function gwSaver(c,fu,vu,lapT,x){const fA=avg_(fu),vA=avg_(vu);const lf=c.fuel>0
       end=`<p class="small ${need>12?'muted':'pos'}" style="margin:6px 0 0">${need>25?`${tr('Alla bandiera mancano')} ${toEnd} ${tr('giri: servono ancora soste')}`:need>12?tr('Alla bandiera serve un\'altra sosta: risparmiare il')+` ${fx(need,0)}% `+tr('è troppo'):tr('Alla bandiera si arriva risparmiando il')+` ${fx(need,1)}% `+tr('per giro')}</p>`;}}
   return `<div class="gwbox gwsave"><div class="gwh">${tr('Risparmio')}<span>${fx(laps,1)} ${tr('giri nel serbatoio')}</span></div><table class="gwtab"><thead><tr><th>${tr('Obiettivo')}</th><th>${tr('Benzina per giro')}</th><th>${tr('Energia per giro')}</th><th>${tr('Risparmio')}</th></tr></thead><tbody>${rows.join('')}</tbody></table>${end}
     <p class="muted small" style="margin:6px 0 0">${tr('Consumo per giro da tenere per fare quei giri con quello che c\'è in auto (con il consumo medio degli ultimi giri). Fino al 5–6% si fa con lift & coast, oltre costa tempo.')}</p></div>`;}
-function gwOurs(c,stt,x){if(!c?.w)return `<div class="muted small">${tr('Nessun dato: l\'auto non è in pista.')}</div>`;
+function gwOurs(c,stt,x){const h=gwOursHTML(c,stt,x);try{const d=gwDamage(stt,c);if(d&&h.endsWith('</div>'))return h.slice(0,-6)+d+'</div>';}catch(e){console.error(e);}return h;}   // with the damage (ui25.js)
+function gwOursHTML(c,stt,x){if(!c?.w)return `<div class="muted small">${tr('Nessun dato: l\'auto non è in pista.')}</div>`;
   const L=stt.laps.filter(l=>!l.pit&&l.n>1&&l.t>0).slice(-10);const cap=c.fuelCap>0?c.fuelCap:200;
   const fu=L.map(l=>l.fuel).filter(v=>v>0&&v<cap*0.3),vu=L.map(l=>l.ve).filter(v=>v>0&&v<0.3);
   const lapT=avg_(L.slice(-5).map(l=>l.t))||c.estL;const ratio=fu.length&&vu.length?avg_(fu)/(avg_(vu)*100):NaN;
@@ -44,20 +45,16 @@ function gwOther(veh,r){const s=carStats(veh,r);const L=s.L;const fu=[],vu=[];
   if(!fu.length&&!vu.length)return '';const lapT=s.pace5||r?.estL;const pc=u=>fx(u*100,2)+'%';
   return `<div class="gw3 two">${r&&r.ve>=0?gwCons(tr('Energia virtuale'),r.ve,Math.round(r.ve*100)+'%',vu.slice(-10),lapT,pc):''}${r&&r.fuel>=0?gwCons(tr('Carburante'),r.fuel,Math.round(r.fuel*100)+'%',fu.slice(-10),lapT,pc):''}</div>`;}
 
-(function(){const sk=liveSkeleton;window.liveSkeleton=liveSkeleton=function(){const v=$('#v-live');const fresh=!v.dataset.ok;sk();if(!fresh)return;
+function lvAddFuel(){const v=$('#v-live');
     const box=(id)=>`<div class="panel"><div class="panel-h"><h3>${tr('Gomme, carburante ed energia')}</h3><span class="muted small">${tr('come nel gioco')}</span></div><div id="${id}"></div></div>`;
     const car=v.querySelector('.lvsub[data-p="car"]');if(car)car.insertAdjacentHTML('afterbegin',box('lvGwCar'));
     const ov=v.querySelector('.lvsub[data-p="ov"]');if(ov)ov.insertAdjacentHTML('afterbegin',box('lvGwOv'));
     const wx=v.querySelector('.lvsub[data-p="wx"]');if(wx)wx.insertAdjacentHTML('afterbegin',`<div class="panel"><div class="panel-h"><h3>${tr('Slick o wet?')}</h3><span class="muted small">${tr('tempi degli ultimi 4 minuti, auto della nostra classe')}</span></div><div id="lvCross"></div></div>`);
     const st=v.querySelector('.lvsub[data-p="str"]');if(st)st.insertAdjacentHTML('afterbegin',`<div class="panel"><div class="panel-h"><h3>${tr('Piloti e stint')}</h3><label class="f" style="min-width:170px">${tr('Stint massimo (min)')}<input type="number" id="lvStMax" min="0" step="5"></label></div><div id="lvStint"></div></div>`);
-    const mx=$('#lvStMax');if(mx){mx.value=LS.get('live:stintMax','')||'';mx.onchange=()=>{LS.set('live:stintMax',+mx.value||'');renderLive(true);};}};
-  const gw=(id,x)=>{const el=$(id);if(el)el.innerHTML=gwOurs(x.c,x.stt,x);};
-  const oc=lvCar;window.lvCar=lvCar=function(x){oc(x);try{gw('#lvGwCar',x);}catch(e){console.error(e);}};
-  const oo=lvOverview;window.lvOverview=lvOverview=function(x){oo(x);try{gw('#lvGwOv',x);}catch(e){console.error(e);}};
-  const ow=lvWeather;window.lvWeather=lvWeather=function(x){ow(x);try{lvCrossPanel(x);}catch(e){console.error(e);}};
-  const os=lvStrategy;window.lvStrategy=lvStrategy=function(x){os(x);try{lvStintPanel(x);}catch(e){console.error(e);}};
-  const om=openCarModal;window.openCarModal=openCarModal=function(veh){om(veh);try{const r=liveRows(LIVE.sc).find(z=>z.veh===veh);const h=gwOther(veh,r);const b=$('#mCarB');
-    if(h&&b)b.insertAdjacentHTML('afterbegin',`<h3>${tr('Carburante ed energia')} <span class="muted small">${tr('come nel gioco')}</span></h3>${h}`);}catch(e){console.error(e);}};})();
+    const mx=$('#lvStMax');if(mx){mx.value=LS.get('live:stintMax','')||'';mx.onchange=()=>{LS.set('live:stintMax',+mx.value||'');renderLive(true);};}}
+function lvFuel(id,x){const el=$(id);if(el)el.innerHTML=gwOurs(x.c,x.stt,x);}
+function carModalFuel(veh){const r=liveRows(LIVE.sc).find(z=>z.veh===veh);const h=gwOther(veh,r);const b=$('#mCarB');
+    if(h&&b)b.insertAdjacentHTML('afterbegin',`<h3>${tr('Carburante ed energia')} <span class="muted small">${tr('come nel gioco')}</span></h3>${h}`);}
 
 // ---------- slick or wet: lap times of the cars of our class, grouped by the tyres they have on now ----------
 const isWetTyre=r=>r.comp?[...r.comp].every(k=>k==='W'):/wet|rain/i.test(r.cf||'');

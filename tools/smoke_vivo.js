@@ -1,4 +1,5 @@
-// The live gap of the lap in progress, the AI engineer (on the demo bridge: no question leaves the PC) and the comparison with real races.
+// The live gap of the lap in progress, the AI engineer (on the demo bridge: no question leaves the PC), the comparison with real races
+// and a team on the user's own server (no request leaves the PC either).
 // node tools/smoke_vivo.js <bridge URL> <fixture.ld> <muretto-test.html>
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
@@ -22,10 +23,18 @@ try{
     eq(await p.locator('#lvDlR button').allInnerTexts(),['Sessione','Record','Ultimo']);
     await p.waitForFunction(()=>/^[+−±]\d+,\d\d s$/.test(document.querySelector('#lvDl .dln b')?.textContent||''),null,{timeout:90000});checks++;
     const r=await p.evaluate(()=>{const D=Object.values(DLV.cars)[0],c=document.querySelector('#lvDl canvas');return {best:D.best.time,L:D.L,n:D.best.t.length,chips:document.querySelectorAll('#lvDl .dls span').length,cs:D.best.cs.length,label:c.getAttribute('aria-label'),
-      px:[...c.getContext('2d').getImageData(0,0,c.width,c.height).data].filter((v,i)=>i%4===3&&v>200).length,small:document.querySelector('#lvDl .dln small').textContent,pb:Object.values(LS.get('dl:pb',{})).length};});
-    ok(r.best>50&&r.best<75,'tempo '+r.best);eq(r.n,Math.round(r.L/10)+1);ok(r.chips===r.cs&&r.cs>=2,'curve '+r.cs);ok(/^Distacco lungo il giro: /.test(r.label));ok(r.px>300,'linea disegnata');ok(/miglior giro della sessione/.test(r.small),r.small);eq(r.pb,1);
+      small:document.querySelector('#lvDl .dln small').textContent,pb:Object.values(LS.get('dl:pb',{})).length};});
+    ok(r.best>50&&r.best<75,'tempo '+r.best);eq(r.n,Math.round(r.L/10)+1);ok(r.chips===r.cs&&r.cs>=2,'curve '+r.cs);ok(/^Distacco lungo il giro: /.test(r.label));
+    // at the start of a lap the line is still short: wait for it to grow
+    await p.waitForFunction(()=>{const c=document.querySelector('#lvDl canvas');return c&&c.width&&[...c.getContext('2d').getImageData(0,0,c.width,c.height).data].filter((v,i)=>i%4===3&&v>200).length>300;},null,{timeout:40000});checks++;ok(/miglior giro della sessione/.test(r.small),r.small);eq(r.pb,1);
     await p.click('#lvDlR [data-r="pb"]');await p.waitForFunction(()=>/record del /.test(document.querySelector('#lvDl .dln small')?.textContent||''));eq(await p.locator('#lvDlR [aria-pressed="true"]').allInnerTexts(),['Record']);
-    await shot(p,'distacco','#v-live .panel:has(> #lvDl)');eq(errors,[]);await ctx.close();};
+    await shot(p,'distacco','#v-live .panel:has(> #lvDl)');
+    // the decision of the Postazione: the longest one is read in full, inside its box
+    await p.click('#v-live .lvtabs [data-sub="ops"]');await p.waitForSelector('#opDec .dht');
+    for(const t of ['Risparmia 0,06% VE a giro per evitare una sosta','Risparmia 0,12 L a giro per evitare una sosta','Box in questo giro']){const m=await p.evaluate(t=>{const e=document.querySelector('#opDec .dht'),h=deHero({eb:'Adesso · +2 avvisi',t,sub:'una sosta in meno: 8 invece di 9, rischio medio · <span class="dhalt">in alternativa box al giro 124 con cambio gomme e pilota</span><br>In arrivo: 3 auto di un\'altra classe nei prossimi 60 s, la prima alla curva 7',kpi:[1,2,3,4].map(i=>({l:'Autonomia',v:'12,3',u:' giri',s:'energia virtuale'}))});e.closest('.dhero').outerHTML=h;
+        const d=document.querySelector('#opDec .dht'),b=document.querySelector('#opDec').getBoundingClientRect(),r=d.closest('.dhl').getBoundingClientRect();const s=document.querySelector('#opDec .dhs');return {cut:Math.max(d.scrollWidth-d.clientWidth,s.scrollHeight-s.clientHeight),out:Math.round(r.bottom-b.bottom),long:d.classList.contains('long')};},t);
+      ok(m.cut<=1&&m.out<=1&&m.long===(t.length>32),t+' '+JSON.stringify(m));}
+    eq(errors,[]);await ctx.close();};
 
   // ---------- the AI engineer ----------
   const ai=async()=>{const {ctx,p,errors,out}=await open();const asked=[];p.on('request',r=>{if(/\/ai\/ask$/.test(r.url()))asked.push(JSON.parse(r.postData()));});
@@ -53,6 +62,10 @@ try{
       await p.route('**/ai/ask',r=>r.fulfill({contentType:'application/x-ndjson',body:lines.map(l=>JSON.stringify(l)).join('\n')+'\n'}));await p.click('#twAsk');await p.waitForFunction(()=>document.querySelector('#twAnswer .note'));
       const x=await p.locator('#twAnswer').innerText();ok(want.test(x)&&/Mezza/.test(x)===keep,x);await p.unroute('**/ai/ask');}
     await p.route('**/ai/ask',r=>r.fulfill({contentType:'application/x-ndjson',body:'{"t":"Perdi in **T3**"}\n{"done":true,"usd":0.043}\n'}));await p.click('#twAsk');await p.waitForFunction(()=>/Costo: circa 0,04 \$/.test(document.querySelector('#twAnswer').innerText));checks++;await p.unroute('**/ai/ask');
+    // cold tyres: softer, not harder; nothing on the pressure when it is already at the bottom of the window
+    const cold=await p.evaluate(()=>{const S=active().S,laps=engLaps(S),old=LS.get('cfg',{}),T=q=>Object.fromEntries(['FL','FR','RL','RR'].map(w=>[w,{I:62,C:60,O:58,carc:60,p:q}]));const run=(pmin,q)=>{LS.set('cfg',{...old,pmin,pmax:pmin?pmin+30:''});_cfg=null;
+        return engFindings({...DIAG,raw:{...DIAG.raw,T:T(q)}},S,null,laps).filter(f=>/^Gomme .* fredde$/.test(f.t)).map(f=>f.fx.map(x=>x.key+' '+x.dir));};const r=[run('',170),run(160,175),run(160,160)];LS.set('cfg',old);_cfg=null;return r;});
+    for(const i of [0,1]){eq(cold[i].length,2);ok(cold[i].every(f=>/^PressureSetting −1 click/.test(f[0])&&/più chiuse/.test(f[1])),JSON.stringify(cold));}ok(cold[2].length===2&&cold[2].every(f=>f.length===1&&/^BrakeDuct/.test(f[0])),JSON.stringify(cold[2]));
     // key removed: off again everywhere
     await p.click('#twAI .aiset');await p.waitForSelector('#aiDrop');await p.click('#aiDrop');await p.waitForFunction(()=>!AIS.ready&&document.querySelector('#twAsk').hidden);checks++;
     eq(out.filter(u=>/anthropic|claude/.test(u)),[]);eq(errors,[]);await ctx.close();
@@ -79,7 +92,24 @@ try{
     await p.setViewportSize({width:420,height:900});await p.waitForTimeout(300);await shot(p,'veri-420','#rtBox');await p.setViewportSize({width:1366,height:900});
     await p.click('#rtDel');await p.waitForSelector('#rtBox .rtw');eq(await p.evaluate(()=>LS.get('real',[])),[]);eq(errors,[]);await ctx.close();};
 
-  const only=process.env.ONLY,T={gap,ai,real};
+  // ---------- a team on the user's own server (server/): address checked, kept in the code, used by page and bridge ----------
+  const team=async()=>{const {ctx,p,errors}=await open('muretto.html'),R='https://de-prova.example.workers.dev',asked=[];let up=true;
+    await ctx.route(R+'/**',r=>{asked.push(r.request().url());return up?r.fulfill({contentType:'text/plain',headers:{'access-control-allow-origin':'*'},body:'Data Engineer relay: ok'}):r.abort();});
+    await p.route('**/team',r=>r.request().method()==='POST'?r.fulfill({json:{ok:true}}):r.continue());
+    await p.addInitScript(R=>{const W=window.WebSocket;window.__ws=[];window.WebSocket=class extends EventTarget{constructor(u,q){super();if(!u.startsWith(R))return new W(u,q);window.__ws.push(u);this.readyState=0;}send(){}close(){}};},R.replace('https','wss'));
+    await p.reload();await p.waitForFunction(()=>typeof LIVE!=='undefined'&&document.querySelector('#lvProbe')&&document.querySelector('#v-live').dataset.ok);
+    const asks=[];p.on('dialog',d=>{asks.push(d.message());d.dismiss();});const res=()=>p.locator('#lvProbeR').innerText();
+    await p.evaluate(()=>{liveNewTeam();document.querySelector('#mLive details').open=true;});ok(await p.locator('#lvRelayBox').isHidden());await p.selectOption('#lvBroker','r');ok(await p.locator('#lvRelayBox').isVisible()&&await p.locator('#lvCustom').isHidden());await shot(p,'squadra','#mLive .mbox');
+    for(const bad of ['','http://esempio.it','ftp://a.b','workers']){await p.fill('#lvRelay',bad);await p.click('#lvMake');await p.waitForFunction(()=>/comincia con https/.test(document.querySelector('#lvProbeR').textContent));checks++;await p.evaluate(()=>{document.querySelector('#lvProbeR').textContent='';});}
+    eq(asked,[]);up=false;await p.fill('#lvRelay',R);await p.click('#lvMake');await p.waitForFunction(()=>/non risponde il server/.test(document.querySelector('#lvProbeR').textContent));await p.waitForTimeout(100);eq(asks.length,1);ok(await p.locator('#mLive').isVisible(),'non creata');eq(await p.evaluate(()=>LS.get('live:team','')),'');
+    up=true;await p.fill('#lvRelay','de-prova.example.workers.dev/');await p.click('#lvProbe');await p.waitForFunction(()=>/risponde da questo PC/.test(document.querySelector('#lvProbeR').textContent));checks++;
+    await p.fill('#lvTName','Prova');await p.click('#lvMake');await p.waitForSelector('#mCode:not([hidden])');
+    eq(await p.evaluate(()=>{const t=teamParse(LS.get('live:team',''));return [t.r,t.h,t.n,t.wp];}),[R,'de-prova.example.workers.dev','Prova',443]);ok(await p.evaluate(()=>/^DE1-/.test(document.querySelector('#mCode textarea').value)));
+    await p.waitForFunction(()=>window.__ws.length);ok(new RegExp('^wss://de-prova\\.example\\.workers\\.dev/ws\\?room=').test(await p.evaluate(()=>window.__ws[0])),await p.evaluate(()=>window.__ws[0]));
+    await p.evaluate(()=>{document.querySelectorAll('.modal').forEach(m=>m.hidden=true);liveNewTeam();});eq(await p.evaluate(()=>[document.querySelector('#lvBroker').value,document.querySelector('#lvRelay').value]),['r',R]);
+    eq(errors,[]);await ctx.close();};
+
+  const only=process.env.ONLY,T={gap,ai,real,team};
   await Promise.all(Object.entries(T).filter(([k])=>!only||only.split(',').includes(k)).map(async([k,f])=>{try{await f();}catch(e){e.message=k+': '+e.message;throw e;}}));
-  console.log(`OK: ${checks} controlli su distacco dal vivo, ingegnere IA e tempi veri`);
+  console.log(`OK: ${checks} controlli su distacco dal vivo, ingegnere IA, tempi veri e server della squadra`);
 }finally{await browser.close();}})().catch(e=>{console.error(e.message,'\n',String(e.stack).split('\n').filter(l=>/smoke_vivo/.test(l)).slice(0,3).join('\n'));process.exit(1);});

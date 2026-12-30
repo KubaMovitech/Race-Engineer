@@ -9,3 +9,9 @@ class_name = "Room"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Room"]
+
+# at most 60 new connections a minute from one address (a house with several pages open stays well below)
+[[ratelimits]]
+name = "JOIN"
+namespace_id = "8790"
+simple = { limit = 60, period = 60 }

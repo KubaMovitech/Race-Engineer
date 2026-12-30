@@ -9,8 +9,7 @@
 function bDash(){return LS.get('bdash',true)!==false;}
 
 // ---------- the Muretto can be switched off (Personalizza): no menu entry and no live connections ----------
-const liveOff=()=>LS.get('live:off',false)===true;
-(function(){const ls=window.liveStart;if(typeof ls!=='function')return;window.liveStart=liveStart=function(...a){if(liveOff()){try{LIVE.conns.forEach(c=>c.close());LIVE.conns=[];}catch(e){}return;}return ls.apply(this,a);};})();
+function liveOff(){return LS.get('live:off',false)===true;}
 function liveApplyOff(){const off=liveOff();document.documentElement.classList.toggle('no-live',off);
   if(off){try{LIVE.conns.forEach(c=>c.close());LIVE.conns=[];}catch(e){}if(curView()==='live')showView('stint');}}
 setTimeout(liveApplyOff,0);

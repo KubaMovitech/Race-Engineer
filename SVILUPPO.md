@@ -3,7 +3,7 @@
 - `app/`  interfaccia (HTML/JS/CSS). `sh app/build.sh` crea `app/pitwall.html` e `app/test.html` (concatenando i file nell'ordine scritto in build.sh).
 - `bridge/` programma Windows in Go (legge LMU, serve l'app su http://localhost:8790, si collega alla squadra, si aggiorna da solo).
   Contiene l'app incorporata: `bridge/app.html` (copia di Data_Engineer.html).
-- `server/` server della squadra per Cloudflare (Worker + Durable Object).
+- `server/` server della squadra per Cloudflare (Worker + Durable Object); `server/LEGGIMI.md` dice come pubblicarlo, `node tools/test_server.mjs` lo prova.
 - `sh release.sh <versione> "nota" …` → `release/<versione>/` con Data_Engineer.html, DataEngineerBridge.exe e version.json (con gli SHA-256),
   e copia gli stessi 3 file nella radice del repository (il canale degli aggiornamenti letto da app e bridge).
   Servono Go 1.24+ e Python 3; icona e versione le scrive `tools/winres.py` (app.rc + app.ico → rsrc_windows_amd64.syso), senza llvm-windres.
@@ -40,6 +40,11 @@ definiscono, nell'ordine di caricamento; "later" vuol dire dentro `setTimeout`, 
 
 Per le funzioni nuove meglio aggiungere al file dell'area giusta che avvolgere: ogni voce in più nella mappa è un
 pezzo di comportamento che dipende dall'ordine.
+
+**Il Muretto non avvolge più niente** (3.8.1). In `ui14.js`: `LV_DRAW` dice cosa disegna ogni scheda e in che ordine, `lvBuild` quali parti si aggiungono
+alla pagina appena costruita. Un riquadro nuovo è una funzione nel suo file più una voce in questi due elenchi; se si rompe, gli altri si vedono lo stesso.
+Le altre aree si uniscono allo stesso modo quando si toccano. Per controllare che non cambi niente: la stessa gara registrata, aperta con la pagina vecchia e
+con la nuova, deve dare lo stesso HTML in ogni scheda.
 
 ## Analisi della telemetria (chq.js, vdyn.js) e test
 - `app/chq.js` e `app/vdyn.js` vengono subito dopo `core.js` e contengono solo calcoli (niente pagina): unità e conversioni
@@ -468,3 +473,13 @@ pezzo di comportamento che dipende dall'ordine.
   giro; poi via i valori isolati (1,5 volte la distanza tra i quartili, da 8 giri). Il passo è la mediana. In `real` restano 12 gare con una riga per macchina,
   mai i nomi dei piloti. I settori si confrontano solo se prendono la stessa quota di giro, entro un punto percentuale.
 - **Prova**: `node tools/smoke_vivo.js <url-bridge> <fixture.ld> app/muretto-test.html`; con `ONLY=gap`, `ai` o `real` una parte sola.
+
+## 3.8.1: server della squadra, Muretto unito
+
+- **Server** (`server/src/index.js`): copie tenute 48 ore (`KEEP`), poi una sveglia pulisce; stanza vuota = niente sul disco. Limiti per stanza, per collegamento
+  (`RATE`) e per indirizzo (`JOIN` in `wrangler.toml`). Un bridge con 12 auto in pista manda circa 5 messaggi e 3,5 kB al secondo.
+- **Nell'app**: «Server mio su Cloudflare» in Crea squadra. `relayAddr` accetta solo https (http solo su questo PC), `relayUp` legge `/health`. L'indirizzo sta nel
+  codice squadra (`r`), quindi pagina e bridge dei compagni lo usano da soli. Non metterlo in `version.json`: varrebbe per tutti.
+- **Prova grafica**: online misura a gara molto avanzata. Non giudica più il contrasto di un avviso mentre appare o svanisce, e scrive il motivo di un errore nelle note
+  del controllo, leggibili senza accesso a GitHub.
+- **Skill di Claude Code**: fuori dal repository (`.claude/` è ignorata).

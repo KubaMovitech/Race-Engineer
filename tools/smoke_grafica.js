@@ -12,6 +12,8 @@ const measure=()=>{
   // the background behind an element: solid colours stacked; a gradient counts as the mean of its stops
   const back=e=>{const st=[];for(let x=e;x;x=x.parentElement){const s=getComputedStyle(x);const g=s.backgroundImage;if(g!=='none'&&/gradient/.test(g)){const cs=[...g.matchAll(/rgba?\([^)]+\)/g)].map(m=>rgb(m[0]));if(cs.length)st.push([0,1,2,3].map(i=>cs.reduce((t,c)=>t+c[i],0)/cs.length));}
       else if(/url\(/.test(g))return null;const c=rgb(s.backgroundColor);if(c&&c[3]>0){st.push(c);if(c[3]===1)break;}}let b=[10,9,8,1];while(st.length)b=over(st.pop(),b);return b;};
+  // a notice that is appearing or going away is half transparent for a moment: its contrast is not the one to read
+  const fading=e=>{for(let x=e;x;x=x.parentElement)if(x.getAnimations().some(a=>a.playState==='running'&&a.effect.getTiming().iterations!==Infinity&&a.effect.getKeyframes().some(k=>'opacity' in k)))return true;return false;};
   const vis=e=>{if(!e.checkVisibility||!e.checkVisibility({opacityProperty:true,visibilityProperty:true}))return false;const r=e.getBoundingClientRect();return r.width>1&&r.height>1;};
   const name=e=>{const p=e.closest('[id]');return (p&&p!==e?'#'+p.id+' ':'')+e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(typeof e.className==='string'&&e.className?'.'+e.className.trim().split(/\s+/).slice(0,3).join('.'):'')+' «'+(e.textContent||'').trim().replace(/\s+/g,' ').slice(0,38)+'»';};
   const R={size:{},font:{},rad:{},cut:[],low:[],gold:[],h:document.documentElement.scrollHeight},add=(o,k,e)=>{(o[k]=o[k]||{n:0,ex:[]}).n++;if(o[k].ex.length<4)o[k].ex.push(name(e));};
@@ -24,7 +26,7 @@ const measure=()=>{
     add(R.size,parseFloat(s.fontSize).toFixed(1).replace('.0',''),e);add(R.font,s.fontFamily.split(',')[0].replace(/["']/g,''),e);
     // cut: the text needs more room than its box shows
     if(!e.matches('input,textarea,select')){const x=s.overflowX!=='visible'&&e.scrollWidth>e.clientWidth+1&&(s.overflowX==='hidden'||s.overflowX==='clip'),y=(s.overflowY==='hidden'||s.overflowY==='clip')&&e.scrollHeight>e.clientHeight+3&&e.clientHeight>0;if((x||y)&&!e.title&&!e.closest('[title]'))R.cut.push(name(e));}
-    const fg=rgb(s.color),bg=fg&&back(e);if(fg&&bg){let op=1;for(let x=e;x;x=x.parentElement)op*=+getComputedStyle(x).opacity;const f=over([fg[0],fg[1],fg[2],fg[3]*op],bg),a=lum(f),b=lum(bg),c=(Math.max(a,b)+.05)/(Math.min(a,b)+.05),px=parseFloat(s.fontSize),big=px>=24||(px>=18.6&&+s.fontWeight>=700);
+    const fg=rgb(s.color),bg=fg&&!fading(e)&&back(e);if(fg&&bg){let op=1;for(let x=e;x;x=x.parentElement)op*=+getComputedStyle(x).opacity;const f=over([fg[0],fg[1],fg[2],fg[3]*op],bg),a=lum(f),b=lum(bg),c=(Math.max(a,b)+.05)/(Math.min(a,b)+.05),px=parseFloat(s.fontSize),big=px>=24||(px>=18.6&&+s.fontWeight>=700);
       if(c<(big?3:4.5)-.05&&!e.disabled&&!e.closest(':disabled,[aria-disabled="true"]'))R.low.push(c.toFixed(1)+' '+name(e));}
   }
   return R;};
@@ -58,4 +60,7 @@ const measure=()=>{
     await p.close();};
   await Promise.all([[1920,1080],[1366,768]].flatMap(([w,h])=>[app(w,h,0),app(w,h,1),wall(w,h)]));await b.close();
   console.log(`misure ${[...tot.size].map(Number).sort((a,b)=>a-b).join(' ')} · caratteri ${[...tot.font].join(', ')} · angoli ${[...tot.rad].join(' ')}`);
-  if(bad.length&&!only){console.log(bad.join('\n'));console.log(`Grafica: ${bad.length} schermate da sistemare su ${n}`);process.exit(1);}console.log(`Grafica: ${n} schermate controllate`);})().catch(e=>{console.error(e);process.exit(1);});
+  if(bad.length&&!only){console.log(bad.join('\n'));
+    // the online log needs a GitHub login, the notes of a check do not: the reason goes there too
+    if(process.env.GITHUB_ACTIONS)console.log('::error title=Grafica::'+bad.join('\n').slice(0,3500).replace(/%/g,'%25').replace(/\r/g,'').replace(/\n/g,'%0A'));
+    console.log(`Grafica: ${bad.length} schermate da sistemare su ${n}`);process.exit(1);}console.log(`Grafica: ${n} schermate controllate`);})().catch(e=>{console.error(e);process.exit(1);});

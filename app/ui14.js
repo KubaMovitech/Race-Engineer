@@ -1,5 +1,5 @@
 // ================= MURETTO: vista a schede (Panoramica, Classifica, Auto, Strategia, Rivali, Meteo, Eventi) =================
-const LV_SUBS=[['ops','Postazione'],['ov','Panoramica'],['lb','Classifica'],['car','Auto'],['str','Strategia'],['riv','Rivali'],['wx','Meteo'],['ev','Eventi']];
+const LV_SUBS=[['ops','Postazione'],['ov','Panoramica'],['lb','Classifica'],['car','Auto'],['str','Strategia'],['riv','Rivali'],['wx','Meteo'],['ev','Eventi'],['tv','Regia TV']];
 const sesKind=I=>I&&I.ses>=10?'race':I&&I.ses>=5&&I.ses<=8?'qual':I&&I.ses===9?'warm':'prac';
 const SES_BADGE={race:'Gara',qual:'Qualifica',prac:'Prove',warm:'Warmup'};
 const COMP_COL={S:'#F4F4F4',M:'#F5C518',H:'#FF3B3B',W:'#35B6FF','?':'#68635e'};
@@ -86,6 +86,9 @@ function liveNotify(kind,veh,d){const mode=LS.get('live:notif','class');if(mode=
   while(box.children.length>3)box.lastChild.remove();setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),400);},6000);}
 
 // ---------- skeleton ----------
+// The parts other files add to the page, once, right after it is built. The order matters: some look for the panel of an
+// earlier one. A new part goes here, and what it draws in LV_DRAW below: no file wraps another's function in the Muretto.
+function lvBuild(){for(const f of [lvAddObs,lvAddBridgeTeam,lvAddPc,lvAddTv,lvAddFuel,lvAddForecast,lvAddBell,lvAddRace,lvAddBop,lvAddTeam])try{f();}catch(e){console.error(e);}}
 function liveSkeleton(){const v=$('#v-live');if(v.dataset.ok)return;v.dataset.ok=1;const sub=LS.get('live:sub','ops');
   v.innerHTML=`<div class="panel lvtop"><div class="panel-h lvhdr"><h2>Muretto</h2><span id="lvBadge" class="sesbadge"></span><span id="lvStat" class="lvstat"></span><span class="sp"></span>
       <label class="f lvsel" style="min-width:180px">Sorgente<select id="lvSrc"></select></label><label class="f lvsel" style="min-width:230px">Nostra auto<select id="lvCar"></select></label>
@@ -155,10 +158,19 @@ function liveSkeleton(){const v=$('#v-live');if(v.dataset.ok)return;v.dataset.ok
     openCode({title:tr('Salva dati'),help:tr('Giri, soste ed eventi ricevuti finora. Il file si riapre con «Carica».'),text:JSON.stringify(data),file:n});};
   $('#v-live').addEventListener('click',e=>{const st=e.target.closest('[data-rv]');if(st){e.stopPropagation();const v=st.dataset.rv;let Rv=liveRivals();Rv=Rv.includes(v)?Rv.filter(x=>x!==v):[...Rv,v].slice(-6);LS.set('live:rivals',Rv);renderLive(true);return;}
     const row=e.target.closest('[data-car]');if(row)openCarModal(row.dataset.car);});
+  lvBuild();
 }
 
 // ---------- main render ----------
-function renderLive(force){
+// what every tab draws, in order; a part that fails is reported and does not stop the others
+const LV_DRAW={ops:[x=>lvOps(x)],ov:[x=>lvOverview(x),x=>lvFuel('#lvGwOv',x),x=>lvTrafficPanel(x)],lb:[x=>lvBoard(x),()=>lvBoardLast3()],
+  car:[x=>lvCar(x),x=>lvTyreLife(x),x=>lvLapsCoast(x),x=>lvSetupPanel(x),x=>lvFuel('#lvGwCar',x),x=>lvBopPanel(x)],
+  str:[x=>lvStrategy(x),x=>lvStintLive(x),x=>lvStintPanel(x),x=>lvFinishPanel(x)],riv:[x=>lvRivals(x)],wx:[x=>lvWeather(x),x=>lvCrossPanel(x),x=>lvLightPanel(x)],ev:[x=>lvEvents(x)]};
+// the Regia and the strip with the cars follow every call; the rest slows itself down (liveDraw). Nothing in the OBS pages.
+function renderLive(force){if(document.documentElement.classList.contains('ovmode'))return;liveDraw(force);
+  if(curView()==='live'&&LS.get('live:sub','ov')==='tv')try{lvRegia({rows:liveRows(LIVE.sc)});}catch(e){console.error(e);}
+  lvStripDraw();}
+function liveDraw(force){
   if(curView()!=='live'||(!force&&document.hidden))return;liveSkeleton();const now=Date.now();if(!force&&(now-LIVE.lastRender<700||(!LIVE.dirty&&now-LIVE.lastRender<1000)))return;LIVE.dirty=false;LIVE.lastRender=now;LIVE.memo=new Map();
   const sub=LS.get('live:sub','ops');const team=teamParse(LS.get('live:team',''));const S=LIVE.status;const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   liveSrcSel();const rec=LIVE.rec;$('#v-live').classList.toggle('rec',!!rec);
@@ -198,8 +210,7 @@ function renderLive(force){
     return `<div class="lvrow"><span><span class="dot ${on?(h.drv?'good':'warn'):'bad'}"></span> ${esc(h.name||'pilota')}</span><b class="small">${!on?'offline':h.drv?'in auto':h.lmu?'LMU aperto':'LMU chiuso'}</b></div>`;}).join(''):`<div class="muted small">${tr('Nessun bridge collegato')}</div>`);
   // connected and receiving: the configuration shrinks to one line (CSS: .lvtop.lvok)
   $('#v-live .lvtop')?.classList.toggle('lvok',!!sc&&(S.local==='on'||S.team==='on'||!!rec));document.documentElement.dataset.lvsub=sub;
-  const fns={ops:typeof lvOps==='function'?lvOps:()=>{},ov:lvOverview,lb:lvBoard,car:lvCar,str:lvStrategy,riv:lvRivals,wx:lvWeather,ev:lvEvents,tv:()=>{}};
-  try{fns[sub](ctx);}catch(e){console.error(e);}
+  for(const f of LV_DRAW[sub]||[])try{f(ctx);}catch(e){console.error(e);}
 }
 
 // ---------- Panoramica ----------
@@ -231,7 +242,7 @@ function lvOverview(x){const {sc,I,kind,stt,c,S2,names,now,rows,me,rec}=x;
         liveTile('Giri',me?me.laps:'—',`${tr('tempo rimasto')} ${hms(I.rem)}`),liveTile('Gomme',compHTML(me?.comp,me?.cf,me?.cr),''),
         liveTile('Settori',me?secMini(me,rows):'—',me?tr('in diretta'):''));}
     $('#lvKpi').innerHTML=`<div class="kpis">${T.join('')}</div>`;}
-  drawLiveMap(sc,names);
+  drawLiveMap(sc,names);liveMapGhost(sc);liveMapRefs(sc);
   // around us
   if(me){const cl=rows.filter(r=>r.cls===me.cls);let L;
     if(kind==='race'){L=cl.sort((a,b)=>a.pos-b.pos);$('#lvNearT').textContent=tr('Intorno a noi in classe');}
@@ -451,7 +462,8 @@ function lvEvents(x){const T=LS.get('live:evT',{hit:1,tl:1,pen:1,pit:1,swap:1,ch
   const list=lvEventList(x,LS.get('live:evF','cls'));$('#lvEv').innerHTML=list.slice(0,300).join('')||`<div class="muted small">${tr('Nessun evento per ora')}</div>`;}
 
 // ---------- car detail ----------
-function openCarModal(veh){let m=$('#mCar');if(!m){m=document.createElement('div');m.className='modal';m.id='mCar';m.hidden=true;m.innerHTML='<div class="mbox wide"><div class="panel-h"><h2 id="mCarT"></h2><button class="btn" type="button" data-close>Chiudi</button></div><div id="mCarB"></div></div>';document.body.appendChild(m);}
+function openCarModal(veh){carModalDraw(veh);try{carModalFuel(veh);}catch(e){console.error(e);}}
+function carModalDraw(veh){let m=$('#mCar');if(!m){m=document.createElement('div');m.className='modal';m.id='mCar';m.hidden=true;m.innerHTML='<div class="mbox wide"><div class="panel-h"><h2 id="mCarT"></h2><button class="btn" type="button" data-close>Chiudi</button></div><div id="mCarB"></div></div>';document.body.appendChild(m);}
   const rows=liveRows(LIVE.sc);const r=rows.find(z=>z.veh===veh);const s=carStats(veh,r);const c=fCar(veh);const kind=sesKind(LIVE.sc?.i);
   $('#mCarT').innerHTML=`<span class="clsdot" style="background:${LV_CLS(r?.cls||c?.cls)}"></span>${esc(r?.drv||c?.name||'')} <span class="muted small">${esc(r?.label||veh)}</span>`;
   const L=s.L;const best=Math.min(...L.filter(l=>!l[7]&&l[1]>0).map(l=>l[1]));const drvs=c?.drivers||[];
@@ -478,11 +490,11 @@ function openCarModal(veh){let m=$('#mCar');if(!m){m=document.createElement('div
   g.textAlign='center';g.fillStyle=tok('faint');niceTicks(x0,x1,8).forEach(n=>{if(n>=x0&&n<=x1)g.fillText('G'+n,X(n),rr.height-4);});}
 
 // map: add the pit-out ghost
-(function(){const base=drawLiveMap;window.drawLiveMap=drawLiveMap=function(sc,ours){base(sc,ours);const v=LIVE.ghost&&(sc?.v||[]).find(r=>r[2]===LIVE.ghost);const cv=$('#lvMap');if(!v||!cv)return;
+function liveMapGhost(sc){const v=LIVE.ghost&&(sc?.v||[]).find(r=>r[2]===LIVE.ghost);const cv=$('#lvMap');if(!v||!cv)return;
   const pts=[...LIVE.trail.values()];const cars=(sc?.v||[]).filter(r=>!r[30]&&(r[21]||r[22]));const all=pts.length>30?pts:cars.map(r=>[r[21],r[22]]);if(!all.length)return;
   const r=cv.getBoundingClientRect();let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;all.forEach(([x,z])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);});
   const pad=16,s=Math.min((r.width-2*pad)/((x1-x0)||1),(r.height-2*pad)/((z1-z0)||1));const ox=(r.width-(x1-x0)*s)/2,oz=(r.height-(z1-z0)*s)/2;const a=ox+(v[21]-x0)*s,b=r.height-(oz+(v[22]-z0)*s);
-  const c=cv.getContext('2d');c.save();c.setLineDash([3,3]);c.strokeStyle=tok('warn');c.lineWidth=2;c.beginPath();c.arc(a,b,12,0,7);c.stroke();c.restore();};})();
+  const c=cv.getContext('2d');c.save();c.setLineDash([3,3]);c.strokeStyle=tok('warn');c.lineWidth=2;c.beginPath();c.arc(a,b,12,0,7);c.stroke();c.restore();}
 
 // ---------- two-level main navigation ----------
 (function(){const GROUPS=[['ana','Analisi',['stint','tele','lap','cmp','coach']],['set','Setup',['setup','diary','bop']],['prog','Progressi',['prog']],['live','Muretto',['live']]];

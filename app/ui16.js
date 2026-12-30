@@ -76,10 +76,9 @@ function lvSetupPanel(x){const el=$('#lvSetup');if(!el)return;const {stt}=x;cons
   const entries=Object.entries(st.v).sort((a,b)=>setupName(a[0]).localeCompare(setupName(b[0])));
   el.innerHTML=`<div class="setupgrid">${entries.map(([k,v])=>`<div class="${changed.has(k)?'chg':''}"><span>${esc(setupName(k))}</span><b>${esc(String(v))}</b></div>`).join('')}</div>
     ${log.length?`<h4 style="margin:12px 0 6px">${tr('Modifiche durante la sessione')}</h4>${log.slice(0,10).map(l=>`<div class="lve warn"><span class="t">${hms(l.et)}</span><span>${esc(l.drv||'')}: ${l.ch.map(c=>`${esc(setupName(c.k))} ${esc(String(c.from))} → <b>${esc(String(c.to))}</b>`).join(' · ')}</span></div>`).join('')}`:''}`;}
-(function(){const base=lvCar;window.lvCar=lvCar=function(x){base(x);try{lvSetupPanel(x);}catch(e){console.error(e);}};})();
 
 // game strategy data, in readable units
-window.lvGame=lvGame=function(x){const {stt}=x;const Dp=(stt.Ds||[]).filter(D=>D.pit).sort((a,b)=>(b.pitAt||0)-(a.pitAt||0))[0];const g=Dp?.pit?.game||LIVE.rec?.pitRec?.game;
+function lvGame(x){const {stt}=x;const Dp=(stt.Ds||[]).filter(D=>D.pit).sort((a,b)=>(b.pitAt||0)-(a.pitAt||0))[0];const g=Dp?.pit?.game||LIVE.rec?.pitRec?.game;
   if(!g||!Object.keys(g).length){$('#lvGame').innerHTML=`<div class="muted small">${tr('Appare con il bridge 1.3 quando il pilota è in pista')}</div>`;return;}
   const v=k=>{const e=Object.entries(g).find(([kk])=>kk.toLowerCase().endsWith('.'+k.toLowerCase()));return e?e[1]:undefined;};const pct=(a,b)=>Number.isFinite(a)&&b>0?a/b*100:NaN;
   const fuel=v('currentFuel'),fmax=v('maxFuel'),ve=v('currentVirtualEnergy'),vmax=v('maxVirtualEnergy'),bat=v('currentBattery'),bmax=v('maxBattery');
@@ -89,7 +88,7 @@ window.lvGame=lvGame=function(x){const {stt}=x;const Dp=(stt.Ds||[]).filter(D=>D
   const known=['currentfuel','maxfuel','currentvirtualenergy','maxvirtualenergy','currentbattery','maxbattery'];
   const other=Object.entries(g).filter(([k])=>!known.includes(k.split('.').pop().toLowerCase()));
   const nice=k=>{const p=k.split('.').filter(z=>!/^\d+$/.test(z));const key=p[p.length-1]||k;return tr(GAME_N[key]||key.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,c=>c.toUpperCase()));};
-  $('#lvGame').innerHTML=(tiles.length?`<div class="kpis">${tiles.join('')}</div>`:'')+(other.length?`<div class="grid3g" style="margin-top:10px">${other.slice(0,30).map(([k,val])=>`<div class="lvrow"><span>${esc(nice(k))}</span><b>${esc(typeof val==='number'?String(Math.round(val*100)/100):String(val))}</b></div>`).join('')}</div>`:'');};
+  $('#lvGame').innerHTML=(tiles.length?`<div class="kpis">${tiles.join('')}</div>`:'')+(other.length?`<div class="grid3g" style="margin-top:10px">${other.slice(0,30).map(([k,val])=>`<div class="lvrow"><span>${esc(nice(k))}</span><b>${esc(typeof val==='number'?String(Math.round(val*100)/100):String(val))}</b></div>`).join('')}</div>`:'');}
 
 // ---------- debrief ----------
 function debriefData(){const x={sc:LIVE.sc,I:LIVE.sc?.i||{},rows:liveRows(LIVE.sc)};const me=x.rows.find(r=>r.veh===LIVE.focus);const stt=liveCarState(LIVE.focus);const L=stt.laps;const kind=sesKind(x.I);
