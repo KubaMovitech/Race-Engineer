@@ -23,10 +23,11 @@ function proCornerCards(D){return `<div class="pcc">${D.corners.map(c=>{const b=
 (function(){const rt=RENDER.tele;RENDER.tele=()=>{rt();const D=TW.D;const body=$('#twBody');if(!D||!body||!proLook())return;
   try{const tr_=body.querySelector('.twtr');if(!tr_)return;
     tr_.insertAdjacentHTML('afterend',`<div class="panel pevp"><div class="panel-h"><h3>${tr('Eventi curva per curva')}</h3><span class="muted small">${D.gB?tr('secondi: il tuo giro B, accanto il riferimento A · clic per zoomare'):tr('secondi nel giro · clic per zoomare')}</span></div>${evTable(D)}</div>
+      <div class="panel" id="twLn"></div>
       <div class="panel" id="twSx"></div>
       <div class="pcmpr"><div class="panel"><div class="panel-h"><h3>${tr('Confronto giri')}</h3><span class="muted small">${tr('tempi settore')}</span></div>${proSecTable()}</div>
       <div class="panel pai2"><div class="panel-h"><h3>${tr('Analisi automatica')}</h3><span class="muted small">${D.gB?tr('B contro A'):tr('dalla telemetria')}</span></div>${proTeleInsights(D)}</div></div>`);
-    sxPanel(D);const low=body.querySelector('.twlow');if(low)low.insertAdjacentHTML('beforebegin',`<div class="panel pccp"><div class="panel-h"><h3>${tr('Analisi curva per curva')}</h3><span class="muted small">${D.gB?tr('Δ = B − A: + perdi, − guadagni'):tr('scegli un riferimento A per i Δ')}</span></div>${proCornerCards(D)}</div>`);
+    lnPanel(D);sxPanel(D);const low=body.querySelector('.twlow');if(low)low.insertAdjacentHTML('beforebegin',`<div class="panel pccp"><div class="panel-h"><h3>${tr('Analisi curva per curva')}</h3><span class="muted small">${D.gB?tr('Δ = B − A: + perdi, − guadagni'):tr('scegli un riferimento A per i Δ')}</span></div>${proCornerCards(D)}</div>`);
     body.querySelectorAll('.evt tr[data-c]').forEach(b=>b.onkeydown=e=>{if(e.key==='Enter')b.click();});
     body.querySelectorAll('.pcard[data-c],.pai2 .pfr[data-c],.evt tr[data-c]').forEach(b=>b.onclick=()=>{twZoomCorner(D.corners.find(c=>c.k===+b.dataset.c));$('.twmapp')?.scrollIntoView({behavior:'smooth',block:'start'});});
   }catch(e){console.error(e);}};})();

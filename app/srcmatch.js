@@ -144,9 +144,22 @@ const lapsOnce=S=>S.laps.filter(l=>!l.dup);
 // formats can use different origins: the fit puts them in the same frame. If what is left is more than a track's
 // width (8 m on average) or the scale is off by more than 3%, the two lines are not drawn together: the comparison by
 // distance stays, only the overlay on the map is switched off.
-function geoXY(g){const la=g.get('GPS Latitude'),lo=g.get('GPS Longitude');if(!la||!lo)return null;const n=g.n;let i0=0;while(i0<n&&!(Number.isFinite(la[i0])&&Number.isFinite(lo[i0])&&(la[i0]!==0||lo[i0]!==0)))i0++;if(i0>=n)return null;
-  const deg=Math.abs(la[i0])<=90&&Math.abs(lo[i0])<=180,o={lat:la[i0],lon:lo[i0]},c=Math.cos(o.lat*Math.PI/180),x=new Float32Array(n),y=new Float32Array(n);
-  for(let i=0;i<n;i++){x[i]=deg?(lo[i]-o.lon)*c*111320:lo[i]-o.lon;y[i]=deg?(la[i]-o.lat)*110574:la[i]-o.lat;}return {x:smooth(x,5),y:smooth(y,5),deg};}
+// The games write the longitude in steps (1.3 m at 86° west): alone it makes the line shake. The sideways g is smooth and
+// gives the same curvature (g / speed²): the shape of the line comes from it, the place on the track from the GPS.
+// null when the two do not agree or the sideways g is missing: then the smoothed GPS stays.
+function geoFuse(g,x,y){const n=g.n,V=g.get('Ground Speed'),A=g.get('G Force Lat');if(!V||!A||n<200)return null;const st=g.d[1]-g.d[0],w=m=>Math.max(3,Math.round(m/st)|1),lp=(a,m)=>smooth(smooth(a,w(m)),w(m));
+  const X=lp(x,11),Y=lp(y,11),q=Math.max(1,Math.round(8/st)),hg=new Float32Array(n),hi=new Float32Array(n),ds=new Float32Array(n);let last=0;
+  for(let i=0;i<n;i++){const a=Math.max(0,i-q),b=Math.min(n-1,i+q);let h=Math.atan2(Y[b]-Y[a],X[b]-X[a]);if(i){while(h-last>Math.PI)h-=2*Math.PI;while(h-last<-Math.PI)h+=2*Math.PI;}hg[i]=last=h;const v=V[i]/3.6;
+    ds[i]=i<n-1?Math.max(0,Math.min(3*st,(v+V[i+1]/3.6)/2*(g.t[i+1]-g.t[i]))):0;if(i<n-1)hi[i+1]=hi[i]+(A[i]+A[i+1])/2*9.81/Math.max(64,v*v)*ds[i];}
+  const m=Math.round(40/st);let xx=0,yy=0,xy=0;for(let i=m;i<n;i+=5){const a=hi[i]-hi[i-m],b=hg[i]-hg[i-m];xx+=a*a;yy+=b*b;xy+=a*b;}const r=xy/Math.sqrt(xx*yy||1),k=xy/(xx||1);if(!(Math.abs(r)>0.9&&Math.abs(k)>0.7&&Math.abs(k)<1.4))return null;
+  for(let i=0;i<n;i++)hi[i]*=k;const dh=lp(Float32Array.from(hg,(h,i)=>h-hi[i]),70),px=new Float32Array(n),py=new Float32Array(n);
+  for(let i=0;i<n-1;i++){const h=(hi[i]+dh[i]+hi[i+1]+dh[i+1])/2;px[i+1]=px[i]+Math.cos(h)*ds[i];py[i+1]=py[i]+Math.sin(h)*ds[i];}
+  const ex=lp(Float32Array.from(x,(v,i)=>v-px[i]),50),ey=lp(Float32Array.from(y,(v,i)=>v-py[i]),50);let e=0;for(let i=0;i<n;i++){px[i]+=ex[i];py[i]+=ey[i];e+=(px[i]-x[i])**2+(py[i]-y[i])**2;}
+  return Math.sqrt(e/n)<1.6?{x:px,y:py,rms:Math.sqrt(e/n)}:null;}
+// position of a lap in metres; o = common origin for several laps of one session (otherwise the first point)
+function geoXY(g,o){const la=g.get('GPS Latitude'),lo=g.get('GPS Longitude');if(!la||!lo)return null;const n=g.n;let i0=0;while(i0<n&&!(Number.isFinite(la[i0])&&Number.isFinite(lo[i0])&&(la[i0]!==0||lo[i0]!==0)))i0++;if(i0>=n)return null;
+  const deg=Math.abs(la[i0])<=90&&Math.abs(lo[i0])<=180,c=Math.cos((o||(o={lat:la[i0],lon:lo[i0]})).lat*Math.PI/180),x=new Float32Array(n),y=new Float32Array(n);
+  for(let i=0;i<n;i++){x[i]=deg?(lo[i]-o.lon)*c*111320:lo[i]-o.lon;y[i]=deg?(la[i]-o.lat)*110574:la[i]-o.lat;}const f=geoFuse(g,x,y);return f?{x:f.x,y:f.y,deg,o,rms:f.rms}:{x:smooth(x,5),y:smooth(y,5),deg,o};}
 function geoAlign(gA,gB){const A=geoXY(gA);if(!A)return {A:null,B:null,ok:false,why:'GPS assente: niente mappa'};if(!gB)return {A,B:null,ok:true};
   const b=geoXY(gB);if(!b)return {A,B:null,ok:false,why:'GPS assente nel giro A: la mappa mostra solo B'};
   const n=Math.min(gA.n,gB.n),P=[];for(let i=0;i<n;i+=3)if(Number.isFinite(A.x[i])&&Number.isFinite(A.y[i])&&Number.isFinite(b.x[i])&&Number.isFinite(b.y[i]))P.push(i);

@@ -12,7 +12,7 @@ const ctx={TextDecoder,TextEncoder,console,Float32Array,Float64Array,Int8Array,I
   LS:{get:(k,d)=>k in mem?JSON.parse(mem[k]):d,set:(k,v)=>{mem[k]=JSON.stringify(v);}}};
 ctx.window=ctx;vm.createContext(ctx);
 vm.runInContext("var tr=s=>s;var fx=(v,d=1,u='')=>Number.isFinite(v)?v.toFixed(d)+(u?' '+u:''):'—';var esc=s=>String(s);var $=()=>null;var $$=()=>[];var cfg=()=>({rh:3});var store={items:[]};var byId=id=>store.items.find(x=>x.id===id);var lds=()=>store.items.filter(x=>x.kind==='ld'&&!x.dupOf);",ctx);
-for(const f of ['core.js','chq.js','duck.js','srcmatch.js','vdyn.js','engine.js','events.js','cause.js','sections.js','strat.js','ui51.js'])vm.runInContext(fs.readFileSync(path.join(A,f),'utf8'),ctx,{filename:f});
+for(const f of ['core.js','chq.js','duck.js','srcmatch.js','vdyn.js','engine.js','events.js','cause.js','sections.js','line.js','strat.js','ui51.js'])vm.runInContext(fs.readFileSync(path.join(A,f),'utf8'),ctx,{filename:f});
 vm.runInContext('this.ANA=ANA;this.VD_EV=VD_EV;this.EN_FIX=EN_FIX;this.EN_PROF_DEF=EN_PROF_DEF;this.EN_PH=EN_PH;this.ST_DEF=ST_DEF;',ctx);
 const C=ctx;let fails=0,n=0;
 const ok=(c,msg)=>{n++;if(!c){fails++;console.log('  ✗ '+msg);}else console.log('  ✓ '+msg);};
@@ -606,4 +606,31 @@ console.log('35. Tratti del giro: curve e rettilinei, tempi, giro mobile, accele
   const M=C.sxExt(h,'acc',[100,140,150]);ok(near(M.min['140|150'].t,t[1350]-t[1300],0.03)&&near(M.max['140|150'].t,t[350]-t[280],0.03),'da → a: il più rapido e il più lento tra le accelerazioni');
   const q=C.sxStats(h,v,0,700);ok(near(q.min,100,0.01)&&near(q.max,200,0.01)&&q.avg<150&&near(q.avg,700*3.6/(t[700]),0.5),'media pesata sul tempo, non sui metri');
   ok(C.sxVs(h,R[0],h).dt===0,'stesso tratto contro sé stesso: differenza zero');}
+console.log('36. Linea ideale: posizione, bordi, tempo minimo, confronto con il giro');
+{// a rectangle with four left corners of 45 m, 12 m wide, driven near the middle; the longitude is written in steps of 1.3 m
+  const R0=45,A=560,B=300,LL=2*(A+B)-8*R0+2*Math.PI*R0,f=50,lat0=39.8,lon0=-86.2,kx=Math.cos(lat0*Math.PI/180)*111320;
+  const SG=[];[A/2-R0,B-2*R0,A-2*R0,B-2*R0].forEach(l=>SG.push({l,k:0},{l:R0*Math.PI/2,k:1/R0}));SG.push({l:A/2-R0,k:0});
+  const at=d=>{let x=A/2,y=0,h=0;d=((d%LL)+LL)%LL;for(const g of SG){const u=Math.min(d,g.l);if(g.k){const a=u*g.k;x+=(Math.sin(h+a)-Math.sin(h))/g.k;y-=(Math.cos(h+a)-Math.cos(h))/g.k;h+=a;}else{x+=Math.cos(h)*u;y+=Math.sin(h)*u;}d-=u;if(d<=1e-9)return {x,y,h,k:g.k};}return {x,y,h,k:0};};
+  const turns=[];{let d=0;for(const g of SG){if(g.k)turns.push([d,d+g.l]);d+=g.l;}}
+  const vc=Math.sqrt(17*R0),vAt=d=>{let v=80;for(const [a,b] of turns)for(const w of [-LL,0,LL]){if(d>=a+w&&d<=b+w)return vc;v=Math.min(v,d<a+w?Math.sqrt(vc*vc+2*13*(a+w-d)):Math.sqrt(vc*vc+2*5*(d-b-w)));}return v;};
+  const off=[0,0.9,-0.8,0.3,-0.5,0.6,-0.2],rows=[];let t=0,truth=[];for(let l=0;l<off.length;l++){let d=0;while(d<LL){const q=at(d),v=vAt(d),p=off[l],kp=q.k/(1+p*q.k),sp=v*(1+p*q.k);rows.push({v,p,l,d,x:q.x+p*Math.sin(q.h),y:q.y-p*Math.cos(q.h),lat:v*v*kp/9.81});d+=v/(1+p*q.k)/f;}}
+  const ch=(name,fn,unit='')=>({name,unit,f,v:rows.map(fn)});const S=C.buildSession(C.parseLD(ldWrite([ch('Ground Speed',r=>r.v*3.6,'km/h'),ch('Lap Number',r=>r.l),ch('G Force Lat',r=>r.lat,'G'),ch('Throttle Pos',(r,i)=>rows[Math.min(rows.length-1,i+1)].v>=r.v?100:0,'%'),ch('Brake Pos',(r,i)=>rows[Math.min(rows.length-1,i+1)].v<r.v-.01?80:0,'%'),ch('Steering',r=>r.lat*10,'%'),
+    ch('GPS Latitude',r=>lat0+r.y/110574),ch('GPS Longitude',r=>Math.round((lon0+r.x/kx)/1.5e-5)*1.5e-5),ch('Path Lateral',r=>r.p||.01,'m'),ch('Track Edge',r=>r.p>=0?6:-6,'m')],{venue:'Rettangolo'})),'rett.ld');
+  const L=S.laps.filter(l=>l.complete),g=C.lapGrid(S,L[1],1),W=C.geoXY(g);let e=0,q0=0;const la=g.get('GPS Latitude'),lo=g.get('GPS Longitude'),lap=S.laps.indexOf(L[1]);
+  // the true place of the car at the same times
+  const i0=Math.round(L[1].t0*f);const tr=i=>rows[Math.min(rows.length-1,i0+Math.round(g.t[i]*f))];const ox=W.o.lon,oy=W.o.lat;let bx=0,by=0;for(let i=30;i<g.n-30;i++){const r=tr(i);bx+=W.x[i]-(r.x-(ox-lon0)*kx);by+=W.y[i]-(r.y-(oy-lat0)*110574);}bx/=g.n-60;by/=g.n-60;
+  for(let i=30;i<g.n-30;i++){const r=tr(i),X=r.x-(ox-lon0)*kx,Y=r.y-(oy-lat0)*110574;e+=(W.x[i]-X-bx)**2+(W.y[i]-Y-by)**2;q0+=((lo[i]-ox)*kx-X-bx)**2;}e=Math.sqrt(e/(g.n-60));q0=Math.sqrt(q0/(g.n-60));
+  ok(L.length>=5&&W.rms!=null&&e<0.4,`posizione a scatti di 1,3 m ricostruita con la G laterale: errore ${e.toFixed(2)} m`);
+  ok(C.geoFuse({...g,get:k=>k==='G Force Lat'?Float32Array.from(g.get(k),(v,i)=>Math.sin(i/7)):g.get(k)},W.x,W.y)===null,'G laterale che non segue la strada: resta il GPS, nessuna fusione');
+  const ref=L.reduce((b,l)=>l.time<b.time?l:b),R=C.lnIdeal(S,L,ref),T=R.T;ok(R.ok&&R.C.length===4,`linea calcolata: quattro curve (${R.C?.length})`);
+  const wd=T.wr.map((v,i)=>v+T.wl[i]);ok(Math.min(...wd)>11&&Math.max(...wd)<13,`larghezza della pista ricostruita dai bordi: ${Math.min(...wd).toFixed(1)}–${Math.max(...wd).toFixed(1)} m (vera 12)`);
+  ok(near(R.own.time/ref.time,1,0.03),`il modello sulla linea del pilota rifà il suo giro: ${R.own.time.toFixed(2)} contro ${ref.time.toFixed(2)} s`);
+  ok(R.V.time<R.own.time-0.2&&near(C.lnSpeed(C.lnGeo(T,R.p),R.E,R.mu).time,R.V.time,1e-6),'la linea ideale è più veloce della sua, a parità di grip');
+  ok(Array.from(R.p).every((p,i)=>p<=T.R[i]+1e-6&&p>=-T.L[i]-1e-6),'la linea ideale non esce mai dai limiti');
+  const X=C.lnCompare(R,C.lapGrid(S,L.find(l=>S.laps.indexOf(l)===0)||L[0],1,T.len));
+  ok(X.cs.every(c=>c.sg===1&&c.apex>2&&c.entry<0.5&&c.cost>0.02)&&near(X.cs.reduce((s,c)=>s+c.cost,0),X.cost,1e-6),'pilota al centro: lontano dalla corda in ogni curva, e i costi delle curve fanno il totale');
+  ok(R.C.every((c,i)=>{const a=X.cs[i],n=T.n;return R.p[a.ia%n]<-3&&Math.max(R.p[(a.a-8+n)%n],R.p[(a.a+n)%n])>0.5;}),'largo prima della curva, vicino al bordo interno alla corda');
+  const same=C.lnCompare({...R},{...C.lapGrid(S,ref,1,T.len)});ok(near(same.cost,R.own.time-R.V.time,0.02),'il giro di riferimento confrontato con la sua linea: stesso totale');
+  ok(C.lnIdeal(S,L,ref)===R,'seconda richiesta: risultato già pronto');
+  const N=circuit(()=>({})),NL=C.enLaps(N);const no=C.lnIdeal(N,NL,NL[0]);ok(no.ok===false&&/Path Lateral/.test(no.why),'senza posizione in pista: nessuna linea, e il motivo');}
 console.log(`\n${n-fails}/${n} controlli superati`);process.exit(fails?1:0);
