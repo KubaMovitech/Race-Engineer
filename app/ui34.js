@@ -51,7 +51,7 @@ function bopScanLds(){const F=BOPFP();let ch=false;lds().forEach(S=>{if(S.sample
 function bopVerdict(e,F){if(!e.model||!e.trk||!e.kw)return {k:'info',t:tr('scegli l\'auto')};
   const prev=Object.values(F).filter(x=>x!==e&&x.model===e.model&&x.trk===e.trk&&x.kw&&x.at<e.at).sort((a,b)=>b.at-a.at)[0];if(!prev)return {k:'info',t:tr('prima misura su questa pista')};
   const Va=bopAt(e.at),Vb=bopAt(prev.at);const oa=bopPow(e.cls,bopRow(e.cls,e.model,e.trk,Va)),ob=bopPow(e.cls,bopRow(e.cls,e.model,e.trk,Vb));
-  const meas=e.kw/prev.kw-1;const exp=Va&&Vb&&oa&&ob?oa/ob-1:(Va&&Va===Vb?0:null);const pc=x=>(x>0?'+':'')+(x*100).toFixed(1)+'%';
+  const meas=e.kw/prev.kw-1;const exp=Va&&Vb&&oa&&ob?oa/ob-1:(Va&&Va===Vb?0:null);const pc=x=>(x>0?'+':'')+numIt(x*100,1)+'%';
   if(exp==null)return {k:Math.abs(meas)>0.02?'warn':'info',t:`${pc(meas)} ${tr('rispetto al')} ${new Date(prev.at).toLocaleDateString()} · ${tr('BOP di allora sconosciuto')}`};
   const dev=(1+meas)/(1+exp)-1;if(Math.abs(dev)<=0.02)return {k:'good',t:`${tr('coerente con il BOP')} (${pc(meas)})`};
   return {k:'bad',t:`⚠ ${tr('potenza')} ${pc(meas)} ${tr('rispetto al')} ${new Date(prev.at).toLocaleDateString()}${exp?` (${tr('il BOP ufficiale dice')} ${pc(exp)})`:` ${tr('senza cambi nel BOP ufficiale')}`}`};}

@@ -74,6 +74,12 @@ C.archiveChoose(S,laps,'A',laps[2]);
 assert.equal(C.archivePair(S,laps).A,laps[2]);assert.equal(C.archivePair(S,laps).B,laps[1]);
 C.archiveChoose(S,laps,'B',laps[0]);assert.equal(C.archivePair(S,laps).B,laps[0]);
 assert.equal(C.archivePair(S,[laps[1]]).B,undefined);
+// A = the reference (the best), B = the lap to look at: the same rule on every page
+{const l=(i,time,o)=>({i,num:i,time,type:'lanciato',complete:true,...o}),Q={laps:[l(0,99,{type:'uscita'}),l(1,90.5),l(2,90.1),l(3,89,{invalid:true}),l(4,90.9),{i:5,complete:false}]};Q.best=Q.laps[2];
+  const p=(...a)=>{const r=C.lapPair(Q,...a);return [r.A?.i,r.B?.i];};
+  assert.deepEqual(p(),[2,1],'best against the next valid one, never the cut lap');assert.deepEqual(p(Q.laps[4]),[2,4]);assert.deepEqual(p(Q.laps[2]),[1,2],'the best against the best of the others');
+  assert.deepEqual(p(null,[Q.laps[4]]),[4,undefined]);assert.deepEqual(p(Q.laps[4],[Q.laps[4]]),[undefined,4]);
+  Q.best=null;assert.deepEqual(p(),[2,1]);}
 const g={S:{ch:{'Ride Height FL':1,'Ride Height FR':3,'Ride Height RL':5,'Ride Height RR':7},deadCh:{}}};
 assert.deepEqual([...C.garageSample(g,2).vals],[3,5,7,9,4,8,4]);
 g.S.deadCh['Ride Height FL']=true;

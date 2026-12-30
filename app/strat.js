@@ -72,7 +72,7 @@ function stPlan(c,st,{n=0,s=0,k=null,at=null,fixed=null}={}){const why=[];k=k||c
   // risk: under a quarter of a lap left at the end of a stint is high (a slower lap, a neutralisation); the planned margin itself is not
   const risk=minM<-1e-6?'impossibile':minM<0.25-1e-6||s>0.7*c.saveMax?'alto':minM<0.8||s>0||scL>0||c.wetFrom>=0?'medio':'basso';
   return {ok:minM>=-1e-6,why,n,s,k,laps:L,need,time:t,stints,stops,useF:useFt,useV:useVt,margin:minM,risk,tyres:c.tyreSets-sets,lens};}
-const fxS=(v,d)=>Number.isFinite(v)?v.toFixed(d):'—';
+const fxS=(v,d)=>Number.isFinite(v)?numIt(v,d):'—';
 
 // range on board in laps: fuel and virtual energy. Energy at 0% is an empty allocation, not a missing value (it was
 // skipped and the fuel range shown instead: «VE 0%, autonomia 12 giri»). No consumption measured = no range.
@@ -208,11 +208,11 @@ function stDecide(x){const out=[];const add=(k,txt,why,lvl='warn')=>{if(!out.som
   const live=x.conn!=='off'&&!(x.age>8);
   const what=x.lim==='ve'?'energia':'carburante';const mg=Number.isFinite(x.margin)?x.margin:0.3;
   if(live&&Number.isFinite(x.left)&&Number.isFinite(x.need)&&x.left>=x.need){const m=x.left-x.need;
-    if(m<mg)add('fuel','Arrivi alla bandiera al limite',`${what} per ${x.left.toFixed(1)} giri, ne servono ${x.need.toFixed(1)}: margine ${m.toFixed(2)} giri, risparmia un poco`,'warn');}
-  else if(live&&Number.isFinite(x.left)){const n=Math.floor(x.left);if(n<=0)add('box','Box in questo giro',`${x.lim==='ve'?'energia':'carburante'} per ${x.left.toFixed(1)} giri`,'bad');else if(n<=3)add('box',`Box tra ${n} ${n===1?'giro':'giri'}`,`${x.lim==='ve'?'energia':'carburante'} per ${x.left.toFixed(1)} giri`,n<=1?'bad':'warn');}
+    if(m<mg)add('fuel','Arrivi alla bandiera al limite',`${what} per ${numIt(x.left,1)} giri, ne servono ${numIt(x.need,1)}: margine ${numIt(m,2)} giri, risparmia un poco`,'warn');}
+  else if(live&&Number.isFinite(x.left)){const n=Math.floor(x.left);if(n<=0)add('box','Box in questo giro',`${x.lim==='ve'?'energia':'carburante'} per ${numIt(x.left,1)} giri`,'bad');else if(n<=3)add('box',`Box tra ${n} ${n===1?'giro':'giri'}`,`${x.lim==='ve'?'energia':'carburante'} per ${numIt(x.left,1)} giri`,n<=1?'bad':'warn');}
   if(live&&x.save&&x.save.v>0)add('save',`Risparmia ${x.save.txt} per evitare una sosta`,x.save.why,'info');
   if(live&&x.undercut)add('under','Rischio undercut',x.undercut,'warn');
-  if(live&&x.rejoin&&x.rejoin.traffic?.length){const o=x.rejoin.traffic[0];add('traffic','Traffico previsto al rientro',`rientro a ${Math.abs(o.dg).toFixed(1)} s ${o.dg<0?'dietro':'davanti'} a ${o.r.drv||o.r.veh} (${o.r.cls})`,'info');}
+  if(live&&x.rejoin&&x.rejoin.traffic?.length){const o=x.rejoin.traffic[0];add('traffic','Traffico previsto al rientro',`rientro a ${numIt(Math.abs(o.dg),1)} s ${o.dg<0?'dietro':'davanti'} a ${o.r.drv||o.r.veh} (${o.r.cls})`,'info');}
   if(live&&x.approach)add('approach',x.approach.txt,x.approach.why,'info');
   if(live&&Number.isFinite(x.driverIn)&&x.driverIn<=12)add('driver',`Cambio pilota tra ${Math.max(1,Math.round(x.driverIn))} minuti`,x.driverWhy||'dal piano piloti','info');
   (x.extra||[]).forEach(e=>add(e.k,e.txt,e.why,e.lvl));

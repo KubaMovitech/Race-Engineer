@@ -1,9 +1,9 @@
 // ================= APP: base =================
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const fmtLap=s=>Number.isFinite(s)&&s>0?`${Math.floor(s/60)}:${(s%60).toFixed(3).padStart(6,'0')}`:'—';
-const fx=(v,d=1,u='')=>Number.isFinite(v)?v.toFixed(d)+(u?' '+u:''):'—';
-const fsign=(v,d=3)=>Number.isFinite(v)?(v>0?'+':'')+v.toFixed(d):'—';
+const fmtLap=s=>Number.isFinite(s)&&s>0?`${Math.floor(s/60)}:${(s%60).toFixed(3).padStart(6,'0').replace('.',',')}`:'—';
+const fx=(v,d=1,u='')=>Number.isFinite(v)?numIt(v,d)+(u?' '+u:''):'—';
+const fsign=(v,d=3)=>Number.isFinite(v)?(v>0?'+':'')+numIt(v,d):'—';
 const WL={FL:'Ant. sx',FR:'Ant. dx',RL:'Post. sx',RR:'Post. dx'};
 const COLS4=()=>[tok('lapA'),tok('lapB'),tok('good'),tok('warn')];
 // toasts stack one above the other; the same text twice in a row shows once
@@ -11,7 +11,13 @@ let toastLast='',toastAt=0;
 function toast(m){const now=Date.now();if(m===toastLast&&now-toastAt<1500)return;toastLast=m;toastAt=now;
   let s=$('#toastStack');if(!s){s=document.createElement('div');s.id='toastStack';s.setAttribute('role','status');s.setAttribute('aria-live','polite');document.body.appendChild(s);}
   const t=document.createElement('div');t.className='toast';t.textContent=m;s.appendChild(t);while(s.children.length>3)s.firstChild.remove();setTimeout(()=>t.remove(),3400);}
-const LS={get(k,d){try{const v=localStorage.getItem('pitwall:'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('pitwall:'+k,JSON.stringify(v));}catch(e){}}};
+const LS={get(k,d){try{const v=localStorage.getItem('pitwall:'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},// n counts the changes: backup.js copies them to the PC
+  n:0,set(k,v){try{localStorage.setItem('pitwall:'+k,JSON.stringify(v));this.n++;return true;}catch(e){saveFail(tr('Lo spazio del browser è pieno: l\'ultima modifica non è salvata. Togli qualche telemetria dai file.'));return false;}}};
+// a message that stays until it is closed: something was not saved, or needs a choice. The same text is shown once.
+function stickyToast(text,label,go){let s=$('#toastStack');if(!s){toast(text);s=$('#toastStack');s.lastChild.remove();}
+  if([...s.children].some(x=>x.dataset.sticky===text))return;const t=document.createElement('div');t.className='toast sticky';t.dataset.sticky=text;t.innerHTML=`<span>${esc(text)}</span>${label?`<button type="button" class="btn" data-go>${esc(label)}</button>`:''}<button type="button" class="btn" data-x>${tr('Chiudi')}</button>`;
+  t.querySelector('[data-x]').onclick=()=>t.remove();if(label)t.querySelector('[data-go]').onclick=()=>{t.remove();go();};s.appendChild(t);}
+function saveFail(text){try{stickyToast(text);}catch(e){console.warn(text);}}
 
 const store={items:[]};
 const CFG_DEF={pmin:'',pmax:'',iomin:3,iomax:12,bmax:'',rh:3,tmin:75,tmax:95};
@@ -24,7 +30,9 @@ const IDB={db:null,
   open(){return new Promise(res=>{try{const r=indexedDB.open('pitwall',1);r.onupgradeneeded=()=>r.result.createObjectStore('files',{keyPath:'name'});r.onsuccess=()=>{this.db=r.result;res(true);};r.onerror=()=>res(false);}catch(e){res(false);}});},
   tx(m){return this.db.transaction('files',m).objectStore('files');},
   all(){return new Promise(res=>{if(!this.db)return res([]);try{const r=this.tx('readonly').getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>res([]);}catch(e){res([]);}});},
-  put(o){try{this.db&&this.tx('readwrite').put(o);}catch(e){}},
+  // true when the file is really on disk: the space can run out while it is written
+  put(o){return new Promise(res=>{const no=e=>{saveFail(`${tr('File aperto ma non salvato')}: ${o.name}. ${/quota/i.test(e?.name||'')?tr('Lo spazio del browser è pieno: togli qualche telemetria.'):tr('Alla prossima apertura andrà ricaricato.')}`);res(false);};
+    if(!this.db)return no();try{const t=this.db.transaction('files','readwrite');t.oncomplete=()=>res(true);t.onabort=()=>no(t.error);t.objectStore('files').put(o);}catch(e){no(e);}});},
   del(n){try{this.db&&this.tx('readwrite').delete(n);}catch(e){}}
 };
 async function gunzip(buf){const ds=new DecompressionStream('gzip');return await new Response(new Blob([buf]).stream().pipeThrough(ds)).arrayBuffer();}
@@ -173,7 +181,7 @@ function stintXML(R,sess,body){
   ${xmlStripHTML(D)}${eventsSummaryHTML(D,sess)}
   <div class="panel xlaps${LS.get('xml:full',false)?' xfull':''}"><div class="panel-h"><h3>Giri</h3><label class="chk"><input type="checkbox" id="xFull"${LS.get('xml:full',false)?' checked':''}> consumi, usura e velocità</label></div><div class="tw"><table><thead><tr><th>Giro</th><th class="l">Tipo</th><th>Tempo</th><th>S1</th><th>S2</th><th>S3</th><th class="xadv">Vel. max</th><th>Pos</th>${hasF?'<th class="xadv">Carb. usato</th><th class="xadv">Carb.</th><th class="xadv">VE usata</th><th class="xadv">VE</th>':''}${hasT?W.map(w=>`<th class="xadv">${w}</th>`).join(''):''}<th class="l">Note</th></tr></thead><tbody>
   ${A.stints.map((s,si)=>`${si?`<tr class="sep"><td colspan="20">Stint ${si+1} · ${s.laps[0].kind==='uscita garage'||(A.stints[si-1]?.laps.slice(-1)[0]?.kind==='rientro garage')?'dopo rientro in garage':A.stints[si-1]?.laps.slice(-1)[0]?.pit?'dopo la sosta ai box':'dopo rifornimento / reset / cambio gomme'}</td></tr>`:''}${s.laps.map(l=>{
-    const t=Number.isFinite(l.time)?l.time:l.estTime;const sv=k=>Number.isFinite(l[k])?`<span${l[k]===bS(k)?' style="color:var(--best)"':''}>${l[k].toFixed(3)}</span>`:'—';
+    const t=Number.isFinite(l.time)?l.time:l.estTime;const sv=k=>Number.isFinite(l[k])?`<span${l[k]===bS(k)?' style="color:var(--best)"':''}>${numIt(l[k],3)}</span>`:'—';
     return `<tr class="${l.best?'best':''} ${l.invalid?'inv':''} ${l.kind!=='lanciato'&&l.kind!=='partenza'?'out':''}"><td>${l.num}</td><td class="l">${kindBadge(l.kind)}</td><td class="lt"${l.noTime?` title="${esc(l.noTime)}"`:''}>${Number.isFinite(l.time)?fmtLap(t):Number.isFinite(t)?(l.invalid?fmtLap(t):`<span class="muted" style="font-style:italic">≈${fmtLap(t)}</span>`):'—'}</td><td>${sv('s1')}</td><td>${sv('s2')}</td><td>${sv('s3')}</td><td class="xadv">${l.top>0?fx(l.top,1):'—'}</td><td>${Number.isFinite(l.pos)?l.pos:'—'}</td>${hasF?`<td class="xadv">${l.fuelUsed>0?fx(l.fuelUsed*100,1)+'%':'—'}</td><td class="xadv">${fx(l.fuel*100,1)}%</td><td class="xadv">${l.veUsed>0?fx(l.veUsed*100,1)+'%':'—'}</td><td class="xadv">${fx(l.ve*100,1)}%</td>`:''}${hasT?W.map(w=>`<td class="xadv">${fx(l.tw[w]*100,1)}</td>`).join(''):''}<td class="l">${l.best?'<span class="tag best">best</span>':''}${evTags(l)}${l.noTime&&!l.invalid&&l.kind==='lanciato'?` <span class="muted small">${esc(l.noTime)}</span>`:''}</td></tr>`;}).join('')}`).join('')}
   </tbody></table></div><details class="xinfo"><summary>ⓘ Giri senza tempo</summary><p class="muted small">Per i giri invalidati il gioco scrive «--.----»: il tempo è ricostruito dall'inizio del giro successivo (in rosso). In corsivo «≈» i giri senza tempo per altri motivi; «—» uscite, box e giri interrotti. I tempi ricostruiti non entrano nelle medie.</p></details></div>`;
   const xf=$('#xFull');if(xf)xf.onchange=()=>{LS.set('xml:full',xf.checked);xf.closest('.xlaps').classList.toggle('xfull',xf.checked);$$('#stBody .kpi.xadv').forEach(k=>k.hidden=!xf.checked);};

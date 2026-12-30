@@ -24,7 +24,7 @@ function initSettings(){
   $('#uiReset').onclick=()=>{LS.set('ui',{});LS.set('colors',{});document.documentElement.removeAttribute('style');deMarks();applyUI();applyColors();render();redrawAll();};
   $('#bkExport').onclick=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('pitwall:'))o[k]=localStorage.getItem(k);}}catch(e){}
     openCode({title:'Backup',help:'Copia questo codice o salvalo come file: contiene impostazioni, note, abbinamenti setup, progressi e piani di squadra (non i file di telemetria).',text:JSON.stringify({app:'data-engineer',v:1,data:o}),file:'data-engineer-backup.json'});};
-  $('#bkImport').onclick=()=>openCode({title:'Importa backup',help:'Incolla qui il codice del backup (oppure apri il file .json) e premi OK.',text:'',onOk:t=>{const j=JSON.parse(t);if(!j.data)throw new Error('codice non valido');Object.entries(j.data).forEach(([k,v])=>{try{localStorage.setItem(k,v);}catch(e){}});toast('Backup importato');setTimeout(()=>location.reload(),600);}});
+  $('#bkImport').onclick=()=>openCode({title:'Importa backup',help:'Incolla qui il codice del backup (oppure apri il file .json) e premi OK.',text:'',onOk:t=>{bkPut(JSON.parse(t));toast('Backup importato');setTimeout(()=>location.reload(),600);}});
   $('#btnSettings').onclick=()=>{render();openModal('#mSettings');};
 }
 function redrawAll(){const v=curView();renderHero();if(v==='lap'&&lapCur.g)RENDER.lap();else if(v==='cmp'&&cmpCur.ga)RENDER.cmp();else RENDER[v]&&RENDER[v]();}

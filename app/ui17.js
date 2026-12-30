@@ -1,7 +1,8 @@
 // ================= VERSIONE, NOVITÀ E AGGIORNAMENTI =================
-const APP_VERSION='3.4.0';
+const APP_VERSION='3.4.1';
 const DEFAULT_UPD='https://raw.githubusercontent.com/KubaMovitech/Race-Engineer/main/';   // update channel (folder with version.json), set when the team repository exists
 const CHANGELOG=[
+{v:'3.4.1',d:'30/12/2026',items:['Aggiornamenti firmati: il programma installa solo versioni con la firma dell\'autore e risponde solo alla propria app. Il canale degli aggiornamenti non si cambia più.','Telemetrie DuckDB lette come le MoTeC: G longitudinale con lo stesso segno (+ in frenata), ripartizione dei freni in %, limitatore non più inventato. Con il solo DuckDB bloccaggi e pattinamento risultano «non misurabili»: prima apparivano quasi sempre a zero.','Corretto: con i file MoTeC le cambiate sui rettilinei non venivano mai contate. Ora vedi durata e velocità persa.','A è sempre il giro di riferimento (il migliore), B quello da analizzare, in tutte le pagine. Prima in Telemetria erano al contrario.','Copia automatica su questo PC di storico, note, prove e impostazioni, da ripristinare in Personalizza. Se qualcosa non viene salvato, ora l\'app lo dice.','Numeri con la virgola ovunque. I due pannelli dell\'assistente che non potevano rispondere non si vedono più.']},
 {v:'3.4.0',d:'30/12/2026',items:['Telemetria, eventi: bloccaggi, pattinamenti, sbandate, TC, ABS, tratti senza pedali e lift-and-coast segnati sui grafici e sulla mappa, con durata e curva. Cliccando un evento si va in quel punto.','Driver Coach, curva per curva: quanto ci metti ad arrivare al picco di frenata e quanto ti costa, i secondi senza pedali, e i consigli su ripartizione dei freni, TC e ABS.','Race Engineer, cause: sottosterzo e sovrasterzo divisi per ingresso, centro e uscita e per curve lente, medie e veloci. Per ogni problema le cause possibili, il dato che le conferma o le esclude, e cosa cambiare per primo.','Corretto: i consigli sul differenziale si contraddicevano tra due pagine. Ora la regola è una sola.','Telemetria, linea ideale: la linea più veloce possibile sulla tua pista, con la tua auto e il tuo grip, contro la tua. Per ogni curva dice i metri in ingresso, alla corda e in uscita e quanto vale. Si vede in pianta, sulla mappa e in 3D da dietro, dal volante e dall\'alto. È una stima: l\'app mostra quanto sbaglia il modello e quali punti non hai mai provato.','Telemetria, tratti: tempi curva per curva e rettilineo per rettilineo con il giro migliore possibile, accelerazioni e frenate da una velocità all\'altra, minimo, massimo e media di ogni canale. Sotto i grafici, la barra con curve e rettilinei.','Muretto, tre pannelli nuovi nella Postazione. Arrivo: dove cade la bandiera e quanti secondi mancano a un giro in più. Durata gomme: se reggono un altro stint o altri due. Giri e stint: ogni giro contro la media dello stint.','Le curve hanno lo stesso numero in tutti i giri della sessione, anche se in un giro alzi il piede sul dritto.','Mappa più precisa: la posizione del file MoTeC va a scatti di oltre un metro, ora è corretta con la forza laterale.','Corrette le unità di recupero, forza e spessore dei freni e ripartizione automatica nei file DuckDB.']},
 {v:'3.3.1',d:'30/12/2026',items:['Corretto: in Libreria potevano mancare tutte le telemetrie MoTeC. La cartella LOG del gioco veniva cercata dentro UserData invece che accanto. Ora le uscite mostrano di nuovo MoTeC, DuckDB e risultati insieme.','Corretto: un taglio di pista in un giro mai finito annullava il giro buono prima, a volte proprio il migliore. Un giro a cui il gioco ha dato il tempo ora resta valido.']},
 {v:'3.3.0',d:'30/12/2026',items:['Nuova grafica, solo nero e oro. Le altre tinte non ci sono più. Restano con il loro significato: argento per il giro di riferimento, viola e verde per tempi e settori, giallo e rosso per gli avvisi.','Nuovo logo DE ovunque: menu, avvio, apertura, finestre, Muretto, scheda del browser e icona del programma in Windows.','Menu rifatto: icone nuove, voci divise in Sessioni, Analisi, Vettura e Squadra, e in alto la sessione aperta con il disegno della pista, l\'auto e il miglior giro. Ridotto, resta una colonna di icone.','Finestre rifatte: stessa testata, si chiudono con la ✕, con Esc o cliccando fuori. Personalizza è diviso per argomento. Le animazioni sono brevi e si spengono se Windows chiede di ridurre i movimenti.','Muretto, Modalità gara: dalla Postazione si apriva vuota. Ora mostra a tutto schermo la decisione, i distacchi, l\'autonomia, le gomme e gli ultimi eventi, leggibili da lontano.','Corretto: molte uscite brevi e di auto LMGT3 non si aprivano. Con i 796 file MoTeC provati ora si aprono tutti (prima 100 no).','Corretto: nelle LMGT3 carico e grip delle gomme, forze laterali, coppia motore e batteria, che il gioco lascia sempre a zero, ora risultano mancanti e non zero.','Corretto: l\'usura gomme sotto l\'1% viene letta giusta, non più moltiplicata per cento.']},
@@ -79,16 +80,19 @@ const CHANGELOG=[
  {v:'1.1',d:'02/10/2026',items:['Piano squadra nel Muretto, rivali, passo di tutti.','Stima della sosta dal menu box, previsioni meteo dal gioco.','Registrazione automatica delle sessioni.']},
  {v:'1.0',d:'01/10/2026',items:['Muretto live e Data Engineer Bridge: telemetria in diretta per tutta la squadra.']},
  {v:'0.9',d:'01/10/2026',items:['Italiano / inglese, colori personalizzabili, logo, Progressi, Pioggia, Squadra endurance, Report, aggiornamento dalla cartella LMU.']}];
-const UPD={base:LS.get('upd:base','')||DEFAULT_UPD,remote:null,state:'',err:''};
+// one channel only, written here and in the bridge: no page and no setting can change where updates come from
+const UPD={base:DEFAULT_UPD,remote:null,state:'',err:''};
 const isBridgeHost=()=>/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&!!location.port;
 const isFileHost=()=>location.protocol==='file:';
 const isHosted=()=>!isBridgeHost()&&!isFileHost();
 function newerV(a,b){const pa=String(a).split('.'),pb=String(b).split('.');for(let i=0;i<Math.max(pa.length,pb.length);i++){const x=+pa[i]||0,y=+pb[i]||0;if(x!==y)return x>y;}return false;}
 
-const updChannel=()=>(UPD.base||DEFAULT_UPD).replace(/\/?$/,'/');
-async function updFetchRemote(){if(!UPD.base&&!DEFAULT_UPD)throw new Error(tr('Imposta prima il canale degli aggiornamenti'));const r=await fetch(updChannel()+'version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}
+const updChannel=()=>DEFAULT_UPD;
+// the bridge answers only to its own app, and changes something only for a POST with JSON
+const updPost=u=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+async function updFetchRemote(){const r=await fetch(updChannel()+'version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}
 async function updCheck(){UPD.err='';UPD.state='checking';updRender();
-  try{if(isBridgeHost()){const q=UPD.base?'?channel='+encodeURIComponent(UPD.base):'';let r=null;try{const x=await fetch('/update'+q,{method:'POST'});if(x.ok)r=await x.json();}catch(e){}
+  try{if(isBridgeHost()){let r=null;try{const x=await updPost('/update');if(x.ok)r=await x.json();}catch(e){}
       // bridges up to 1.7 have no updater: ask the channel directly and offer the new bridge as a download
       UPD.oldBridge=!r;if(r){if(!r.ok)throw new Error(r.error);UPD.remote=r.remote;}else UPD.remote=await updFetchRemote();}
     else UPD.remote=await updFetchRemote();
@@ -102,7 +106,7 @@ async function updApply(){const R=UPD.remote;if(!R)return;UPD.state='working';up
   try{
     if(isBridgeHost()&&UPD.oldBridge){const a=document.createElement('a');a.href=updChannel()+(R.bridge?.file||'DataEngineerBridge.exe');a.download='DataEngineerBridge.exe';document.body.appendChild(a);a.click();a.remove();
       UPD.state='available';updRender();toast(tr('Nuovo bridge scaricato: chiudi il bridge, sostituisci DataEngineerBridge.exe e riaprilo.'));return;}
-    if(isBridgeHost()){const r=await (await fetch('/update?apply=1',{method:'POST'})).json();if(!r.ok)throw new Error(r.error);
+    if(isBridgeHost()){const r=await (await updPost('/update?apply=1')).json();if(!r.ok)throw new Error(r.error);
       UPD.state='restart';updRender();LS.set('updJust',R.version);
       // the bridge restarts if it updated itself: wait for it, then reload the new app
       const t0=Date.now();const wait=async()=>{try{const v=await (await fetch('/version',{cache:'no-store'})).json();if(!newerV(R.version,v.app))return location.reload();}catch(e){}if(Date.now()-t0<60000)setTimeout(wait,1500);else location.reload();};setTimeout(wait,r.restart?2500:300);return;}
@@ -122,15 +126,14 @@ function updRender(){const chip=$('#verChip');if(chip){const av=UPD.state==='ava
   const box=$('#updBox');if(!box)return;const R=UPD.remote;
   let h='';if(isHosted()){h=`<p class="muted small">${tr('Questa pagina su claude.ai si aggiorna da sola: è sempre l\'ultima versione.')}</p>`;box.innerHTML=h;return;}
   h+=`<div class="lvrow"><span>${tr('Versione dell\'app')}</span><b>v${APP_VERSION}</b></div>`;
-  h+=`<label class="f" style="margin-top:8px">${tr('Canale degli aggiornamenti')}<input type="text" id="updBase" value="${esc(UPD.base)}" placeholder="https://raw.githubusercontent.com/…/main/"></label>`;
   h+=`<div class="row" style="margin-top:8px"><button class="btn" type="button" id="updCheck"${UPD.state==='checking'||UPD.state==='working'||UPD.state==='restart'?' disabled':''}>${tr('Controlla aggiornamenti')}</button>`;
   if(UPD.state==='available')h+=`<button class="btn primary" type="button" id="updGo">${UPD.oldBridge?tr('Scarica il nuovo bridge'):tr('Aggiorna alla')+' v'+esc(R.version)}</button>`;h+='</div>';
   const wt=t=>`<span class="waitnow">${spinHTML()}${t}</span>`;
   const msg={checking:wt(tr('Controllo…')),working:wt(tr('Aggiornamento in corso…')),restart:wt(tr('Riapro l\'app con la nuova versione…')),latest:tr('Hai già l\'ultima versione.'),done:tr('Aggiornato'),error:tr('Non riesco ad aggiornare')+': '+esc(UPD.err)}[UPD.state];if(msg)h+=`<p class="small ${UPD.state==='error'?'neg':'muted'}">${msg}</p>`;
   if(UPD.state==='available'&&R?.notes?.length)h+=`<div class="newsnew"><b>${tr('Novità della')} v${esc(R.version)}</b><ul>${R.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`;
   if(isBridgeHost()&&UPD.oldBridge)h+=`<p class="small neg">${tr('Questo bridge è di una versione vecchia e non sa aggiornarsi da solo: scarica il nuovo DataEngineerBridge.exe e sostituisci quello vecchio (basta una volta).')}</p>`;
-  else h+=`<p class="muted small">${isBridgeHost()?tr('Il bridge scarica la nuova versione sua e dell\'app e si riavvia da solo. Controlla gli aggiornamenti anche a ogni avvio.'):tr('Il file si sostituisce con un clic (Chrome o Edge); la prima volta scegli il file Data_Engineer.html che usi.')}</p>`;
-  box.innerHTML=h;$('#updCheck').onclick=()=>{const v=$('#updBase').value.trim();if(v&&!/^https?:\/\//.test(v)){toast(tr('Il canale deve essere un indirizzo web'));return;}UPD.base=v;LS.set('upd:base',v);updCheck();};const g=$('#updGo');if(g)g.onclick=updApply;}
+  else h+=`<p class="muted small">${isBridgeHost()?tr('Il bridge scarica la nuova versione sua e dell\'app, controlla la firma e si riavvia da solo. Cerca aggiornamenti anche a ogni avvio.'):tr('Il file si sostituisce con un clic (Chrome o Edge); la prima volta scegli il file Data_Engineer.html che usi.')}</p>`;
+  box.innerHTML=h;$('#updCheck').onclick=updCheck;const g=$('#updGo');if(g)g.onclick=updApply;}
 
 function openNews(tab){let m=$('#mNews');if(!m){m=document.createElement('div');m.className='modal';m.id='mNews';m.hidden=true;
     m.innerHTML=`<div class="mbox wide"><div class="panel-h"><h2>${tr('Novità e aggiornamenti')}</h2><button class="btn" type="button" data-close>${tr('Chiudi')}</button></div>
@@ -145,7 +148,7 @@ function openNews(tab){let m=$('#mNews');if(!m){m=document.createElement('div');
   const seen=LS.get('seenVer','');if(seen&&seen!==APP_VERSION&&!window.MURETTO_PAGE){const c=$('#verChip');if(c){c.classList.add('fresh');c.title=tr('Novità di questa versione');}}LS.set('seenVer',APP_VERSION);
   // arrived from the HTML file to update: check and update straight away
   if(isBridgeHost()&&location.hash==='#upd'){history.replaceState(null,'',location.pathname);updCheck().then(()=>{if(UPD.state==='available')updApply();else openNews();});}
-  else if(!isHosted()&&(UPD.base||isBridgeHost()))setTimeout(updCheck,3000);
+  else if(!isHosted())setTimeout(updCheck,3000);
   updRender();})();
 
 // ---------- one app window at a time: a newer window replaces the older ones ----------

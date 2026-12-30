@@ -31,7 +31,7 @@ function evLap(S,lap){const key='evs'+lap.i;if(S.cache.has(key))return S.cache.g
 // slip of the four wheels (− in braking, + under power) and where it comes from
 function evSlip(E){if(E.slip)return E.slip;const sp=E.get('Ground Speed');const r={src:null,s:{}};
   if(W.every(w=>E.S.ch['Long Patch Vel '+w])){r.src='mis';for(const w of W){const p=E.get('Long Patch Vel '+w),g=E.get('Long Ground Vel '+w),o=new Float32Array(E.n);for(let i=0;i<E.n;i++){const v=g?Math.abs(g[i]):sp[i]/3.6;o[i]=v>5?p[i]/v:0;}r.s[w]=o;}}
-  else{const nm=E.S.ch['Wheel Rot Speed FL']?'Wheel Rot Speed ':E.S.ch['Wheel Speed FL']?'Wheel Speed ':null;
+  else{const nm=E.S.ch['Wheel Rot Speed FL']?'Wheel Rot Speed ':null;
     if(nm&&sp&&W.every(w=>E.S.ch[nm+w])){r.src='der';const th=E.get('Throttle Pos'),br=E.get('Brake Pos'),la=E.get('G Force Lat');
       for(const w of W){const a=E.get(nm+w);let q=[];const want=strict=>{q=[];for(let i=0;i<E.n;i+=5)if(sp[i]>(strict?110:80)&&Math.abs(a[i])>1&&(!br||br[i]<2)&&(!th||th[i]<5||(w[0]==='F'&&th[i]>60))&&(!strict||!la||Math.abs(la[i])<0.6))q.push(sp[i]/3.6/Math.abs(a[i]));};want(true);if(q.length<20)want(false);
         const R=median(q);if(!(R>0)){r.src=null;break;}const o=new Float32Array(E.n);for(let i=0;i<E.n;i++){const v=sp[i]/3.6;o[i]=v>5?(Math.abs(a[i])*R-v)/v:0;}r.s[w]=o;}}}

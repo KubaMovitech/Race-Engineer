@@ -28,11 +28,8 @@ const labLapName=(S,l)=>`Giro ${l.num}${S.best&&S.best.i===l.i?' ★':''}`;
 function labPick(){const SS=twSessions();if(!SS.length)return false;const act=active()?.S;const f=LAB.saved;LAB.saved=null;
   const get=v=>{if(!v)return null;const [id,i]=v.split('|');const S=byId(id);const l=S?.laps.find(x=>x.i===+i&&x.complete);return S&&l&&SS.includes(S)?{S,l}:null;};
   if(f&&(!TW.SA||!SS.includes(TW.SA))){const a=get(f.A),b=get(f.B);if(b){TW.SA=b.S;TW.a=b.l.i;}if(a){TW.SB=a.S;TW.b=a.l.i;}}
-  if(!TW.SA||!SS.includes(TW.SA)){const S=SS.includes(act)?act:SS[SS.length-1];const best=S.best||S.laps.find(l=>l.complete);
-    const other=S.laps.filter(l=>l.complete&&l.i!==best.i&&!l.invalid).sort((x,y)=>x.time-y.time)[0];
-    // A = the best lap (reference), B = the next one: the comparison opens on something to learn
-    TW.SB=S;TW.b=best.i;TW.SA=S;TW.a=(other||best).i;}
-  if(!TW.SB||!SS.includes(TW.SB)||TW.b==null){TW.SB=TW.SA;const o=TW.SA.laps.filter(l=>l.complete&&l.i!==TW.a).sort((x,y)=>x.time-y.time)[0]||TW.SA.laps.find(l=>l.i===TW.a);TW.b=o.i;}
+  if(!TW.SA||!SS.includes(TW.SA))twPair(SS.includes(act)?act:SS[SS.length-1]);   // A = the best lap, B = the next one
+  if(!TW.SB||!SS.includes(TW.SB)||TW.b==null){const l=TW.SA.laps.find(l=>l.i===TW.a&&l.complete);twPair(TW.SA,l);if(!TW.SB){TW.SB=TW.SA;TW.b=TW.a;}}
   return true;}
 function labOpts(other){const A=labA(),B=labB(),ven=norm((B||A).S.meta?.venue||'');
   const SS=twSessions().filter(S=>!ven||norm(S.meta?.venue||'')===ven);

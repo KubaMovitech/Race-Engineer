@@ -106,7 +106,7 @@ function diagnose(S,laps,su){
 let SAMPLE=null;
 async function initAI(){
   try{if(window.claude?.use)SAMPLE=await window.claude.use('sample');}catch(e){SAMPLE=null;}
-  if(!SAMPLE){['#suAnswer','#cmpAnswer'].forEach(id=>$(id).innerHTML='<div class="note">L’assistente AI funziona quando apri questa pagina su claude.ai o nell’app Claude.</div>');$('#suAsk').disabled=true;$('#cmpAsk').disabled=true;}
+  if(!SAMPLE)['#suAI','#cmpAI'].forEach(id=>{const p=$(id);if(p)p.classList.add('noai');});   // no answer possible here: the panels are not shown
 }
 function md(s){
   const lines=esc(s).split('\n');let html='',inList=null,inTable=false;

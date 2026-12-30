@@ -109,11 +109,7 @@ const archivePicks=new WeakMap();
 function archivePair(S,laps){
   const pair=archivePicks.get(S);
   if(pair&&pair.A!==pair.B&&[pair.A,pair.B].every(l=>laps.includes(l)))return pair;
-  const ranked=laps.slice().sort((x,y)=>Number(!!x.invalid)-Number(!!y.invalid)||
-    Number(y.type==='lanciato')-Number(x.type==='lanciato')||x.time-y.time);
-  const A=laps.includes(S.best)?S.best:ranked[0];
-  const B=ranked.find(l=>l!==A);
-  return {A,B};
+  return lapPair(S,null,laps);
 }
 function archiveChoose(S,laps,side,lap){
   const old=archivePair(S,laps),other=side==='A'?'B':'A';
@@ -148,9 +144,7 @@ function archiveFocus(S){
   const ref=isRef(S)?null:archiveRefFor(S);
   if(ref){Object.assign(TW,{SA:S,a:best.i,SB:ref,b:ref.best.i,cur:0,range:null,auto:false});
     Object.assign(LAB,{saved:null,D:null,z:0,d:null,peak:null,range:null,view:null,ask:null,lock:false,edit:false,cf:null,tab:0,mode:0});return;}
-  const alt=S.laps.filter(l=>l.complete&&!l.invalid&&l.i!==best.i&&l.type==='lanciato').sort((a,b)=>a.time-b.time)[0]
-    ||S.laps.find(l=>l.complete&&l.i!==best.i);
-  Object.assign(TW,{SA:S,a:(alt||best).i,SB:alt?S:null,b:alt?best.i:null,cur:0,range:null,auto:!!alt});
+  twPair(S);Object.assign(TW,{cur:0,range:null,auto:!!TW.SB});
   Object.assign(LAB,{saved:null,D:null,z:0,d:null,peak:null,range:null,view:null,ask:null,lock:false,edit:false,cf:null,tab:0,mode:0});
 }
 function archiveOpen(S,page){
@@ -346,9 +340,7 @@ function archiveRender(el){
     archiveOpen(cur.s,b.dataset.open);
   });
   el.querySelectorAll('[data-lap]').forEach(b=>b.onclick=()=>{
-    archiveFocus(cur.s);TW.a=+b.dataset.lap;
-    const a=cur.s.laps.filter(l=>l.complete&&l.i!==TW.a).sort((a,b)=>Number(!!a.invalid)-Number(!!b.invalid)||a.time-b.time)[0];
-    TW.SB=a?cur.s:null;TW.b=a?.i??null;archiveOpen(cur.s,'tel');
+    archiveFocus(cur.s);twPair(cur.s,cur.s.laps.find(l=>l.i===+b.dataset.lap));archiveOpen(cur.s,'tel');
   });
   return true;
 }

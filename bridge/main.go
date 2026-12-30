@@ -19,7 +19,7 @@ import (
 	"time"
 )
 
-const VERSION = "3.4.0"
+const VERSION = "3.4.1"
 
 //go:embed app.html
 var appHTML []byte
@@ -38,20 +38,12 @@ const manifestJSON = `{"name":"Data Engineer","short_name":"Data Engineer","star
 const swJS = `self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>self.clients.claim());self.addEventListener('fetch',()=>{});`
 
 type Config struct {
-	Team    string  `json:"team"`
-	ID      string  `json:"id"`
-	Port    int     `json:"port"`
-	Hz      float64 `json:"hz"`
-	Local   bool    `json:"local"`
-	Updates string  `json:"updates,omitempty"` // update channel (folder URL with version.json)
-	Relay   string  `json:"relay,omitempty"`   // our team server (from version.json); empty = MQTT
-}
-
-func (c *Config) updBase() string {
-	if c.Updates != "" {
-		return c.Updates
-	}
-	return DefaultUpdates
+	Team  string  `json:"team"`
+	ID    string  `json:"id"`
+	Port  int     `json:"port"`
+	Hz    float64 `json:"hz"`
+	Local bool    `json:"local"`
+	Relay string  `json:"relay,omitempty"` // our team server (from version.json); empty = MQTT
 }
 
 func cfgPath() string {
@@ -110,7 +102,8 @@ func (h *Hub) send(kind string, js []byte, retain bool) {
 	h.mu.Unlock()
 }
 
-func (h *Hub) serve(port int, id string) error {
+// every address the app uses, behind guard (guard.go)
+func (h *Hub) routes(id string) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/svm", handleSvm)
 	mux.HandleFunc("/svmlib", handleSvmLib)
@@ -122,9 +115,7 @@ func (h *Hub) serve(port int, id string) error {
 	mux.HandleFunc("/setuplog", handleSetupLog)
 	mux.HandleFunc("/libstatus", handleLibStatus)
 	mux.HandleFunc("/libdir", handleLibDir)
-	loadUserData()
-	setups.load(setupLogPath())
-	go warmLibrary()
+	mux.HandleFunc("/backup", handleBackup)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {
 			http.NotFound(w, r)
@@ -139,7 +130,7 @@ func (h *Hub) serve(port int, id string) error {
 		_, av := servedApp()
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-store")
-		json.NewEncoder(w).Encode(M{"bridge": VERSION, "app": av, "updates": h.cfg.updBase(), "relay": h.relay})
+		json.NewEncoder(w).Encode(M{"bridge": VERSION, "app": av, "updates": updBase(), "relay": h.relay})
 	})
 	mux.HandleFunc("/update", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -147,16 +138,8 @@ func (h *Hub) serve(port int, id string) error {
 			http.Error(w, "POST", http.StatusMethodNotAllowed)
 			return
 		}
-		if u := r.URL.Query().Get("channel"); u != "" {
-			if !strings.HasPrefix(u, "https://") {
-				json.NewEncoder(w).Encode(M{"ok": false, "error": "il canale deve iniziare con https://"})
-				return
-			}
-			h.cfg.Updates = u
-			h.cfg.save()
-		}
 		if r.URL.Query().Get("apply") != "1" {
-			rm, err := fetchRemote(h.cfg.updBase())
+			rm, err := fetchRemote(updBase())
 			if err != nil {
 				json.NewEncoder(w).Encode(M{"ok": false, "error": err.Error()})
 				return
@@ -165,7 +148,7 @@ func (h *Hub) serve(port int, id string) error {
 			json.NewEncoder(w).Encode(M{"ok": true, "remote": rm, "bridge": VERSION, "app": av})
 			return
 		}
-		rm, changed, err := applyUpdate(h.cfg.updBase())
+		rm, changed, err := applyUpdate(updBase())
 		if err != nil {
 			json.NewEncoder(w).Encode(M{"ok": false, "error": err.Error()})
 			return
@@ -296,7 +279,6 @@ func (h *Hub) serve(port int, id string) error {
 		}
 		w.Header().Set("Content-Type", "text/event-stream")
 		w.Header().Set("Cache-Control", "no-store")
-		w.Header().Set("Access-Control-Allow-Origin", "*")
 		c := make(chan []byte, 32)
 		fmt.Fprintf(w, "data: {\"k\":\"id\",\"d\":%q}\n\n", id)
 		h.mu.Lock()
@@ -322,11 +304,18 @@ func (h *Hub) serve(port int, id string) error {
 			}
 		}
 	})
+	return guard(mux)
+}
+
+func (h *Hub) serve(port int, id string) error {
+	loadUserData()
+	setups.load(setupLogPath())
+	go warmLibrary()
 	ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port))
 	if err != nil {
 		return err
 	}
-	go http.Serve(ln, mux)
+	go http.Serve(ln, h.routes(id))
 	return nil
 }
 
@@ -445,7 +434,7 @@ func main() {
 		}
 	}
 	if *updF != "" {
-		cfg.Updates = *updF
+		updOverride = *updF
 	}
 	cfg.save()
 	cleanupOld()
@@ -463,9 +452,9 @@ func main() {
 	if (gui || *winF) && !*noWinF {
 		startWindow(url)
 	}
-	if !*demo && cfg.updBase() != "" {
+	if !*demo && updBase() != "" {
 		fmt.Println("Controllo aggiornamenti…")
-		rm, changed, err := applyUpdate(cfg.updBase())
+		rm, changed, err := applyUpdate(updBase())
 		if rm != nil && rm.Relay != nil && *rm.Relay != cfg.Relay {
 			cfg.Relay = *rm.Relay
 			cfg.save()

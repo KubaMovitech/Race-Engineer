@@ -2779,6 +2779,11 @@ html[data-look="pro"][data-pal="grafite"] :is(.twhead.twhero .dhe,#twLoss .deeb)
 :root[data-look="pro"][data-pal="grafite"][data-skin] #raceMode .opaut{flex:1;align-content:center}
 :root[data-look="pro"][data-pal="grafite"][data-skin] #raceMode .dhk>em{white-space:normal}
 :root[data-look="pro"][data-pal="grafite"][data-skin]{--carbon:none}
+/* a message that stays until it is closed, and the panels that cannot work here */
+#toastStack .toast.sticky{pointer-events:auto;display:flex;gap:10px;align-items:center;max-width:min(680px,92vw);border-left-color:var(--warn)!important}
+#toastStack .toast.sticky span{flex:1}
+.panel.noai{display:none!important}
+.bklist{max-height:46vh;overflow:auto;margin:8px 0}.bklist .lvrow{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center}
 </style>
 <script>
 // ================= LOGO (3.3): the official DE monogram and the «Data Engineer» lettering =================
@@ -3418,6 +3423,12 @@ function setupText(su){
   return lines.filter(Boolean).join('\n');
 }
 
+// every number on screen: decimal comma and a real minus sign
+const numIt=(v,d=0)=>v.toFixed(d).replace('.',',').replace('-','−');
+// The two laps every page opens on: A = the reference, the best lap; B = the lap to look at, the next best or the one
+// asked for (then A is the best of the others). One rule for Telemetria, Confronto, Libreria and Confronto curve.
+function lapPair(S,mine,pool){const L=(pool||S.laps.filter(l=>l.complete)).slice().sort((x,y)=>!!x.invalid-!!y.invalid||(y.type==='lanciato')-(x.type==='lanciato')||x.time-y.time);
+  let A=L.includes(S.best)?S.best:L[0];if(mine&&mine===A)A=L.find(l=>l!==mine);return {A,B:mine||L.find(l=>l!==A)};}
 function pickBest(S){const fl=S.laps.filter(l=>l.complete&&l.type==='lanciato'&&!l.invalid);S.best=fl.length?fl.reduce((a,b)=>a.time<b.time?a:b):null;}
 
 // ---- track conditions from telemetry
@@ -3619,7 +3630,7 @@ function stPlan(c,st,{n=0,s=0,k=null,at=null,fixed=null}={}){const why=[];k=k||c
   // risk: under a quarter of a lap left at the end of a stint is high (a slower lap, a neutralisation); the planned margin itself is not
   const risk=minM<-1e-6?'impossibile':minM<0.25-1e-6||s>0.7*c.saveMax?'alto':minM<0.8||s>0||scL>0||c.wetFrom>=0?'medio':'basso';
   return {ok:minM>=-1e-6,why,n,s,k,laps:L,need,time:t,stints,stops,useF:useFt,useV:useVt,margin:minM,risk,tyres:c.tyreSets-sets,lens};}
-const fxS=(v,d)=>Number.isFinite(v)?v.toFixed(d):'—';
+const fxS=(v,d)=>Number.isFinite(v)?numIt(v,d):'—';
 
 // range on board in laps: fuel and virtual energy. Energy at 0% is an empty allocation, not a missing value (it was
 // skipped and the fuel range shown instead: «VE 0%, autonomia 12 giri»). No consumption measured = no range.
@@ -3755,11 +3766,11 @@ function stDecide(x){const out=[];const add=(k,txt,why,lvl='warn')=>{if(!out.som
   const live=x.conn!=='off'&&!(x.age>8);
   const what=x.lim==='ve'?'energia':'carburante';const mg=Number.isFinite(x.margin)?x.margin:0.3;
   if(live&&Number.isFinite(x.left)&&Number.isFinite(x.need)&&x.left>=x.need){const m=x.left-x.need;
-    if(m<mg)add('fuel','Arrivi alla bandiera al limite',`${what} per ${x.left.toFixed(1)} giri, ne servono ${x.need.toFixed(1)}: margine ${m.toFixed(2)} giri, risparmia un poco`,'warn');}
-  else if(live&&Number.isFinite(x.left)){const n=Math.floor(x.left);if(n<=0)add('box','Box in questo giro',`${x.lim==='ve'?'energia':'carburante'} per ${x.left.toFixed(1)} giri`,'bad');else if(n<=3)add('box',`Box tra ${n} ${n===1?'giro':'giri'}`,`${x.lim==='ve'?'energia':'carburante'} per ${x.left.toFixed(1)} giri`,n<=1?'bad':'warn');}
+    if(m<mg)add('fuel','Arrivi alla bandiera al limite',`${what} per ${numIt(x.left,1)} giri, ne servono ${numIt(x.need,1)}: margine ${numIt(m,2)} giri, risparmia un poco`,'warn');}
+  else if(live&&Number.isFinite(x.left)){const n=Math.floor(x.left);if(n<=0)add('box','Box in questo giro',`${x.lim==='ve'?'energia':'carburante'} per ${numIt(x.left,1)} giri`,'bad');else if(n<=3)add('box',`Box tra ${n} ${n===1?'giro':'giri'}`,`${x.lim==='ve'?'energia':'carburante'} per ${numIt(x.left,1)} giri`,n<=1?'bad':'warn');}
   if(live&&x.save&&x.save.v>0)add('save',`Risparmia ${x.save.txt} per evitare una sosta`,x.save.why,'info');
   if(live&&x.undercut)add('under','Rischio undercut',x.undercut,'warn');
-  if(live&&x.rejoin&&x.rejoin.traffic?.length){const o=x.rejoin.traffic[0];add('traffic','Traffico previsto al rientro',`rientro a ${Math.abs(o.dg).toFixed(1)} s ${o.dg<0?'dietro':'davanti'} a ${o.r.drv||o.r.veh} (${o.r.cls})`,'info');}
+  if(live&&x.rejoin&&x.rejoin.traffic?.length){const o=x.rejoin.traffic[0];add('traffic','Traffico previsto al rientro',`rientro a ${numIt(Math.abs(o.dg),1)} s ${o.dg<0?'dietro':'davanti'} a ${o.r.drv||o.r.veh} (${o.r.cls})`,'info');}
   if(live&&x.approach)add('approach',x.approach.txt,x.approach.why,'info');
   if(live&&Number.isFinite(x.driverIn)&&x.driverIn<=12)add('driver',`Cambio pilota tra ${Math.max(1,Math.round(x.driverIn))} minuti`,x.driverWhy||'dal piano piloti','info');
   (x.extra||[]).forEach(e=>add(e.k,e.txt,e.why,e.lvl));
@@ -3926,7 +3937,7 @@ class Stack{
       const Y=v=>bot-(v-lo)/(hi-lo)*(bot-top);
       if(pi%2===1){c.fillStyle=tok('band');c.fillRect(this.padL,y+2,w-this.padL-this.padR,ph-2);}
       c.strokeStyle=grid;c.lineWidth=1;c.fillStyle=faint;c.textAlign='right';c.textBaseline='middle';
-      niceTicks(lo,hi,Math.max(2,Math.round(ph/45))).forEach(t=>{const yy=Math.round(Y(t))+0.5;if(yy<top||yy>bot)return;c.beginPath();c.moveTo(this.padL,yy);c.lineTo(w-this.padR,yy);c.stroke();c.fillText(t,this.padL-6,yy);});
+      niceTicks(lo,hi,Math.max(2,Math.round(ph/45))).forEach(t=>{const yy=Math.round(Y(t))+0.5;if(yy<top||yy>bot)return;c.beginPath();c.moveTo(this.padL,yy);c.lineTo(w-this.padR,yy);c.stroke();c.fillText(String(t).replace('.',',').replace('-','−'),this.padL-6,yy);});
       if(p.zero){c.strokeStyle=faint;c.beginPath();c.moveTo(this.padL,Math.round(Y(0))+.5);c.lineTo(w-this.padR,Math.round(Y(0))+.5);c.stroke();}
       c.save();c.beginPath();c.rect(this.padL,top-4,w-this.padL-this.padR,bot-top+6);c.clip();
       this.marks.forEach(m=>{if(m.x<this.lo||m.x>this.hi)return;const xx=Math.round(this.xToPx(m.x))+.5;c.strokeStyle=line;c.setLineDash([2,4]);c.beginPath();c.moveTo(xx,top);c.lineTo(xx,bot);c.stroke();c.setLineDash([]);});
@@ -3941,7 +3952,7 @@ class Stack{
       c.restore();
       c.textAlign='left';c.textBaseline='top';c.font='600 11.5px "Barlow Condensed",sans-serif';const lab=p.label.toUpperCase();
       const lw=c.measureText(lab).width;c.fillStyle=tok('panel');c.globalAlpha=.85;c.fillRect(this.padL+2,top-5,lw+8,15);c.globalAlpha=1;c.fillStyle=muted;c.fillText(lab,this.padL+6,top-3);c.font='11px "JetBrains Mono",monospace';
-      if(this.cursor!=null){let xx=this.padL+6+lw+16;p.series.forEach(s=>{if(!s.data)return;const v=s.data[this.cursor];const txt=(s.name?s.name+' ':'')+(Number.isFinite(v)?(p.fmt?p.fmt(v):v.toFixed(p.dp??0)):'—');const tw=c.measureText(txt).width;c.fillStyle=tok('panel');c.globalAlpha=.85;c.fillRect(xx-3,top-5,tw+6,15);c.globalAlpha=1;c.fillStyle=s.color;c.fillText(txt,xx,top-3);xx+=tw+14;});}
+      if(this.cursor!=null){let xx=this.padL+6+lw+16;p.series.forEach(s=>{if(!s.data)return;const v=s.data[this.cursor];const txt=(s.name?s.name+' ':'')+(Number.isFinite(v)?(p.fmt?p.fmt(v):numIt(v,p.dp??0)):'—');const tw=c.measureText(txt).width;c.fillStyle=tok('panel');c.globalAlpha=.85;c.fillRect(xx-3,top-5,tw+6,15);c.globalAlpha=1;c.fillStyle=s.color;c.fillText(txt,xx,top-3);xx+=tw+14;});}
       y+=ph;
     });
     // mark labels on top
@@ -4048,7 +4059,7 @@ class TrackMap{
     c.textAlign='left';c.textBaseline='bottom';c.font='10px "JetBrains Mono",monospace';c.fillStyle=tok('faint');const bar=gm*scale<200?gm:gm/2;c.fillRect(10,h-12,bar*scale,2);c.fillText(bar+' m',10,h-15);
     if(this.cursor!=null&&P[this.cursor]){
       if(P2&&P2[this.cursor]){dot(P2[this.cursor],c2);dot(P[this.cursor],c1);
-        const g=this.lineGap(this.cursor);if(g){const txt=g.m<0.3?'stessa linea':`${me2?'B':'A'} ${g.m.toFixed(1)} m ${g.inside==null?(g.left?'a sinistra':'a destra'):g.inside?'più all\'interno':'più all\'esterno'}`;c.font='600 12px "JetBrains Mono",monospace';const tw=c.measureText(txt).width;c.fillStyle='rgba(8,6,5,.88)';c.fillRect(8,8,tw+16,22);c.fillStyle=c2;c.fillRect(8,8,3,22);c.fillStyle=tok('ink');c.textBaseline='middle';c.fillText(txt,16,19);}}
+        const g=this.lineGap(this.cursor);if(g){const txt=g.m<0.3?'stessa linea':`${me2?'B':'A'} ${numIt(g.m,1)} m ${g.inside==null?(g.left?'a sinistra':'a destra'):g.inside?'più all\'interno':'più all\'esterno'}`;c.font='600 12px "JetBrains Mono",monospace';const tw=c.measureText(txt).width;c.fillStyle='rgba(8,6,5,.88)';c.fillRect(8,8,tw+16,22);c.fillStyle=c2;c.fillRect(8,8,3,22);c.fillStyle=tok('ink');c.textBaseline='middle';c.fillText(txt,16,19);}}
       else dot(P[this.cursor],tok('accent'));}
     if(P2&&!lines&&w>=460){c.font='10px "JetBrains Mono",monospace';c.fillStyle=c2;c.textAlign='right';c.textBaseline='bottom';c.fillText('zoom su una curva per le due linee',w-46,h-8);}
   }
@@ -4058,7 +4069,7 @@ function hex(s){s=s.replace('#','');if(s.length===3)s=s.split('').map(x=>x+x).jo
 function ramp(t){t=Math.max(0,Math.min(1,t));const a=tok('t-cold'),b=tok('t-ok'),c=tok('t-hot');return t<.5?lerpColor(a,b,t*2):lerpColor(b,c,(t-.5)*2);}
 
 // simple multi-series line chart over laps
-function lineChart(cv,{x,series,yfmt=v=>v,h=200,xlabel='giro',min,max,band}){
+function lineChart(cv,{x,series,yfmt=v=>String(v).replace('.',',').replace('-','−'),h=200,xlabel='giro',min,max,band}){
   const {c,w}=fitCanvas(cv,h);c.clearRect(0,0,w,h);const L=46,R=10,T=10,B=24;
   let lo=min??Infinity,hi=max??-Infinity;if(band&&Number.isFinite(band[0])&&min==null){lo=Math.min(lo,band[0]);hi=Math.max(hi,band[1]);}if(min==null||max==null)series.forEach(s=>s.data.forEach(v=>{if(Number.isFinite(v)){if(min==null&&v<lo)lo=v;if(max==null&&v>hi)hi=v;}}));
   if(!Number.isFinite(lo)){c.fillStyle=tok('muted');c.fillText('nessun dato',L,h/2);return;}
@@ -4076,9 +4087,9 @@ function lineChart(cv,{x,series,yfmt=v=>v,h=200,xlabel='giro',min,max,band}){
 // ================= APP: base =================
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const fmtLap=s=>Number.isFinite(s)&&s>0?`${Math.floor(s/60)}:${(s%60).toFixed(3).padStart(6,'0')}`:'—';
-const fx=(v,d=1,u='')=>Number.isFinite(v)?v.toFixed(d)+(u?' '+u:''):'—';
-const fsign=(v,d=3)=>Number.isFinite(v)?(v>0?'+':'')+v.toFixed(d):'—';
+const fmtLap=s=>Number.isFinite(s)&&s>0?`${Math.floor(s/60)}:${(s%60).toFixed(3).padStart(6,'0').replace('.',',')}`:'—';
+const fx=(v,d=1,u='')=>Number.isFinite(v)?numIt(v,d)+(u?' '+u:''):'—';
+const fsign=(v,d=3)=>Number.isFinite(v)?(v>0?'+':'')+numIt(v,d):'—';
 const WL={FL:'Ant. sx',FR:'Ant. dx',RL:'Post. sx',RR:'Post. dx'};
 const COLS4=()=>[tok('lapA'),tok('lapB'),tok('good'),tok('warn')];
 // toasts stack one above the other; the same text twice in a row shows once
@@ -4086,7 +4097,13 @@ let toastLast='',toastAt=0;
 function toast(m){const now=Date.now();if(m===toastLast&&now-toastAt<1500)return;toastLast=m;toastAt=now;
   let s=$('#toastStack');if(!s){s=document.createElement('div');s.id='toastStack';s.setAttribute('role','status');s.setAttribute('aria-live','polite');document.body.appendChild(s);}
   const t=document.createElement('div');t.className='toast';t.textContent=m;s.appendChild(t);while(s.children.length>3)s.firstChild.remove();setTimeout(()=>t.remove(),3400);}
-const LS={get(k,d){try{const v=localStorage.getItem('pitwall:'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('pitwall:'+k,JSON.stringify(v));}catch(e){}}};
+const LS={get(k,d){try{const v=localStorage.getItem('pitwall:'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},// n counts the changes: backup.js copies them to the PC
+  n:0,set(k,v){try{localStorage.setItem('pitwall:'+k,JSON.stringify(v));this.n++;return true;}catch(e){saveFail(tr('Lo spazio del browser è pieno: l\'ultima modifica non è salvata. Togli qualche telemetria dai file.'));return false;}}};
+// a message that stays until it is closed: something was not saved, or needs a choice. The same text is shown once.
+function stickyToast(text,label,go){let s=$('#toastStack');if(!s){toast(text);s=$('#toastStack');s.lastChild.remove();}
+  if([...s.children].some(x=>x.dataset.sticky===text))return;const t=document.createElement('div');t.className='toast sticky';t.dataset.sticky=text;t.innerHTML=`<span>${esc(text)}</span>${label?`<button type="button" class="btn" data-go>${esc(label)}</button>`:''}<button type="button" class="btn" data-x>${tr('Chiudi')}</button>`;
+  t.querySelector('[data-x]').onclick=()=>t.remove();if(label)t.querySelector('[data-go]').onclick=()=>{t.remove();go();};s.appendChild(t);}
+function saveFail(text){try{stickyToast(text);}catch(e){console.warn(text);}}
 
 const store={items:[]};
 const CFG_DEF={pmin:'',pmax:'',iomin:3,iomax:12,bmax:'',rh:3,tmin:75,tmax:95};
@@ -4099,7 +4116,9 @@ const IDB={db:null,
   open(){return new Promise(res=>{try{const r=indexedDB.open('pitwall',1);r.onupgradeneeded=()=>r.result.createObjectStore('files',{keyPath:'name'});r.onsuccess=()=>{this.db=r.result;res(true);};r.onerror=()=>res(false);}catch(e){res(false);}});},
   tx(m){return this.db.transaction('files',m).objectStore('files');},
   all(){return new Promise(res=>{if(!this.db)return res([]);try{const r=this.tx('readonly').getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>res([]);}catch(e){res([]);}});},
-  put(o){try{this.db&&this.tx('readwrite').put(o);}catch(e){}},
+  // true when the file is really on disk: the space can run out while it is written
+  put(o){return new Promise(res=>{const no=e=>{saveFail(`${tr('File aperto ma non salvato')}: ${o.name}. ${/quota/i.test(e?.name||'')?tr('Lo spazio del browser è pieno: togli qualche telemetria.'):tr('Alla prossima apertura andrà ricaricato.')}`);res(false);};
+    if(!this.db)return no();try{const t=this.db.transaction('files','readwrite');t.oncomplete=()=>res(true);t.onabort=()=>no(t.error);t.objectStore('files').put(o);}catch(e){no(e);}});},
   del(n){try{this.db&&this.tx('readwrite').delete(n);}catch(e){}}
 };
 async function gunzip(buf){const ds=new DecompressionStream('gzip');return await new Response(new Blob([buf]).stream().pipeThrough(ds)).arrayBuffer();}
@@ -4248,7 +4267,7 @@ function stintXML(R,sess,body){
   ${xmlStripHTML(D)}${eventsSummaryHTML(D,sess)}
   <div class="panel xlaps${LS.get('xml:full',false)?' xfull':''}"><div class="panel-h"><h3>Giri</h3><label class="chk"><input type="checkbox" id="xFull"${LS.get('xml:full',false)?' checked':''}> consumi, usura e velocità</label></div><div class="tw"><table><thead><tr><th>Giro</th><th class="l">Tipo</th><th>Tempo</th><th>S1</th><th>S2</th><th>S3</th><th class="xadv">Vel. max</th><th>Pos</th>${hasF?'<th class="xadv">Carb. usato</th><th class="xadv">Carb.</th><th class="xadv">VE usata</th><th class="xadv">VE</th>':''}${hasT?W.map(w=>`<th class="xadv">${w}</th>`).join(''):''}<th class="l">Note</th></tr></thead><tbody>
   ${A.stints.map((s,si)=>`${si?`<tr class="sep"><td colspan="20">Stint ${si+1} · ${s.laps[0].kind==='uscita garage'||(A.stints[si-1]?.laps.slice(-1)[0]?.kind==='rientro garage')?'dopo rientro in garage':A.stints[si-1]?.laps.slice(-1)[0]?.pit?'dopo la sosta ai box':'dopo rifornimento / reset / cambio gomme'}</td></tr>`:''}${s.laps.map(l=>{
-    const t=Number.isFinite(l.time)?l.time:l.estTime;const sv=k=>Number.isFinite(l[k])?`<span${l[k]===bS(k)?' style="color:var(--best)"':''}>${l[k].toFixed(3)}</span>`:'—';
+    const t=Number.isFinite(l.time)?l.time:l.estTime;const sv=k=>Number.isFinite(l[k])?`<span${l[k]===bS(k)?' style="color:var(--best)"':''}>${numIt(l[k],3)}</span>`:'—';
     return `<tr class="${l.best?'best':''} ${l.invalid?'inv':''} ${l.kind!=='lanciato'&&l.kind!=='partenza'?'out':''}"><td>${l.num}</td><td class="l">${kindBadge(l.kind)}</td><td class="lt"${l.noTime?` title="${esc(l.noTime)}"`:''}>${Number.isFinite(l.time)?fmtLap(t):Number.isFinite(t)?(l.invalid?fmtLap(t):`<span class="muted" style="font-style:italic">≈${fmtLap(t)}</span>`):'—'}</td><td>${sv('s1')}</td><td>${sv('s2')}</td><td>${sv('s3')}</td><td class="xadv">${l.top>0?fx(l.top,1):'—'}</td><td>${Number.isFinite(l.pos)?l.pos:'—'}</td>${hasF?`<td class="xadv">${l.fuelUsed>0?fx(l.fuelUsed*100,1)+'%':'—'}</td><td class="xadv">${fx(l.fuel*100,1)}%</td><td class="xadv">${l.veUsed>0?fx(l.veUsed*100,1)+'%':'—'}</td><td class="xadv">${fx(l.ve*100,1)}%</td>`:''}${hasT?W.map(w=>`<td class="xadv">${fx(l.tw[w]*100,1)}</td>`).join(''):''}<td class="l">${l.best?'<span class="tag best">best</span>':''}${evTags(l)}${l.noTime&&!l.invalid&&l.kind==='lanciato'?` <span class="muted small">${esc(l.noTime)}</span>`:''}</td></tr>`;}).join('')}`).join('')}
   </tbody></table></div><details class="xinfo"><summary>ⓘ Giri senza tempo</summary><p class="muted small">Per i giri invalidati il gioco scrive «--.----»: il tempo è ricostruito dall'inizio del giro successivo (in rosso). In corsivo «≈» i giri senza tempo per altri motivi; «—» uscite, box e giri interrotti. I tempi ricostruiti non entrano nelle medie.</p></details></div>`;
   const xf=$('#xFull');if(xf)xf.onchange=()=>{LS.set('xml:full',xf.checked);xf.closest('.xlaps').classList.toggle('xfull',xf.checked);$$('#stBody .kpi.xadv').forEach(k=>k.hidden=!xf.checked);};
@@ -4453,7 +4472,7 @@ function stintLD(S,body){
   <div class="panel">
   <div class="panel-h"><h3>Tabella tempi</h3>${S.merged?'<span class="badge">tempi e settori ufficiali dal .xml</span>':''}</div>
   <div class="tw"><table><thead><tr><th>Giro</th><th class="l">Tipo</th><th>Tempo</th>${hasSec?'<th>S1</th><th>S2</th><th>S3</th>':''}<th>V max</th><th class="l">Carburante</th>${hasVE?'<th>NRG</th>':''}${hasBat?'<th>Batt.</th>':''}<th>Pista</th><th class="l">Carcassa °C</th><th class="l">Gomma I/C/E ant.</th><th class="l">Pressione kPa</th><th class="l">Usura %</th><th class="l">Freni °C</th><th class="l">Note</th></tr></thead><tbody>
-  ${st.map((s,k)=>{const l=s.lap,c=cond[k];const sc=i=>{const v=l.s?.[i];if(!Number.isFinite(v))return '<td class="t-dim">—</td>';return `<td class="${v===bestSec[i]?'t-best':v<=bestSec[i]+0.1?'t-pb':''}">${v.toFixed(3)}</td>`;};
+  ${st.map((s,k)=>{const l=s.lap,c=cond[k];const sc=i=>{const v=l.s?.[i];if(!Number.isFinite(v))return '<td class="t-dim">—</td>';return `<td class="${v===bestSec[i]?'t-best':v<=bestSec[i]+0.1?'t-pb':''}">${numIt(v,3)}</td>`;};
     const sep=stints.length>1&&stints.some(z=>z.from===k)?`<tr class="sep"><td colspan="30">Stint ${stints.findIndex(z=>z.from===k)+1}</td></tr>`:'';
     const cap=Math.max(...st.map(q=>q.fuelEnd).filter(Number.isFinite));
     return sep+`<tr><td>${l.num}</td><td class="l"><span class="tag ${l.type==='lanciato'?'info':l.type==='partenza'?'good':'warn'}">${l.type}</span></td><td class="lt ${lapClass(l,s.time,best)}">${fmtLap(s.time)}</td>${hasSec?sc(0)+sc(1)+sc(2):''}<td>${fx(s.vmax,0)}</td>
@@ -4473,7 +4492,7 @@ function stintLD(S,body){
   lineChart($('#stL1'),{x,series:W.map((w,i)=>({data:st.map(s=>s.w[w].carc),color:C[i]})),yfmt:v=>v.toFixed(0),band:[+cfg().tmin,+cfg().tmax]});
   lineChart($('#stL2'),{x,series:W.map((w,i)=>({data:st.map(s=>s.w[w].p),color:C[i]})),yfmt:v=>v.toFixed(0)});
   if(trackVar>0.3)lineChart($('#stL3'),{x,series:[{data:cond.map(c=>c.track),color:tok('accent')},{data:cond.map(c=>c.air),color:tok('lapA')}],yfmt:v=>v.toFixed(0)});
-  else lineChart($('#stL3'),{x,series:W.map((w,i)=>({data:st.map(s=>s.w[w].wearEnd),color:C[i]})),yfmt:v=>v.toFixed(1)});
+  else lineChart($('#stL3'),{x,series:W.map((w,i)=>({data:st.map(s=>s.w[w].wearEnd),color:C[i]})),yfmt:v=>numIt(v,1)});
 }
 // ================= SETUP DOCTOR (offline rules) =================
 // Each problem: standard rFactor2/LMU setup remedies in order of effect, plus a telemetry check.
@@ -4647,7 +4666,7 @@ function initSettings(){
   $('#uiReset').onclick=()=>{LS.set('ui',{});LS.set('colors',{});document.documentElement.removeAttribute('style');deMarks();applyUI();applyColors();render();redrawAll();};
   $('#bkExport').onclick=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('pitwall:'))o[k]=localStorage.getItem(k);}}catch(e){}
     openCode({title:'Backup',help:'Copia questo codice o salvalo come file: contiene impostazioni, note, abbinamenti setup, progressi e piani di squadra (non i file di telemetria).',text:JSON.stringify({app:'data-engineer',v:1,data:o}),file:'data-engineer-backup.json'});};
-  $('#bkImport').onclick=()=>openCode({title:'Importa backup',help:'Incolla qui il codice del backup (oppure apri il file .json) e premi OK.',text:'',onOk:t=>{const j=JSON.parse(t);if(!j.data)throw new Error('codice non valido');Object.entries(j.data).forEach(([k,v])=>{try{localStorage.setItem(k,v);}catch(e){}});toast('Backup importato');setTimeout(()=>location.reload(),600);}});
+  $('#bkImport').onclick=()=>openCode({title:'Importa backup',help:'Incolla qui il codice del backup (oppure apri il file .json) e premi OK.',text:'',onOk:t=>{bkPut(JSON.parse(t));toast('Backup importato');setTimeout(()=>location.reload(),600);}});
   $('#btnSettings').onclick=()=>{render();openModal('#mSettings');};
 }
 function redrawAll(){const v=curView();renderHero();if(v==='lap'&&lapCur.g)RENDER.lap();else if(v==='cmp'&&cmpCur.ga)RENDER.cmp();else RENDER[v]&&RENDER[v]();}
@@ -5103,7 +5122,7 @@ function secClassBest(rows){const b={};rows.forEach(r=>{const pb=secPB(r);pb.for
 function secCells(r,cb,tag='td'){const pb=secPB(r);return secLive(r).map((s,k)=>{let c='',tt='';if(Number.isFinite(s.t)){const best=cb[r.cls+k],p=pb[k];c=best&&s.t<=best+0.0005?'sp':s.t<=p+0.0005?'sg':'sy';
     tt=`${tr('Settore')} ${k+1}: ${fx(s.t,3)} · ${tr('personale')} ${Number.isFinite(p)?fx(p,3):'—'}${best?` · ${tr('classe')} ${fx(best,3)}`:''}${Number.isFinite(p)&&s.t>p+0.0005?` (+${fx(s.t-p,3)})`:''}`;}
   return `<${tag} class="sxc"><span class="sx ${c}${s.old?' old':''}${s.run?' run':''}" title="${esc(tt)}">${Number.isFinite(s.t)?fx(s.t,3):'—'}</span></${tag}>`;}).join('');}
-const sgn=(v,d=1)=>Number.isFinite(v)?(v>0?'+':'')+v.toFixed(d):'—';
+const sgn=(v,d=1)=>Number.isFinite(v)?(v>0?'+':'')+numIt(v,d):'—';
 
 // per-car numbers from the lap history every bridge keeps
 function carStats(veh,r){const mk='cs|'+veh+'|'+(r?r.laps:'');if(LIVE.memo&&LIVE.memo.has(mk))return LIVE.memo.get(mk);const out=carStats_(veh,r);if(LIVE.memo)LIVE.memo.set(mk,out);return out;}
@@ -5801,9 +5820,10 @@ const tr=s=>s;
 document.documentElement.lang='it';
 const AI_LANG=()=>'';
 // ================= VERSIONE, NOVITÀ E AGGIORNAMENTI =================
-const APP_VERSION='3.4.0';
+const APP_VERSION='3.4.1';
 const DEFAULT_UPD='https://raw.githubusercontent.com/KubaMovitech/Race-Engineer/main/';   // update channel (folder with version.json), set when the team repository exists
 const CHANGELOG=[
+{v:'3.4.1',d:'30/12/2026',items:['Aggiornamenti firmati: il programma installa solo versioni con la firma dell\'autore e risponde solo alla propria app. Il canale degli aggiornamenti non si cambia più.','Telemetrie DuckDB lette come le MoTeC: G longitudinale con lo stesso segno (+ in frenata), ripartizione dei freni in %, limitatore non più inventato. Con il solo DuckDB bloccaggi e pattinamento risultano «non misurabili»: prima apparivano quasi sempre a zero.','Corretto: con i file MoTeC le cambiate sui rettilinei non venivano mai contate. Ora vedi durata e velocità persa.','A è sempre il giro di riferimento (il migliore), B quello da analizzare, in tutte le pagine. Prima in Telemetria erano al contrario.','Copia automatica su questo PC di storico, note, prove e impostazioni, da ripristinare in Personalizza. Se qualcosa non viene salvato, ora l\'app lo dice.','Numeri con la virgola ovunque. I due pannelli dell\'assistente che non potevano rispondere non si vedono più.']},
 {v:'3.4.0',d:'30/12/2026',items:['Telemetria, eventi: bloccaggi, pattinamenti, sbandate, TC, ABS, tratti senza pedali e lift-and-coast segnati sui grafici e sulla mappa, con durata e curva. Cliccando un evento si va in quel punto.','Driver Coach, curva per curva: quanto ci metti ad arrivare al picco di frenata e quanto ti costa, i secondi senza pedali, e i consigli su ripartizione dei freni, TC e ABS.','Race Engineer, cause: sottosterzo e sovrasterzo divisi per ingresso, centro e uscita e per curve lente, medie e veloci. Per ogni problema le cause possibili, il dato che le conferma o le esclude, e cosa cambiare per primo.','Corretto: i consigli sul differenziale si contraddicevano tra due pagine. Ora la regola è una sola.','Telemetria, linea ideale: la linea più veloce possibile sulla tua pista, con la tua auto e il tuo grip, contro la tua. Per ogni curva dice i metri in ingresso, alla corda e in uscita e quanto vale. Si vede in pianta, sulla mappa e in 3D da dietro, dal volante e dall\'alto. È una stima: l\'app mostra quanto sbaglia il modello e quali punti non hai mai provato.','Telemetria, tratti: tempi curva per curva e rettilineo per rettilineo con il giro migliore possibile, accelerazioni e frenate da una velocità all\'altra, minimo, massimo e media di ogni canale. Sotto i grafici, la barra con curve e rettilinei.','Muretto, tre pannelli nuovi nella Postazione. Arrivo: dove cade la bandiera e quanti secondi mancano a un giro in più. Durata gomme: se reggono un altro stint o altri due. Giri e stint: ogni giro contro la media dello stint.','Le curve hanno lo stesso numero in tutti i giri della sessione, anche se in un giro alzi il piede sul dritto.','Mappa più precisa: la posizione del file MoTeC va a scatti di oltre un metro, ora è corretta con la forza laterale.','Corrette le unità di recupero, forza e spessore dei freni e ripartizione automatica nei file DuckDB.']},
 {v:'3.3.1',d:'30/12/2026',items:['Corretto: in Libreria potevano mancare tutte le telemetrie MoTeC. La cartella LOG del gioco veniva cercata dentro UserData invece che accanto. Ora le uscite mostrano di nuovo MoTeC, DuckDB e risultati insieme.','Corretto: un taglio di pista in un giro mai finito annullava il giro buono prima, a volte proprio il migliore. Un giro a cui il gioco ha dato il tempo ora resta valido.']},
 {v:'3.3.0',d:'30/12/2026',items:['Nuova grafica, solo nero e oro. Le altre tinte non ci sono più. Restano con il loro significato: argento per il giro di riferimento, viola e verde per tempi e settori, giallo e rosso per gli avvisi.','Nuovo logo DE ovunque: menu, avvio, apertura, finestre, Muretto, scheda del browser e icona del programma in Windows.','Menu rifatto: icone nuove, voci divise in Sessioni, Analisi, Vettura e Squadra, e in alto la sessione aperta con il disegno della pista, l\'auto e il miglior giro. Ridotto, resta una colonna di icone.','Finestre rifatte: stessa testata, si chiudono con la ✕, con Esc o cliccando fuori. Personalizza è diviso per argomento. Le animazioni sono brevi e si spengono se Windows chiede di ridurre i movimenti.','Muretto, Modalità gara: dalla Postazione si apriva vuota. Ora mostra a tutto schermo la decisione, i distacchi, l\'autonomia, le gomme e gli ultimi eventi, leggibili da lontano.','Corretto: molte uscite brevi e di auto LMGT3 non si aprivano. Con i 796 file MoTeC provati ora si aprono tutti (prima 100 no).','Corretto: nelle LMGT3 carico e grip delle gomme, forze laterali, coppia motore e batteria, che il gioco lascia sempre a zero, ora risultano mancanti e non zero.','Corretto: l\'usura gomme sotto l\'1% viene letta giusta, non più moltiplicata per cento.']},
@@ -5881,16 +5901,19 @@ const CHANGELOG=[
  {v:'1.1',d:'02/10/2026',items:['Piano squadra nel Muretto, rivali, passo di tutti.','Stima della sosta dal menu box, previsioni meteo dal gioco.','Registrazione automatica delle sessioni.']},
  {v:'1.0',d:'01/10/2026',items:['Muretto live e Data Engineer Bridge: telemetria in diretta per tutta la squadra.']},
  {v:'0.9',d:'01/10/2026',items:['Italiano / inglese, colori personalizzabili, logo, Progressi, Pioggia, Squadra endurance, Report, aggiornamento dalla cartella LMU.']}];
-const UPD={base:LS.get('upd:base','')||DEFAULT_UPD,remote:null,state:'',err:''};
+// one channel only, written here and in the bridge: no page and no setting can change where updates come from
+const UPD={base:DEFAULT_UPD,remote:null,state:'',err:''};
 const isBridgeHost=()=>/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&!!location.port;
 const isFileHost=()=>location.protocol==='file:';
 const isHosted=()=>!isBridgeHost()&&!isFileHost();
 function newerV(a,b){const pa=String(a).split('.'),pb=String(b).split('.');for(let i=0;i<Math.max(pa.length,pb.length);i++){const x=+pa[i]||0,y=+pb[i]||0;if(x!==y)return x>y;}return false;}
 
-const updChannel=()=>(UPD.base||DEFAULT_UPD).replace(/\/?$/,'/');
-async function updFetchRemote(){if(!UPD.base&&!DEFAULT_UPD)throw new Error(tr('Imposta prima il canale degli aggiornamenti'));const r=await fetch(updChannel()+'version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}
+const updChannel=()=>DEFAULT_UPD;
+// the bridge answers only to its own app, and changes something only for a POST with JSON
+const updPost=u=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+async function updFetchRemote(){const r=await fetch(updChannel()+'version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}
 async function updCheck(){UPD.err='';UPD.state='checking';updRender();
-  try{if(isBridgeHost()){const q=UPD.base?'?channel='+encodeURIComponent(UPD.base):'';let r=null;try{const x=await fetch('/update'+q,{method:'POST'});if(x.ok)r=await x.json();}catch(e){}
+  try{if(isBridgeHost()){let r=null;try{const x=await updPost('/update');if(x.ok)r=await x.json();}catch(e){}
       // bridges up to 1.7 have no updater: ask the channel directly and offer the new bridge as a download
       UPD.oldBridge=!r;if(r){if(!r.ok)throw new Error(r.error);UPD.remote=r.remote;}else UPD.remote=await updFetchRemote();}
     else UPD.remote=await updFetchRemote();
@@ -5904,7 +5927,7 @@ async function updApply(){const R=UPD.remote;if(!R)return;UPD.state='working';up
   try{
     if(isBridgeHost()&&UPD.oldBridge){const a=document.createElement('a');a.href=updChannel()+(R.bridge?.file||'DataEngineerBridge.exe');a.download='DataEngineerBridge.exe';document.body.appendChild(a);a.click();a.remove();
       UPD.state='available';updRender();toast(tr('Nuovo bridge scaricato: chiudi il bridge, sostituisci DataEngineerBridge.exe e riaprilo.'));return;}
-    if(isBridgeHost()){const r=await (await fetch('/update?apply=1',{method:'POST'})).json();if(!r.ok)throw new Error(r.error);
+    if(isBridgeHost()){const r=await (await updPost('/update?apply=1')).json();if(!r.ok)throw new Error(r.error);
       UPD.state='restart';updRender();LS.set('updJust',R.version);
       // the bridge restarts if it updated itself: wait for it, then reload the new app
       const t0=Date.now();const wait=async()=>{try{const v=await (await fetch('/version',{cache:'no-store'})).json();if(!newerV(R.version,v.app))return location.reload();}catch(e){}if(Date.now()-t0<60000)setTimeout(wait,1500);else location.reload();};setTimeout(wait,r.restart?2500:300);return;}
@@ -5924,15 +5947,14 @@ function updRender(){const chip=$('#verChip');if(chip){const av=UPD.state==='ava
   const box=$('#updBox');if(!box)return;const R=UPD.remote;
   let h='';if(isHosted()){h=`<p class="muted small">${tr('Questa pagina su claude.ai si aggiorna da sola: è sempre l\'ultima versione.')}</p>`;box.innerHTML=h;return;}
   h+=`<div class="lvrow"><span>${tr('Versione dell\'app')}</span><b>v${APP_VERSION}</b></div>`;
-  h+=`<label class="f" style="margin-top:8px">${tr('Canale degli aggiornamenti')}<input type="text" id="updBase" value="${esc(UPD.base)}" placeholder="https://raw.githubusercontent.com/…/main/"></label>`;
   h+=`<div class="row" style="margin-top:8px"><button class="btn" type="button" id="updCheck"${UPD.state==='checking'||UPD.state==='working'||UPD.state==='restart'?' disabled':''}>${tr('Controlla aggiornamenti')}</button>`;
   if(UPD.state==='available')h+=`<button class="btn primary" type="button" id="updGo">${UPD.oldBridge?tr('Scarica il nuovo bridge'):tr('Aggiorna alla')+' v'+esc(R.version)}</button>`;h+='</div>';
   const wt=t=>`<span class="waitnow">${spinHTML()}${t}</span>`;
   const msg={checking:wt(tr('Controllo…')),working:wt(tr('Aggiornamento in corso…')),restart:wt(tr('Riapro l\'app con la nuova versione…')),latest:tr('Hai già l\'ultima versione.'),done:tr('Aggiornato'),error:tr('Non riesco ad aggiornare')+': '+esc(UPD.err)}[UPD.state];if(msg)h+=`<p class="small ${UPD.state==='error'?'neg':'muted'}">${msg}</p>`;
   if(UPD.state==='available'&&R?.notes?.length)h+=`<div class="newsnew"><b>${tr('Novità della')} v${esc(R.version)}</b><ul>${R.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`;
   if(isBridgeHost()&&UPD.oldBridge)h+=`<p class="small neg">${tr('Questo bridge è di una versione vecchia e non sa aggiornarsi da solo: scarica il nuovo DataEngineerBridge.exe e sostituisci quello vecchio (basta una volta).')}</p>`;
-  else h+=`<p class="muted small">${isBridgeHost()?tr('Il bridge scarica la nuova versione sua e dell\'app e si riavvia da solo. Controlla gli aggiornamenti anche a ogni avvio.'):tr('Il file si sostituisce con un clic (Chrome o Edge); la prima volta scegli il file Data_Engineer.html che usi.')}</p>`;
-  box.innerHTML=h;$('#updCheck').onclick=()=>{const v=$('#updBase').value.trim();if(v&&!/^https?:\/\//.test(v)){toast(tr('Il canale deve essere un indirizzo web'));return;}UPD.base=v;LS.set('upd:base',v);updCheck();};const g=$('#updGo');if(g)g.onclick=updApply;}
+  else h+=`<p class="muted small">${isBridgeHost()?tr('Il bridge scarica la nuova versione sua e dell\'app, controlla la firma e si riavvia da solo. Cerca aggiornamenti anche a ogni avvio.'):tr('Il file si sostituisce con un clic (Chrome o Edge); la prima volta scegli il file Data_Engineer.html che usi.')}</p>`;
+  box.innerHTML=h;$('#updCheck').onclick=updCheck;const g=$('#updGo');if(g)g.onclick=updApply;}
 
 function openNews(tab){let m=$('#mNews');if(!m){m=document.createElement('div');m.className='modal';m.id='mNews';m.hidden=true;
     m.innerHTML=`<div class="mbox wide"><div class="panel-h"><h2>${tr('Novità e aggiornamenti')}</h2><button class="btn" type="button" data-close>${tr('Chiudi')}</button></div>
@@ -5947,7 +5969,7 @@ function openNews(tab){let m=$('#mNews');if(!m){m=document.createElement('div');
   const seen=LS.get('seenVer','');if(seen&&seen!==APP_VERSION&&!window.MURETTO_PAGE){const c=$('#verChip');if(c){c.classList.add('fresh');c.title=tr('Novità di questa versione');}}LS.set('seenVer',APP_VERSION);
   // arrived from the HTML file to update: check and update straight away
   if(isBridgeHost()&&location.hash==='#upd'){history.replaceState(null,'',location.pathname);updCheck().then(()=>{if(UPD.state==='available')updApply();else openNews();});}
-  else if(!isHosted()&&(UPD.base||isBridgeHost()))setTimeout(updCheck,3000);
+  else if(!isHosted())setTimeout(updCheck,3000);
   updRender();})();
 
 // ---------- one app window at a time: a newer window replaces the older ones ----------
@@ -6923,7 +6945,7 @@ setTimeout(botnav,0);
 function trackRecord(S){if(!S?.meta?.venue)return null;let best=null;lds().forEach(x=>{if(x===S||x.sample||x.meta?.venue!==S.meta.venue||!x.best?.time)return;if(!best||x.best.time<best.time)best={time:x.best.time,label:x.label};});return best;}
 (function(){const rs=RENDER.stint;RENDER.stint=()=>{rs();const S=active()?.S;if(!S?.best?.time)return;const R=trackRecord(S);if(!R)return;
   const k=[...$$('#stBody .kpi')].find(e=>/miglior giro|best lap/i.test(e.querySelector('.l')?.textContent||''));if(!k||k.querySelector('.dl'))return;
-  const d=S.best.time-R.time;const v=k.querySelector('.v');v.insertAdjacentHTML('beforeend',` <span class="dl ${d<=0?'up':'dn'}" title="${esc(tr('Rispetto al tuo miglior giro su questa pista')+': '+R.label)}">${d<=0?'▲ '+tr('record'):'▼ +'+d.toFixed(3)}</span>`);};})();
+  const d=S.best.time-R.time;const v=k.querySelector('.v');v.insertAdjacentHTML('beforeend',` <span class="dl ${d<=0?'up':'dn'}" title="${esc(tr('Rispetto al tuo miglior giro su questa pista')+': '+R.label)}">${d<=0?'▲ '+tr('record'):'▼ +'+numIt(d,3)}</span>`);};})();
 
 // ---------- 3. home: a dashboard instead of three empty cards ----------
 (function(){const wh=welcomeHTML;window.welcomeHTML=welcomeHTML=function(){const base=wh();const L=lds().filter(x=>!x.sample);const S=L[L.length-1];
@@ -7041,7 +7063,7 @@ function bopScanLds(){const F=BOPFP();let ch=false;lds().forEach(S=>{if(S.sample
 function bopVerdict(e,F){if(!e.model||!e.trk||!e.kw)return {k:'info',t:tr('scegli l\'auto')};
   const prev=Object.values(F).filter(x=>x!==e&&x.model===e.model&&x.trk===e.trk&&x.kw&&x.at<e.at).sort((a,b)=>b.at-a.at)[0];if(!prev)return {k:'info',t:tr('prima misura su questa pista')};
   const Va=bopAt(e.at),Vb=bopAt(prev.at);const oa=bopPow(e.cls,bopRow(e.cls,e.model,e.trk,Va)),ob=bopPow(e.cls,bopRow(e.cls,e.model,e.trk,Vb));
-  const meas=e.kw/prev.kw-1;const exp=Va&&Vb&&oa&&ob?oa/ob-1:(Va&&Va===Vb?0:null);const pc=x=>(x>0?'+':'')+(x*100).toFixed(1)+'%';
+  const meas=e.kw/prev.kw-1;const exp=Va&&Vb&&oa&&ob?oa/ob-1:(Va&&Va===Vb?0:null);const pc=x=>(x>0?'+':'')+numIt(x*100,1)+'%';
   if(exp==null)return {k:Math.abs(meas)>0.02?'warn':'info',t:`${pc(meas)} ${tr('rispetto al')} ${new Date(prev.at).toLocaleDateString()} · ${tr('BOP di allora sconosciuto')}`};
   const dev=(1+meas)/(1+exp)-1;if(Math.abs(dev)<=0.02)return {k:'good',t:`${tr('coerente con il BOP')} (${pc(meas)})`};
   return {k:'bad',t:`⚠ ${tr('potenza')} ${pc(meas)} ${tr('rispetto al')} ${new Date(prev.at).toLocaleDateString()}${exp?` (${tr('il BOP ufficiale dice')} ${pc(exp)})`:` ${tr('senza cambi nel BOP ufficiale')}`}`};}
@@ -7160,8 +7182,8 @@ function incidents(){const n={};const rows=liveRows(LIVE.sc);const byDrv=d=>rows
   hr.insertAdjacentHTML('beforeend',`<th class="l3" title="${esc(tr('Consumo di ognuno degli ultimi 3 giri (energia virtuale, o benzina se l\'auto non ne ha), in % del serbatoio'))}">${tr('Ultimi 3')}</th><th title="${esc(tr('Ultimo giro meno la media degli ultimi 5: negativo = sta andando più forte'))}">${tr('Tend.')}</th><th title="${esc(tr('Contatti segnalati dal gioco in questa sessione'))}">Inc</th>`);
   const inc=incidents();const rows=liveRows(LIVE.sc);
   t.querySelectorAll('tbody tr[data-car]').forEach(tr_=>{const veh=tr_.dataset.car;const r=rows.find(z=>z.veh===veh);let l3={v:[]},trd=NaN;try{l3=last3(veh);const s=carStats(veh,r);trd=s.lastT-s.pace5;}catch(e){}
-    const c=l3.v.length?`<span class="l3v"><em>${l3.k}</em>${l3.v.map(v=>v.toFixed(2)).join(' ')}</span>`:'<span class="muted">—</span>';
-    const td=Number.isFinite(trd)&&Math.abs(trd)<20?`<b class="${trd<-0.05?'pos':trd>0.05?'neg':''}">${trd>0?'+':''}${trd.toFixed(2)}</b>`:'<span class="muted">—</span>';
+    const c=l3.v.length?`<span class="l3v"><em>${l3.k}</em>${l3.v.map(v=>numIt(v,2)).join(' ')}</span>`:'<span class="muted">—</span>';
+    const td=Number.isFinite(trd)&&Math.abs(trd)<20?`<b class="${trd<-0.05?'pos':trd>0.05?'neg':''}">${trd>0?'+':''}${numIt(trd,2)}</b>`:'<span class="muted">—</span>';
     const ni=inc[veh]||0;tr_.insertAdjacentHTML('beforeend',`<td class="l3">${c}</td><td>${td}</td><td>${ni?`<b class="${ni>=3?'neg':''}">${ni}</b>`:'<span class="muted">0</span>'}</td>`);});};})();
 
 (function(){const st=document.createElement('style');st.textContent=`
@@ -7315,7 +7337,7 @@ function proStrip(){const h=$('#hero'),a=active();if(!proLook()||!h||!a?.S)retur
   h.classList.add('pstrip');
   h.innerHTML=`<div class="pmain">
    <div class="ps pk"><div class="pl">${tr('Passo')}</div><div class="pv">${P?fmtLap(P.t):'<span class="dmiss">'+tr('manca')+'</span>'}</div><small>${P?(P.n===1?tr('1 giro buono'):P.n+' '+tr('giri buoni')+' · '+tr('mediana')):tr('servono giri completi')}</small></div>
-   <div class="ps pk"><div class="pl">${tr('Distanza dal riferimento')}</div><div class="pv ${d==null?'':d<=0.05?'good':d<=0.5?'warn':'bad'}">${d==null?'<span class="dmiss">'+tr('manca')+'</span>':(d>0?'+':d<0?'−':'')+Math.abs(d).toFixed(3)}</div><small>${esc(refTxt)}</small></div>
+   <div class="ps pk"><div class="pl">${tr('Distanza dal riferimento')}</div><div class="pv ${d==null?'':d<=0.05?'good':d<=0.5?'warn':'bad'}">${d==null?'<span class="dmiss">'+tr('manca')+'</span>':(d>0?'+':d<0?'−':'')+numIt(Math.abs(d),3)}</div><small>${esc(refTxt)}</small></div>
    <div class="ps pk pprob" role="button" tabindex="0" title="${esc(tr('Apri Race Engineer'))}"><div class="pl">${tr('Problema principale')}</div>${F==='ok'?`<div class="pt ok">✓ ${tr('Niente di urgente')}</div>`:F?`<div class="pt s${F.s}">${esc(F.t)}</div><small>${esc((F.ev[0]||'').slice(0,90))}</small>`:`<div class="pt"><span class="dmiss">${tr('manca')}</span></div><small>${tr('servono giri completi')}</small>`}</div></div>
    <div class="pline"><b>${esc(ses)}</b>${live?`<span class="plive"><i></i>${tr('Appena arrivata')}</span>`:''}<span>${esc(m.date||'')} ${esc((m.time||'').slice(0,5))}</span><span>${esc((m.driver||'').replace(/#\d+$/,''))}</span>
      <span>${esc(proCarOf(S))}</span><span>${esc(proTrackOf(S))} · ${fx((S.trackLen||0)/1000,3)} km</span><span>${esc(wx)}</span><span>${tr('Miglior giro')} <b class="mono">${B?fmtLap(B.time):'—'}</b></span>
@@ -7869,7 +7891,7 @@ const opsCfg=()=>Object.assign({},ST_DEF,LS.get('st:cfg',{}));
 const opsDrvCfg=()=>Object.assign({min:0,max:0,stint:0},LS.get('st:drv',{}));
 const opsPlanKey=()=>'st:plan:'+(LIVE.sc?.i?.trk||'');
 const opsSet=(id,h)=>{const e=$('#'+id);if(!e)return null;if(OPS.h[id]!==h){e.innerHTML=h;OPS.h[id]=h;}return e;};
-const opsSg=(v,d=1)=>Number.isFinite(v)?(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d):'—';
+const opsSg=(v,d=1)=>Number.isFinite(v)?(v>0?'+':v<0?'−':'')+numIt(Math.abs(v),d):'—';
 // pace on the last n laps run (out: lap 1, laps in or out of the box, laps 10% slower than the median: a spin, an off)
 function opsPace(veh,n){const L=fLaps(veh).filter(l=>l[0]>1&&!l[3]&&l[1]>0).slice(-n).map(l=>l[1]);if(L.length<Math.min(n,3))return NaN;const m=med_(L);return avg_(L.filter(x=>x<=m*1.1));}
 
@@ -7947,13 +7969,13 @@ function opsData(x){const {sc,I,kind,stt,c,S2,rows,me,now,rec}=x;const lead=rows
 // ---------- 1. the next decision ----------
 function opsDecision(x,D){const {c,S2,me,kind,stt,I}=x;const out={conn:D.conn,age:D.age,extra:[]};const cfg=opsCfg();
   if(kind==='race'&&me&&D.enough){out.left=S2.left;out.lim=S2.lim;out.need=D.need;out.margin=cfg.marginLaps;
-    const alt=OPS.alt;const sv=alt?.alts?.find(a=>a.id==='save'&&a.ok);if(sv&&sv.s>0&&sv.risk!=='alto'){const lpl=(S2.lim==='ve'?`${(sv.s*S2.vpl*100).toFixed(2)}% VE a giro`:`${(sv.s*S2.fpl).toFixed(2)} L a giro`).replace('.',',');
+    const alt=OPS.alt;const sv=alt?.alts?.find(a=>a.id==='save'&&a.ok);if(sv&&sv.s>0&&sv.risk!=='alto'){const lpl=(S2.lim==='ve'?`${numIt(sv.s*S2.vpl*100,2)}% VE a giro`:`${numIt(sv.s*S2.fpl,2)} L a giro`).replace('.',',');
       out.save={v:sv.s,txt:lpl,why:`${tr('una sosta in meno')}: ${sv.n} ${tr('invece di')} ${sv.n+1}, ${tr('rischio')} ${tr(sv.risk)}`};}
     const rj=D.meC&&D.loss>0?stRejoin(D.cars,D.meC,D.loss,2):null;if(rj&&Number.isFinite(S2.left)&&S2.left<=4)out.rejoin=rj;
     // undercut: the class car right behind, within 3 s, whose own stint pattern says it stops before us
     const cl=D.cars.filter(z=>z.cls===me.cls).sort((a,b)=>a.g-b.g);const i=cl.findIndex(z=>z.veh===me.veh);const bh=cl[i+1];
     if(bh&&bh.g-D.meC.g<3){const rs=stRivalStop(fCar(bh.veh)?.pits||[],bh.laps);const ourIn=Number.isFinite(S2.left)?Math.floor(S2.left):NaN;
-      if(rs.ok&&rs.conf!=='bassa'&&Number.isFinite(ourIn)&&rs.in>=0&&rs.in<ourIn)out.undercut=`${bh.drv} ${tr('dietro di')} ${(bh.g-D.meC.g).toFixed(1)} s, ${tr('sosta prevista tra')} ${rs.in} ${tr('giri')} (${tr('affidabilità')} ${tr(rs.conf)})`;}
+      if(rs.ok&&rs.conf!=='bassa'&&Number.isFinite(ourIn)&&rs.in>=0&&rs.in<ourIn)out.undercut=`${bh.drv} ${tr('dietro di')} ${numIt(bh.g-D.meC.g,1)} s, ${tr('sosta prevista tra')} ${rs.in} ${tr('giri')} (${tr('affidabilità')} ${tr(rs.conf)})`;}
     const ap=D.meC?stApproach(D.cars,D.meC,D.paceOf,3,D.L)[0]:null;if(ap)out.approach={txt:tr('Auto più veloce in arrivo'),why:`${ap.r.cls} · ${ap.r.drv} ${tr('ti raggiunge tra')} ${tr(stLapsTxt(ap.laps))} (${fx(ap.gap,1)} s ${tr('dietro in pista')})`};
     // SC/FCY: box now only if a stop is needed anyway and stopping now does not add one (the lane costs less under neutralisation)
     const scb=opsScBox(x,D);if(scb)out.extra.push(scb);out.extra.push(...opsEndWarn(x,D));}
@@ -7996,7 +8018,7 @@ function opsKpi(x,D,pc){const {kind,me,S2,rows,I}=x;const fxc=(v,d)=>fx(v,d).rep
   else{const reach=Number.isFinite(left)&&Number.isFinite(D.need)&&left>=D.need;
     K.push({l:tr('Autonomia'),v:Number.isFinite(left)?fxc(left,1):'—',u:Number.isFinite(left)?tr('giri'):'',s:Number.isFinite(left)?(reach?`${tr('ne servono')} ${fxc(D.need,1)} · ${lim}`:lim):tr('consumo non ancora misurato'),cls:reach?(left-D.need<0.3?'warn':''):left<2.2?'bad':''});}
   const rj=D.meC&&D.loss>0?stRejoin(D.cars,D.meC,D.loss,2):null;
-  K.push({l:tr('Rientro stimato'),v:rj?`P${rj.pic}`:'—',u:rj?tr('di classe'):'',s:rj?(rj.ahead?`${tr('dietro a')} ${esc(rj.ahead.r.drv)} (${Math.abs(rj.ahead.dg).toFixed(1)} s)`:tr('in testa alla classe')):tr('sosta non ancora misurata'),title:tr('Posizione di classe se ti fermi ora, con la perdita ai box misurata')});
+  K.push({l:tr('Rientro stimato'),v:rj?`P${rj.pic}`:'—',u:rj?tr('di classe'):'',s:rj?(rj.ahead?`${tr('dietro a')} ${esc(rj.ahead.r.drv)} (${numIt(Math.abs(rj.ahead.dg),1)} s)`:tr('in testa alla classe')):tr('sosta non ancora misurata'),title:tr('Posizione di classe se ti fermi ora, con la perdita ai box misurata')});
   K.push({l:tr('Alla bandiera'),v:Number.isFinite(D.fl)?'≈ '+D.fl:'—',u:Number.isFinite(D.fl)?tr('giri'):'',s:Number.isFinite(D.stops)?(D.stops?`${D.stops} ${D.stops===1?tr('sosta'):tr('soste')} ${tr('ancora')}`:tr('nessuna sosta')):''});
   return K;}
 // minutes to the next driver change: the driving limits set in Impostazioni (per driver and per stint)
@@ -8023,8 +8045,8 @@ function opsBoard(x,D,scope){const {rows,me,names,kind}=x;const riv=liveRivals()
     const lb=kind==='race'?lapsBehind(r,L[0]):0,li=kind==='race'&&prev?lapsBehind(r,prev):0;
     const cell={pos:`<td class="opp">${kind==='race'?r.pos:i+1}</td>`,pic:`<td class="opp">${r.pic}</td>`,
       drv:`<td class="l"><button type="button" class="rvst" data-rv="${esc(r.veh)}" title="${esc(tr('Rivale'))}" aria-pressed="${riv.includes(r.veh)}">${riv.includes(r.veh)?'★':'☆'}</button><span class="opn" style="--cc:${LV_CLS(r.cls)}" title="${esc(r.veh)}">${esc(opsNum(r.veh).replace('#',''))}</span>${esc(r.drv)}</td>`,
-      gap:`<td>${i===0?'—':kind!=='race'?(r.best>0&&L[0].best>0?'+'+(r.best-L[0].best).toFixed(3):'—'):lb>0?`+${lb} ${tr('g')}`:'+'+(g-g0).toFixed(1)}</td>`,
-      int:`<td>${i===0||kind!=='race'?'—':li>0?`+${li} ${tr('g')}`:'+'+int.toFixed(1)}</td>`,
+      gap:`<td>${i===0?'—':kind!=='race'?(r.best>0&&L[0].best>0?'+'+numIt(r.best-L[0].best,3):'—'):lb>0?`+${lb} ${tr('g')}`:'+'+numIt(g-g0,1)}</td>`,
+      int:`<td>${i===0||kind!=='race'?'—':li>0?`+${li} ${tr('g')}`:'+'+numIt(int,1)}</td>`,
       dint:`<td class="${dint<-0.05?'dn':dint>0.05?'up':''}">${kind==='race'&&Number.isFinite(dint)?opsSg(dint,1):'—'}</td>`,
       last:`<td class="${cs.lastInv?'neg':''}">${fmtLap(cs.lastT>0?cs.lastT:r.last)}</td>`,best:`<td>${fmtLap(r.best)}</td>`,sec:secCells(r,cb,'td'),
       p3:`<td>${fmtLap(opsPace(r.veh,3))}</td>`,p5:`<td>${fmtLap(cs.pace5)}</td>`,p10:`<td>${fmtLap(cs.pace10)}</td>`,tyre:`<td>${compHTML(r.comp,r.cf,r.cr)}</td>`,
@@ -8097,7 +8119,7 @@ function opsCfgLive(x){const c=opsCfg(),I=x.I||{};const o={...c},auto=[];
 // SC/FCY in progress: box now when a stop is needed anyway and stopping now keeps the same number of stops; the lane
 // costs about pitLane·(1 − 1/scPace) less than under green because the others are slow too
 function opsScBox(x,D){const I=x.I||{};if(!(I.yel>0)||!x.me||x.me.inPit)return null;const st=opsStInput(x,D);if(!st)return null;const {cfg}=opsCfgLive(x);
-  const b=stScBox(cfg,st);return b?{k:'box',txt:tr('BOX ORA: SOSTA SOTTO NEUTRALIZZAZIONE'),why:`${tr('le soste restano')} ${b.n0}; ${tr('corsia box più corta di circa')} ${b.gain.toFixed(0)} s ${tr('rispetto al verde')}`,lvl:'warn'}:null;}
+  const b=stScBox(cfg,st);return b?{k:'box',txt:tr('BOX ORA: SOSTA SOTTO NEUTRALIZZAZIONE'),why:`${tr('le soste restano')} ${b.n0}; ${tr('corsia box più corta di circa')} ${numIt(b.gain)} s ${tr('rispetto al verde')}`,lvl:'warn'}:null;}
 function opsStrategy(x,D){const {kind,me,S2,I}=x;
   if(kind!=='race'){opsSet('opStr',`<div class="muted small">${tr('La strategia si calcola in gara.')}</div>`);opsSet('opLoss','');return;}
   const {cfg,auto}=opsCfgLive(x);const st=opsStInput(x,D);
@@ -8120,7 +8142,7 @@ function opsStrategy(x,D){const {kind,me,S2,I}=x;
     ${plan?(()=>{const up=plan.stops.filter(s=>s.lap>=me.laps);const all=plan.stops.map(s=>`${tr('giro')} ${s.lap}${s.tyres?' '+tr('gomme'):''}${s.addF>0?' +'+Math.round(s.addF)+' L':''}`).join(' · ');
       return `<div class="opplan" title="${esc(tr('Piano bloccato')+': '+tr(plan.label)+' · '+(all||tr('nessuna sosta')))}"><b>${tr('Piano')}: ${esc(tr(OPS_PLAN_S[plan.id]||plan.label))}</b><span class="oppl">${up.length?up.slice(0,3).map(s=>`G${s.lap}${s.tyres?' ●':''}`).join(' · ')+(up.length>3?` · +${up.length-3}`:''):tr('nessuna sosta da fare')}</span>
       ${pc?`<small class="${pc.late?'neg':''}">${esc(tr(pc.txt||''))}</small>`:''}<button type="button" class="btn sm" id="opUnlock">${tr('Sblocca')}</button></div>`;})()
-    :`<p class="opnote" title="${esc(tr('Clic su un piano per bloccarlo: il Muretto lo segue e avvisa se l\'autonomia non basta'))}">${tr('Bandiera')}: ${st.laps} ${tr('giri')} ${tr('(dal passo del leader)')} · ${tr('corsia box')} ${cfg.pitLane} s + ${tr('servizi')}${Number.isFinite(D.loss)?` (${tr('sosta misurata')} ≈ ${D.loss.toFixed(0)} s)`:''} · ${cfg.simult?tr('servizi in contemporanea'):tr('servizi in sequenza')}${notes.length?' · '+esc(notes.join(' · ')):''}</p>`}`);}
+    :`<p class="opnote" title="${esc(tr('Clic su un piano per bloccarlo: il Muretto lo segue e avvisa se l\'autonomia non basta'))}">${tr('Bandiera')}: ${st.laps} ${tr('giri')} ${tr('(dal passo del leader)')} · ${tr('corsia box')} ${cfg.pitLane} s + ${tr('servizi')}${Number.isFinite(D.loss)?` (${tr('sosta misurata')} ≈ ${numIt(D.loss)} s)`:''} · ${cfg.simult?tr('servizi in contemporanea'):tr('servizi in sequenza')}${notes.length?' · '+esc(notes.join(' · ')):''}</p>`}`);}
 // the alternatives, recalculated when the inputs move (rounded), at most every 4 s; Postazione and Strategia share them
 function opsAlts(cfg,st){const k=JSON.stringify([st.laps,Math.round(st.lapDone*10),Math.round(st.fuel),Math.round(st.ve*200),Math.round(st.fpl*100),Math.round(st.vpl*1e4),Math.round(st.pace*10),cfg]);
   if(k!==OPS.altK||Date.now()-OPS.altAt>4000){OPS.alt=stAlternatives(cfg,st);OPS.altK=k;OPS.altAt=Date.now();}return OPS.alt;}
@@ -8200,8 +8222,8 @@ function opsDrivers(x,D){const {stt,c}=x;const L=(stt?.laps||[]);if(!L.length){o
   const mm=s=>Number.isFinite(s)?`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`:'—';const CP=opsCorr(stt);
   const cpT=CP.ok?`${tr('Passo corretto: a serbatoio vuoto e gomme nuove')} · ${tr('benzina')} ${CP.fk} s/L · ${CP.degOk?`${tr('degrado misurato')} ${fx(CP.deg,3)} s/${tr('giro')}`:tr(CP.why)} · ${CP.n} ${tr('giri puliti')}`:tr(CP.why||'');
   opsSet('opDrv',`<table class="optab"><thead><tr><th class="l">${tr('Pilota')}</th><th>${tr('Giri')}</th><th>${tr('Guidato')}</th><th>${tr('Passo')}</th><th title="${esc(cpT)}">${tr('Corretto')}</th><th>${tr('Costanza')}</th><th>L/${tr('g')}</th><th>VE/${tr('g')}</th><th>${tr('Residuo')}</th></tr></thead><tbody>
-    ${Dr.map(d=>`<tr class="${d.name===cur?'ours':''}"><td class="l">${esc(d.name)}${d.name===cur?` <small class="muted">${tr('in auto')}</small>`:''}</td><td>${d.laps}</td><td>${mm(d.time)}</td><td>${fmtLap(d.pace)}</td><td title="${esc(cpT)}">${CP.ok&&CP.drivers[d.name]?fmtLap(CP.drivers[d.name].pace):'—'}</td><td>${Number.isFinite(d.sd)?'±'+d.sd.toFixed(2):'—'}</td>
-      <td>${Number.isFinite(d.fpl)?d.fpl.toFixed(2):'—'}</td><td>${Number.isFinite(d.vpl)?(d.vpl*100).toFixed(2)+'%':'—'}</td>
+    ${Dr.map(d=>`<tr class="${d.name===cur?'ours':''}"><td class="l">${esc(d.name)}${d.name===cur?` <small class="muted">${tr('in auto')}</small>`:''}</td><td>${d.laps}</td><td>${mm(d.time)}</td><td>${fmtLap(d.pace)}</td><td title="${esc(cpT)}">${CP.ok&&CP.drivers[d.name]?fmtLap(CP.drivers[d.name].pace):'—'}</td><td>${Number.isFinite(d.sd)?'±'+numIt(d.sd,2):'—'}</td>
+      <td>${Number.isFinite(d.fpl)?numIt(d.fpl,2):'—'}</td><td>${Number.isFinite(d.vpl)?numIt(d.vpl*100,2)+'%':'—'}</td>
       <td class="${d.over?'neg':''}">${cfg.max>0?mm(Math.max(0,d.maxLeft)):'—'}${cfg.min>0&&d.minLeft>0?`<small class="warnc"> ${tr('min')} ${mm(d.minLeft)}</small>`:''}</td></tr>`).join('')}</tbody></table>`);}
 
 // ---------- 7. traffic and rivals ----------
@@ -8317,7 +8339,7 @@ function opsTrf(x,D){const {sc,rows}=x;const k=(LIVE.scAt||0)+'|'+(D.meC?.veh||'
 function opsTraffic(x){const {sc,rows,me}=x;const L=sc?.i?.lapDist;
   if(!me||!(L>0)||me.inPit||me.gar){opsSet('opTrf','');return;}const v=Math.max(15,me.spd||0);
   const near=rows.filter(r=>r!==me&&!r.inPit&&!r.gar&&r.fin===0).map(r=>{let d=(r.ld-me.ld)%L;if(d>L/2)d-=L;if(d<-L/2)d+=L;return {r,t:d/v};}).filter(o=>Math.abs(o.t)<=1);
-  opsSet('opTrf',near.length?`<span class="warnc" title="${esc(near.map(o=>`${o.r.drv} ${o.r.cls} ${o.t>0?tr('davanti'):tr('dietro')} ${Math.abs(o.t).toFixed(1)} s`).join(' · '))}">● ${near.length} ${tr('auto entro 1 s')}</span>`
+  opsSet('opTrf',near.length?`<span class="warnc" title="${esc(near.map(o=>`${o.r.drv} ${o.r.cls} ${o.t>0?tr('davanti'):tr('dietro')} ${numIt(Math.abs(o.t),1)} s`).join(' · '))}">● ${near.length} ${tr('auto entro 1 s')}</span>`
     :`<span class="goodc">● ${tr('Pista libera')}</span>`);}
 function opsTrafficList(x,D){const T=opsTrf(x,D);const hz=[30,60,90].includes(LS.get('ops:trfh',90))?LS.get('ops:trfh',90):90;
   $$('#opTrfH [data-hz]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.hz===hz)));
@@ -8723,7 +8745,7 @@ function diagnose(S,laps,su){
 let SAMPLE=null;
 async function initAI(){
   try{if(window.claude?.use)SAMPLE=await window.claude.use('sample');}catch(e){SAMPLE=null;}
-  if(!SAMPLE){['#suAnswer','#cmpAnswer'].forEach(id=>$(id).innerHTML='<div class="note">L’assistente AI funziona quando apri questa pagina su claude.ai o nell’app Claude.</div>');$('#suAsk').disabled=true;$('#cmpAsk').disabled=true;}
+  if(!SAMPLE)['#suAI','#cmpAI'].forEach(id=>{const p=$(id);if(p)p.classList.add('noai');});   // no answer possible here: the panels are not shown
 }
 function md(s){
   const lines=esc(s).split('\n');let html='',inList=null,inTable=false;

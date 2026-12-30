@@ -170,4 +170,4 @@ function geoAlign(gA,gB){const A=geoXY(gA);if(!A)return {A:null,B:null,ok:false,
   for(let i=0;i<gB.n;i++){const px=b.x[i]-bx,py=b.y[i]-by;x[i]=ax+co*px-si*py;y[i]=ay+si*px+co*py;}
   let e=0;for(const i of P)e+=(x[i]-A.x[i])**2+(y[i]-A.y[i])**2;const rms=Math.sqrt(e/P.length);
   const ok=rms<8&&Math.abs(s-1)<0.03;
-  return {A,B:ok?{x,y}:null,ok,rms,scale:s,rot:th*180/Math.PI,why:ok?'':`le coordinate dei due giri non coincidono (scarto medio ${rms.toFixed(1)} m${Math.abs(s-1)>=0.03?', scala '+s.toFixed(2):''}): sovrapposizione sulla mappa disattivata, il confronto per distanza resta`};}
+  return {A,B:ok?{x,y}:null,ok,rms,scale:s,rot:th*180/Math.PI,why:ok?'':`le coordinate dei due giri non coincidono (scarto medio ${numIt(rms,1)} m${Math.abs(s-1)>=0.03?', scala '+numIt(s,2):''}): sovrapposizione sulla mappa disattivata, il confronto per distanza resta`};}

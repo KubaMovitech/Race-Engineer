@@ -62,7 +62,7 @@ class Stack{
       const Y=v=>bot-(v-lo)/(hi-lo)*(bot-top);
       if(pi%2===1){c.fillStyle=tok('band');c.fillRect(this.padL,y+2,w-this.padL-this.padR,ph-2);}
       c.strokeStyle=grid;c.lineWidth=1;c.fillStyle=faint;c.textAlign='right';c.textBaseline='middle';
-      niceTicks(lo,hi,Math.max(2,Math.round(ph/45))).forEach(t=>{const yy=Math.round(Y(t))+0.5;if(yy<top||yy>bot)return;c.beginPath();c.moveTo(this.padL,yy);c.lineTo(w-this.padR,yy);c.stroke();c.fillText(t,this.padL-6,yy);});
+      niceTicks(lo,hi,Math.max(2,Math.round(ph/45))).forEach(t=>{const yy=Math.round(Y(t))+0.5;if(yy<top||yy>bot)return;c.beginPath();c.moveTo(this.padL,yy);c.lineTo(w-this.padR,yy);c.stroke();c.fillText(String(t).replace('.',',').replace('-','−'),this.padL-6,yy);});
       if(p.zero){c.strokeStyle=faint;c.beginPath();c.moveTo(this.padL,Math.round(Y(0))+.5);c.lineTo(w-this.padR,Math.round(Y(0))+.5);c.stroke();}
       c.save();c.beginPath();c.rect(this.padL,top-4,w-this.padL-this.padR,bot-top+6);c.clip();
       this.marks.forEach(m=>{if(m.x<this.lo||m.x>this.hi)return;const xx=Math.round(this.xToPx(m.x))+.5;c.strokeStyle=line;c.setLineDash([2,4]);c.beginPath();c.moveTo(xx,top);c.lineTo(xx,bot);c.stroke();c.setLineDash([]);});
@@ -77,7 +77,7 @@ class Stack{
       c.restore();
       c.textAlign='left';c.textBaseline='top';c.font='600 11.5px "Barlow Condensed",sans-serif';const lab=p.label.toUpperCase();
       const lw=c.measureText(lab).width;c.fillStyle=tok('panel');c.globalAlpha=.85;c.fillRect(this.padL+2,top-5,lw+8,15);c.globalAlpha=1;c.fillStyle=muted;c.fillText(lab,this.padL+6,top-3);c.font='11px "JetBrains Mono",monospace';
-      if(this.cursor!=null){let xx=this.padL+6+lw+16;p.series.forEach(s=>{if(!s.data)return;const v=s.data[this.cursor];const txt=(s.name?s.name+' ':'')+(Number.isFinite(v)?(p.fmt?p.fmt(v):v.toFixed(p.dp??0)):'—');const tw=c.measureText(txt).width;c.fillStyle=tok('panel');c.globalAlpha=.85;c.fillRect(xx-3,top-5,tw+6,15);c.globalAlpha=1;c.fillStyle=s.color;c.fillText(txt,xx,top-3);xx+=tw+14;});}
+      if(this.cursor!=null){let xx=this.padL+6+lw+16;p.series.forEach(s=>{if(!s.data)return;const v=s.data[this.cursor];const txt=(s.name?s.name+' ':'')+(Number.isFinite(v)?(p.fmt?p.fmt(v):numIt(v,p.dp??0)):'—');const tw=c.measureText(txt).width;c.fillStyle=tok('panel');c.globalAlpha=.85;c.fillRect(xx-3,top-5,tw+6,15);c.globalAlpha=1;c.fillStyle=s.color;c.fillText(txt,xx,top-3);xx+=tw+14;});}
       y+=ph;
     });
     // mark labels on top
@@ -184,7 +184,7 @@ class TrackMap{
     c.textAlign='left';c.textBaseline='bottom';c.font='10px "JetBrains Mono",monospace';c.fillStyle=tok('faint');const bar=gm*scale<200?gm:gm/2;c.fillRect(10,h-12,bar*scale,2);c.fillText(bar+' m',10,h-15);
     if(this.cursor!=null&&P[this.cursor]){
       if(P2&&P2[this.cursor]){dot(P2[this.cursor],c2);dot(P[this.cursor],c1);
-        const g=this.lineGap(this.cursor);if(g){const txt=g.m<0.3?'stessa linea':`${me2?'B':'A'} ${g.m.toFixed(1)} m ${g.inside==null?(g.left?'a sinistra':'a destra'):g.inside?'più all\'interno':'più all\'esterno'}`;c.font='600 12px "JetBrains Mono",monospace';const tw=c.measureText(txt).width;c.fillStyle='rgba(8,6,5,.88)';c.fillRect(8,8,tw+16,22);c.fillStyle=c2;c.fillRect(8,8,3,22);c.fillStyle=tok('ink');c.textBaseline='middle';c.fillText(txt,16,19);}}
+        const g=this.lineGap(this.cursor);if(g){const txt=g.m<0.3?'stessa linea':`${me2?'B':'A'} ${numIt(g.m,1)} m ${g.inside==null?(g.left?'a sinistra':'a destra'):g.inside?'più all\'interno':'più all\'esterno'}`;c.font='600 12px "JetBrains Mono",monospace';const tw=c.measureText(txt).width;c.fillStyle='rgba(8,6,5,.88)';c.fillRect(8,8,tw+16,22);c.fillStyle=c2;c.fillRect(8,8,3,22);c.fillStyle=tok('ink');c.textBaseline='middle';c.fillText(txt,16,19);}}
       else dot(P[this.cursor],tok('accent'));}
     if(P2&&!lines&&w>=460){c.font='10px "JetBrains Mono",monospace';c.fillStyle=c2;c.textAlign='right';c.textBaseline='bottom';c.fillText('zoom su una curva per le due linee',w-46,h-8);}
   }
@@ -194,7 +194,7 @@ function hex(s){s=s.replace('#','');if(s.length===3)s=s.split('').map(x=>x+x).jo
 function ramp(t){t=Math.max(0,Math.min(1,t));const a=tok('t-cold'),b=tok('t-ok'),c=tok('t-hot');return t<.5?lerpColor(a,b,t*2):lerpColor(b,c,(t-.5)*2);}
 
 // simple multi-series line chart over laps
-function lineChart(cv,{x,series,yfmt=v=>v,h=200,xlabel='giro',min,max,band}){
+function lineChart(cv,{x,series,yfmt=v=>String(v).replace('.',',').replace('-','−'),h=200,xlabel='giro',min,max,band}){
   const {c,w}=fitCanvas(cv,h);c.clearRect(0,0,w,h);const L=46,R=10,T=10,B=24;
   let lo=min??Infinity,hi=max??-Infinity;if(band&&Number.isFinite(band[0])&&min==null){lo=Math.min(lo,band[0]);hi=Math.max(hi,band[1]);}if(min==null||max==null)series.forEach(s=>s.data.forEach(v=>{if(Number.isFinite(v)){if(min==null&&v<lo)lo=v;if(max==null&&v>hi)hi=v;}}));
   if(!Number.isFinite(lo)){c.fillStyle=tok('muted');c.fillText('nessun dato',L,h/2);return;}

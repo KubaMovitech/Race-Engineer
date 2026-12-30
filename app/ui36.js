@@ -59,12 +59,12 @@ const dLeds=(f,c,n=22)=>`<div class="leds">${Array.from({length:n},(_,i)=>`<i st
 function dashHTML(S){const d=dashData(S);if(!d)return '';const B=d.B,st=d.st;const col={p:'var(--best)',g:'var(--good)',y:'var(--warn)'};
   const cls=k=>{if(!d.best3||!d.bsec)return 'y';const v=d.bsec[k],b=d.best3[k];return Math.abs(v-b)<1e-4?'p':v-b<0.15?'g':'y';};
   const ideal=d.best3?d.best3.reduce((a,b)=>a+b,0):null;
-  const secs=d.bsec?d.bsec.map((s,k)=>{const c=cls(k);return `<div><div class="dl">${tr('Settore')} ${k+1}</div><div class="dv" style="color:${col[c]}">${s.toFixed(3)}</div>${dLeds(1-(s-d.best3[k])*4,col[c],12)}</div>`;}).join(''):'';
+  const secs=d.bsec?d.bsec.map((s,k)=>{const c=cls(k);return `<div><div class="dl">${tr('Settore')} ${k+1}</div><div class="dv" style="color:${col[c]}">${numIt(s,3)}</div>${dLeds(1-(s-d.best3[k])*4,col[c],12)}</div>`;}).join(''):'';
   const fuel=st.fuel,bat=st.batEnd;const vmax=st.vmax;
   return `<div class="dash">
    <div class="panel dmap"><div class="dt">${tr('Circuito')} · <b>${esc(S.meta?.venue||'')}</b> · ${Math.round(S.trackLen||0)} m</div><svg id="dashMap" preserveAspectRatio="xMidYMid meet"></svg></div>
    <div class="dside"><div class="panel dbest"><div class="dt">${tr('Miglior giro')} · <b>${tr('G')}${B.num}</b> · ${esc(S.meta?.driver||'')}</div><div class="dbig">${fmtLap(B.time)}</div><div class="dred"></div>
-      <div class="dsecs">${secs}</div>${ideal?`<div class="dideal"><span>${tr('Ideale')} <b style="color:var(--best)">${fmtLap(ideal)}</b></span><span>${tr('Potenziale')} <b style="color:var(--good)">−${(B.time-ideal).toFixed(3)}</b></span><span>${tr('Giri')} <b>${d.L.length}</b></span></div>`:''}</div>
+      <div class="dsecs">${secs}</div>${ideal?`<div class="dideal"><span>${tr('Ideale')} <b style="color:var(--best)">${fmtLap(ideal)}</b></span><span>${tr('Potenziale')} <b style="color:var(--good)">−${numIt(B.time-ideal,3)}</b></span><span>${tr('Giri')} <b>${d.L.length}</b></span></div>`:''}</div>
      <div class="panel dcar"><div class="dt">${tr('Gomme')} · <b>temperature viste dall'alto</b></div>${dashCar(d)}</div></div>
    <div class="panel dtel"><div class="dt">${tr('Telemetria')} · <b>${tr('G')}${B.num}</b> · ${tr('velocità / gas / freno')}</div><svg id="dashTel" viewBox="0 0 900 214" preserveAspectRatio="none"></svg></div>
    <div class="panel dlaps"><div class="dt">${tr('Giri')}</div><div class="dll">${d.L.map(l=>`<div class="kvr"><span>${tr('Giro')} ${l.num}</span><b style="color:${l===B?'var(--best)':l.invalid?'var(--bad)':'#fff'}">${fmtLap(l.time)}</b></div>`).join('')}</div></div>

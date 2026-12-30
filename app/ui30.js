@@ -12,7 +12,7 @@ setTimeout(botnav,0);
 function trackRecord(S){if(!S?.meta?.venue)return null;let best=null;lds().forEach(x=>{if(x===S||x.sample||x.meta?.venue!==S.meta.venue||!x.best?.time)return;if(!best||x.best.time<best.time)best={time:x.best.time,label:x.label};});return best;}
 (function(){const rs=RENDER.stint;RENDER.stint=()=>{rs();const S=active()?.S;if(!S?.best?.time)return;const R=trackRecord(S);if(!R)return;
   const k=[...$$('#stBody .kpi')].find(e=>/miglior giro|best lap/i.test(e.querySelector('.l')?.textContent||''));if(!k||k.querySelector('.dl'))return;
-  const d=S.best.time-R.time;const v=k.querySelector('.v');v.insertAdjacentHTML('beforeend',` <span class="dl ${d<=0?'up':'dn'}" title="${esc(tr('Rispetto al tuo miglior giro su questa pista')+': '+R.label)}">${d<=0?'▲ '+tr('record'):'▼ +'+d.toFixed(3)}</span>`);};})();
+  const d=S.best.time-R.time;const v=k.querySelector('.v');v.insertAdjacentHTML('beforeend',` <span class="dl ${d<=0?'up':'dn'}" title="${esc(tr('Rispetto al tuo miglior giro su questa pista')+': '+R.label)}">${d<=0?'▲ '+tr('record'):'▼ +'+numIt(d,3)}</span>`);};})();
 
 // ---------- 3. home: a dashboard instead of three empty cards ----------
 (function(){const wh=welcomeHTML;window.welcomeHTML=welcomeHTML=function(){const base=wh();const L=lds().filter(x=>!x.sample);const S=L[L.length-1];

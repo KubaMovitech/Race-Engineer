@@ -7,7 +7,8 @@ const {chromium}=require('playwright');
 const [url,ld]=process.argv.slice(2);
 (async()=>{const b=await chromium.launch();const errs=[];let ok=true;
   const RUNS=[['it',1366,768],['it',1920,1080],['it',2560,1440],['it',3440,1440],['en',1366,768]];
-  for(const [lang,w,h] of RUNS){
+  // each size is a browser of its own: they run together, as many as half the processors, never more than five
+  const one=async([lang,w,h])=>{
     const p=await (await b.newContext({viewport:{width:w,height:h}})).newPage();const tag=`${lang} ${w}×${h}`;const wide=[];
     const side=async v=>{if(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))wide.push(v);};
     p.on('pageerror',e=>errs.push(`${tag}: ${e.message}`));
@@ -24,7 +25,9 @@ const [url,ld]=process.argv.slice(2);
     if(!checks.tele||!checks.lap){ok=false;console.log(`${tag}: screen missing`,checks);}
     if(checks.overflow)wide.push('tele');if(wide.length){ok=false;console.log(`${tag}: scorrimento orizzontale in`,[...new Set(wide)].join(', '));}
     else console.log(`${tag}: OK`);
-    await p.close();}
+    await p.close();};
+  const queue=RUNS.slice(),many=Math.max(1,Math.min(RUNS.length,Math.floor(require('os').cpus().length/2)));
+  await Promise.all(Array.from({length:many},async()=>{while(queue.length)await one(queue.shift());}));
   await b.close();
   const real=errs.filter(e=>!/ServiceWorker|Failed to fetch|NetworkError/.test(e));
   real.forEach(e=>console.log('ERRORE',e));

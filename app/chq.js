@@ -105,7 +105,7 @@ function chqDead(S){const ch=S.ch,sp=ch['Ground Speed'];S.deadCh=S.deadCh||{};if
     if(!fin){S.deadCh[name]={c,why:'nessun valore numerico nel file'};delete ch[name];continue;}
     if(zero&&(a!==0||b!==0)&&!(s&&s[4]==='cont'))continue;
     if(b-a<1e-6&&zero&&a===0){S.deadCh[name]={c,why:'sempre zero per tutta la sessione: il gioco non lo scrive per questa auto'};delete ch[name];continue;}
-    if(b-a<1e-6){S.deadCh[name]={c,why:`costante (${+a.toFixed(3)}) per tutta la sessione: nessuna informazione (il gioco non lo ha esportato)`};delete ch[name];}}
+    if(b-a<1e-6){S.deadCh[name]={c,why:`costante (${numIt(a,3).replace(/,?0+$/,'')||0}) per tutta la sessione: nessuna informazione (il gioco non lo ha esportato)`};delete ch[name];}}
   // aliases point to the same object: drop them too
   for(const name of Object.getOwnPropertyNames(ch)){const c=ch[name];if(Object.values(S.deadCh).some(d=>d.c===c))delete ch[name];}
   return S.deadCh;}

@@ -8,9 +8,9 @@ function lapComp(S,lap){const k='lc'+lap.i;if(S.cache.has(k))return S.cache.get(
   const o={S,lap,fuel:at('Fuel Level',lap.t0+0.5),wear,track:c.track,wet:Math.max(c.rain||0,c.wet||0)>0.05,car:(S.merged?.d?.car||S.meta?.car||S.meta?.carTwin||'').trim()};   // empty = unknown («Auto non indicata» is a label, not a car)
   S.cache.set(k,o);return o;}
 // the differences that matter, in words; empty = comparable
-function compDiffs(a,b){const D=[];const f=(x,d)=>(x>0?'+':'−')+Math.abs(x).toFixed(d);
+function compDiffs(a,b){const D=[];const f=(x,d)=>(x>0?'+':'−')+numIt(Math.abs(x),d);
   if(Number.isFinite(a.fuel)&&Number.isFinite(b.fuel)&&Math.abs(b.fuel-a.fuel)>5)D.push({k:'fuel',w:Math.abs(b.fuel-a.fuel)/5,t:`${tr('carburante')} ${f(b.fuel-a.fuel,0)} L`});
-  if(Number.isFinite(a.wear)&&Number.isFinite(b.wear)&&Math.abs(b.wear-a.wear)>1.5)D.push({k:'wear',w:Math.abs(b.wear-a.wear)/1.5,t:`${tr('gomme')} ${Math.abs(b.wear-a.wear).toFixed(1)}% ${b.wear<a.wear?tr('più consumate'):tr('più nuove')}`});
+  if(Number.isFinite(a.wear)&&Number.isFinite(b.wear)&&Math.abs(b.wear-a.wear)>1.5)D.push({k:'wear',w:Math.abs(b.wear-a.wear)/1.5,t:`${tr('gomme')} ${numIt(Math.abs(b.wear-a.wear),1)}% ${b.wear<a.wear?tr('più consumate'):tr('più nuove')}`});
   if(Number.isFinite(a.track)&&Number.isFinite(b.track)&&Math.abs(b.track-a.track)>3)D.push({k:'track',w:Math.abs(b.track-a.track)/3,t:`${tr('pista')} ${f(b.track-a.track,0)} °C`});
   if(a.wet!==b.wet)D.push({k:'wet',w:4,t:b.wet?tr('A sul bagnato'):tr('A sull\'asciutto')});
   if(b.lap.type!=='lanciato')D.push({k:'type',w:3,t:`A: ${tr(b.lap.type)}`});

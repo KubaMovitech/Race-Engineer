@@ -110,7 +110,7 @@ function engCard(i,S,laps,su,prof,H){const ph=ENGD_PH[i.grp];const lim=i.kind===
   // 2. evidence, in the units of the data
   const ev=[i.kind==='us'?`${tr('sterzo')} +${Math.round(i.size*100)}% ${tr('a parità di G laterale')} (${tr('rispetto alle curve')} ${tr(ENGD_CLP[i.cls]||i.cls)} ${tr('dello stesso giro')}; ${tr('soglia')} ${Math.round(lim*100)}%)`
       :`${tr('imbardata')} +${Math.round(i.size*100)}% ${tr('oltre quella attesa dalla G laterale')} (${tr('soglia')} ${Math.round(lim*100)}%)`,
-    `${tr('mediana su')} ${i.n} ${tr('giri')}`,Number.isFinite(i.corr)?`${tr('legame con')} ${inp}: r = ${i.corr.toFixed(2)}`:''].filter(Boolean);
+    `${tr('mediana su')} ${i.n} ${tr('giri')}`,Number.isFinite(i.corr)?`${tr('legame con')} ${inp}: r = ${numIt(i.corr,2)}`:''].filter(Boolean);
   const src=i.kind==='us'?tr('derivato da sterzo e G laterale misurati'):tr('derivato da imbardata e G laterale misurate');
   // 5. probable cause from the verdict, with what the data cannot separate
   const C=H.C||{};const cause={setup:`${tr('si ripete in')} ${i.hit} ${tr('giri su')} ${i.n} ${tr('e non segue')} ${inp}: ${tr('bilanciamento del setup in questa fase')}`,

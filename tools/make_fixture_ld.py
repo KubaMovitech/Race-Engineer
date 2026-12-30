@@ -69,7 +69,7 @@ def build(vary=False):
         ch['Gear'].append(gear); ch['Engine RPM'].append(rpm); ch['Engine Max RPM'].append(8200); ch['Lap Number'].append(lap); ch['Last Laptime'].append(last)
         ch['Current Sector'].append(0 if d < LEN / 3 else 1 if d < 2 * LEN / 3 else 2)
         ch['GPS Latitude'].append(lat0 + y1 / 110574.0); ch['GPS Longitude'].append(lon0 + x1 / 111320.0)
-        ch['G Force Lat'].append(glat); ch['G Force Long'].append(-2.5 if brake else 0.4 if thr > 90 else 0.0); ch['G Force Vert'].append(0.05 * math.sin(d / 7))
+        ch['G Force Lat'].append(glat); ch['G Force Long'].append(2.5 if brake else -0.4 if thr > 90 else 0.0); ch['G Force Vert'].append(0.05 * math.sin(d / 7))
         ch['Fuel Level'].append(fuel); ch['Battery Charge Level'].append(60 + 10 * math.sin(d / 400)); ch['Path Lateral'].append(3.5 * math.sin(d / 180)); ch['Track Edge'].append(6.5)
         ch['Ambient Temperature'].append(22); ch['Track Temperature'].append(34); ch['Engine Torque'].append(thr * 5.5); ch['Motor Torque'].append(thr * 1.2); ch['Motor RPM'].append(rpm * 2)
         ch['Front 3rd Pos'].append(6 + v / 60); ch['Rear 3rd Pos'].append(10 + v / 50); ch['Local Rotation Y'].append(k * v / 3.6)

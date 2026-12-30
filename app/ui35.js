@@ -282,11 +282,13 @@ function twRunTitle(S){
 function twLapBtns(S,which){const best=S.best;const secs=S.laps.filter(l=>l.complete).map(l=>twLapSectors(S,l)).filter(Boolean);const bs=[0,1,2].map(k=>Math.min(...secs.map(s=>s[k])));
   return S.laps.filter(l=>l.complete).map(l=>{const s=twLapSectors(S,l);const on=which==='A'?(TW.SA===S&&TW.a===l.i):(TW.SB===S&&TW.b===l.i);
     return `<button type="button" class="twlap ${on?'on':''} ${l.invalid?'inv':''}" data-s="${esc(S.id)}" data-l="${l.i}" data-w="${which}"><span class="n">${tr('G')}${l.num}${l===best?' ★':''}</span><b>${labTm(l.time)}</b>${s?`<span class="ss">${s.map((x,k)=>`<i class="${Math.abs(x-bs[k])<0.0005?'p':''}">${labF(x,2)}</i>`).join('')}</span>`:''}</button>`;}).join('');}
+// inside, «a» is the lap to look at (shown as B) and «b» the reference (shown as A)
+function twPair(S,mine){const {A,B}=lapPair(S,mine),y=B||A;TW.SA=S;TW.a=y.i;TW.SB=A&&A!==y?S:null;TW.b=TW.SB?A.i:null;}
 RENDER.tele=()=>{const el=$('#twBody');const SS=twSessions();if(TW.play)twPlay(false);$('.twmain.twfs')?.classList.remove('twfs');
   if(!SS.length){el.innerHTML=`<div class="panel"><div class="empty">${tr('Importa un file MoTeC o DuckDB con almeno un giro completo.')}</div></div>`;return;}
-  const act=active()?.S;if(!TW.SA||!SS.includes(TW.SA)){TW.SA=SS.includes(act)?act:SS[SS.length-1];TW.a=TW.SA.best?.i??TW.SA.laps.find(l=>l.complete).i;TW.SB=null;TW.b=null;}
+  const act=active()?.S;if(!TW.SA||!SS.includes(TW.SA))twPair(SS.includes(act)?act:SS[SS.length-1]);
   if(TW.SB===undefined||(TW.SB&&!SS.includes(TW.SB))){TW.SB=null;}
-  if(TW.SB===null&&TW.auto!==false){const other=TW.SA.laps.filter(l=>l.complete&&l.i!==TW.a).sort((x,y)=>x.time-y.time)[0];if(other){TW.SB=TW.SA;TW.b=other.i;}}
+  if(TW.SB===null&&TW.auto!==false)twPair(TW.SA,TW.SA.laps.find(l=>l.i===TW.a&&l.complete));
   const sameVenue=SS.filter(S=>S.meta?.venue===TW.SA.meta?.venue);const secsA=TW.SA.laps.filter(l=>l.complete).map(l=>twLapSectors(TW.SA,l)).filter(Boolean);
   const theo=secsA.length?[0,1,2].reduce((s,k)=>s+Math.min(...secsA.map(x=>x[k])),0):null;
   const mode=LS.get('tw:mode','line'),pre=LS.get('tw:pre','pil'),list=LS.get('tw:list',null)||TW_PRE[pre];
@@ -322,7 +324,7 @@ RENDER.tele=()=>{const el=$('#twBody');const SS=twSessions();if(TW.play)twPlay(f
   $('#twLeg').innerHTML=twLegend(mode,!!D.gB);if(typeof evBar==='function')evBar(D);twCursor(TW.cur!=null&&TW.cur<D.n?TW.cur:D.corners[0]?.apex??0,'init');
   // wiring
   $$('.twlap').forEach(b=>b.onclick=()=>{const S=SS.find(x=>x.id===b.dataset.s);if(b.dataset.w==='A'){TW.SA=S;TW.a=+b.dataset.l;}else{TW.SB=S;TW.b=+b.dataset.l;}TW.auto=false;RENDER.tele();});
-  $('#twSA').onchange=e=>{TW.SA=SS.find(x=>x.id===e.target.value);TW.a=TW.SA.best?.i??TW.SA.laps.find(l=>l.complete).i;TW.SB=null;TW.auto=true;RENDER.tele();};
+  $('#twSA').onchange=e=>{twPair(SS.find(x=>x.id===e.target.value));TW.auto=true;RENDER.tele();};
   $('#twSB').onchange=e=>{const S=SS.find(x=>x.id===e.target.value);TW.auto=false;if(!S){TW.SB=null;TW.b=null;}else{TW.SB=S;const L=S.laps.filter(l=>l.complete&&!(S===TW.SA&&l.i===TW.a)).sort((x,y)=>x.time-y.time);TW.b=(L[0]||S.laps.find(l=>l.complete)).i;}RENDER.tele();};
   $$('#twMode button').forEach(b=>b.onclick=()=>{LS.set('tw:mode',b.dataset.m);$$('#twMode button').forEach(x=>x.setAttribute('aria-pressed',x===b));map.mode=b.dataset.m;if(map.mode==='ln'&&typeof lnStart==='function')lnStart(D);map.draw();$('#twLeg').innerHTML=twLegend(b.dataset.m,!!D.gB);});
   $('#twMma').onclick=e=>{LS.set('tw:mma',!sxMarksOn());e.currentTarget.setAttribute('aria-pressed',sxMarksOn());trc.draw();};

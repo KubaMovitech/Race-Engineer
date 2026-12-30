@@ -65,7 +65,7 @@ async function duckRead(buf){
 const DUCK_NAME={'Steering Pos':'Steering','Lap Dist':'Lap Distance','SoC':'Battery Charge Level','OverheatingState':'Overheating State',
   'FrontRideHeight':'Front Ride Height','RearRideHeight':'Rear Ride Height','Front3rdDeflection':'Front 3rd Pos','Rear3rdDeflection':'Rear 3rd Pos',
   'Engine Water Temp':'Eng Water Temp','Engine Oil Temp':'Eng Oil Temp','Lap':'Lap Number','Lap Time':'Last Laptime',
-  'Minimum Path Wetness':'Min Path Wetness','OffpathWetness':'Off Path Wetness','CloudDarkness':'Cloud Darkness',
+  'Engine Max RPM':'Engine RPM Ceiling','Minimum Path Wetness':'Min Path Wetness','OffpathWetness':'Off Path Wetness','CloudDarkness':'Cloud Darkness',
   // pedal and game (2.33): «Throttle Pos Unfiltered» is the pedal (the MoTeC «Throttle Pos»), «Throttle Pos» is the throttle
   // the game applies after TC and limiter. Same for the brake. Driver aids: the flag (active now) apart from level and settings
   'Throttle Pos Unfiltered':'Throttle Pos','Throttle Pos':'Throttle Pos Game','Brake Pos Unfiltered':'Brake Pos','Brake Pos':'Brake Pos Game',
@@ -74,14 +74,17 @@ const DUCK_NAME={'Steering Pos':'Steering','Lap Dist':'Lap Distance','SoC':'Batt
 const DUCK_WHEEL={'Susp Pos':'Susp Pos #','RideHeights':'Ride Height #','Brakes Temp':'Brake Temp #','Brakes Air Temp':'Brake Air Temp #',
   'Brakes Force':'Brake Force #','Brake Thickness':'Brake Thickness #','TyresPressure':'Tyre Pressure #','Tyres Wear':'Tyre Life #',
   'TyresCarcassTemp':'Tyre Carcass Temp #','TyresRubberTemp':'Tyre Rubber Temp #','TyresRimTemp':'Tyre Rim Temp #','SurfaceTypes':'Surface Type #',
-  'Wheel Speed':'Wheel Speed #','TyresCompound':'Tyre Compound #'};
+  'Wheel Speed':'Wheel Ground Speed #','TyresCompound':'Tyre Compound #'};
 // TyresTemp* is the rubber layer, not the surface: on two sessions recorded in both formats it is equal, sample by sample,
 // to the MoTeC «Tyre Rubber Temp I/C/O», while the MoTeC «Tyre Temp» (surface) reads 6–8 °C less. By side of the car: on the left wheels the left side is the outer one, on the right wheels the inner one
 // (checked on the files: with negative camber the inner side is the hotter one on all four)
 const DUCK_SIDE={TyresTempLeft:['Outer','Inner','Outer','Inner'],TyresTempCentre:['Centre','Centre','Centre','Centre'],TyresTempRight:['Inner','Outer','Inner','Outer']};
 // events kept at 100 Hz (lap cuts, gear, pit lane, driver aids); the others at 10 Hz
 const DUCK_FAST=/^(Lap|Lap Time|Gear|In Pits|Current Sector|ABS|TCCut|Speed Limiter)$/;
-const DUCK_RAD=0.33;  // nominal radius to turn the wheel's speed (m/s) into rotation: the analyses estimate the real one from the data
+// The same signal written differently from the MoTeC export, measured on 77 runs recorded in both formats: [factor, from, to, why].
+// «Wheel Speed» is the speed of the ground at the wheel (equal to the MoTeC «Long Ground Vel», factor 1.000), not its rotation:
+// with this file alone lock-ups and wheelspin cannot be measured. «Engine Max RPM» reads 10656 where the limiter is at 8400.
+const DUCK_FIX={'G Force Long':[-1,'+ accelerando','+ frenando','il DuckDB scrive G longitudinale con il segno opposto al MoTeC']};
 
 // RecordingTime '2026-12-15T22_16_45Z' → the date and time of the MoTeC header (local time)
 function duckWhen(s){const m=String(s||'').match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d)[_:](\d\d)[_:](\d\d)(Z?)/);if(!m)return {date:'',time:''};
@@ -95,6 +98,8 @@ function duckBuild(raw){
     const P=chqPrepare(name,unit,f,data.length,dtype),v=new Float32Array(data.length),k=P.k,z=P.nil;
     for(let i=0;i<v.length;i++){let x=+data[i];if(k!==1)x*=k;if(z!=null&&x<=z+1)x=NaN;v[i]=x;}
     const c={f,u:P.u,n:v.length,_v:v,v,_k:1,_nil:null,raw:{...P.raw,name:orig},conv:P.conv,src:'misurato',...extra};
+    const fx=DUCK_FIX[orig]||(orig==='Brake Bias Rear'&&v.every(x=>!(x>1.05))?[100,'0–1','%','il DuckDB scrive la ripartizione come frazione']:null);
+    if(fx){for(let i=0;i<v.length;i++)v[i]*=fx[0];c.conv=[...(c.conv||[]),{from:fx[1],to:fx[2],k:fx[0],cert:'certa',why:fx[3]}];}
     if(orig!==name)c.alias=orig;ch[name]=c;return c;};
   const gps=raw.chans.find(c=>c.name==='GPS Time');let t0=gps?.cols.value?.[0];
   if(!Number.isFinite(t0)){t0=Infinity;for(const e of raw.events)if(e.ts.length)t0=Math.min(t0,e.ts[0]);if(!Number.isFinite(t0))t0=0;}
@@ -108,10 +113,6 @@ function duckBuild(raw){
     if(cols.value)add(DUCK_NAME[name]||name,name,unit,f,cols.value,'float32');}
   const sp=ch['Ground Speed'];if(!sp)throw new Error('Canale "Ground Speed" non trovato: il file non sembra una telemetria LMU');
   const dur=sp.n/sp.f;
-  // wheel rotation from the wheel's speed (rad/s), as the MoTeC export writes it
-  CHQ_W.forEach(w=>{const s=ch['Wheel Speed '+w];if(!s||ch['Wheel Rot Speed '+w])return;
-    const c=add('Wheel Rot Speed '+w,'Wheel Speed '+w,'rad/s',s.f,s.v.map(x=>x/DUCK_RAD),'float32',{src:'derivato'});
-    c.conv=[{from:'m/s',to:'rad/s',k:1/DUCK_RAD,cert:'convenzione',why:`velocità della ruota divisa per un raggio nominale di ${DUCK_RAD} m: le analisi stimano il raggio vero dai dati`}];});
   // events → channels that hold the last value (before the first change: the first value)
   for(const E of raw.events){const f=DUCK_FAST.test(E.name)?100:10,n=Math.max(1,Math.round(dur*f)),ts=E.ts;if(!ts.length)continue;
     const keys=E.cols.value1?CHQ_W.map((w,j)=>['value'+(j+1),w]).filter(([k])=>E.cols[k]):[['value','']];
