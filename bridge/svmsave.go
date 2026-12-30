@@ -17,11 +17,25 @@ import (
 // <UserData>\player\Settings\<track>\*.svm).
 var userData atomic.Value
 
+// the folder without a separator at the end: the game writes «…\UserData\», and the folder next to it (<gioco>\LOG, the
+// MoTeC files) would be looked for inside UserData. Every reader of userData goes through udDir.
+func cleanUserData(ud string) string {
+	if ud == "" {
+		return ""
+	}
+	return filepath.Clean(ud)
+}
+
+func udDir() string {
+	ud, _ := userData.Load().(string)
+	return cleanUserData(ud)
+}
+
 func setUserData(shm []byte) {
 	if shm == nil {
 		return
 	}
-	if ud := cstr(shm, OFF_PATHS_USERDATA, 260); ud != "" {
+	if ud := cleanUserData(cstr(shm, OFF_PATHS_USERDATA, 260)); ud != "" {
 		if cur, _ := userData.Load().(string); cur == ud {
 			return
 		}
@@ -34,7 +48,7 @@ func setUserData(shm []byte) {
 }
 
 func settingsDir() (string, error) {
-	ud, _ := userData.Load().(string)
+	ud := udDir()
 	if ud == "" {
 		return "", errors.New("apri Le Mans Ultimate: il bridge legge da lì la cartella dei setup")
 	}

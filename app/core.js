@@ -232,18 +232,18 @@ function parseResultsXML(text,name){
         return {num:+a('num'),pos:+a('p'),et:num(a('et')),s1:num(a('s1')),s2:num(a('s2')),s3:num(a('s3')),top:num(a('topspeed')),fuel:num(a('fuel')),fuelUsed:num(a('fuelUsed')),ve:num(a('ve')),veUsed:num(a('veUsed')),tw:{FL:num(a('twfl')),FR:num(a('twfr')),RL:num(a('twrl')),RR:num(a('twrr'))},fc:(a('fcompound')||'').split(',').pop(),rc:(a('rcompound')||'').split(',').pop(),pit:a('pit')==='1',time:/^\d/.test(t)?+t:NaN,flags:[],ev:[]};});
       if(streamEv){
         const mine=e=>e.drv===dn||e.txt.startsWith(dn+'(')||e.txt.startsWith(dn+' ');
-        const byLap=e=>{if(e.lap!=null){const L=laps.find(l=>l.num===e.lap+1);if(L)return L;}return lapAtEt(laps,e.et);};
         const seen=new Set();
         for(const e of streamEv){
-          if(e.tag==='TrackLimits'&&e.drv===dn){const key=e.et+'|'+e.txt+'|'+e.lap;if(seen.has(key))continue;seen.add(key);const L=byLap(e);if(!L)continue;
+          if(e.tag==='TrackLimits'&&e.drv===dn){const key=e.et+'|'+e.txt+'|'+e.lap;if(seen.has(key))continue;seen.add(key);const L=lapOfEvent(laps,e.et,e.lap==null?null:e.lap+1);if(!L)continue;
             const k=/Invalid/i.test(e.txt)?'inv':/Penalty/i.test(e.txt)?'pen':/Warning/i.test(e.txt)?'warn':'nfa';
+            if(k==='inv'&&Number.isFinite(L.time))continue;   // a lap the game timed counts: a cut one is written without its time
             L.ev.push({k,txt:k==='nfa'?'fuori pista, nessuna conseguenza':e.txt,pts:e.pts,et:e.et});if(k==='inv')L.invalid=true;if(k!=='nfa')L.flags.push(e.txt);continue;}
           if(e.tag==='Penalty'&&(e.drv===dn||e.txt.startsWith(dn))){const L=lapAtEt(laps,e.et);if(L){L.ev.push({k:'pen',txt:e.txt.replace(dn,'').trim()});L.flags.push('penalità');}continue;}
           if(e.tag==='Incident'){
             const m=e.txt.match(/^(.+?)\(\d+\) reported contact \(([\d.]+)\) with (another vehicle (.+?)\(\d+\)|Immovable|Wheel|.+)$/);if(!m)continue;
             const a1=m[1].trim(),other=m[4]?m[4].trim():null,mag=+m[2];let with_=null;
             if(a1===dn)with_=other||(/Immovable/.test(m[3])?'muro':m[3]);else if(other===dn)with_=a1;else continue;
-            const L=lapAtEt(laps,e.et);if(!L)continue;L.incident=true;
+            const L=lapAtEt(laps,e.et);if(!L)continue;if(lapOfEvent(laps,e.et)===L)L.incident=true;
             const ex=L.ev.find(x=>x.k==='hit'&&x.with===with_);if(ex){ex.mag=Math.max(ex.mag,mag);ex.n++;}else L.ev.push({k:'hit',with:with_,mag,n:1,wall:with_==='muro',et:e.et});continue;}
           if(e.tag==='Sector'&&mine(e)){const L=lapAtEt(laps,e.et);if(!L)continue;
             if(/damage/i.test(e.txt)){if(!L.ev.some(x=>x.k==='dmg'))L.ev.push({k:'dmg',txt:'danni alle sospensioni'});L.incident=true;}
@@ -269,6 +269,14 @@ function parseResultsXML(text,name){
   }
   if(!R.sessions.length)throw new Error('Nessun pilota trovato nel file risultati');
   return R;
+}
+// the lap that was on at that moment, or null: the events of a lap left unfinished have no lap in the list, and must not fall on
+// the one before. The lap number of the event restarts when the driver leaves and comes back, so the time decides.
+function lapOfEvent(laps,et,num=null){
+  let i=-1;laps.forEach((l,k)=>{if(Number.isFinite(l.et)&&l.et<=et+.05)i=k;});
+  if(i<0)return laps.find(l=>!Number.isFinite(l.et)&&(num==null||l.num===num))||null;
+  const L=laps[i];if(Number.isFinite(L.time)&&et>L.et+L.time+.05)return null;
+  return i===laps.length-1&&num!=null&&num>L.num?null:L;
 }
 function lapAtEt(laps,et){let best=null;for(const l of laps){if(Number.isFinite(l.et)&&l.et<=et)best=l;}return best||laps[0];}
 

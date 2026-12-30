@@ -19,7 +19,7 @@ import (
 // the results of the same session when it opens a telemetry, and lists them in the Libreria. Only to this PC.
 
 func resultsDir() string {
-	ud, _ := userData.Load().(string)
+	ud := udDir()
 	if ud == "" {
 		return ""
 	}

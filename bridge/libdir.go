@@ -45,7 +45,7 @@ func handleLibStatus(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "no-store")
-	ud, _ := userData.Load().(string)
+	ud := udDir()
 	m := M{"ok": true, "userData": ud, "source": udSrc(), "now": time.Now().Unix()}
 	if ud != "" {
 		m["settings"] = dirState(filepath.Join(ud, "player", "Settings"))
