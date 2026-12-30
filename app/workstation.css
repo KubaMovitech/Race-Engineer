@@ -48,7 +48,7 @@ html[data-look="pro"][data-pal="grafite"] .wsctx .w0{color:var(--ink);font-weigh
 html[data-look="pro"][data-pal="grafite"] .wsctx .wsp{flex:1 1 auto;border:0;padding:0}html[data-look="pro"][data-pal="grafite"] .wsctx .wsp+span{border-left:0}html[data-look="pro"][data-pal="grafite"] .wsctx svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;vertical-align:-3px;margin-right:6px}
 html[data-look="pro"][data-pal="grafite"] .wsctx .wtime b{font:700 var(--t4) var(--f-mono);letter-spacing:.04em}html[data-look="pro"][data-pal="grafite"] .wsctx .wwx b{margin-right:8px}html[data-look="pro"][data-pal="grafite"] .wsctx .wwx b:last-child{margin-right:0}
 html[data-look="pro"][data-pal="grafite"] .wsdemo{flex:none;margin:0 14px 0 8px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
-@media (max-width:1500px){html[data-look="pro"][data-pal="grafite"] .wsctx .wwx{display:none}html[data-look="pro"][data-pal="grafite"]:not([data-app="muretto"]) .wsctx :is(.wcar,.wlap){display:none}
+@media (max-width:1500px){html[data-look="pro"][data-pal="grafite"] .wsctx .wwx{display:none}
   html[data-look="pro"][data-pal="grafite"] .wsdemo{letter-spacing:.1em;margin:0 8px 0 4px}}
 
 html[data-look="pro"][data-pal="grafite"] .wsctx :is(.w1,.wcar){max-width:260px}html[data-look="pro"][data-pal="grafite"] .wsctx .w2{max-width:180px}

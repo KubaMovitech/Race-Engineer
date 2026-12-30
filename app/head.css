@@ -112,3 +112,6 @@
 /* two setups to compare: only when there is at least one */
 .panel:has(#diA:not(:has(option))){display:none}
 :root[data-look="pro"][data-pal="grafite"][data-skin] .lrb small{white-space:normal;overflow:visible;line-height:1.25}
+/* the Muretto of the app: which session is open and the files are of no use there. The bar is all for the race */
+:root[data-look="pro"][data-pal="grafite"][data-pnav="live"]:not([data-app="muretto"]) .top :is(.psel,#btnFiles,#btnLoad){display:none!important}
+:root[data-look="pro"][data-pal="grafite"][data-pnav="live"] .wsctx :is(.w0,.wcar){max-width:none;flex:none}

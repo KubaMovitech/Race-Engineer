@@ -1637,7 +1637,7 @@ html[data-look="pro"][data-pal="grafite"] .wsctx .w0{color:var(--ink);font-weigh
 html[data-look="pro"][data-pal="grafite"] .wsctx .wsp{flex:1 1 auto;border:0;padding:0}html[data-look="pro"][data-pal="grafite"] .wsctx .wsp+span{border-left:0}html[data-look="pro"][data-pal="grafite"] .wsctx svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;vertical-align:-3px;margin-right:6px}
 html[data-look="pro"][data-pal="grafite"] .wsctx .wtime b{font:700 var(--t4) var(--f-mono);letter-spacing:.04em}html[data-look="pro"][data-pal="grafite"] .wsctx .wwx b{margin-right:8px}html[data-look="pro"][data-pal="grafite"] .wsctx .wwx b:last-child{margin-right:0}
 html[data-look="pro"][data-pal="grafite"] .wsdemo{flex:none;margin:0 14px 0 8px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
-@media (max-width:1500px){html[data-look="pro"][data-pal="grafite"] .wsctx .wwx{display:none}html[data-look="pro"][data-pal="grafite"]:not([data-app="muretto"]) .wsctx :is(.wcar,.wlap){display:none}
+@media (max-width:1500px){html[data-look="pro"][data-pal="grafite"] .wsctx .wwx{display:none}
   html[data-look="pro"][data-pal="grafite"] .wsdemo{letter-spacing:.1em;margin:0 8px 0 4px}}
 
 html[data-look="pro"][data-pal="grafite"] .wsctx :is(.w1,.wcar){max-width:260px}html[data-look="pro"][data-pal="grafite"] .wsctx .w2{max-width:180px}
@@ -2675,6 +2675,9 @@ html[data-look="pro"][data-pal="grafite"] #twLoss .deeb{letter-spacing:0;text-tr
 /* two setups to compare: only when there is at least one */
 .panel:has(#diA:not(:has(option))){display:none}
 :root[data-look="pro"][data-pal="grafite"][data-skin] .lrb small{white-space:normal;overflow:visible;line-height:1.25}
+/* the Muretto of the app: which session is open and the files are of no use there. The bar is all for the race */
+:root[data-look="pro"][data-pal="grafite"][data-pnav="live"]:not([data-app="muretto"]) .top :is(.psel,#btnFiles,#btnLoad){display:none!important}
+:root[data-look="pro"][data-pal="grafite"][data-pnav="live"] .wsctx :is(.w0,.wcar){max-width:none;flex:none}
 </style>
 <script>
 // ================= LOGO (3.3): the official DE monogram and the «Data Engineer» lettering =================
@@ -5754,8 +5757,9 @@ class Stack{
 // Track map from GPS
 const MAPVIEW={};
 function mapKey(venue){return 'map:'+venue;}
-function getMapView(venue){if(MAPVIEW[venue])return MAPVIEW[venue];let v={rot:0,flip:false};try{const s=localStorage.getItem(mapKey(venue));if(s)v=JSON.parse(s);}catch(e){}MAPVIEW[venue]=v;return v;}
-function saveMapView(venue){try{localStorage.setItem(mapKey(venue),JSON.stringify(MAPVIEW[venue]));}catch(e){}}
+// kept with everything else (LS), so it is in the copies; until 3.8.2 it was on its own, outside them: still read from there
+function getMapView(venue){if(MAPVIEW[venue])return MAPVIEW[venue];const k=mapKey(venue);let v=LS.get(k,null);if(!v)try{v=JSON.parse(localStorage.getItem(k));}catch(e){}return MAPVIEW[venue]=v||{rot:0,flip:false};}
+function saveMapView(venue){const k=mapKey(venue);if(LS.set(k,MAPVIEW[venue]))try{localStorage.removeItem(k);}catch(e){}}
 class TrackMap{
   // GPS map: free zoom and pan (wheel, drag, double click = whole track), corner numbers that zoom on the corner,
   // a second line (reference lap) and the distance between the two lines at the cursor
@@ -7965,9 +7969,10 @@ const tr=s=>s;
 document.documentElement.lang='it';
 const AI_LANG=()=>'';
 // ================= VERSIONE, NOVITÀ E AGGIORNAMENTI =================
-const APP_VERSION='3.8.2';
+const APP_VERSION='3.8.3';
 const DEFAULT_UPD='https://raw.githubusercontent.com/KubaMovitech/Race-Engineer/main/';   // update channel (folder with version.json), set when the team repository exists
 const CHANGELOG=[
+{v:'3.8.3',d:'31/12/2026',items:['Muretto: la barra in alto mostra per intero pista, auto, giro e tempo su ogni schermo. I comandi dei file lì non servivano e non ci sono più.','Mappe: se giri un tracciato, l\'orientamento entra nella copia di sicurezza.']},
 {v:'3.8.2',d:'30/12/2026',items:['Tempi veri: se il file ufficiale non dice la pista, l\'app te la chiede. Prima ne proponeva una a caso.','Il confronto con le gare vere è stato controllato su una 6 ore del WEC: 35 macchine e 5.660 giri, tutti i passi giusti.']},
 {v:'3.8.1',d:'30/12/2026',items:['Server della squadra tutto tuo: si pubblica gratis su Cloudflare e si sceglie in «Crea squadra», nelle impostazioni avanzate. L\'app controlla l\'indirizzo prima di creare il codice. I dati si cancellano dopo 48 ore.','Corretto: con le gomme fredde Race Engineer consigliava di alzare la pressione. Ora consiglia di abbassarla, come dice anche la guida, e non lo propone se sei già al minimo.','Corretto: nel Muretto le decisioni lunghe, come «Risparmia … per evitare una sosta», non vengono più tagliate.','Muretto riordinato all\'interno: le schede sono uguali a prima, ma se un riquadro ha un problema gli altri continuano a funzionare.']},
 {v:'3.8.0',d:'30/12/2026',items:['Muretto, scheda Auto: distacco dal vivo metro per metro mentre la macchina gira, contro il miglior giro della sessione, il tuo record o l\'ultimo giro. Vedi il tempo previsto a fine giro e in quale curva stai perdendo.','Ingegnere IA, facoltativo: un modello di Anthropic legge i numeri già calcolati e scrive cosa provare. Lo trovi in Race Engineer, nella Telemetria e nel Debrief. È spento finché non inserisci una tua chiave Anthropic. Si paga a consumo sul tuo account, e sotto ogni risposta leggi quanto è costata.','Dell\'IA partono solo tempi, curve, setup e diagnosi: mai i file, mai i nomi dei piloti. La chiave resta sul tuo PC, cifrata da Windows. Se il modello non risponde a una domanda, può rispondere al suo posto un altro modello di Anthropic.','Progressi: confronta il tuo passo con una gara vera del WEC o dell\'ELMS. Scarichi il CSV dal sito dei tempi ufficiali, lo importi e vedi il distacco dalla tua classe e da ogni macchina.','Il programma pesa 6 MB in più per l\'ingegnere IA. L\'aggiornamento ora aspetta fino a 5 minuti, così arriva anche con una linea lenta.']},
