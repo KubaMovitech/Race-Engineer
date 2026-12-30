@@ -4,7 +4,7 @@
 // together (the results of the same session join by themselves): nothing to look for in the folders by hand.
 
 // ---------- the reference lap: silver and dashed unless switched off in Personalizza ----------
-// Internal names: lap «A» of the code is the lap you analyse (shown as B, ruby, --lapA), lap «B» of the code is the
+// Internal names: lap «A» of the code is the lap you analyse (shown as B, gold, --lapA), lap «B» of the code is the
 // reference (shown as A, silver, --lapB). Delta shown = your lap − reference: positive = time lost.
 function bDash(){return LS.get('bdash',true)!==false;}
 
@@ -19,7 +19,7 @@ setTimeout(liveApplyOff,0);
 if(LS.get('live:sub','ov')==='tv')LS.set('live:sub','ov');
 
 // ---------- the Libreria page ----------
-PRO_ICONS.libr='<path d="M4 4h4v16H4zM10 4h4v16h-4z"/><path d="M16.5 4.5l3.8 1 -3.9 15 -3.8-1z"/>';
+PRO_ICONS.libr='<path d="M3.6 18V6a1.4 1.4 0 0 1 1.4-1.4h4l2 2.4h8a1.4 1.4 0 0 1 1.4 1.4V18a1.4 1.4 0 0 1-1.4 1.4H5A1.4 1.4 0 0 1 3.6 18z"/><path class="f" d="M7.4 11h9.2v5H7.4z"/>';
 PRO_NAV.splice(1,0,['libr','Libreria','Setup e telemetrie del PC',['lib']]);
 (function(){const tabs=$('.tabs');if(tabs&&!$('#t-lib')){const b=document.createElement('button');b.className='tab';b.setAttribute('role','tab');b.id='t-lib';b.dataset.view='lib';b.setAttribute('aria-selected','false');b.textContent=tr('Libreria');b.onclick=()=>showView('lib');tabs.appendChild(b);}
   const m=$('main');if(m&&!$('#v-lib')){const s=document.createElement('section');s.className='view';s.id='v-lib';s.hidden=true;s.innerHTML='<div id="libBody"></div>';m.appendChild(s);}})();
@@ -148,7 +148,8 @@ setTimeout(()=>{try{if(isBridgeHost())document.documentElement.classList.add('br
 
 // ---------- Personalizza: Muretto on/off and dashed B ----------
 setTimeout(()=>{const row=$('#mSettings .lookrow');if(!row||$('#liveOn'))return;
-  row.insertAdjacentHTML('beforeend',`<label class="chk"><input type="checkbox" id="liveOn"> ${tr('Usa il Muretto (live con la squadra)')}</label><label class="chk"><input type="checkbox" id="bDashOn"> ${tr('Riferimento A tratteggiato nei grafici (utile se distingui male i colori)')}</label>`);
+  row.insertAdjacentHTML('beforeend',`<label class="chk"><input type="checkbox" id="liveOn"> ${tr('Usa il Muretto (live con la squadra)')}</label>`);
+  ($('#setDash')||row).insertAdjacentHTML('beforeend',`<label class="chk"><input type="checkbox" id="bDashOn"> ${tr('Riferimento A tratteggiato nei grafici (utile se distingui male i colori)')}</label>`);
   const l=$('#liveOn');l.checked=!liveOff();l.onchange=()=>{LS.set('live:off',!l.checked);liveApplyOff();if(l.checked)liveStart();if(typeof proSync==="function")proSync();};
   const d=$('#bDashOn');d.checked=bDash();d.onchange=()=>{LS.set('bdash',d.checked);RENDER[curView()]?.();};},0);
 
@@ -161,7 +162,7 @@ html[data-look="pro"][data-pnav="libr"] .hero{display:none}
 html.brhost #btnSync{display:none!important}
 .lstat{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap;margin:12px 0 4px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:.88rem}.lstat>span:first-child{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}.lstat>b{max-width:52ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lstat.lbad{border-color:var(--warn)}
 .ldir{flex-basis:100%}.ldir summary{cursor:pointer;color:var(--muted)}.ldir .row{display:flex;gap:8px}.ldir input{flex:1;min-width:0;height:34px}
-.lgrp{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}.lgh{font:600 .8rem var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--psil,#C9CDD3);padding:6px 2px 2px}
+.lgrp{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}.lgh{font:600 .8rem var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--psil,#d2ccc4);padding:6px 2px 2px}
 .ltags .lnew{color:var(--lapA);border-color:var(--lapA)}.ltags .lwrt{color:var(--warn);border-color:var(--warn)}.lrow.lwr{opacity:.7;cursor:progress}
 .lbar small{display:block;font-size:.8rem}
 html[data-look="pro"] input[type=search]{background:#09090A!important;border:1px solid var(--line)!important;border-radius:8px!important;color:var(--ink);height:38px;padding:0 12px;font:inherit}
@@ -174,12 +175,11 @@ html[data-look="pro"] input[type=search]{background:#09090A!important;border:1px
 .lrow:hover{border-color:var(--edge2);background:rgba(255,255,255,.03)}.lrow.on{border-color:var(--pacc,#C9A54C);background:var(--psel,#2A2416)}
 .lrow input{accent-color:var(--pacc,#C9A54C);width:16px;height:16px;margin:0}
 .lmain{min-width:0}.lmain b{display:block;color:var(--ink);font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmain small{display:block;color:var(--muted);font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ltags{display:flex;gap:6px;align-items:center;white-space:nowrap}.ltags em{font-style:normal;font-size:.74rem;color:var(--psil,#C9CDD3);border:1px solid var(--line);border-radius:6px;padding:1px 6px}.ltags small{color:var(--faint);font-size:.74rem}
+.ltags{display:flex;gap:6px;align-items:center;white-space:nowrap}.ltags em{font-style:normal;font-size:.74rem;color:var(--psil,#d2ccc4);border:1px solid var(--line);border-radius:6px;padding:1px 6px}.ltags small{color:var(--faint);font-size:.74rem}
 .ltags .lnear{color:#4CC38A;border-color:rgba(43,227,138,.4)}.ltags .lref{color:var(--pacc,#C9A54C);border-color:var(--pacc,#C9A54C)}
 .lrow.near:not(.on){border-left:3px solid rgba(43,227,138,.6)}
 .lbar{position:sticky;bottom:12px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:12px 16px;border:1px solid var(--pacc,#C9A54C);border-radius:12px;background:var(--panel);box-shadow:0 12px 40px rgba(0,0,0,.6);z-index:5}
 .lbar>div{display:flex;flex-direction:column;min-width:0;flex:1 1 200px}.lbar span{font-size:.74rem;color:var(--muted)}.lbar b{font-size:.92rem;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lempty{text-align:left}.lempty h2{margin:0 0 6px}.lempty p{max-width:62ch}
 @media (max-width:900px){.lcols{grid-template-columns:1fr}.llist{max-height:none}}
-#mSettings .lookrow .chk{display:flex;gap:8px;align-items:center;margin-top:6px;flex-basis:100%}
 `;document.head.appendChild(st);})();

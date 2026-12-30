@@ -3,7 +3,7 @@
      sessions open (bootStep, wait.js) and the screen fades when the app is ready (bootEnd). Styles in wait.css. -->
 <div id="boot" aria-busy="true">
   <svg class="bt-trk" viewBox="0 0 600 260" aria-hidden="true"><path class="bt-bed"/><path class="bt-line" pathLength="1000"/></svg>
-  <div class="bt-name"><span class="bt-mark delogo" aria-hidden="true"></span><b>Data Engineer</b></div>
+  <div class="bt-name delogo full" role="img" aria-label="Data Engineer"></div>
   <p class="bt-msg" role="status"><i class="spin" aria-hidden="true"></i><span>Avvio</span></p>
 </div>
 <script>/* the track of the last session (kept by intro.js), else a made-up circuit; none in the OBS overlays. If the app
@@ -16,10 +16,7 @@
   addEventListener('load',function(){setTimeout(function(){if(typeof bootEnd==='undefined'&&b.isConnected)b.remove();},3000);});})();</script>
 <header class="top">
   <div class="top-in">
-    <div class="brand" aria-label="Data Engineer">
-      <span class="logo delogo" aria-hidden="true"></span>
-      <div class="bt" data-noi18n><b>Data <span>Engineer</span></b><small>race telemetry</small></div>
-    </div>
+    <div class="brand" role="img" aria-label="Data Engineer"><span class="logo delogo"></span><span class="delogo bar"></span><span class="delogo full"></span></div>
     <div class="hdr-tools">
       <select id="gSess" aria-label="Sessione attiva"></select>
       <button class="btn dark" id="btnFiles" type="button" aria-expanded="false">File <span id="nFiles" class="mono">0</span></button>
@@ -208,10 +205,15 @@
 
 
 </main>
-<div class="modal" id="mSettings" hidden><div class="mbox"><div class="panel-h"><h2>Personalizza</h2><button class="btn" type="button" data-close>Chiudi</button></div>
-  <h3>Logo e colori dei grafici</h3><div class="row"><label class="f" style="flex-direction:row;align-items:center;gap:8px">B · Il tuo giro <input type="color" id="cA2"></label><label class="f" style="flex-direction:row;align-items:center;gap:8px">A · Riferimento <input type="color" id="cB2"></label></div>
-  <h3 style="margin-top:16px">Densità</h3><span class="seg" id="segDensity"><button type="button" data-d="compact">Compatta</button><button type="button" data-d="normal">Normale</button><button type="button" data-d="large">Grande</button></span>
-  <h3 style="margin-top:16px">Backup</h3><div class="row"><button class="btn" type="button" id="bkExport">Esporta impostazioni, note e piani</button><button class="btn" type="button" id="bkImport">Importa backup</button><button class="btn" type="button" id="uiReset">Ripristina colori</button></div>
+<div class="modal" id="mSettings" hidden><div class="mbox setbox"><div class="panel-h"><h2>Personalizza</h2><button class="btn" type="button" data-close>Chiudi</button></div>
+  <section class="setrow"><div><h3>Grafici</h3><p>Il colore dei due giri a confronto</p></div>
+    <div class="setctl"><label class="swc"><input type="color" id="cA2"><span>B · Il tuo giro</span></label><label class="swc"><input type="color" id="cB2"><span>A · Riferimento</span></label><div id="setDash"></div></div></section>
+  <section class="setrow"><div><h3>Densità</h3><p>Quanto spazio prendono righe e testi</p></div>
+    <div class="setctl"><span class="seg" id="segDensity"><button type="button" data-d="compact">Compatta</button><button type="button" data-d="normal">Normale</button><button type="button" data-d="large">Grande</button></span></div></section>
+  <section class="setrow"><div><h3>Muretto</h3><p>La gara in diretta con la squadra</p></div><div class="setctl lookrow"></div></section>
+  <section class="setrow"><div><h3>Logo della squadra</h3><p>Compare in fondo al menu. Resta salvato in questo browser</p></div><div class="setctl" id="setTeam"></div></section>
+  <section class="setrow"><div><h3>Copia di sicurezza</h3><p>Impostazioni, note, setup abbinati e piani, senza i file di telemetria</p></div>
+    <div class="setctl"><button class="btn" type="button" id="bkExport">Esporta</button><button class="btn" type="button" id="bkImport">Importa</button><button class="btn" type="button" id="uiReset">Ripristina i colori</button></div></section>
 </div></div>
 <div class="modal" id="mCode" hidden><div class="mbox"><div class="panel-h"><h2 id="mCodeT">Codice</h2><button class="btn" type="button" data-close>Chiudi</button></div>
   <p class="muted small" id="mCodeHelp"></p><textarea id="mCodeTxt" style="min-height:180px;font-family:var(--f-mono);font-size:.78rem"></textarea>

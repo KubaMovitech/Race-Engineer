@@ -93,12 +93,18 @@ function chqStats(c,moving){const v=c.v,n=v.length;let nf=0,lo=Infinity,hi=-Infi
   return {n,f:c.f,dur,nonFinite:nf,min:lo,max:hi,range:hi-lo,effHz:spacing>0?Math.min(c.f,c.f/spacing):NaN,maxHoldS:maxHold/c.f,maxNanS:maxNan/c.f};}
 
 // a physical signal that never moves while the car does: it carries no information (exported as a constant)
+// Channels the game leaves at exactly 0 when the car does not export them (seen in every LMGT3 session of a real archive,
+// 134 of 796 files): only a whole session of zeros counts, any other constant is a real value. Tyre wear and fuel are not
+// here: with the consumption switched off zero wear is the truth.
+const CHQ_ZERO=/^((Grip Fract|Lat Force|Long Force) (FL|FR|RL|RR)|Engine Torque|Battery Charge Level|Motor (State|Torque|RPM|Temp|Water Temp))$/;
 function chqDead(S){const ch=S.ch,sp=ch['Ground Speed'];S.deadCh=S.deadCh||{};if(!sp)return S.deadCh;
   let lo=Infinity,hi=-Infinity;for(let i=0;i<sp.v.length;i+=Math.max(1,sp.f>>2)){const x=sp.v[i];if(x<lo)lo=x;if(x>hi)hi=x;}
   if(!(hi-lo>20))return S.deadCh; // the car did not move: nothing can be judged
-  for(const name of Object.keys(ch)){if(name==='Ground Speed')continue;const s=chqSpec(name);if(!s||s[4]!=='cont')continue;const c=ch[name];const v=c.v;
+  for(const name of Object.keys(ch)){if(name==='Ground Speed')continue;const s=chqSpec(name),zero=CHQ_ZERO.test(name);if(!zero&&(!s||s[4]!=='cont'))continue;const c=ch[name];const v=c.v;
     let a=Infinity,b=-Infinity,fin=0;for(let i=0;i<v.length;i++){const x=v[i];if(!Number.isFinite(x))continue;fin++;if(x<a)a=x;if(x>b)b=x;}
     if(!fin){S.deadCh[name]={c,why:'nessun valore numerico nel file'};delete ch[name];continue;}
+    if(zero&&(a!==0||b!==0)&&!(s&&s[4]==='cont'))continue;
+    if(b-a<1e-6&&zero&&a===0){S.deadCh[name]={c,why:'sempre zero per tutta la sessione: il gioco non lo scrive per questa auto'};delete ch[name];continue;}
     if(b-a<1e-6){S.deadCh[name]={c,why:`costante (${+a.toFixed(3)}) per tutta la sessione: nessuna informazione (il gioco non lo ha esportato)`};delete ch[name];}}
   // aliases point to the same object: drop them too
   for(const name of Object.getOwnPropertyNames(ch)){const c=ch[name];if(Object.values(S.deadCh).some(d=>d.c===c))delete ch[name];}
@@ -215,12 +221,15 @@ function chqReliability(S,laps,id,opts={}){const a=ANA.find(x=>x.id===id);const 
 function chqSemantics(S){const ch=S.ch;S.sem=[];
   CHQ_W.forEach(w=>{const c=ch['Tyre Wear '+w];if(!c||c.sem)return;let mx=-Infinity,dn=0,up=0;for(const x of c.v)if(x>mx)mx=x;
     for(const l of S.laps){if(l.time<30)continue;const a=sampleAt(c,l.t0+0.5),b=sampleAt(c,l.t1-0.5);if(!Number.isFinite(a)||!Number.isFinite(b)||Math.abs(b-a)<1e-6)continue;if(b<a)dn++;else up++;}
-    const k=mx<=1.0001?100:1;
-    if(dn>up){const life=c,v=Float32Array.from(life.v,x=>Number.isFinite(x)?100-x*k:NaN);life.sem='vita residua';ch['Tyre Life '+w]=life;
+    // a fraction only if the file does not say «%»: a short run in % stays under 1 as well (0.5 % used, not 50 %)
+    const k=mx<=1.0001&&c.raw?.unit!=='%'?100:1;
+    // no lap where it moves (wear switched off, garage laps): the level tells, a new tyre is 1 (or 100) of remaining life
+    let mean=0,cnt=0;if(dn===up)for(let i=0;i<c.v.length;i+=50){const x=c.v[i];if(Number.isFinite(x)){mean+=x*k;cnt++;}}
+    if(dn>up||dn===up&&cnt&&mean/cnt>50){const life=c,v=Float32Array.from(life.v,x=>Number.isFinite(x)?100-x*k:NaN);life.sem='vita residua';ch['Tyre Life '+w]=life;
       ch['Tyre Wear '+w]={...life,v,_v:v,_k:1,_nil:null,src:'derivato',sem:'usura consumata = 100 − vita residua',alias:life.alias||'Tyre Wear '+w,
-        conv:[{from:'residuo',to:'% consumato',k:-k,cert:'probabile',why:`il canale scende in ${dn} giri su ${dn+up}: è la vita residua`}]};
-      if(w==='FL')S.sem.push({ch:'Tyre Wear',t:`Usura gomme: il file scrive la vita residua (scende in ${dn} giri su ${dn+up}); usura = 100 − residuo`});}
-    else if(k===100){const v=Float32Array.from(c.v,x=>x*100);Object.assign(c,{v,_v:v,_k:1,sem:'usura consumata'});c.conv=[...(c.conv||[]),{from:'0–1',to:'%',k:100,cert:'certa',why:'frazione portata in %'}];}
+        conv:[{from:'residuo',to:'% consumato',k:-k,cert:'probabile',why:dn+up?`il canale scende in ${dn} giri su ${dn+up}: è la vita residua`:'il canale resta vicino al valore di una gomma nuova: è la vita residua'}]};
+      if(w==='FL')S.sem.push({ch:'Tyre Wear',t:`Usura gomme: il file scrive la vita residua (${dn+up?`scende in ${dn} giri su ${dn+up}`:'resta vicina al valore di una gomma nuova'}); usura = 100 − residuo`});}
+    else if(k===100){const v=Float32Array.from(c.v,x=>x*100);c._v=v;c._k=1;c._nil=null;if(c.v!==v)c.v=v;c.sem='usura consumata';c.conv=[...(c.conv||[]),{from:'0–1',to:'%',k:100,cert:'certa',why:'frazione portata in %'}];}
     else c.sem='usura consumata';});
   const rr=ch['Regen Rate'];if(rr&&!rr.doubt){let lo=Infinity,hi=-Infinity;for(const x of rr.v)if(Number.isFinite(x)){if(x<lo)lo=x;if(x>hi)hi=x;}
     if(Math.max(Math.abs(lo),Math.abs(hi))>2000){rr.doubt=`valori da ${Math.round(lo).toLocaleString('it-IT')} a ${Math.round(hi).toLocaleString('it-IT')} ${rr.u||''}: scala e segno da verificare, escluso dal bilancio energia`;S.sem.push({ch:'Regen Rate',t:'Regen Rate: '+rr.doubt});}}

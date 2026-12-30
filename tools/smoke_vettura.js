@@ -101,11 +101,11 @@ const spy=()=>{const P=WebGLRenderingContext.prototype;window.GLN={bufferData:0,
     await p.evaluate(()=>document.exitFullscreen());await p.waitForFunction(()=>!document.fullscreenElement);await p.waitForTimeout(300);const win=await cost();
     ok(full.w>small[0],'schermo intero');Object.assign(measures,{'costo di un fotogramma nella pagina, ms':+win.ms.toFixed(1)+` (${win.w}×${win.h})`,'costo a schermo intero, ms':+full.ms.toFixed(1)+` (${full.w}×${full.h})`});
 
-    // ---------- theme: the colour chosen by the person stays, the line follows it ----------
-    const pick=c=>p.evaluate(c=>document.querySelector(`#deThemes [data-theme="${c}"]`).click(),c);
-    await pick('ice');await paint(p);await p.evaluate(()=>labDraw());await paint(p);
-    const ice=await p.evaluate(()=>[document.documentElement.dataset.colour,p3Ink().of('--lapA')]);same(ice[0],'ice');ok(!/edc37c/i.test(ice[1]),'colore del giro B non aggiornato: '+ice);
-    same((await cap(p))[0],'Ferrari 499P');await pick('gold');await paint(p);
+    // ---------- the colour chosen for lap B in Personalizza: the line follows it, the car stays the same; reset brings the gold back ----------
+    const ink=()=>p.evaluate(()=>p3Ink().of('--lapA')),gold=await ink();ok(/edc37c|237, ?195, ?124/i.test(gold),'colore del giro B: '+gold);
+    await p.evaluate(()=>{const c=document.querySelector('#cA2');c.value='#4fb8ff';c.dispatchEvent(new Event('input',{bubbles:true}));c.dispatchEvent(new Event('change',{bubbles:true}));labDraw();});await paint(p);
+    const mine=await ink();ok(mine!==gold,'colore del giro B non aggiornato: '+mine);same((await cap(p))[0],'Ferrari 499P');
+    await p.evaluate(()=>document.querySelector('#uiReset').click());await p.evaluate(()=>labDraw());await paint(p);same(await ink(),gold);
 
     // ---------- back from Telemetria on the same point (inside a corner; from a straight it goes to the nearest one) ----------
     await p.evaluate(()=>proGo('tel'));await p.waitForSelector('.deJump');

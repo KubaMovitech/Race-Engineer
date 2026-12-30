@@ -140,7 +140,7 @@ html[data-look="pro"] .ecount span{border-radius:10px;background:var(--panel2);b
 .pcw h4,.pcb h4{margin:0 0 6px;font:600 .78rem "Titillium Web",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#fff;display:flex;align-items:center;gap:8px}
 .pcw>div,.pcb>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:.82rem;padding:2px 0}.pcw b small,.pcb b small{display:block;font:500 .72rem var(--f-mono);color:var(--warn);text-align:right}.pdiff>span{color:var(--warn)!important}
 .plink{margin-left:6px;min-width:20px;height:20px;border-radius:10px;border:1px solid var(--warn);background:transparent;color:var(--warn);font:600 .72rem var(--f-mono);cursor:pointer}
-.pwgo{margin-left:auto;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--psil,#C9CDD3);font:600 .72rem var(--f-body);padding:2px 8px;cursor:pointer;text-transform:none;letter-spacing:0}.pwgo:hover{border-color:var(--pacc)}.pwgo em{font-style:normal;color:var(--warn);margin-right:6px}
+.pwgo{margin-left:auto;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--psil,#d2ccc4);font:600 .72rem var(--f-body);padding:2px 8px;cursor:pointer;text-transform:none;letter-spacing:0}.pwgo:hover{border-color:var(--pacc)}.pwgo em{font-style:normal;color:var(--warn);margin-right:6px}
 .pref{min-width:220px;margin-left:auto}.pref select{height:32px}.pcw span,.pcb span{color:var(--muted)}.pcw b,.pcb b{font:600 .85rem "JetBrains Mono",monospace;color:#fff;white-space:nowrap}
 .pcmid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
 .pvl{display:flex;flex-direction:column;gap:6px}

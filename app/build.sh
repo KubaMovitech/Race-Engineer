@@ -3,7 +3,8 @@ cd "$(dirname "$0")"
 {
 echo '<title>Data Engineer</title>'
 cat early.html
-echo '<style>'; cat fonts.css style.css theme.css skin.css pro.css workspace.css grafite.css workstation.css wait.css paddock.css; echo '</style>'
+echo '<style>'; cat fonts.css style.css theme.css skin.css pro.css workspace.css grafite.css workstation.css wait.css paddock.css oro.css; echo '</style>'
+echo '<script>'; cat logo.js; echo '</script>'
 cat body.html
 # modelli 3D (modelli/build.py): testo inerte, decodificato da car3d.js solo quando la vista 3D lo chiede. Mai nel Muretto.
 for c in proto f499 p992; do [ -f "cars/$c.b64" ] && { printf '<script type="text/plain" id="car-%s">' "$c"; cat "cars/$c.b64"; echo '</script>'; }; done
@@ -18,7 +19,8 @@ MURETTO="core.js wait.js strat.js charts.js ui1.js ui6.js ui3.js ui9.js ui10.js 
 {
 echo '<title>Muretto · Data Engineer</title>'
 cat early.html
-echo '<style>'; grep -v "Chakra Petch\|font-weight: 700" fonts.css; cat style.css theme.css skin.css pro.css workspace.css grafite.css workstation.css wait.css paddock.css; echo '</style>'
+echo '<style>'; grep -v "Chakra Petch\|font-weight: 700" fonts.css; cat style.css theme.css skin.css pro.css workspace.css grafite.css workstation.css wait.css paddock.css oro.css; echo '</style>'
+echo '<script>'; cat logo.js; echo '</script>'
 cat body.html
 echo '<script>window.MURETTO_PAGE=true</script>'
 echo '<script>'; cat $MURETTO; echo '</script>'

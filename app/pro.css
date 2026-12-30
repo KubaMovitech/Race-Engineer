@@ -269,7 +269,7 @@ html[data-look="pro"] details[open]>:not(summary){animation:fIn var(--m-150) var
 body.is-loading #btnLoad{opacity:.6;pointer-events:none}
 
 /* feedback: toasts say if it went well, badly, or just inform */
-html[data-look="pro"] #toastStack .toast{border-radius:10px;border:1px solid var(--line);border-left:3px solid var(--psil3,#A9ADB4);background:var(--panel2);font-family:var(--f-body);font-size:.88rem;display:flex;gap:10px;align-items:center;animation:mIn var(--m-200) var(--m-out)}
+html[data-look="pro"] #toastStack .toast{border-radius:10px;border:1px solid var(--line);border-left:3px solid var(--psil3,#b2aca4);background:var(--panel2);font-family:var(--f-body);font-size:.88rem;display:flex;gap:10px;align-items:center;animation:mIn var(--m-200) var(--m-out)}
 html[data-look="pro"] #toastStack .toast .tk{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:600 .75rem var(--f-body);font-style:normal;background:var(--panel);flex:none}
 html[data-look="pro"] #toastStack .toast[data-kind="ok"]{border-left-color:var(--good)}html[data-look="pro"] #toastStack .toast[data-kind="ok"] .tk{color:var(--good)}
 html[data-look="pro"] #toastStack .toast[data-kind="err"]{border-left-color:var(--bad)}html[data-look="pro"] #toastStack .toast[data-kind="err"] .tk{color:var(--bad)}

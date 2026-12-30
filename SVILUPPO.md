@@ -6,7 +6,7 @@
 - `server/` server della squadra per Cloudflare (Worker + Durable Object).
 - `sh release.sh <versione> "nota" …` → `release/<versione>/` con Data_Engineer.html, DataEngineerBridge.exe e version.json (con gli SHA-256),
   e copia gli stessi 3 file nella radice del repository (il canale degli aggiornamenti letto da app e bridge).
-  Serve Go 1.24+ e `llvm-windres` per icona e versione (app.rc → rsrc_windows_amd64.syso).
+  Servono Go 1.24+ e Python 3; icona e versione le scrive `tools/winres.py` (app.rc + app.ico → rsrc_windows_amd64.syso), senza llvm-windres.
   Il bridge viene compilato come app Windows senza console: `-ldflags "-s -w -H=windowsgui"`.
   `app/pitwall.html`, `app/test.html`, `bridge/app.html` e `release/` sono generati e non vanno nel repository.
 
@@ -87,7 +87,7 @@ pezzo di comportamento che dipende dall'ordine.
 - Regole CSS del menu (`.pmain`, `.psec`) sempre sotto `#proNav`: gli stessi nomi esistono nella striscia della
   sessione (`.pstrip .pmain`, `.pstrip .psec`).
 
-## Fiamma: nuova tavolozza della grafica unica (dalla 2.24, ancora da pubblicare)
+## Fiamma: tavolozza della 2.24 (sostituita: i colori di oggi sono nella sezione «Nero e oro»)
 - Stessa grafica unica (`data-pal="grafite"`, gli attributi non cambiano): cambiano colori, carbonio e testi.
   I valori sono nella prima regola di `app/grafite.css`; le regole nuove nella sezione «FIAMMA» in fondo.
 - Colori: neri carbonio neutri (fondo #0C0D0F, pannelli #141518, rialzato #1C1E22), un solo accento arancione fiamma
@@ -209,12 +209,12 @@ pezzo di comportamento che dipende dall'ordine.
   overlay #ov senza schermata e con `ovmode` dal primo istante).
 
 ## Postazione di lavoro (dalla 2.28)
-- Grafica «Carbonio, Bordeaux metallizzato e Argento»: token in `app/grafite.css`, impaginazione in `app/workstation.css`
+- Grafica (dalla 3.3 nero e oro, vedi in fondo): token in `app/grafite.css`, impaginazione in `app/workstation.css`
   (menu laterale fisso e riducibile, barra in alto sottile con auto · pista · sessione, schermo intero, larghezza minima 1024 px).
   Le interfacce per telefono sono state tolte; il Muretto web resta per gli ingegneri su PC.
 - Menu in 8 sezioni (`PRO_SEC` in `app/ui41.js`): Dashboard, Telemetria, Driver Coach, Race Engineer, Setup Builder, Muretto,
   Sessioni e progressi, Libreria e BOP.
-- **Delta unico in tutta l'app**: A = riferimento (argento tratteggiato), B = giro personale (rubino), Delta = B − A,
+- **Delta unico in tutta l'app**: A = riferimento (argento tratteggiato), B = giro personale (oro), Delta = B − A,
   positivo = B perde. Internamente in Telemetria `TW.SA`/`gA` è ancora il giro personale (B) e `TW.SB`/`gB` il riferimento (A).
 - Calcoli centralizzati: `app/engine.js` (curve in 9 fasi, rettilinei, passo/ideale/potenziale, sotto e sovrasterzo per fase,
   modifiche e profilo pilota), `app/strat.js` (strategia endurance, rivali, traffico, piloti, decisioni). Affidabilità solo da
@@ -225,12 +225,12 @@ pezzo di comportamento che dipende dall'ordine.
   scorrimento orizzontale), `tools/smoke_desktop.js`, `tools/smoke_muretto.js` (la Postazione sta nella finestra senza scorrere).
 
 ## Nuova veste grafica e logo ufficiale (dalla 2.29)
-- **Logo**: la «D» argento con tre barre rubino. Una sola immagine SVG nella classe `.delogo` (`app/workstation.css`), usata
+- **Logo** (quello di oggi è nella sezione «Nero e oro»): classe `.delogo` (`app/workstation.css`), usata
   nella barra in alto, nella schermata di avvio (`body.html`) e nell'apertura (`intro.js`); icona della scheda in `LOGO_SVG`
   (`ui15.js`); icone del programma `bridge/app.ico`, `bridge/icon192.png`, `bridge/icon512.png` rigenerate dall'immagine ufficiale.
 - **Barra in alto** (`wsCtx` in `ui41.js`): in diretta mostra pista · sessione, auto, aria/asfalto, giro e tempo rimasto; con un
   file mostra auto · pista · sessione. «Dati simulati» compare solo quando il bridge gira con `-demo` (`/status` → `demo`).
-- **Intestazione a fascia** (`deHero` in `ui41.js`, classi `.dhero` in `workstation.css`): blocco bordeaux con taglio obliquo,
+- **Intestazione a fascia** (`deHero` in `ui41.js`, classi `.dhero` in `workstation.css`): blocco oro scuro,
   titolo grande in corsivo e colonne di valori. Usata da Muretto › Postazione (decisione), Telemetria (delta B − A) e
   Race Engineer (analisi stint). Pannelli con angoli 10 px e titoli in grassetto (`grafite.css`).
 - **Muretto › Postazione** (`muops.js`): classifica, mappa con davanti/dietro e andamento, Autonomia + Gomme (auto vista
@@ -344,3 +344,22 @@ pezzo di comportamento che dipende dall'ordine.
 - `cwShape` (`coachwork.js`): una LMGT3 senza modello proprio usa la sagoma GT3, non il prototipo.
 - Prove: `node tools/test_channels.js`. I test nel browser vanno fatti con un bridge che **non** vede la cartella vera del gioco
   (`lmu_userdata.txt` accanto all'exe con una cartella UserData vuota), altrimenti in Libreria compaiono le sessioni del PC.
+
+## Nero e oro: grafica unica, logo, menu e finestre (dalla 3.3)
+- **Una sola tavolozza**: i valori stanno nella prima regola di `app/grafite.css`; il disegno di oggi (cornice, menu, finestre, fasce, apertura,
+  Modalità gara) in `app/oro.css`, caricato per ultimo. Il suo selettore `:root[data-look="pro"][data-pal="grafite"][data-skin]` vince su tutte
+  le regole più vecchie: una modifica dell'aspetto va fatta lì. `data-colour` e la scelta delle tinte non esistono più.
+- **Significato dei colori**: oro = giro analizzato (B), la nostra auto, ciò che è scelto; argento tratteggiato = riferimento (A); viola e verde solo
+  tempi e settori; giallo e rosso solo avvisi e valori peggiori. Grigi caldi, mai bluastri. Su fondo oro il testo è scuro (`#17140f`).
+- **Testi**: niente frasi tutte in maiuscolo, nemmeno nelle decisioni del Muretto.
+- **Logo** (`app/logo.js`, caricato prima di `body.html`): `deLogo(tipo, colore)` con `mono`, `word`, `bar`, `full` e `tile`; `deMarks()` lo mette nelle
+  variabili `--de-mark`, `--de-bar`, `--de-full` usate da `.delogo`, `.delogo.bar` e `.delogo.full`. I tracciati sono quelli dei file originali.
+- **Icona di Windows**: `bridge/app.ico` + `bridge/app.rc` → `tools/winres.py`. Riscrive byte per byte lo stesso file di llvm-windres
+  (`python3 tools/winres.py --check bridge/app.rc bridge/rsrc_windows_amd64.syso`).
+- **Menu** (`ui41.js`): `PRO_ICONS` (la parte piena ha classe `f`), `nvInk()` il segno che scorre, `nvCard()` la scheda della sessione aperta
+  (pista, auto, miglior giro). La scheda sparisce sotto 800 px di altezza, il menu si riduce sotto 1180 px di larghezza.
+- **Finestre** (`ui10.js`): `openModal(id)` e `closeModal(m)` danno a tutte testata, ✕, Esc, clic fuori e ritorno del fuoco.
+- **Modalità gara**: `opsRace()` (`muops.js`) ricopia in grande quello che la Postazione ha già disegnato; `raceMode` passa da sola alla Postazione.
+- **Canali sempre a zero** (`CHQ_ZERO` in `chq.js`): nelle LMGT3 il gioco scrive zero per tutta la sessione in carico, grip e forze delle gomme, coppia
+  motore, batteria e motore elettrico. Diventano mancanti. Carburante fermo e usura a zero restano veri (consumi disattivati).
+- **Usura gomme nel MoTeC**: è già in percentuale (0 → 8,8) e può essere consumo o vita residua: decide il verso nei giri, non il valore.

@@ -82,39 +82,16 @@ function lvGame(x){const {stt}=x;const Dp=(stt.Ds||[]).filter(D=>D.pit).sort((a,
   const rev=[...L].reverse().slice(0,120);tb.querySelectorAll('tbody tr').forEach((tr_,i)=>tr_.insertAdjacentHTML('beforeend',`<td>${fx(rev[i]?.coast,1)}</td>`));};})();
 
 // ---------- app icon, installable app, team logo ----------
-// Three interchangeable marks. Custom lap colours are kept independently.
-const DE_THEMES={
-  ruby:{name:'Bordeaux',ink:'#ff6387',paint:'#A82043',logo:'<path fill="#E5E9F0" d="M5 5h47q15 0 8 13L49 37q-4 7-16 7H0l15-25h13l-9 15h15q3 0 5-3l8-13q2-4-3-4H12z"/><path fill="#a32146" d="M69 5h37l-7 9H64z"/><path fill="#d53a60" d="M61 20h36l-7 9H56z"/><path fill="#ff6387" d="M53 35h35l-7 9H48z"/>'},
-  ice:{name:'Ghiaccio',ink:'#57dafa',paint:'#1689ac',logo:'<path fill="#DFE6EF" d="M24 4h52q16 0 10 14L77 36q-4 9-16 9H12l12-25h12l-7 15h30q5 0 7-4l8-17H19z"/><path fill="#57dafa" d="M3 43Q60 28 79 5l4 4Q68 34 3 43Z"/><circle cx="82" cy="8" r="7" stroke="#10141B" stroke-width="2.5" fill="#57dafa"/>'},
-  gold:{name:'Oro',ink:'#edc37c',paint:'#d2a054',logo:'<path fill="none" stroke="#edc37c" stroke-width="4.8" stroke-linejoin="bevel" d="M1 34h36L52 3M43 17H23l-9 17M50 24h22l4-9H54L44 34h31l6-9 6 16 4-7h9"/><path fill="#edc37c" d="M101 31h5v5h-5z"/>'}
-};
-function deLogo(key){return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 106 48">${DE_THEMES[key].logo}</svg>`;}
-function deTheme(){
-  const key=LS.get('de:theme','gold');
-  return Object.hasOwn(DE_THEMES,key)?key:'gold';
-}
-function deApplyTheme(){
-  const key=deTheme(),r=document.documentElement;
-  r.dataset.colour=key;
-  const accent=key==='gold'?['#d5a856','#f1cb85','#101116','#342a1d']:key==='ice'?['#399bc4','#57dafa','#0c161b','#113a47']:ACCENT;
-  ['--accent','--accent2','--accent-ink','--accent-soft'].forEach((n,i)=>r.style.setProperty(n,accent[i]));
-  const src='data:image/svg+xml,'+encodeURIComponent(deLogo(key));
-  r.style.setProperty('--de-mark',`url("${src}")`);
-  const icon=document.querySelector('link[rel=icon]');if(icon)icon.href=src;
-  $$('#deThemes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.theme===key));
-}
-const LOGO_SVG=deLogo(deTheme());
-deApplyTheme();
-
+// The marks are in logo.js, read before the start screen
 (function(){const head=document.head||document.body;
-  const ic=document.createElement('link');ic.rel='icon';ic.type='image/svg+xml';ic.href='data:image/svg+xml,'+encodeURIComponent(LOGO_SVG);head.appendChild(ic);
-  const tc=document.createElement('meta');tc.name='theme-color';tc.content='#08090B';head.appendChild(tc);
+  const ic=document.createElement('link');ic.rel='icon';ic.type='image/svg+xml';ic.href=deLogoURL('tile');head.appendChild(ic);
+  const tc=document.createElement('meta');tc.name='theme-color';tc.content='#0A0908';head.appendChild(tc);
   if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&location.port){const m=document.createElement('link');m.rel='manifest';m.href='/manifest.json';head.appendChild(m);
     try{navigator.serviceWorker&&navigator.serviceWorker.register('/sw.js').catch(()=>{});}catch(e){}
     addEventListener('beforeinstallprompt',e=>{e.preventDefault();const b=document.createElement('button');b.className='btn dark';b.type='button';b.textContent=tr('Installa app');b.title=tr('Aggiunge Data Engineer al PC con la sua icona');b.onclick=async()=>{e.prompt();await e.userChoice;b.remove();};$('.hdr-tools')?.prepend(b);});}
   applyTeamLogo();
   // settings: team logo
-  const box=$('#mSettings .mbox');if(box&&!$('#tlBox')){box.insertAdjacentHTML('beforeend',`<h3 style="margin-top:16px">Logo della squadra</h3><div class="row" id="tlBox"><span id="tlPrev" class="tlprev"></span><button class="btn" type="button" id="tlPick">Scegli immagine…</button><button class="btn" type="button" id="tlDel">Togli</button></div><p class="muted small">Compare in alto, accanto al nome dell'app. Resta salvato in questo browser.</p>`);
+  const box=$('#setTeam');if(box&&!$('#tlBox')){box.insertAdjacentHTML('beforeend',`<div class="row" id="tlBox"><span id="tlPrev" class="tlprev"></span><button class="btn" type="button" id="tlPick">Scegli immagine…</button><button class="btn" type="button" id="tlDel">Togli</button></div>`);
     $('#tlPick').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files[0];if(!f)return;const img=new Image();img.onload=()=>{const s=Math.min(1,128/Math.max(img.width,img.height));const cv=document.createElement('canvas');cv.width=Math.round(img.width*s);cv.height=Math.round(img.height*s);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);LS.set('teamLogo',cv.toDataURL('image/png'));applyTeamLogo();URL.revokeObjectURL(img.src);};img.src=URL.createObjectURL(f);};i.click();};
     $('#tlDel').onclick=()=>{LS.set('teamLogo','');applyTeamLogo();};}})();
 function applyTeamLogo(){const u=LS.get('teamLogo','');let el=$('#teamLogo');const brand=$('.brand');if(!brand)return;

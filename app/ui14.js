@@ -2,7 +2,7 @@
 const LV_SUBS=[['ops','Postazione'],['ov','Panoramica'],['lb','Classifica'],['car','Auto'],['str','Strategia'],['riv','Rivali'],['wx','Meteo'],['ev','Eventi']];
 const sesKind=I=>I&&I.ses>=10?'race':I&&I.ses>=5&&I.ses<=8?'qual':I&&I.ses===9?'warm':'prac';
 const SES_BADGE={race:'Gara',qual:'Qualifica',prac:'Prove',warm:'Warmup'};
-const COMP_COL={S:'#F4F4F4',M:'#F5C518',H:'#FF3B3B',W:'#35B6FF','?':'#5B6573'};
+const COMP_COL={S:'#F4F4F4',M:'#F5C518',H:'#FF3B3B',W:'#35B6FF','?':'#68635e'};
 const COMP_INK=k=>k==='H'?'#fff':'#0b0b0b';
 const COMP_N={S:'Soft',M:'Medium',H:'Hard',W:'Wet'};
 function R(r){return {raw:r,id:r[0],drv:r[1],veh:r[2],cls:r[3],pos:r[4],laps:r[5],ld:r[6],best:r[7],last:r[8],bs1:r[9],bs2:r[10],ls1:r[11],ls2:r[12],pits:r[13],pen:r[14],inPit:r[15],pitSt:r[16],

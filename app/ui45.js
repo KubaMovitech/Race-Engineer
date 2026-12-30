@@ -151,12 +151,12 @@ function adviceShape(card,f){if(card.dataset.shaped)return;card.dataset.shaped=1
 .ptest2{margin-bottom:16px;border-color:var(--pacc,#C9A54C)!important}
 .pthyp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;margin-bottom:12px}.pthyp>div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .pthyp span{font-size:.76rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}.pthyp b{color:#fff}.pthyp div:first-child{grid-column:1/-1}.pthyp input{width:100%}
-.ptwait{border:1px dashed var(--line);border-radius:8px;padding:10px 12px;color:var(--psil,#C9CDD3);margin:0}
+.ptwait{border:1px dashed var(--line);border-radius:8px;padding:10px 12px;color:var(--psil,#d2ccc4);margin:0}
 .ptres{font-size:1.1rem;margin:4px 0 10px}.ptres b{font-size:1.25rem}.ptres span{font-size:.9rem;color:var(--muted)}
 .ptt{max-width:520px;margin-bottom:10px}
 .pthist{margin-top:12px}.pthist summary{cursor:pointer;color:var(--muted)}.pth{font-size:.86rem;padding:4px 0;border-bottom:1px solid var(--line)}
 .ef .eh{font:600 .72rem var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:10px 0 4px}
-.ef .echk{font-size:.88rem;color:var(--psil,#C9CDD3);border-left:2px solid #4CC38A;padding:2px 0 2px 8px}
+.ef .echk{font-size:.88rem;color:var(--psil,#d2ccc4);border-left:2px solid #4CC38A;padding:2px 0 2px 8px}
 .ef .ewhy{margin-top:8px}.ef .ewhy summary{cursor:pointer;color:var(--muted);font-size:.84rem}.ef .ewhy p{margin:6px 0 0}
 .ef .ppb{margin-top:10px}
 .ppl .ptgo,.ppl .ppd{grid-column:3}.ppl .ptgo{align-self:end}.ppl .ppd{align-self:start}.ppl>span.ppn{grid-row:span 2}.ppl>div{grid-row:span 2}

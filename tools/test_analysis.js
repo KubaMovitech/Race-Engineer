@@ -291,7 +291,7 @@ console.log('23. Rivali, traffico, piloti e decisioni');
   const ap=C.stApproach([{veh:'us',cls:'GT3',g:100},{veh:'h',cls:'HY',g:95}],{veh:'us',cls:'GT3',g:100},x=>x.cls==='HY'?100:105,5);ok(ap.length===1&&near(ap[0].laps,1,1e-9),'Hypercar 5 s dietro con 5 s/giro in più: ci raggiunge in un giro');
   const D=C.stDrivers([{drv:'A',t:100,clean:true,fuel:3},{drv:'A',t:101,clean:true,fuel:3.1},{drv:'B',t:103,clean:true,fuel:2.8}],{min:150,max:3000});
   ok(D.find(x=>x.name==='A').time===201&&near(D.find(x=>x.name==='B').minLeft,47,1e-9),'tempo guidato e minimo ancora da fare per pilota');
-  const x1=C.stDecide({conn:'on',age:1,left:2.4,lim:'fuel',extra:[{k:'box',txt:'doppio'}]});ok(x1[0].txt==='BOX TRA 2 GIRI'&&x1.filter(o=>o.k==='box').length===1,'«BOX TRA 2 GIRI» una volta sola');
+  const x1=C.stDecide({conn:'on',age:1,left:2.4,lim:'fuel',extra:[{k:'box',txt:'doppio'}]});ok(x1[0].txt==='Box tra 2 giri'&&x1.filter(o=>o.k==='box').length===1,'«BOX TRA 2 GIRI» una volta sola');
   const x2=C.stDecide({conn:'on',age:20,left:2.4});ok(x2[0].k==='stale'&&!x2.some(o=>o.k==='box'),'dati vecchi: avviso e nessuna previsione precisa');
   ok(C.stDecide({conn:'off',left:1}).map(o=>o.k).join()==='conn','connessione interrotta: solo l\'avviso di connessione');}
 console.log('24. Regressioni della postazione: rischio, giri non validi, diagnosi, profilo');
@@ -419,6 +419,16 @@ console.log('30. Fonti: segnali, totale del giro, abbinamento MoTeC + DuckDB');
   const N=base.ch['Ground Speed'].v.length;
   const wearS=remake(base,{name:'wear.ld',extra:n=>['FL','FR','RL','RR'].map(w=>({name:'Tyre Wear '+w,unit:'%',f:50,v:Array.from({length:n},(_,i)=>100-i/n*12)})).concat([{name:'Regen Rate',unit:'kW',f:50,v:Array.from({length:n},(_,i)=>i%2?160000:-180000)}])});
   const wl=flying(wearS)[2];ok(wearS.ch['Tyre Life FL']&&C.sampleAt(wearS.ch['Tyre Wear FL'],wl.t1-1)>C.sampleAt(wearS.ch['Tyre Wear FL'],wl.t0+1)&&near(C.sampleAt(wearS.ch['Tyre Wear FL'],wl.t0+1)+C.sampleAt(wearS.ch['Tyre Life FL'],wl.t0+1),100,1e-3),'vita residua riconosciuta: usura = 100 − residuo, cresce nel giro');
+  // short runs and cars that export less (seen in 100 and 134 files of a real archive)
+  const wr=(unit,fn)=>remake(base,{name:'w2.ld',extra:n=>['FL','FR','RL','RR'].map(w=>({name:'Tyre Wear '+w,unit,f:50,v:Array.from({length:n},(_,i)=>fn(i/n))}))});
+  const at=(S,x)=>{const c=S.ch['Tyre Wear FL'];return c?c.v[Math.floor(c.v.length*x)]:NaN;};
+  let W=wr('%',x=>.5*x);ok(near(at(W,.99),.5,.02),'usura già in % sotto 1: resta 0,5 %, non 50 %');
+  W=wr('',x=>.5*x);ok(near(at(W,.99),50,1),'usura senza unità tra 0 e 1: frazione portata in %');
+  W=wr('',()=>1);ok(near(at(W,.5),0,.01)&&W.ch['Tyre Life FL'],'vita residua ferma a 1: gomma nuova, usura 0 %');
+  W=wr('%',()=>0);ok(at(W,.5)===0,'usura spenta nel gioco: 0 % è un valore vero');
+  const Z=remake(base,{name:'gt3.ld',extra:n=>['Grip Fract FL','Lat Force RR','Engine Torque','Battery Charge Level','Motor Torque'].map(name=>({name,unit:'',f:50,v:new Array(n).fill(0)})).concat([{name:'Fuel Level',unit:'l',f:50,v:new Array(n).fill(11)}])});
+  ok(['Grip Fract FL','Lat Force RR','Engine Torque','Battery Charge Level','Motor Torque'].every(k=>!Z.ch[k]&&/sempre zero/.test(Z.deadCh[k]?.why)),'canali sempre a zero (LMGT3): mancanti, non zero');
+  ok(Z.ch['Fuel Level']&&Z.ch['Fuel Level'].v[5]===11,'benzina ferma con i consumi spenti: resta un valore vero');
   ok(!!wearS.ch['Regen Rate'].doubt&&wearS.sem.some(x=>x.ch==='Regen Rate'),'Regen Rate con valori impossibili: escluso e spiegato');
   ok(C.carSame('Genesis #397','')===null&&C.carSame('Genesis GMR-001 #397','Genesis #397')===true&&C.carSame('Ferrari 499P','Genesis #397')===false,'auto: nome vuoto = sconosciuta, numero di gara ignorato');
   const Mo=remake(base,{name:'run.ld',meta:{date:'13/12/2026',time:'23:16:15',car:''}});

@@ -462,3 +462,17 @@ coincidono entro 1,3 ms su 8 giri. Test: `test_analysis.js` (209), `test_archive
 **Da verificare**
 - Diario dei setup in una guida vera: provato solo con i valori letti dal garage del gioco e un'uscita simulata. Vale dalle uscite nuove.
 - Nomi dei file di negozi mai visti sul PC.
+
+## 3.3.0 — Nero e oro (30/12/2026)
+
+- Solo grafica oro, logo DE in ogni punto e nell'icona di Windows, menu e finestre rifatti, Modalità gara rifatta (dalla Postazione si apriva vuota).
+- Controllo dei file MoTeC veri: 796 file, 133 ore, tutti leggibili. Prima 100 non si aprivano (uscite brevi e LMGT3).
+- In 134 file di LMGT3 il gioco lascia a zero carico, grip e forze delle gomme, coppia motore e batteria: ora risultano mancanti.
+- Solo nei DuckDB, mai nel MoTeC: TC e ABS (intervento e livello), brake migration, recupero, energia virtuale.
+
+**Prossime parti concordate**: 2 eventi sui grafici e sulla mappa con i consigli per curva · 3 diagnosi per fase e velocità della curva (correggere il
+differenziale: `EN_FIX['os:usc']` in `engine.js` e `ui38.js` dicono il contrario; unità di `Regen Rate`, `Brake Force`, `Brake Migration`,
+`Brake Thickness`) · 4 funzioni da MoTeC · 5 traiettoria, anche in 3D · 6 idee per il Muretto da TinyPedal (solo idee: è GPL v3, niente codice).
+
+**Verifiche** (Windows, 30/12/2026): `test_analysis.js` (215), `test_archive.js`, `test_channels.js`, `test_coachwork.js`, `check_overrides.py`, `go vet` e `go test`,
+`smoke.js` a 1366, 1920, 2560 e 3440 px, `smoke_desktop.js` (89), `smoke_muretto.js` (132), `smoke_vettura.js` (57), più tutti i 796 file MoTeC del PC aperti con il codice dell'app.

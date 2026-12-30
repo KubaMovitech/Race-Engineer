@@ -15,7 +15,7 @@ const P3_WH={FL:{x:P3_TF/2,z:P3_WB/2,w:.31},FR:{x:-P3_TF/2,z:P3_WB/2,w:.31},RL:{
 // ---------- shapes ----------
 // Each face: points, colour [r,g,b] 0–1, s = 1 when it belongs to the sprung body (moves with the ride heights), k = shine.
 const p3Hex=c=>{const n=parseInt(c.slice(1),16);return [(n>>16)/255,(n>>8&255)/255,(n&255)/255];};
-const P3_COL={body:p3Hex('#B3BAC7'),paint:p3Hex('#A82043'),dark:p3Hex('#2A2C31'),glass:p3Hex('#152336'),wing:p3Hex('#3A3D43'),floor:p3Hex('#1E1F23'),tyre:p3Hex('#17181B'),rim:p3Hex('#2C2E33'),spoke:p3Hex('#55585E'),strut:p3Hex('#C9CACD')};
+const P3_COL={body:p3Hex('#bfb9b1'),paint:p3Hex('#785818'),dark:p3Hex('#2e2c29'),glass:p3Hex('#24221f'),wing:p3Hex('#403c37'),floor:p3Hex('#211f1c'),tyre:p3Hex('#1a1815'),rim:p3Hex('#302e2b'),spoke:p3Hex('#5c5752'),strut:p3Hex('#cfc9c2')};
 function p3Box(x,y,z,w,h,l,c,s=1,k=.2){const a=[x-w/2,y,z-l/2],b=[x+w/2,y+h,z+l/2];const P=(i,j,q)=>[[a[0],b[0]][i],[a[1],b[1]][j],[a[2],b[2]][q]];
   return [[P(0,0,0),P(1,0,0),P(1,1,0),P(0,1,0)],[P(1,0,1),P(0,0,1),P(0,1,1),P(1,1,1)],[P(0,0,1),P(0,0,0),P(0,1,0),P(0,1,1)],
           [P(1,0,0),P(1,0,1),P(1,1,1),P(1,1,0)],[P(0,1,0),P(1,1,0),P(1,1,1),P(0,1,1)],[P(0,0,1),P(1,0,1),P(1,0,0),P(0,0,0)]].map(p=>({p,c,s,k}));}
@@ -155,7 +155,7 @@ function p3SelectModel(o,model){
   if(o.st)for(const id of ['P','N','C','S','K'])gl.deleteBuffer(o.st[id]);
   o.model=model;
   if(model!=='proto'){o.st=p3Upload(gl,cwBuild(model));return;}
-  P3_COL.paint=p3Hex(DE_THEMES[deTheme()].paint);const B=p3BodyMesh();const add=(M,list)=>list.forEach(q=>p3Face(M,q.p,q.c,q.s,q.k));p3Parts&&add(B,p3Parts());
+  P3_COL.paint=p3Hex('#d2a054');const B=p3BodyMesh();const add=(M,list)=>list.forEach(q=>p3Face(M,q.p,q.c,q.s,q.k));p3Parts&&add(B,p3Parts());
   o.st=p3Upload(gl,B);}
 function p3Face(M,pts,c,s,k){const n=p3Nrm(p3Crs(p3Sub(pts[1],pts[0]),p3Sub(pts[2],pts[0])));for(let i=1;i<pts.length-1;i++)for(const p of [pts[0],pts[i],pts[i+1]]){M.P.push(...p);M.N.push(...n);M.C.push(...c);M.S.push(s);M.K.push(k);}}
 // a buffer that has the same size as before is rewritten in place (same typed array, same GPU memory)
@@ -178,7 +178,7 @@ function p3DrawBuilt(o,scene,model,spec,st,M){const gl=o.gl,e=scene.E/1000,plane
   gl.useProgram(o.prog);for(const k in o.a)gl.enableVertexAttribArray(o.a[k]);
   gl.uniformMatrix4fv(o.u.m,false,new Float32Array(M));gl.uniform4f(o.u.rh,plane.RL*e,plane.RR*e,plane.FL*e,plane.FR*e);gl.uniform2f(o.u.dim,spec.track,spec.wb);gl.uniform3fv(o.u.eye,p3Eye(scene));gl.uniform3fv(o.u.L,P3_LIGHT);
   const D={P:[],N:[],C:[],S:[],K:[]};
-  p3Face(D,[[-3.2,-0.004,-3.6],[3.2,-0.004,-3.6],[3.2,-0.004,3.6],[-3.2,-0.004,3.6]],p3Hex('#141518'),0,0);
+  p3Face(D,[[-3.2,-0.004,-3.6],[3.2,-0.004,-3.6],[3.2,-0.004,3.6],[-3.2,-0.004,3.6]],p3Hex('#171512'),0,0);
   VD_W.forEach(k=>p3Wheel(k,st.t[k],model).forEach(q=>p3Face(D,q.p,q.c,q.s,q.k)));
   if(model==='proto')VD_W.forEach(k=>{const wh=cwWheel(model,k);const x=wh.x+(wh.x<0?0.26:-0.26),y1=0.42+p3Floor(st,x,wh.z,scene);p3Box(x,spec.r,wh.z,0.03,Math.max(0.02,y1-spec.r),0.03,P3_COL.strut,0,0.4).forEach(q=>p3Face(D,q.p,q.c,q.s,q.k));});
   o.dyn=p3Upload(gl,D,o.dyn);p3Bind(o,o.st);p3Bind(o,o.dyn);}
@@ -220,7 +220,7 @@ function p3Render(scene,cv,ov){if(!cv||!ov||!scene.gl||!scene.cur)return;const r
 // theme colours of the overlay, read again only when the theme changes
 let p3InkC=null;
 function p3Ink(){const d=document.documentElement,key=d.className+'|'+(d.getAttribute('style')||'')+'|'+Object.values(d.dataset).join()+'|'+(document.body?.className||'');if(p3InkC?.key===key)return p3InkC;
-  const c=getComputedStyle(d),v=(k,x)=>c.getPropertyValue(k).trim()||x;const seen={};return p3InkC={key,of:k=>seen[k]??=v(k,'#BD3957'),line:v('--ruby','#BD3957'),ink:v('--ink','#F2F2F0'),muted:v('--muted','#A6A8AD')};}
+  const c=getComputedStyle(d),v=(k,x)=>c.getPropertyValue(k).trim()||x;const seen={};return p3InkC={key,of:k=>seen[k]??=v(k,'#8b6a2f'),line:v('--ruby','#8b6a2f'),ink:v('--ink','#F2F2F0'),muted:v('--muted','#ada7a0')};}
 const fx_=v=>(Math.round(v*10)/10).toFixed(1).replace('.',',');
 
 // ---------- page ----------
@@ -286,7 +286,7 @@ function p3Mount(S,X){const host=$('#p3s');if(!host)return;let D;try{D=vdPose(S,
 .p3w{background:var(--panel2);border-radius:4px;padding:8px 10px}
 .p3wt{display:flex;justify-content:space-between;align-items:baseline}.p3wt span{font-weight:600;font-size:.86rem}
 .p3wt b{font:500 1.15rem var(--f-timing,var(--f-mono));font-variant-numeric:tabular-nums}.p3wt small{font-size:.75em;color:var(--muted);margin-left:2px}
-.p3wb{display:flex;gap:2px;margin-top:6px}.p3wb i{flex:1;height:18px;border-radius:2px;font:400 11px/18px var(--f-mono);font-style:normal;text-align:center;color:#0C0D0F}
+.p3wb{display:flex;gap:2px;margin-top:6px}.p3wb i{flex:1;height:18px;border-radius:2px;font:400 11px/18px var(--f-mono);font-style:normal;text-align:center;color:#0f0d0a}
 .p3ws{margin-top:4px;font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .p3note{margin:0;padding:10px 16px;border-top:1px solid var(--line)}
 @media (max-width:900px){.p3h .seg{flex-wrap:wrap}.p3g{grid-template-columns:1fr}.p3s{border-right:0;border-bottom:1px solid var(--line);min-height:300px}.p3h .seg{margin-left:0}}`;document.head.appendChild(st);})();

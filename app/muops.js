@@ -77,6 +77,12 @@ function lvOps(x){const host=$('#lvOps');if(!host)return;
   try{opsRes(x,D);}catch(e){console.error(e);}
   try{opsWeather(x);}catch(e){console.error(e);}
   try{opsSet('opEv',lvEventList(x,'cls').slice(0,8).join('')||`<div class="muted small">${tr('Nessun evento per ora')}</div>`);}catch(e){console.error(e);}}
+// race mode: the numbers of the desk, very big, read from what the desk has already drawn (null: the desk has no data)
+function opsRace(){const H=id=>$('#'+id)?.innerHTML||'';if(!LIVE.sc||!H('opDec'))return null;const w=$('#wsCtx');
+  const box=(k,t,h,s='')=>h?`<section class="rmb ${k}"><header><h3>${tr(t)}</h3><span class="muted">${s}</span></header>${h}</section>`:'';const gap=H('opGap');
+  return {head:`<span class="delogo"></span>${['.w0','.wcar','.wlap'].map(q=>w?.querySelector(q)?.outerHTML||'').join('')}`,clock:w?.querySelector('.wtime b')?.textContent||'',
+    body:`<div class="op-dec">${H('opDec')}</div><div class="rmrow">${gap?box('gap','Distacchi',`<div class="opgap">${gap}</div>`):''}${box('aut','Autonomia',H('opCar'),H('opBox'))}${box('ty','Gomme',`<div class="opty">${H('opTy')}</div>`,H('opTyT'))}</div>
+      ${box('ev','Eventi',[...$$('#opEv>*')].slice(0,3).map(e=>e.outerHTML).join(''))}`};}
 // the grid fills the window below the Muretto header (and above the race-control ticker): the page does not scroll
 function opsFit(){const host=$('#lvOps');if(!host)return;const top=host.getBoundingClientRect().top+scrollY;const rc=$('#rcBar');const rb=rc&&getComputedStyle(rc).display!=='none'?rc.getBoundingClientRect().height:0;
   host.style.height=Math.max(460,innerHeight-top-rb-8)+'px';host.dataset.w=host.clientWidth>=1600?'w':'n';}
@@ -97,25 +103,25 @@ function opsData(x){const {sc,I,kind,stt,c,S2,rows,me,now,rec}=x;const lead=rows
 // ---------- 1. the next decision ----------
 function opsDecision(x,D){const {c,S2,me,kind,stt,I}=x;const out={conn:D.conn,age:D.age,extra:[]};const cfg=opsCfg();
   if(kind==='race'&&me&&D.enough){out.left=S2.left;out.lim=S2.lim;out.need=D.need;out.margin=cfg.marginLaps;
-    const alt=OPS.alt;const sv=alt?.alts?.find(a=>a.id==='save'&&a.ok);if(sv&&sv.s>0&&sv.risk!=='alto'){const lpl=(S2.lim==='ve'?`${(sv.s*S2.vpl*100).toFixed(2)}% VE/GIRO`:`${(sv.s*S2.fpl).toFixed(2)} L/GIRO`).replace('.',',');
+    const alt=OPS.alt;const sv=alt?.alts?.find(a=>a.id==='save'&&a.ok);if(sv&&sv.s>0&&sv.risk!=='alto'){const lpl=(S2.lim==='ve'?`${(sv.s*S2.vpl*100).toFixed(2)}% VE a giro`:`${(sv.s*S2.fpl).toFixed(2)} L a giro`).replace('.',',');
       out.save={v:sv.s,txt:lpl,why:`${tr('una sosta in meno')}: ${sv.n} ${tr('invece di')} ${sv.n+1}, ${tr('rischio')} ${tr(sv.risk)}`};}
     const rj=D.meC&&D.loss>0?stRejoin(D.cars,D.meC,D.loss,2):null;if(rj&&Number.isFinite(S2.left)&&S2.left<=4)out.rejoin=rj;
     // undercut: the class car right behind, within 3 s, whose own stint pattern says it stops before us
     const cl=D.cars.filter(z=>z.cls===me.cls).sort((a,b)=>a.g-b.g);const i=cl.findIndex(z=>z.veh===me.veh);const bh=cl[i+1];
     if(bh&&bh.g-D.meC.g<3){const rs=stRivalStop(fCar(bh.veh)?.pits||[],bh.laps);const ourIn=Number.isFinite(S2.left)?Math.floor(S2.left):NaN;
       if(rs.ok&&rs.conf!=='bassa'&&Number.isFinite(ourIn)&&rs.in>=0&&rs.in<ourIn)out.undercut=`${bh.drv} ${tr('dietro di')} ${(bh.g-D.meC.g).toFixed(1)} s, ${tr('sosta prevista tra')} ${rs.in} ${tr('giri')} (${tr('affidabilità')} ${tr(rs.conf)})`;}
-    const ap=D.meC?stApproach(D.cars,D.meC,D.paceOf,3,D.L)[0]:null;if(ap)out.approach={txt:tr('AUTO PIÙ VELOCE IN ARRIVO'),why:`${ap.r.cls} · ${ap.r.drv} ${tr('ti raggiunge tra')} ${tr(stLapsTxt(ap.laps))} (${fx(ap.gap,1)} s ${tr('dietro in pista')})`};
+    const ap=D.meC?stApproach(D.cars,D.meC,D.paceOf,3,D.L)[0]:null;if(ap)out.approach={txt:tr('Auto più veloce in arrivo'),why:`${ap.r.cls} · ${ap.r.drv} ${tr('ti raggiunge tra')} ${tr(stLapsTxt(ap.laps))} (${fx(ap.gap,1)} s ${tr('dietro in pista')})`};
     // SC/FCY: box now only if a stop is needed anyway and stopping now does not add one (the lane costs less under neutralisation)
     const scb=opsScBox(x,D);if(scb)out.extra.push(scb);}
   const dIn=opsDriverIn(x);if(Number.isFinite(dIn.min)){out.driverIn=dIn.min;out.driverWhy=dIn.why;}
-  if(c){(c.w||[]).forEach((w,i)=>{if(w.flat)out.extra.push({k:'dmg',txt:tr('FORATURA')+' '+tr(WN[i]).toUpperCase(),why:tr('rientra ai box'),lvl:'bad'});});
-    if(c.pen>0)out.extra.push({k:'pen',txt:tr('PENALITÀ DA SCONTARE'),why:`${c.pen} ${tr('in sospeso')}`,lvl:'warn'});
-    if(c.tl>0&&c.tlPen>0&&c.tl>=c.tlPen-1)out.extra.push({k:'pen',txt:tr('LIMITI DI PISTA AL LIMITE'),why:`${c.tl}/${c.tlPen}: ${tr('il prossimo è penalità')}`,lvl:'warn'});}
+  if(c){(c.w||[]).forEach((w,i)=>{if(w.flat)out.extra.push({k:'dmg',txt:tr('Foratura')+' '+tr(WN[i]).toLowerCase(),why:tr('rientra ai box'),lvl:'bad'});});
+    if(c.pen>0)out.extra.push({k:'pen',txt:tr('Penalità da scontare'),why:`${c.pen} ${tr('in sospeso')}`,lvl:'warn'});
+    if(c.tl>0&&c.tlPen>0&&c.tl>=c.tlPen-1)out.extra.push({k:'pen',txt:tr('Limiti di pista: sei al limite'),why:`${c.tl}/${c.tlPen}: ${tr('il prossimo è penalità')}`,lvl:'warn'});}
   // nothing urgent: the next strategic step is the title of the band
   const plan=LS.get(opsPlanKey(),null);const nx=kind==='race'&&me&&D.enough&&Number.isFinite(S2.lastLap)?S2.lastLap:NaN;
   const pc=plan&&kind==='race'&&me&&D.enough?stPlanCheck(plan,{lap:me.laps,nextPit:nx,left:S2.left,need:D.need}):null;const lim=S2?.lim==='ve'?tr('limite: energia'):tr('limite: carburante');
   // a locked plan that the range no longer reaches is the decision, not a note under it
-  if(pc?.late)out.extra.push({k:'box',txt:`${tr('BOX ENTRO IL GIRO')} ${nx}`,why:`${tr('il piano')} ${tr(plan.label)} ${tr('diceva giro')} ${pc.next.lap}: ${tr(pc.txt)}`,lvl:nx-me.laps<=1?'bad':'warn'});
+  if(pc?.late)out.extra.push({k:'box',txt:`${tr('Box entro il giro')} ${nx}`,why:`${tr('il piano')} ${tr(plan.label)} ${tr('diceva giro')} ${pc.next.lap}: ${tr(pc.txt)}`,lvl:nx-me.laps<=1?'bad':'warn'});
   const L=stDecide(out);
   const reach=kind==='race'&&me&&D.enough&&Number.isFinite(D.need)&&Number.isFinite(S2.left)&&S2.left>=D.need;
   const top=L[0];const rest=L.slice(1);const H={kpi:opsKpi(x,D,pc)};
@@ -124,11 +130,11 @@ function opsDecision(x,D){const {c,S2,me,kind,stt,I}=x;const out={conn:D.conn,ag
   const alt=opsAltTxt(x,D,top);
   if(top){H.lvl=top.lvl;H.eb=`${tr(top.lvl==='bad'?'Decisione urgente':top.lvl==='warn'?'Attenzione':'Da valutare')}${rest.length?` · +${rest.length} ${tr(rest.length===1?'avviso':'avvisi')}`:''}`;
     H.t=esc(top.txt);H.sub=esc(top.why||'')+(alt?` · <span class="dhalt">${alt}</span>`:'')+(grp?`<br>${grp}`:'');}
-  else if(reach){H.lvl='ok';H.eb=`${tr('Nessuna sosta necessaria')}${pc?.notNeeded?` · ${tr('piano')} ${esc(tr(plan.label))}`:''}`;H.t=tr('ARRIVI ALLA BANDIERA');
+  else if(reach){H.lvl='ok';H.eb=`${tr('Nessuna sosta necessaria')}${pc?.notNeeded?` · ${tr('piano')} ${esc(tr(plan.label))}`:''}`;H.t=tr('Arrivi alla bandiera');
     H.sub=`${tr('margine')} ${fx(S2.left-D.need,1).replace('.',',')} ${tr('giri')} · ${lim}${pc?.notNeeded?` · ${tr('la sosta del giro')} ${pc.next.lap} ${tr('non serve più')}`:''}`;}
-  else if(pc?.next){H.lvl='ok';H.eb=`${tr('Piano')} ${esc(tr(plan.label))} · ${tr('tra')} ${pc.next.lap-me.laps} ${tr('giri')}`;H.t=`${tr('BOX AL GIRO')} ${pc.next.lap}`;H.sub=esc(tr(pc.txt||''));}
-  else if(Number.isFinite(nx)){H.lvl='ok';H.eb=`${tr('Nessuna decisione urgente')} · ${tr('tra')} ${Math.max(0,nx-me.laps)} ${tr('giri')}`;H.t=`${tr('BOX ENTRO IL GIRO')} ${nx}`;H.sub=lim;}
-  else{H.lvl='ok';H.eb=kind==='race'?tr('Nessuna decisione urgente'):`${tr('Muretto')} · ${esc(tr(SESN(x.I?.ses)))}`;H.t=kind==='race'&&me?tr('IN ATTESA DEI CONSUMI'):tr('NESSUNA DECISIONE URGENTE');
+  else if(pc?.next){H.lvl='ok';H.eb=`${tr('Piano')} ${esc(tr(plan.label))} · ${tr('tra')} ${pc.next.lap-me.laps} ${tr('giri')}`;H.t=`${tr('Box al giro')} ${pc.next.lap}`;H.sub=esc(tr(pc.txt||''));}
+  else if(Number.isFinite(nx)){H.lvl='ok';H.eb=`${tr('Nessuna decisione urgente')} · ${tr('tra')} ${Math.max(0,nx-me.laps)} ${tr('giri')}`;H.t=`${tr('Box entro il giro')} ${nx}`;H.sub=lim;}
+  else{H.lvl='ok';H.eb=kind==='race'&&me?tr('Nessuna decisione urgente'):`${tr('Muretto')} · ${esc(tr(SESN(x.I?.ses)))}`;H.t=kind==='race'&&me?tr('In attesa dei consumi'):tr('Nessuna decisione urgente');
     H.sub=kind==='race'&&me?`${tr('servono 3 giri senza soste per le previsioni')} (${tr('ora')} ${S2?.n||0})`:me?'':tr('in attesa dei dati della gara');}
   if(!top&&alt)H.sub=(H.sub?H.sub+' · ':'')+`<span class="dhalt">${alt}</span>`;
   opsSet('opDec',deHero(H));}
@@ -230,7 +236,7 @@ function opsCar(x,D){const {c,S2,me,kind,stt,rows,I}=x;const fxc=(v,d)=>fx(v,d).
   // Gomme: the car seen from above with temperature (centre of the tread) and pressure at each corner
   opsSet('opTyT',`${esc([...new Set([me?.cf,me?.cr].filter(Boolean))].map(k=>tr(COMP_N[k]||k)).join(' / ')||'')}${cs?` · ${cs.stintLaps} ${tr('giri')}`:''}`);
   const W=c&&c.w&&c.w.length===4?c.w:null;
-  const corner=i=>{const w=W[i];const t=Array.isArray(w.i)&&w.i.length?w.i[1]:w.c;return `<div class="optc t${i}${w.flat?' bad':''}" title="${esc(tr(WN[i]))}"><b style="color:${tHeat(t)}">${fx(t,0)}°</b><small>${w.flat?`<span class="neg">${tr('FORATA')}</span>`:fx(w.p,0)+' kPa'}</small></div>`;};
+  const corner=i=>{const w=W[i];const t=Array.isArray(w.i)&&w.i.length?w.i[1]:w.c;return `<div class="optc t${i}${w.flat?' bad':''}" title="${esc(tr(WN[i]))}"><b style="color:${tHeat(t)}">${fx(t,0)}°</b><small>${w.flat?`<span class="neg">${tr('forata')}</span>`:fx(w.p,0)+' kPa'}</small></div>`;};
   opsSet('opTy',W?`${[0,1].map(corner).join('')}${carTopSVG({cls:'opcarv',model:carTopModel(c?.car||me?.veh,me?.cls),wheelFill:k=>{const w=W[['FL','FR','RL','RR'].indexOf(k)];return w?Array.isArray(w.i)&&w.i.length===3?w.i.map(tHeat):tHeat(w.c):null;}})}${[2,3].map(corner).join('')}`
     :`<div class="muted small">${compHTML(me?.comp,me?.cf,me?.cr)} ${tr('Temperature e pressioni arrivano dal bridge della nostra auto.')}</div>`);}
 
@@ -531,7 +537,7 @@ function opsMapOver(x,D){const me=D.meC,L=D.L;if(!me||!(L>0)||!Number.isFinite(m
   return (c,P)=>{const dot=(f,col,r,lab,fill)=>{const p=opsPt(f);if(!p)return;const [a,b]=P(p[0],p[1]);c.beginPath();c.arc(a,b,r,0,7);if(fill){c.fillStyle=col;c.fill();}c.lineWidth=2;c.strokeStyle=col;c.stroke();
       if(lab){c.font='600 10px "Titillium Web",sans-serif';c.fillStyle=col;c.fillText(lab,a+r+3,b-r);}};
     (T?.list||[]).filter(e=>e.t<=60).forEach(e=>dot(e.at,LV_CLS(e.r.cls),3.5,Math.round(e.t)+' s',true));
-    if(sel&&sel.ok&&mp>0)dot(me.ld/L-sel.total/mp,tok('ruby')||'#FF5577',8,tr('rientro'),false);};}
+    if(sel&&sel.ok&&mp>0)dot(me.ld/L-sel.total/mp,tok('ruby')||'#bb9450',8,tr('rientro'),false);};}
 
 (function(){const st=document.createElement('style');st.textContent=`
 html[data-lvsub="ops"] #lvRace,html[data-lvsub="ops"] #lvAlerts{display:none}
@@ -547,12 +553,12 @@ table.optab th{position:sticky;top:0;background:var(--panel);font:600 .68rem var
 table.optab td{padding:3px 5px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--grid);font-family:var(--f-mono)}
 table.optab .l{text-align:left;font-family:var(--f-body)}table.optab td.sxc{padding:2px 1px}
 :is(#opRiv,#opDrv) table.optab td small{display:block;font-size:.66rem;line-height:1.2}.optc small{white-space:nowrap}
-table.optab tr[data-car]{cursor:pointer}table.optab tr:hover td{background:rgba(244,245,247,.03)}
-table.optab tr.ours td{background:rgba(140,25,52,.28)}table.optab tr.ours td:first-child{box-shadow:inset 3px 0 0 var(--ruby,#BD3957)}
-table.optab tr.team td{background:rgba(190,195,203,.07)}table.optab tr.team td:first-child{box-shadow:inset 3px 0 0 var(--silver,#BEC3CB)}
+table.optab tr[data-car]{cursor:pointer}table.optab tr:hover td{background:rgba(249,244,239,.03)}
+table.optab tr.ours td{background:rgba(99,72,18,.28)}table.optab tr.ours td:first-child{box-shadow:inset 3px 0 0 var(--ruby,#8b6a2f)}
+table.optab tr.team td{background:rgba(200,194,186,.07)}table.optab tr.team td:first-child{box-shadow:inset 3px 0 0 var(--silver,#c8c2ba)}
 table.optab tr.riv td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
 table.optab .dn{color:var(--good)}table.optab .up{color:var(--bad)}.warnc{color:var(--warn)}
-table.optab tr.best td{color:var(--ink)}table.optab tr.best td:first-child b{color:var(--good)}table.optab tr.locked td{background:rgba(140,25,52,.2)}
+table.optab tr.best td{color:var(--ink)}table.optab tr.best td:first-child b{color:var(--good)}table.optab tr.locked td{background:rgba(99,72,18,.2)}
 .r-basso{color:var(--good)}.r-medio{color:var(--warn)}.r-alto,.r-impossibile{color:var(--bad)}
 .rvst{border:0;background:none;color:var(--faint);cursor:pointer;padding:0 4px 0 0;font-size:.9rem}.rvst[aria-pressed="true"]{color:var(--warn)}
 .clsdot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:middle}
@@ -573,9 +579,9 @@ table.optab.ops td.l{white-space:normal;line-height:1.2}
 .opup{color:var(--muted)}.opdn{color:var(--warn)}#opTrfN b{font:600 .8rem var(--f-mono);color:var(--ink)}
 table.optab.opsot{table-layout:fixed}table.optab.opsot th{text-align:center}table.optab.opsot th.l{text-align:left;width:22%}table.optab.opsot td{padding:1px 3px;text-align:center;border-bottom:0}table.optab.opsot thead th{padding:2px 4px}
 table.optab.opsot tbody th{position:static;background:none;font:600 .78rem var(--f-body);color:var(--ink)}
-.opso{width:100%;display:flex;align-items:baseline;justify-content:center;gap:6px;padding:2px 6px;min-height:22px;border:1px solid var(--line);border-radius:7px;background:#1A1C20;color:var(--ink);font:inherit;cursor:pointer}
+.opso{width:100%;display:flex;align-items:baseline;justify-content:center;gap:6px;padding:2px 6px;min-height:22px;border:1px solid var(--line);border-radius:7px;background:#1e1c19;color:var(--ink);font:inherit;cursor:pointer}
 .opso b{font:600 .8rem var(--f-mono)}.opso small{font-size:.68rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.opso:hover{border-color:var(--edge2)}.opso.sel{border-color:var(--ruby);background:rgba(140,25,52,.32)}.opso.best b{color:var(--good)}.opso.off{opacity:.55}.opso.plan{box-shadow:inset 0 -2px 0 var(--silver)}
+.opso:hover{border-color:var(--edge2)}.opso.sel{border-color:var(--ruby);background:rgba(99,72,18,.32)}.opso.best b{color:var(--good)}.opso.off{opacity:.55}.opso.plan{box-shadow:inset 0 -2px 0 var(--silver)}
 .opsod{padding:6px 4px 2px;font-size:.76rem;line-height:1.45;color:var(--ink)}.opsod b{font-weight:600}
 table.optab tr.oplim td{background:rgba(247,215,116,.06)}table.optab td small.pos,table.optab td small.neg,table.optab td small.muted{display:inline;margin-left:4px}
 .oplc{padding:6px 10px;font-size:.76rem;border-top:1px solid var(--grid)}.oplc ol{margin:4px 0 0;padding-left:18px}.oplc li{margin:1px 0}
@@ -600,10 +606,10 @@ tr.opold td{color:var(--muted)}tr.opold td small.warnc{display:inline;margin-lef
 .opb{position:relative}.opgrip{position:absolute;right:2px;bottom:2px;width:12px;height:12px;cursor:nwse-resize;z-index:3;opacity:.45;background:linear-gradient(135deg,transparent 50%,var(--edge2) 50%,var(--edge2) 60%,transparent 60%,transparent 72%,var(--edge2) 72%,var(--edge2) 82%,transparent 82%)}
 .opgrip:hover{opacity:1}.lvops[data-dlock="1"] .opgrip,.opb.opx .opgrip{display:none}
 .lvops:not([data-dlock="1"]) .opb>header{cursor:grab}.lvops.opdrag{cursor:grabbing;user-select:none}.lvops.opdrag .opb.opmov{opacity:.55}
-.opb.opdrop{outline:2px dashed var(--ruby);outline-offset:-2px}.opb.opdrop-h>header{background:rgba(140,25,52,.35)}
+.opb.opdrop{outline:2px dashed var(--ruby);outline-offset:-2px}.opb.opdrop-h>header{background:rgba(99,72,18,.35)}
 .opb.opx{position:absolute;inset:0;z-index:30;box-shadow:0 0 0 1px var(--edge2),0 18px 40px rgba(0,0,0,.6)}
 #opTool{display:flex;align-items:center;gap:4px;order:8;flex:none;margin:0 6px}html:not([data-lvsub="ops"]) #opTool{display:none}
-#opTool select{height:30px;font-size:.84rem;width:178px}#opTool .btn{height:30px;font-size:.82rem}#opTool .opicon{width:30px;position:relative}.opbadge{position:absolute;top:-5px;right:-5px;min-width:15px;height:15px;border-radius:8px;background:var(--ruby);color:#fff;font:700 .62rem/15px var(--f-body);text-align:center}#opTool .btn[aria-pressed="true"]{border-color:var(--ruby);color:var(--ink)}
+#opTool select{height:30px;font-size:.84rem;width:178px}#opTool .btn{height:30px;font-size:.82rem}#opTool .opicon{width:30px;position:relative}.opbadge{position:absolute;top:-5px;right:-5px;min-width:15px;height:15px;border-radius:8px;background:var(--ruby);color:#17140f;font:700 .62rem/15px var(--f-body);text-align:center}#opTool .btn[aria-pressed="true"]{border-color:var(--ruby);color:var(--ink)}
 #opTool .menu-list{right:0;left:auto;min-width:200px}#opTool .menu-list button{display:block;width:100%;text-align:left}
 .op-dec .dhero{height:100%;min-height:88px}.op-dec .dht{font-size:2.35rem}
 .dhs b.bad{color:#FFC2BE}.dhs b.warn{color:#F7D774}.dhs b.info{color:var(--ice)}
@@ -617,10 +623,10 @@ tr.opold td{color:var(--muted)}tr.opold td small.warnc{display:inline;margin-lef
 .opscope span{color:var(--muted)}.opicon{width:28px;padding:0!important;display:inline-grid;place-items:center}.opicon svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7}.opcols summary::-webkit-details-marker{display:none}
 .optabs button:hover{color:var(--ice)}.optabs button[aria-selected="true"]{color:var(--ice);border-bottom-color:var(--ruby)}
 .opsc>.muted,#opCar>.muted,#opTy>.muted{display:block;padding:8px 12px}
-/* standings: italic positions, car-number badges, our car in bordeaux */
+/* standings: italic positions, car-number badges, our car in gold */
 table.optab td.opp{font:italic 700 1.02rem var(--f-display,'Barlow Condensed');color:var(--ice);text-align:center;width:28px}
-.opn{display:inline-block;min-width:24px;margin-right:8px;padding:1px 4px;border-radius:4px;background:#24262B;border-left:2px solid var(--cc,#5B6573);font:600 .72rem/1.35 var(--f-mono);color:var(--psil2);text-align:center;vertical-align:1px}
-table.optab tr.ours .opn{background:var(--ruby);border-left-color:var(--ruby);color:#fff}
+.opn{display:inline-block;min-width:24px;margin-right:8px;padding:1px 4px;border-radius:4px;background:#282623;border-left:2px solid var(--cc,#68635e);font:600 .72rem/1.35 var(--f-mono);color:var(--psil2);text-align:center;vertical-align:1px}
+table.optab tr.ours .opn{background:var(--ruby);border-left-color:var(--ruby);color:#17140f}
 .op-lb table.optab td{padding:5px 6px}.op-lb table.optab{font-size:.82rem}
 .opme{flex:none;border-top:1px solid var(--line);padding:6px 14px 7px;font-size:.82rem}
 .opme1{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap}.opme1 svg{width:16px;height:16px;fill:none;stroke:var(--ruby);stroke-width:1.8;flex:none}
@@ -634,17 +640,17 @@ table.optab tr.ours .opn{background:var(--ruby);border-left-color:var(--ruby);co
 .opgap{flex:none;display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
 .opgx{display:grid;grid-template-columns:auto minmax(40px,1fr);grid-template-rows:auto auto;align-items:end;column-gap:12px;padding:7px 14px;min-width:0}
 .opgx+.opgx{border-left:1px solid var(--line)}
-.opgx>span{grid-column:1/-1;font:600 .72rem var(--f-body);letter-spacing:.16em;text-transform:uppercase;color:var(--psil3,#A9AEB6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opgx>span{grid-column:1/-1;font:600 .72rem var(--f-body);letter-spacing:.16em;text-transform:uppercase;color:var(--psil3,#b3ada5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .opgx>b{font:700 1.6rem/1.05 var(--f-display,'Barlow Condensed');color:var(--ice);white-space:nowrap}.opgx>b small{margin-left:3px;font:400 .82rem var(--f-body);color:var(--muted)}
-.opspk{width:100%;height:26px;align-self:center}.opspk polyline{fill:none;stroke:var(--psil3,#A9AEB6);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.opspk{width:100%;height:26px;align-self:center}.opspk polyline{fill:none;stroke:var(--psil3,#b3ada5);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 .opspk.good polyline{stroke:var(--good)}.opspk.bad polyline{stroke:var(--bad)}.opgx>small,.opgx>em{align-self:center;font-size:.7rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Autonomia and Gomme */
 #opCar{flex:none;padding:4px 14px 6px}
 .opaut{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:auto auto;column-gap:16px;align-items:center;padding:5px 0 3px}
 .opaut+.opaut{border-top:1px solid var(--grid)}
-.opal{display:flex;align-items:center;gap:8px;font:600 .92rem var(--f-body);color:var(--ice);min-width:0;white-space:nowrap}.opal svg{width:17px;height:17px;fill:none;stroke:var(--psil3,#A9AEB6);stroke-width:1.7;stroke-linejoin:round;flex:none}
+.opal{display:flex;align-items:center;gap:8px;font:600 .92rem var(--f-body);color:var(--ice);min-width:0;white-space:nowrap}.opal svg{width:17px;height:17px;fill:none;stroke:var(--psil3,#b3ada5);stroke-width:1.7;stroke-linejoin:round;flex:none}
 .opaut>b{font:600 .95rem var(--f-mono);color:var(--ice);white-space:nowrap;text-align:right}.opaut.lim .opag{color:var(--warn)}.opaut.lim .opal svg{stroke:var(--warn)}
-.opbar{grid-column:1/-1;display:block;height:4px;margin:5px 0 2px;border-radius:2px;background:#2A2C31;overflow:hidden}.opbar>i{display:block;height:100%;background:var(--psil);border-radius:2px}.opbar.lim>i{background:var(--warn)}
+.opbar{grid-column:1/-1;display:block;height:4px;margin:5px 0 2px;border-radius:2px;background:#2e2c29;overflow:hidden}.opbar>i{display:block;height:100%;background:var(--psil);border-radius:2px}.opbar.lim>i{background:var(--warn)}
 .opaut>small{grid-column:1/-1;font-size:.7rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .opflag svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.7;vertical-align:-2px;margin-right:2px}.opflag{padding:4px 0 0;border-top:1px solid var(--grid);font-size:.8rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opflag b{font:600 .86rem var(--f-mono);color:var(--ice)}
 .opb>header.opsub{border-top:1px solid var(--line);min-height:32px;padding:4px 14px}
@@ -657,11 +663,11 @@ table.optab tr.ours .opn{background:var(--ruby);border-left-color:var(--ruby);co
 /* Piani di sosta: one card per plan */
 .op-str .opsc{padding:10px 12px 8px;display:flex;flex-direction:column;gap:6px}
 .opcards{display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin}.opcard{flex:1 1 0}.opcard.off{flex:.75 1 0}
-.opcard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;column-gap:8px;row-gap:3px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#1A1C20;color:var(--ink);text-align:left;font:inherit;cursor:pointer;min-width:138px}
-.opcard:hover{border-color:var(--edge2)}.opcard.best{border-color:#3A3D44}
-.opcard.locked{background:linear-gradient(100deg,rgba(140,25,52,.55),rgba(89,13,34,.35));border-color:var(--ruby)}
+.opcard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;column-gap:8px;row-gap:3px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#1e1c19;color:var(--ink);text-align:left;font:inherit;cursor:pointer;min-width:138px}
+.opcard:hover{border-color:var(--edge2)}.opcard.best{border-color:#403c37}
+.opcard.locked{background:linear-gradient(100deg,rgba(99,72,18,.55),rgba(62,44,9,.35));border-color:var(--ruby)}
 .opcard.off{cursor:default;opacity:.65}
-.opcl{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:5px;background:#2A2C31;font:italic 700 .95rem var(--f-display,'Barlow Condensed');color:var(--ice)}.opcard.locked .opcl{background:var(--ruby)}
+.opcl{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:5px;background:#2e2c29;font:italic 700 .95rem var(--f-display,'Barlow Condensed');color:var(--ice)}.opcard.locked .opcl{background:var(--ruby)}
 .opcn{font:600 .95rem var(--f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opcg{font:700 1.15rem var(--f-display,'Barlow Condensed');color:var(--ice);white-space:nowrap}
 .oprk{width:8px;height:8px;border-radius:50%;background:currentColor}.opc2{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;min-width:0}.opc2 small{flex:1;min-width:0}.opcard small{font-size:.74rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opcard small b{font:700 .86rem var(--f-display,'Barlow Condensed');color:var(--ice)}.opct{font:600 .86rem var(--f-mono);white-space:nowrap;text-align:right}.opct.good{color:var(--good);font-family:var(--f-body)}
 .opcard.off small{grid-column:1/-1;white-space:normal;line-height:1.2}

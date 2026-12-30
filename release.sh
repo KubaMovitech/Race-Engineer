@@ -13,8 +13,7 @@ OUT=$ROOT/release/$V; rm -rf "$OUT"; mkdir -p "$OUT"
 sed 's|<html>|<html lang="it">|' test.html > "$OUT/Data_Engineer.html"
 sed 's|<html>|<html lang="it">|' muretto-test.html > "$OUT/Muretto.html"
 cp "$OUT/Data_Engineer.html" ../bridge/app.html
-WINDRES=$(command -v llvm-windres-18 || command -v llvm-windres)
-cd ../bridge && $WINDRES --target=pe-x86-64 -O coff app.rc -o rsrc_windows_amd64.syso && GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H=windowsgui" -o "$OUT/DataEngineerBridge.exe" .
+cd ../bridge && python3 ../tools/winres.py app.rc rsrc_windows_amd64.syso && GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H=windowsgui" -o "$OUT/DataEngineerBridge.exe" .
 python3 - "$OUT" "$V" "$@" <<'P'
 import sys,json,hashlib,datetime
 out,v,notes=sys.argv[1],sys.argv[2],sys.argv[3:]
