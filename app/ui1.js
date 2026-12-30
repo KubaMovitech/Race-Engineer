@@ -261,7 +261,7 @@ function drawLapChart(reset){
   const best=S.best&&S.best!==lap&&lap.complete?lapGrid(S,S.best,2,g.len):null;
   const P=[];
   if(on.includes('speed'))P.push({label:'Velocità km/h',h:170,series:[{data:v,color:tok('lapA'),w:1.9}],dp:0,overview:true});
-  if(on.includes('delta')&&best)P.push({label:'Delta vs best (giro '+S.best.num+') s',h:90,zero:true,series:[{data:g.t.map((t,i)=>t-best.t[i]),color:tok('accent'),fill:true}],dp:3});
+  if(on.includes('delta')&&best)P.push({label:'Delta vs best (giro '+S.best.num+') s',h:90,zero:true,series:[{data:g.t.map((t,i)=>t-best.t[i]),color:tok('gold'),fill:true}],dp:3});
   if(on.includes('ped'))P.push({label:'Gas / freno %',h:100,min:-3,max:103,series:[{data:g.get('Throttle Pos'),color:tok('good'),name:'gas'},{data:g.get('Brake Pos'),color:tok('bad'),name:'freno'}],dp:0});
   if(on.includes('gear')&&g.get('Gear'))P.push({label:'Marcia',h:75,series:[{data:g.get('Gear'),color:tok('ink'),step:true}],dp:0});
   if(on.includes('steer')&&g.get('Steering'))P.push({label:'Sterzo %',h:90,zero:true,series:[{data:g.get('Steering'),color:tok('lapB')}],dp:0});
@@ -321,7 +321,7 @@ function drawCmp(SA,la,SB,lb){
     <div class="kpi ${la.invalid?'inv':''}"><div class="l" style="color:var(--lapB)">A · riferimento · ${esc((SA.meta.driver||'').replace(/#\d+$/,''))}</div><div class="v">${fmtLap(la.time)}</div><div class="s">giro ${la.num}${la.invalid?' · non valido':''} · ${esc(SA.label)}</div></div>
     <div class="kpi ${lb.invalid?'inv':''}"><div class="l" style="color:var(--lapA)">B · il tuo giro · ${esc((SB.meta.driver||'').replace(/#\d+$/,''))}</div><div class="v">${fmtLap(lb.time)}</div><div class="s">giro ${lb.num}${lb.invalid?' · non valido':''} · ${esc(SB.label)}</div></div>
     <div class="kpi"><div class="l">Distacco B − A</div><div class="v" style="color:${tot>0?'var(--bad)':'var(--good)'}">${fsign(tot,3)} s</div><div class="s">${tot>0?'B perde (più lento di A)':'B guadagna (più veloce di A)'}</div></div>
-    <div class="kpi"><div class="l">Tratti decisivi</div><div class="v txt" style="font-size:1.05rem">${worst.map(r=>`T${r.k} <span class="mono" style="color:${r.dt>0?'var(--bad)':'var(--good)'}">${fsign(r.dt,2)}</span>`).join(' · ')}</div></div>`;
+    <div class="kpi"><div class="l">Tratti decisivi</div><div class="v txt" style="font-size:var(--t4)">${worst.map(r=>`T${r.k} <span class="mono" style="color:${r.dt>0?'var(--bad)':'var(--good)'}">${fsign(r.dt,2)}</span>`).join(' · ')}</div></div>`;
   $('#cmpLegend').innerHTML=`<span><i style="background:var(--good)"></i>B guadagna</span><span><i style="background:var(--bad)"></i>B perde</span>`;
   const step=25,colors=new Array(ga.n);for(let i=0;i<ga.n;i+=step){const j=Math.min(ga.n-1,i+step);const d=delta[j]-delta[i];const col=Math.abs(d)<0.005?tok('faint'):d>0?tok('bad'):tok('good');for(let k=i;k<=j;k++)colors[k]=col;}
   cmpMap.zoomFit=true;cmpMap.me2=true;cmpMap.set(ga.get('GPS Latitude'),ga.get('GPS Longitude'),colors,SA.meta.venue,cr.map(c=>({i:c.apex,label:c.k})),{lat:gb.get('GPS Latitude'),lon:gb.get('GPS Longitude')});
@@ -335,7 +335,7 @@ function drawCmpChart(reset){
   const {ga,gb,delta,cr}=cmpCur;if(!ga)return;const on=cmpChannels();const A=tok('lapB'),B=tok('lapA');   // A = reference (silver, dashed), B = your lap (gold)
   const pair=(n,label,h,extra={})=>{const a=ga.get(n),b=gb.get(n);return a||b?{label,h,series:[{data:a,color:A,name:'A',...(extra.s||{})},{data:b,color:B,name:'B',...(extra.s||{})}],dp:extra.dp??0,...extra.p}:null;};
   const P=[];
-  if(on.includes('delta'))P.push({label:'Delta B − A s (sopra zero = B perde)',h:110,zero:true,series:[{data:delta,color:tok('accent'),w:2,fill:true}],dp:3});
+  if(on.includes('delta'))P.push({label:'Delta B − A s (sopra zero = B perde)',h:110,zero:true,series:[{data:delta,color:tok('gold'),w:2,fill:true}],dp:3});
   if(on.includes('speed'))P.push({...pair('Ground Speed','Velocità km/h',190),overview:true});
   if(on.includes('thr'))P.push(pair('Throttle Pos','Gas %',95,{p:{min:-3,max:103}}));
   if(on.includes('brk'))P.push(pair('Brake Pos','Freno %',95,{p:{min:-3,max:103}}));

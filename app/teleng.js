@@ -36,11 +36,7 @@ function twEngine(D){const host=$('#twBody .twtr');if(!host)return;$('#twEng')?.
   box.querySelectorAll('#teTab button').forEach(b=>b.onclick=()=>{LS.set('tw:eng',b.dataset.t);box.querySelectorAll('#teTab button').forEach(x=>x.setAttribute('aria-pressed',x===b));box.querySelectorAll('.tew').forEach(w=>w.hidden=w.dataset.t!==b.dataset.t);});
   box.querySelectorAll('tr[data-i0]').forEach(r=>r.onclick=()=>teZoom(D,+r.dataset.i0,+r.dataset.i1));}
 
-// ---------- 2.29: the hero band of the A/B header and «Dove perdi tempo» ----------
-// the lap delta B − A in big, the two laps under it (A = reference, B = your lap)
-function twHeroHTML(){const lB=TW.SA?.laps.find(l=>l.i===TW.a),lA=TW.SB?.laps.find(l=>l.i===TW.b);if(!lB)return '';const d=lA?lB.time-lA.time:NaN;
-  return `<div class="dhl"><span class="dhe">${lA?tr('Delta giro · B − A'):tr('Il tuo giro · B')}</span><b class="dht${Number.isFinite(d)&&Math.abs(d)>=.0005?d>0?' bad':' good':''}">${Number.isFinite(d)?twSg(d,3)+' s':twTm(lB.time)}</b>
-    <small class="dhs">${lA?`<span><i class="lgB"></i> A ${tr('G')}${lA.num} ${twTm(lA.time)}</span>`:''}<span><i class="lgA"></i> B ${tr('G')}${lB.num} ${twTm(lB.time)}</span></small></div><i class="dhx" aria-hidden="true"></i>`;}
+// ---------- 2.29: «Dove perdi tempo» ----------
 // where the time goes: the corners where B loses most, the phase the channels point to and the measured difference
 // (braking point, minimum speed, full throttle point, exit speed). The cause (driving or setup) is for the Race Engineer.
 function twLossPick(c){const r=c.B;if(!r)return null;const n=v=>Number.isFinite(v)?v:null;const S=[];
@@ -65,7 +61,7 @@ function twLoss(D){const el=$('#twLoss');if(!el)return;
   el.innerHTML=`<div class="twlx">${top.map((c,i)=>`<button type="button" class="twli${i===sel?' on':''}" data-k="${c.k}" data-i="${i}"><span><b>T${c.k}${label(c)?' · '+esc(label(c)):''}</b><small>${tr(P[i].ph)} · ${Math.round(D.gA.d[c.s])}–${Math.round(D.gA.d[c.e])} m</small></span><em>+${labF(c.dt,3)} s</em></button>`).join('')}
     ${Number.isFinite(rest)?`<div class="twlr"><span>${tr('Resto del giro')}</span><em>${labSg(rest,3)} s</em></div>`:''}</div>
     <div class="twlc"><span class="deeb">${tr(p.ph)} · ${tr('giro')} ${lB?.num??''}</span><b>${esc(p.t)}</b><p>${esc(p.w)}</p>
-      <button type="button" class="btn primary twlgo">${tr('Apri diagnosi')}</button></div>`;
+      <button type="button" class="btn twlgo">${tr('Apri diagnosi')}</button></div>`;
   el.querySelectorAll('.twli').forEach(b=>b.onclick=()=>{TW.lossSel=+b.dataset.i;const c=D.corners.find(z=>z.k===+b.dataset.k);twLoss(D);twZoomCorner(c);});
   // the Race Engineer opens on this corner (matched by distance), or says why it has no diagnosis for it
   el.querySelector('.twlgo').onclick=()=>{const c=top[sel];LS.set('eng:focus',{d:Math.round(c.dApex),k:c.k,ph:p.ph,at:Date.now()});$('#proNav .pn[data-n="eng"]')?.click();};}
@@ -73,13 +69,13 @@ function twLoss(D){const el=$('#twLoss');if(!el)return;
 (function(){const st=document.createElement('style');st.textContent=`
 .teng .panel-h{flex-wrap:wrap;gap:8px 14px}
 .tew{overflow-x:auto}
-table.tet{width:100%;border-collapse:collapse;font:500 .8rem var(--f-mono)}
-table.tet th{font:600 .68rem var(--f-body);color:var(--muted);text-align:center;padding:4px 6px;border-bottom:1px solid var(--line);line-height:1.15}
+table.tet{width:100%;border-collapse:collapse;font:500 var(--t2) var(--f-mono)}
+table.tet th{font:600 var(--t1) var(--f-body);color:var(--muted);text-align:center;padding:4px 6px;border-bottom:1px solid var(--line);line-height:1.15}
 table.tet th.l,table.tet td.l{text-align:left}
 table.tet td{text-align:center;padding:5px 6px;border-bottom:1px solid var(--grid);white-space:nowrap}
 table.tet td.na{color:var(--faint)}
 table.tet td.tot{font-weight:700}
 table.tet td.up{color:var(--bad)}table.tet td.dn{color:var(--good)}
-table.tet tr[data-i0]{cursor:pointer}table.tet tr[data-i0]:hover td{outline:1px solid var(--edge2);outline-offset:-1px}
+table.tet tr[data-i0]{cursor:pointer}table.tet tr[data-i0]:hover td{outline:1px solid var(--line2);outline-offset:-1px}
 table.tes td.small{white-space:normal;min-width:220px;font-family:var(--f-body)}
 `;document.head.append(st);})();

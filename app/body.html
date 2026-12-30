@@ -124,7 +124,7 @@
 
 <!-- SETUP -->
 <section class="view" id="v-setup" hidden>
-  <div class="panel">
+  <div class="panel pgsel">
     <div class="panel-h">
       <h2>Setup e diagnosi</h2>
       <label class="f" style="min-width:260px">File setup<select id="suFile"></select></label>
@@ -163,7 +163,7 @@
 </section>
 <!-- COACH -->
 <section class="view" id="v-coach" hidden>
-  <div class="panel">
+  <div class="panel pgsel">
     <div class="panel-h"><h2>Coach</h2>
       <label class="f" style="min-width:260px">Il tuo giro da analizzare<select id="coLap"></select></label>
       <label class="f" style="min-width:300px">Riferimento<select id="coRef"></select></label>
@@ -181,10 +181,6 @@
 
 <!-- DIARY -->
 <section class="view" id="v-diary" hidden>
-  <div class="panel">
-    <div class="panel-h"><h2>Diario del setup</h2></div>
-    <p class="muted small" style="margin:0">Per ogni telemetria scegli il setup che usavi. Il diario trova cosa hai cambiato rispetto alla prova precedente sulla stessa pista e misura l'effetto su tempi, gomme e bilanciamento. Note e abbinamenti restano salvati in questo browser.</p>
-  </div>
   <div id="diRuns"></div>
   <div class="panel">
     <div class="panel-h"><h3>Confronta due setup</h3>
@@ -199,7 +195,7 @@
 <section class="view" id="v-tele" hidden><div id="twBody"></div></section>
 <section class="view" id="v-bop" hidden><div id="bopBody"></div></section>
 <section class="view" id="v-prog" hidden>
-  <div class="panel"><div class="panel-h"><h2>Progressi</h2><label class="f" style="min-width:280px">Pista e auto<select id="pgKey"></select></label></div>
+  <div class="panel pgsel"><div class="panel-h"><h2>Progressi</h2><label class="f" style="min-width:280px">Pista e auto<select id="pgKey"></select></label></div>
     <p class="muted small" style="margin:0">Tutte le sessioni caricate e quelle viste in passato su questa pista: il miglior giro e il passo restano salvati in questo browser anche quando togli i file.</p></div>
   <div id="pgBody"></div>
 </section>

@@ -1,0 +1,20 @@
+/* ================= BASE: the only place where colours, sizes, corners and typefaces are defined (3.6) =================
+   Text: seven steps, never below 12 px. Titillium Web for words, JetBrains Mono for numbers.
+   Corners: 4 small things, 8 buttons and fields, 12 panels.
+   Gold = yours or selected (lap B, the open page, the main action, one filled button per screen); silver = the reference (lap A);
+   orange = warning, red = loss or error, green = gain or good, purple = best. Nothing else is coloured. */
+:root{
+  --t1:max(.75rem,12px); --t2:max(.8125rem,12px); --t3:max(.875rem,12.5px); --t4:1rem; --t5:1.25rem; --t6:1.75rem; --t7:2.5rem;
+  --r1:4px; --r2:8px; --r3:12px;
+  --f-body:"Titillium Web",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono","IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --bg:#0a0908; --band:#0f0e0c; --panel:#151412; --panel2:#1f1d1a; --line:#2d2a25; --line2:#48423a; --grid:#24211d;
+  --ink:#f6f2ea; --ink2:#d3ccc0; --muted:#b7b0a4; --faint:#a19a8e;
+  --gold:#edc37c; --gold2:#f6d79a; --gold-ink:#17140f; --gold-soft:rgba(237,195,124,.10); --gold-line:rgba(237,195,124,.36); --gold-dim:#382e20; --gold-edge:#927345;
+  --metal:linear-gradient(170deg,#f6d799,#deb46d 55%,#c89748); --oro:linear-gradient(112deg,#d6ac66,#f6d79a 30%,#e9c382 66%,#f1cc8d); --oroline:linear-gradient(90deg,transparent,#d6ac66 18%,#f6d79a 50%,#d6ac66 82%,transparent);
+  --lapA:#edc37c; --lapB:#d8e2ee;
+  --good:#6dd9af; --bad:#fa7f87; --warn:#ff9f50; --warn-soft:rgba(255,159,80,.11); --best:#ba86ff; --alarm:#ff4d43;
+  --t-cold:#3a8dff; --t-ok:#19d26b; --t-hot:#ff5a36;
+  --cut:9px; --m-100:100ms; --m-150:150ms; --m-200:200ms; --m-out:cubic-bezier(.16,1,.3,1); --ease:cubic-bezier(.22,1,.36,1); --ease-out:cubic-bezier(.16,1,.3,1);
+  --pop:0 18px 50px rgba(0,0,0,.55);
+  color-scheme:dark}

@@ -30,7 +30,7 @@ function stintLD(S,body){
     K('Carcassa media',fx(mean(fl.map(carcAvg)),0)+' °C',`finestra ${cfg().tmin}–${cfg().tmax} °C`,tHeat(mean(fl.map(carcAvg)))),
     K('Usura / giro',fx(mean(wearL),2)+' %',`peggiore ${fx(worstWear,2)} %`,tok('lapB')),
     hasBat?K('Batteria',`${fx(mean(fl.map(s=>s.batMin)),0)}–${fx(mean(fl.map(s=>s.batMax)),0)} %`,`bilancio ${fsign(mean(fl.map(s=>s.batEnd-s.batStart)),1)} %/giro`,tok('lapA')):'',
-    stints.length>1?K('Soste',String(stints.length-1),`rifornito ${fx(stints.reduce((a,z)=>a+(z.list[0].fuel<-0.5?-z.list[0].fuel:0),0),1)} L`,tok('accent')):K('Autonomia',lim?'≈ '+fx(lim[1],1)+' giri':'—',lim?'limitata da '+lim[0]:'',tok('accent'))].join('');
+    stints.length>1?K('Soste',String(stints.length-1),`rifornito ${fx(stints.reduce((a,z)=>a+(z.list[0].fuel<-0.5?-z.list[0].fuel:0),0),1)} L`,tok('gold')):K('Autonomia',lim?'≈ '+fx(lim[1],1)+' giri':'—',lim?'limitata da '+lim[0]:'',tok('gold'))].join('');
   // ---- lap strip
   const strip=st.map((s,k)=>{const l=s.lap,c=cond[k],col=lapColor(l,s.time,best);const isPit=l.type==='rientro box'||l.type==='uscita box';const sep=k>0&&stints.some(z=>z.from===k)?'<span class="sep" title="sosta"></span>':'';
     return sep+`<span class="lp ${isPit?'pit':''}" style="${col?`background:${col}`:''}" title="Giro ${l.num} · ${fmtLap(s.time)}${l.invalid?' · non valido':''} · ${l.type}${c.rain>0.01?' · pioggia':''}">${c.rain>0.01||c.wet>0.01?'<span class="rn"></span>':''}${l.num%5===0?`<span class="n">${l.num}</span>`:''}</span>`;}).join('');
@@ -38,7 +38,7 @@ function stintLD(S,body){
   const cards=stints.map((z,i)=>{const ls=z.list,ok=ls.filter(s=>s.lap.type==='lanciato'&&!s.lap.invalid),bb=Math.min(...ok.map(s=>s.time)),pc=ok.filter(s=>s.time<=bb*1.07);
     const add=ls[0].fuel<-0.5?-ls[0].fuel:0,startF=ls[0].lap.start&&S.ch['Fuel Level']?sampleAt(S.ch['Fuel Level'],ls[0].lap.t0):NaN;const cm=ls.map(comp).find(Boolean);
     const rainy=ls.filter((s,k)=>{const c=cond[z.from+k];return c.rain>0.01||c.wet>0.01;}).length;
-    return `<div class="stc" style="--sc:${cm?CMPC[cm]||tok('accent'):tok('accent')}"><div class="h"><span>Stint ${i+1} · giri ${ls[0].lap.num}–${ls[ls.length-1].lap.num}</span>${cm?`<span class="cmp" style="--cc:${CMPC[cm]||'#fff'}" title="${esc(cm)}">${esc(cm[0])}</span>`:''}</div>
+    return `<div class="stc" style="--sc:${cm?CMPC[cm]||tok('gold'):tok('gold')}"><div class="h"><span>Stint ${i+1} · giri ${ls[0].lap.num}–${ls[ls.length-1].lap.num}</span>${cm?`<span class="cmp" style="--cc:${CMPC[cm]||'#fff'}" title="${esc(cm)}">${esc(cm[0])}</span>`:''}</div>
       <div class="big">${fmtLap(mean(pc.map(s=>s.time)))}</div>
       <dl><dt>Miglior giro</dt><dd class="${Number.isFinite(bb)&&best&&bb===best.time?'t-best':''}">${fmtLap(bb)}</dd><dt>Carburante</dt><dd>${fx(median(ls.filter(s=>s.lap.type==='lanciato').map(s=>s.fuel).filter(v=>v>0)),2)} L/giro</dd>
       ${add?`<dt>Rifornimento</dt><dd>+${fx(add,1)} L</dd>`:''}${Number.isFinite(startF)?`<dt>Al via</dt><dd>${fx(startF,1)} L</dd>`:''}
@@ -54,7 +54,7 @@ function stintLD(S,body){
     <div class="panel"><h3>Tempi sul giro</h3><canvas class="mini" id="stL0"></canvas><div class="legend"><span><i style="background:var(--lapA)"></i>validi</span><span><i style="background:var(--bad)"></i>non validi</span><span><i style="background:var(--best)"></i>best</span></div></div>
     <div class="panel"><h3>Temperatura carcassa (°C)</h3><canvas class="mini" id="stL1"></canvas><div class="legend">${W.map((w,i)=>`<span><i style="background:${COLS4()[i]}"></i>${WL[w]}</span>`).join('')}<span><i style="background:var(--t-ok);opacity:.35;height:8px"></i>finestra ${cfg().tmin}–${cfg().tmax} °C</span></div></div>
     <div class="panel"><h3>Pressione media a caldo (kPa)</h3><canvas class="mini" id="stL2"></canvas><div class="legend">${W.map((w,i)=>`<span><i style="background:${COLS4()[i]}"></i>${WL[w]}</span>`).join('')}</div></div>
-    <div class="panel"><h3>${trackVar>0.3?'Temperatura pista e aria (°C)':'Usura cumulata (%)'}</h3><canvas class="mini" id="stL3"></canvas><div class="legend">${trackVar>0.3?'<span><i style="background:var(--accent)"></i>pista</span><span><i style="background:var(--lapA)"></i>aria</span>':W.map((w,i)=>`<span><i style="background:${COLS4()[i]}"></i>${WL[w]}</span>`).join('')}</div></div>
+    <div class="panel"><h3>${trackVar>0.3?'Temperatura pista e aria (°C)':'Usura cumulata (%)'}</h3><canvas class="mini" id="stL3"></canvas><div class="legend">${trackVar>0.3?'<span><i style="background:var(--gold)"></i>pista</span><span><i style="background:var(--lapA)"></i>aria</span>':W.map((w,i)=>`<span><i style="background:${COLS4()[i]}"></i>${WL[w]}</span>`).join('')}</div></div>
   </div>
   <div class="panel">
   <div class="panel-h"><h3>Tabella tempi</h3>${S.merged?'<span class="badge">tempi e settori ufficiali dal .xml</span>':''}</div>
@@ -78,6 +78,6 @@ function stintLD(S,body){
   lineChart($('#stL0'),{x,series:[{data:st.map(s=>s.lap.invalid||s.lap.type!=='lanciato'?NaN:s.time),color:tok('lapA'),dot:i=>st[i].lap===best},{data:st.map(s=>s.lap.invalid?s.time:NaN),color:tok('bad'),nolines:true}],yfmt:v=>fmtLap(v).slice(0,-2)});
   lineChart($('#stL1'),{x,series:W.map((w,i)=>({data:st.map(s=>s.w[w].carc),color:C[i]})),yfmt:v=>v.toFixed(0),band:[+cfg().tmin,+cfg().tmax]});
   lineChart($('#stL2'),{x,series:W.map((w,i)=>({data:st.map(s=>s.w[w].p),color:C[i]})),yfmt:v=>v.toFixed(0)});
-  if(trackVar>0.3)lineChart($('#stL3'),{x,series:[{data:cond.map(c=>c.track),color:tok('accent')},{data:cond.map(c=>c.air),color:tok('lapA')}],yfmt:v=>v.toFixed(0)});
+  if(trackVar>0.3)lineChart($('#stL3'),{x,series:[{data:cond.map(c=>c.track),color:tok('gold')},{data:cond.map(c=>c.air),color:tok('lapA')}],yfmt:v=>v.toFixed(0)});
   else lineChart($('#stL3'),{x,series:W.map((w,i)=>({data:st.map(s=>s.w[w].wearEnd),color:C[i]})),yfmt:v=>numIt(v,1)});
 }

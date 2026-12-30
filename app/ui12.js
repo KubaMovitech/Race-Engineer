@@ -238,7 +238,7 @@ function liveMapPaint(cv,sc,ours,o={}){if(!cv)return null;const r=cv.getBounding
   else{c.fillStyle='rgba(249,244,239,.22)';pts.forEach(([x,z])=>{const [a,b]=T(x,z);c.fillRect(a-1.5,b-1.5,3,3);});}
   const focus=LIVE.focus;cars.sort((a,b)=>(ours.includes(a[2])?1:0)-(ours.includes(b[2])?1:0));
   cars.forEach(v=>{const [a,b]=T(v[21],v[22]);const mine=ours.includes(v[2]);c.beginPath();c.arc(a,b,mine?7:4.5,0,7);c.fillStyle=LV_CLS(v[3]);c.fill();
-    if(mine){c.lineWidth=2.5;c.strokeStyle=v[2]===focus?tok('accent')||'#fff':'#fff';c.stroke();c.fillStyle=tok('ink');c.font='600 11px "Titillium Web",sans-serif';c.fillText((v[1]||'').split(' ').pop()+' P'+v[4],a+10,b+4);}
+    if(mine){c.lineWidth=2.5;c.strokeStyle=v[2]===focus?tok('gold')||'#fff':'#fff';c.stroke();c.fillStyle=tok('ink');c.font='600 11px "Titillium Web",sans-serif';c.fillText((v[1]||'').split(' ').pop()+' P'+v[4],a+10,b+4);}
     else if(o.riv&&o.riv.includes(v[2])){c.lineWidth=1.5;c.strokeStyle=tok('ink');c.stroke();}});
   // overlays from the caller (the Muretto: rejoin after a stop, where the traffic meets us) with the same projection
   if(o.over)try{o.over(c,T,LN);}catch(e){console.error(e);}

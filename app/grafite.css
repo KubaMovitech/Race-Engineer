@@ -1,26 +1,16 @@
 /* ================= GRAFITE → NERO E ORO (3.3; was Carbonio e Bordeaux 2.28, Fiamma 2.24, Grafite 2.23; look: html[data-look="pro"][data-pal="grafite"]) =================
-   Graphite background, thin lines, flat panels with small corners. One rule for colour everywhere:
-   silver = reference (giro A, dashed), gold = your lap (giro B), your car and what is selected,
-   yellow and red only for warnings, purple and green only for lap and sector times.
-   Menu: the four sections in a row under the top bar, the pages of the open section as tabs on top of the page.
-   Only looks change here. */
-html[data-look="pro"][data-pal="grafite"],html[data-look="pro"][data-pal="grafite"][data-skin]{ --hdr:#0e0c09; --hdr-ink:#f8f4ef; --hdr-muted:#b3ada5; --pacc2:#f1cc8d; --accent:#d5a856; --accent2:#f1cb85; --accent-ink:#17140f; --cyan:#c8c2ba; --silver:#d8e2ee; --ice:#f9f4ef; --metal-s:linear-gradient(180deg,#ded8d0 0%,#c8c2ba 50%,#a9a29b 100%); --r:8px; --shadow:none;
+   Thin lines, flat panels. Colours, sizes and corners come from base.css. */
+html[data-look="pro"][data-pal="grafite"],html[data-look="pro"][data-pal="grafite"][data-skin]{
   --pnw:0px; --ptop:48px;
-  --psel:#23211e; --psel2:#22201d; --pbtn1:#deb46d; --pbtn2:#f1cc8d; --pbtnb:#deb46d; --pbtnt:#17140f;
-  --pg1:#181613; --pg2:#181613; --pside1:#0f0d0a; --pbody1:#0f0d0a; --pbody2:#0f0d0a;
-  --pglow:transparent; --pfocus:rgba(237,195,124,.36); --ptopbg:#0f0d0a; --psideglow:transparent;
-  --psil:#c8c2ba; --psil2:#e5dfd7; --psil3:#b3ada5; --pinput:#13110e; --pth:#181613; --pline2:#1f1d1a; --pbrand:#f9f4ef;
-  --pcar1:#201e1b; --pcar2:#403c37; --pcar3:#2a2825; --pwarn:#F2C230; --pwarnbg:rgba(242,194,48,.10);
-  /* functional colours: improvement, worsening, record, alarm (kept apart from the gold identity) */
-  --good:#3DD68C; --warn:#F2C230; --best:#B57BFF; --alarm:#FF3B30}
+  }
 
 /* ---------- top bar ---------- */
 html[data-look="pro"][data-pal="grafite"] .top{backdrop-filter:none}
 
 html[data-look="pro"][data-pal="grafite"] .brand .teamlogo{display:block}
 html[data-look="pro"][data-pal="grafite"] .pf{background:var(--panel)}
-html[data-look="pro"][data-pal="grafite"] .hdr-tools .btn{border-radius:6px;background:transparent}
-html[data-look="pro"][data-pal="grafite"] #btnLoad{background:var(--pacc);border-color:var(--pacc);color:var(--accent-ink);font-weight:600}
+html[data-look="pro"][data-pal="grafite"] .hdr-tools .btn{border-radius:var(--r2);background:transparent}
+html[data-look="pro"][data-pal="grafite"] #btnLoad{background:var(--gold);border-color:var(--gold);color:var(--gold-ink);font-weight:600}
 
 html[data-look="pro"][data-pal="grafite"] .psync.on b{color:var(--good)}html[data-look="pro"][data-pal="grafite"] .psync.on b i{background:var(--good);box-shadow:none}
 
@@ -35,77 +25,69 @@ html[data-look="pro"][data-pal="grafite"] #proNav .pmain{display:flex!important;
 
 html[data-look="pro"][data-pal="grafite"] #proNav .pmain small{display:none}
 
-html[data-look="pro"][data-pal="grafite"] #proNav .pmain[aria-current="true"]{border-bottom-color:var(--pacc)}
+html[data-look="pro"][data-pal="grafite"] #proNav .pmain[aria-current="true"]{border-bottom-color:var(--gold)}
 
 html[data-look="pro"][data-pal="grafite"] #proNav .livedot{background:var(--bad)}
 
 /* the pages of the open section: in the same row, after a thin line */
-html[data-look="pro"][data-pal="grafite"] #proNav .psectabs:not([hidden]){display:flex;flex-wrap:nowrap;align-items:stretch;gap:0;margin:0 0 0 14px;padding:0 0 0 14px;border:0;position:relative;min-width:0}
-html[data-look="pro"][data-pal="grafite"] #proNav .psectabs::before{content:"";position:absolute;left:0;top:15px;bottom:15px;width:1px}
-html[data-look="pro"][data-pal="grafite"] #proNav .psectabs .pst{display:flex;align-items:center;padding:3px 13px 0;font-size:.95rem;white-space:nowrap;border-bottom:3px solid transparent}
 
 /* (older placement, on top of the page) */
-html[data-look="pro"][data-pal="grafite"] .psectabs:not([hidden]){display:flex;gap:2px;flex-wrap:wrap;margin:-18px -22px 18px;padding:0 22px;border-bottom:1px solid var(--line)}
-html[data-look="pro"][data-pal="grafite"] .psectabs .pst{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--muted);padding:12px 16px 9px;cursor:pointer;font:400 1rem var(--f-body)}
-html[data-look="pro"][data-pal="grafite"] .psectabs .pst:hover{color:#fff}
-html[data-look="pro"][data-pal="grafite"] .psectabs .pst[aria-current="page"]{border-bottom-color:var(--pacc);color:#fff;font-weight:600;background:none}
+
 html[data-look="pro"][data-pal="grafite"] main{margin:0;padding:18px 22px 64px}
 
 html[data-look="pro"][data-pal="grafite"] #rcBar{left:0}
 
 /* ---------- flat panels, small corners, no glow ---------- */
 html[data-look="pro"][data-pal="grafite"] .panel,html[data-look="pro"][data-pal="grafite"] .wcard,html[data-look="pro"][data-pal="grafite"] .lbcard,html[data-look="pro"][data-pal="grafite"] .suscard,
-html[data-look="pro"][data-pal="grafite"] .kpi,html[data-look="pro"][data-pal="grafite"] .hero,html[data-look="pro"][data-pal="grafite"] .hero.pstrip,html[data-look="pro"][data-pal="grafite"] .modal .mbox{background:var(--panel);border-radius:10px;box-shadow:none}
+html[data-look="pro"][data-pal="grafite"] .kpi,html[data-look="pro"][data-pal="grafite"] .hero,html[data-look="pro"][data-pal="grafite"] .modal .mbox{background:var(--panel);border-radius:var(--r3);box-shadow:none}
 
 html[data-look="pro"][data-pal="grafite"] .panel:hover{border-color:var(--line)}
-html[data-look="pro"][data-pal="grafite"] .panel>.panel-h:first-child,html[data-look="pro"][data-pal="grafite"] .panel>h3:first-child{border-radius:10px 10px 0 0}
+html[data-look="pro"][data-pal="grafite"] .panel>.panel-h:first-child,html[data-look="pro"][data-pal="grafite"] .panel>h3:first-child{border-radius:var(--r3) var(--r3) 0 0}
 /* titles in plain case, labels small and grey */
-html[data-look="pro"][data-pal="grafite"] .panel-h h2,html[data-look="pro"][data-pal="grafite"] .panel-h h3,html[data-look="pro"][data-pal="grafite"] .panel>h3,html[data-look="pro"][data-pal="grafite"] .dt,html[data-look="pro"][data-pal="grafite"] .dash .dt{text-transform:none;letter-spacing:0;font-size:1.05rem;font-weight:700;color:#fff}
-html[data-look="pro"][data-pal="grafite"] .btn,html[data-look="pro"][data-pal="grafite"] .seg button,html[data-look="pro"][data-pal="grafite"] .tog,html[data-look="pro"][data-pal="grafite"] .sutabs button,html[data-look="pro"][data-pal="grafite"] .pstrip .pbtn .btn{border-radius:6px}
+html[data-look="pro"][data-pal="grafite"] .panel-h h2,html[data-look="pro"][data-pal="grafite"] .panel-h h3,html[data-look="pro"][data-pal="grafite"] .panel>h3,html[data-look="pro"][data-pal="grafite"] .dt,html[data-look="pro"][data-pal="grafite"] .dash .dt{text-transform:none;letter-spacing:0;font-size:var(--t4);font-weight:700;color:var(--ink)}
+html[data-look="pro"][data-pal="grafite"] .btn,html[data-look="pro"][data-pal="grafite"] .seg button,html[data-look="pro"][data-pal="grafite"] .tog,html[data-look="pro"][data-pal="grafite"] .sutabs button{border-radius:var(--r2)}
 html[data-look="pro"][data-pal="grafite"] .btn{background:transparent}
 
-html[data-look="pro"][data-pal="grafite"] .btn.primary{background:var(--pacc);border-color:var(--pacc);color:var(--accent-ink)}
-html[data-look="pro"][data-pal="grafite"] .btn.primary:hover{background:var(--pbtn2)}
-html[data-look="pro"][data-pal="grafite"] select,html[data-look="pro"][data-pal="grafite"] input[type=number],html[data-look="pro"][data-pal="grafite"] input[type=text],html[data-look="pro"][data-pal="grafite"] input:not([type]),html[data-look="pro"][data-pal="grafite"] textarea{border-radius:3px!important}
+html[data-look="pro"][data-pal="grafite"] .btn.primary{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
+html[data-look="pro"][data-pal="grafite"] .btn.primary:hover{background:var(--gold2)}
+html[data-look="pro"][data-pal="grafite"] select,html[data-look="pro"][data-pal="grafite"] input[type=number],html[data-look="pro"][data-pal="grafite"] input[type=text],html[data-look="pro"][data-pal="grafite"] input:not([type]),html[data-look="pro"][data-pal="grafite"] textarea{border-radius:var(--r1)!important}
 
 html[data-look="pro"][data-pal="grafite"] th{background:transparent!important}
-html[data-look="pro"][data-pal="grafite"] .pstrip .pv.best{color:var(--best)}
-html[data-look="pro"][data-pal="grafite"] .pstrip .pv.good,html[data-look="pro"][data-pal="grafite"] .pq.q2{color:var(--good)!important}
-html[data-look="pro"][data-pal="grafite"] .pstrip .pt.s2,html[data-look="pro"][data-pal="grafite"] .pstrip .pv.bad,html[data-look="pro"][data-pal="grafite"] .pq.q0{color:var(--bad)!important}
-html[data-look="pro"][data-pal="grafite"] .pstrip .pt.ok{color:var(--good)}
+
+html[data-look="pro"][data-pal="grafite"] .pq.q2{color:var(--good)!important}
+html[data-look="pro"][data-pal="grafite"] .pq.q0{color:var(--bad)!important}
 
 /* ---------- narrow screens ---------- */
 
 /* ---------- one orange action per place: the rest are plain outlined buttons ---------- */
 html[data-look="pro"][data-pal="grafite"] .btn{text-transform:none;letter-spacing:0;font-family:var(--f-body)}
 html[data-look="pro"][data-pal="grafite"] main .btn.primary,html[data-look="pro"][data-pal="grafite"] .modal .btn.primary{background:transparent}
-html[data-look="pro"][data-pal="grafite"] main .btn.primary:hover,html[data-look="pro"][data-pal="grafite"] .modal .btn.primary:hover{background:color-mix(in srgb,var(--pacc) 14%,transparent);color:#fff}
-html[data-look="pro"][data-pal="grafite"] .pstrip .pbtn .btn,html[data-look="pro"][data-pal="grafite"] .pstrip .pbtn .btn.primary{background:transparent;color:var(--psil2);border-color:#3e3a35;text-transform:none;letter-spacing:0;font-size:.86rem}
-html[data-look="pro"][data-pal="grafite"] .sb.race{background:transparent;color:var(--pacc2);border:1px solid var(--pacc);border-radius:3px}
+html[data-look="pro"][data-pal="grafite"] main .btn.primary:hover,html[data-look="pro"][data-pal="grafite"] .modal .btn.primary:hover{background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--ink)}
+
+html[data-look="pro"][data-pal="grafite"] .sb.race{background:transparent;color:var(--gold2);border:1px solid var(--gold);border-radius:var(--r1)}
 html[data-look="pro"][data-pal="grafite"] #rcBar{background:var(--bg);border-top-color:var(--line)}
-html[data-look="pro"][data-pal="grafite"] #rcBar .rcl{background:var(--panel2);color:var(--pacc2)}
-html[data-look="pro"][data-pal="grafite"] .tabs.subtabs .tab,html[data-look="pro"][data-pal="grafite"] main>.tabs.subtabs .tab{text-transform:none;letter-spacing:0;font:600 .92rem var(--f-body)}
+html[data-look="pro"][data-pal="grafite"] #rcBar .rcl{background:var(--panel2);color:var(--gold2)}
 
 /* ---------- words in the text font, numbers in the mono font ---------- */
 html[data-look="pro"][data-pal="grafite"] td.l,html[data-look="pro"][data-pal="grafite"] .kpi .s,html[data-look="pro"][data-pal="grafite"] .kpi .l{font-family:var(--f-body)}
-html[data-look="pro"][data-pal="grafite"] .kpi .l,html[data-look="pro"][data-pal="grafite"] .cchip span,html[data-look="pro"][data-pal="grafite"] .pstrip .pl{font:600 .76rem var(--f-body)!important;letter-spacing:.1em!important;text-transform:uppercase;color:var(--muted)}
-html[data-look="pro"][data-pal="grafite"] .lvsess .cchip b{font-size:1.1rem}
+html[data-look="pro"][data-pal="grafite"] .kpi .l,html[data-look="pro"][data-pal="grafite"] .cchip span{font:600 var(--t1) var(--f-body)!important;letter-spacing:.1em!important;text-transform:uppercase;color:var(--muted)}
+html[data-look="pro"][data-pal="grafite"] .lvsess .cchip b{font-size:var(--t4)}
 html[data-look="pro"][data-pal="grafite"] .lvtabs{border-top:0;border-bottom:1px solid var(--line);gap:2px}
-html[data-look="pro"][data-pal="grafite"] .lvtabs button{font:400 1rem var(--f-body)!important;text-transform:none!important;letter-spacing:0!important;padding:10px 16px 8px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none!important;color:var(--muted)}
-html[data-look="pro"][data-pal="grafite"] .lvtabs button:hover{color:#fff}
-html[data-look="pro"][data-pal="grafite"] .lvtabs button[aria-selected="true"]{color:#fff!important;font-weight:600!important;border-bottom-color:var(--pacc);background:none!important;box-shadow:none}
+html[data-look="pro"][data-pal="grafite"] .lvtabs button{font:400 var(--t4) var(--f-body)!important;text-transform:none!important;letter-spacing:0!important;padding:10px 16px 8px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none!important;color:var(--muted)}
+html[data-look="pro"][data-pal="grafite"] .lvtabs button:hover{color:var(--ink)}
+html[data-look="pro"][data-pal="grafite"] .lvtabs button[aria-selected="true"]{color:var(--ink)!important;font-weight:600!important;border-bottom-color:var(--gold);background:none!important;box-shadow:none}
 html[data-look="pro"][data-pal="grafite"] table.lbt tbody tr:nth-child(even) td{background:transparent}
 html[data-look="pro"][data-pal="grafite"] table.lbt tbody tr:hover td{background:var(--panel2)}
-html[data-look="pro"][data-pal="grafite"] table.lbt tr.ours td,html[data-look="pro"][data-pal="grafite"] tr.ours td{background:#23211e!important}
+html[data-look="pro"][data-pal="grafite"] table.lbt tr.ours td,html[data-look="pro"][data-pal="grafite"] tr.ours td{background:var(--panel2)!important}
 
 html[data-look="pro"][data-pal="grafite"] .lvlb table.lbt td.l{font-family:var(--f-body);text-transform:none;letter-spacing:0;font-weight:600}
-html[data-look="pro"][data-pal="grafite"] .lbar{box-shadow:none;border-color:var(--line);border-top:2px solid var(--pacc);border-radius:3px;background:var(--panel)}
+html[data-look="pro"][data-pal="grafite"] .lbar{box-shadow:none;border-color:var(--line);border-top:2px solid var(--gold);border-radius:var(--r1);background:var(--panel)}
 html[data-look="pro"][data-pal="grafite"] .btn.primary{box-shadow:none}
 /* Setup Builder tabs: underlined like the other tabs */
 html[data-look="pro"][data-pal="grafite"] .sutabs{gap:2px;border-bottom:1px solid var(--line)}
-html[data-look="pro"][data-pal="grafite"] .sutabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--muted);font:400 1rem var(--f-body);letter-spacing:0;text-transform:none;padding:10px 16px 8px}
-html[data-look="pro"][data-pal="grafite"] .sutabs button:hover{color:#fff}
-html[data-look="pro"][data-pal="grafite"] .sutabs button[aria-selected="true"]{background:none;border-color:transparent;border-bottom-color:var(--pacc);color:#fff;font-weight:600}
+html[data-look="pro"][data-pal="grafite"] .sutabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--muted);font:400 var(--t4) var(--f-body);letter-spacing:0;text-transform:none;padding:10px 16px 8px}
+html[data-look="pro"][data-pal="grafite"] .sutabs button:hover{color:var(--ink)}
+html[data-look="pro"][data-pal="grafite"] .sutabs button[aria-selected="true"]{background:none;border-color:transparent;border-bottom-color:var(--gold);color:var(--ink);font-weight:600}
 /* race mode: same graphite, clock in plain white */
 
 html[data-look="pro"][data-pal="grafite"] #raceMode .rmtop{border-bottom-color:var(--line)}
@@ -115,8 +97,8 @@ html[data-look="pro"][data-pal="grafite"] #raceMode .kpi{background:var(--panel)
 /* ---------- leftovers of the older looks, found page by page: corners, glows, gradients, blue selections ---------- */
 html[data-look="pro"][data-pal="grafite"] *{text-shadow:none!important}
 html[data-look="pro"][data-pal="grafite"] .vebar b{text-shadow:0 0 3px #000!important}
-html[data-look="pro"][data-pal="grafite"] :is(.dmiss,.menu-list,.muguide,.pwgo,.gwbox,.tstep,.tses,.pab,.invitesteps li,.toast,.lvtoast,.tdc,.pinfo>div,.lvwn,.lvt,.lvt-c,.lvlife>div,.pcard,.seg,.tbox,.pvr,.pfi,.pfr,.pcw,.twlaps,.invitenote,.bigst,.tevd,.plap b,.lstat,.cchip,.wcard,.lbcard,.suscard,.pinv,.advbar,.tag,.badge,td em.ok,td em,.pfr em){border-radius:6px!important}
-html[data-look="pro"][data-pal="grafite"] input,html[data-look="pro"][data-pal="grafite"] select,html[data-look="pro"][data-pal="grafite"] textarea{border-radius:6px!important}
+html[data-look="pro"][data-pal="grafite"] :is(.dmiss,.menu-list,.muguide,.pwgo,.gwbox,.tstep,.tses,.pab,.invitesteps li,.toast,.lvtoast,.tdc,.pinfo>div,.lvwn,.lvt,.lvt-c,.lvlife>div,.pcard,.seg,.tbox,.pvr,.pfi,.pfr,.pcw,.twlaps,.invitenote,.bigst,.tevd,.plap b,.lstat,.cchip,.wcard,.lbcard,.suscard,.pinv,.advbar,.tag,.badge,td em.ok,td em,.pfr em){border-radius:var(--r2)!important}
+html[data-look="pro"][data-pal="grafite"] input,html[data-look="pro"][data-pal="grafite"] select,html[data-look="pro"][data-pal="grafite"] textarea{border-radius:var(--r2)!important}
 
 html[data-look="pro"][data-pal="grafite"] .modal .mbox::before,html[data-look="pro"][data-pal="grafite"] .modal .mbox::after{display:none!important}
 html[data-look="pro"][data-pal="grafite"] .tstep{background:var(--panel2)}
@@ -125,28 +107,28 @@ html[data-look="pro"][data-pal="grafite"] .vebar i{background:var(--good)}
 html[data-look="pro"][data-pal="grafite"] .plive i,html[data-look="pro"][data-pal="grafite"] .bigst.on,html[data-look="pro"][data-pal="grafite"] .bigst i{box-shadow:none}
 html[data-look="pro"][data-pal="grafite"] .lsbar .lsc.us{box-shadow:0 0 0 3px rgba(255,255,255,.18)}
 html[data-look="pro"][data-pal="grafite"] .strip .lp,html[data-look="pro"][data-pal="grafite"] .mapzoom button,html[data-look="pro"][data-pal="grafite"] .sb,html[data-look="pro"][data-pal="grafite"] .sesbadge .sb{clip-path:none!important;box-shadow:none}
-html[data-look="pro"][data-pal="grafite"] .strip .lp{border-radius:2px}
+html[data-look="pro"][data-pal="grafite"] .strip .lp{border-radius:var(--r1)}
 /* what is selected: grey fill and an orange line, never blue (blue is the reference lap) */
-html[data-look="pro"][data-pal="grafite"] .seg button[aria-pressed="true"],html[data-look="pro"][data-pal="grafite"] .tog[aria-pressed="true"]{color:#fff!important;border-color:transparent}
+html[data-look="pro"][data-pal="grafite"] .seg button[aria-pressed="true"],html[data-look="pro"][data-pal="grafite"] .tog[aria-pressed="true"]{color:var(--ink)!important;border-color:transparent}
 
 html[data-look="pro"][data-pal="grafite"] table.lbt thead,html[data-look="pro"][data-pal="grafite"] table.lbt thead tr{background:var(--panel)}
 html[data-look="pro"][data-pal="grafite"] table.lbt th{background:var(--panel)!important}
 /* page title of the pages without telemetry (results file, welcome): same voice as the rest */
-html[data-look="pro"][data-pal="grafite"] .hero .ey{font:600 .78rem var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-html[data-look="pro"][data-pal="grafite"] .hero h1{font:600 clamp(1.5rem,2.4vw,2rem)/1.15 var(--f-body);letter-spacing:0;text-transform:none}
+html[data-look="pro"][data-pal="grafite"] .hero .ey{font:600 var(--t2) var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+html[data-look="pro"][data-pal="grafite"] .hero h1{font:600 var(--t6)/1.15 var(--f-body);letter-spacing:0;text-transform:none}
 html[data-look="pro"][data-pal="grafite"] .hero:not(.pstrip){background:none;border:0;padding:0 0 10px}
 html[data-look="pro"][data-pal="grafite"] .hero::after{display:none!important}
 /* small sector cells and the stint bar: the number stays inside */
-html[data-look="pro"][data-pal="grafite"] .sxmini .sx{font-size:.72rem;letter-spacing:-.02em;padding-left:2px;padding-right:2px}
+html[data-look="pro"][data-pal="grafite"] .sxmini .sx{font-size:var(--t1);letter-spacing:-.02em;padding-left:2px;padding-right:2px}
 html[data-look="pro"][data-pal="grafite"] .stgantt .stint{overflow:hidden}
 html[data-look="pro"][data-pal="grafite"] .stgantt .stint b{overflow:hidden;text-overflow:clip}
 
-html[data-look="pro"][data-pal="grafite"] .wcard h3{font:600 1.1rem var(--f-body);letter-spacing:0;text-transform:none}
+html[data-look="pro"][data-pal="grafite"] .wcard h3{font:600 var(--t4) var(--f-body);letter-spacing:0;text-transform:none}
 html[data-look="pro"][data-pal="grafite"] .wcard{background:var(--panel)}
 /* phone: the stint bar shows only the stint number (the laps are in the table right below) */
 
-html[data-look="pro"][data-pal="grafite"] :is(.ecount span,.card .fix){border-radius:3px!important}
-html[data-look="pro"][data-pal="grafite"] #rcBar .rcs span.info b{color:var(--psil)}
+html[data-look="pro"][data-pal="grafite"] :is(.ecount span,.card .fix){border-radius:var(--r1)!important}
+html[data-look="pro"][data-pal="grafite"] #rcBar .rcs span.info b{color:var(--ink2)}
 html[data-look="pro"][data-pal="grafite"] .badge{font-family:var(--f-body);text-transform:none;letter-spacing:.02em!important}
 html[data-look="pro"][data-pal="grafite"] .badge.off{background:transparent}
 
@@ -158,20 +140,16 @@ html[data-look="pro"][data-pal="grafite"] .badge.off{background:transparent}
    Labels in sentence case, no tracking; figures in the mono font with tabular digits. */
 /* the weave is on :root so the start screen (#boot, wait.css) has it from the first frame, before the palette is set */
 
-html[data-pal="grafite"]{color-scheme:dark;
-  --ease:cubic-bezier(.22,1,.36,1)}
+html[data-pal="grafite"]{color-scheme:dark}
 
 html[data-pal="grafite"] body{-webkit-font-smoothing:antialiased}
 
 /* ---------- carbon: top bar + section row (one band), session strip ---------- */
-html[data-look="pro"][data-pal="grafite"] .top{background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(0,0,0,0) 70%),var(--carbon) 0 0/16px 16px,#0f0d0a;border-bottom:0}
-html[data-look="pro"][data-pal="grafite"] #proNav{background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.35)),var(--carbon) 0 0/16px 16px,#0f0d0a;border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.6)}
-
-html[data-look="pro"][data-pal="grafite"] .pstrip .pline{background:rgba(15,13,10,.55);border-top:1px solid var(--line)}
-html[data-look="pro"][data-pal="grafite"] .pstrip .ps{border-right-color:var(--line)}
+html[data-look="pro"][data-pal="grafite"] .top{background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(0,0,0,0) 70%),#0f0d0a;border-bottom:0}
+html[data-look="pro"][data-pal="grafite"] #proNav{background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.35)),#0f0d0a;border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.6)}
 
 /* ---------- brand: name in the interface font, flat mark ---------- */
-html[data-look="pro"][data-pal="grafite"] .brand b,html[data-look="pro"][data-pal="grafite"] .brand .bt b{font:italic 700 1.22rem/1 var(--f-body);letter-spacing:-.01em;color:var(--ice)}
+html[data-look="pro"][data-pal="grafite"] .brand b,html[data-look="pro"][data-pal="grafite"] .brand .bt b{font:italic 700 var(--t5)/1 var(--f-body);letter-spacing:-.01em;color:var(--ink)}
 html[data-look="pro"][data-pal="grafite"] .brand b span{color:var(--ink)}
 
 /* ---------- type: sentence case everywhere, no tracking, weights 400 / 600; the spaced capitals of the small labels
@@ -180,40 +158,35 @@ html[data-look="pro"][data-pal="grafite"] .brand b span{color:var(--ink)}
 html[data-pal="grafite"] body :not(svg *):not(#_):not(.dhe,.dhk>span,.opgx>span,.wsdemo,.deeb,.deeb *){text-transform:none!important;letter-spacing:normal!important}
 html[data-look="pro"][data-pal="grafite"] :is(.pstrip .pl,.kpi .l,.cchip span,.hero .ey,.lvhead .ey,label.f,.chip .k,.dsecs .dl,.pinfo span,.stbig .l,.ovh,.lvt-c small,.lvwn .t,.card .st,.sect,.grid3g h4,.pgh){font:400 .82rem/1.3 var(--f-body)!important;color:var(--muted)!important}
 html[data-look="pro"][data-pal="grafite"] .lvt .lvt-c small{color:#0b0b0b!important}  /* on the temperature colour */
-html[data-look="pro"][data-pal="grafite"] th{font:400 .8rem var(--f-body)!important;color:var(--muted)!important}
-html[data-look="pro"][data-pal="grafite"] :is(.panel-h h2,.panel-h h3,.panel>h3,.dt,.dash .dt,.wcard h3){font:700 1.05rem/1.3 var(--f-body);color:var(--ink)}
+html[data-look="pro"][data-pal="grafite"] th{font:400 var(--t2) var(--f-body)!important;color:var(--muted)!important}
+html[data-look="pro"][data-pal="grafite"] :is(.panel-h h2,.panel-h h3,.panel>h3,.dt,.dash .dt,.wcard h3){font:700 var(--t4)/1.3 var(--f-body);color:var(--ink)}
 html[data-look="pro"][data-pal="grafite"] .dt b{font-weight:400;color:var(--muted)}
 html[data-look="pro"][data-pal="grafite"] .hero h1{font-weight:600;color:var(--ink)}
 /* figures: mono, tabular; big ones lighter so they read like a timing screen */
 html[data-look="pro"][data-pal="grafite"] :is(.mono,.num,.pstrip .pv,.kpi .v,.dsecs .dv){font-variant-numeric:tabular-nums slashed-zero}
-html[data-look="pro"][data-pal="grafite"] .pstrip .pv{font-weight:400;color:var(--ink)}
-html[data-look="pro"][data-pal="grafite"] .pstrip .pk .pv{font-size:2.1rem;line-height:1.15}
+
 html[data-look="pro"][data-pal="grafite"] .kpi .v{font-weight:400}
 html[data-look="pro"][data-pal="grafite"] .dsecs .dv{font-weight:400}
 
 /* ---------- timing wire: 2px flame on what is active ---------- */
-html[data-look="pro"][data-pal="grafite"] #proNav .pmain,html[data-look="pro"][data-pal="grafite"] #proNav .psectabs .pst,html[data-look="pro"][data-pal="grafite"] .psectabs .pst,
+html[data-look="pro"][data-pal="grafite"] #proNav .pmain,
 html[data-look="pro"][data-pal="grafite"] .lvtabs button,html[data-look="pro"][data-pal="grafite"] .sutabs button{border-bottom-width:2px!important;transition:color .15s var(--ease),border-color .15s var(--ease)}
 
-html[data-look="pro"][data-pal="grafite"] #proNav .pmain:hover b,html[data-look="pro"][data-pal="grafite"] #proNav .psectabs .pst:hover{color:var(--ink)}
+html[data-look="pro"][data-pal="grafite"] #proNav .pmain:hover b{color:var(--ink)}
 
-html[data-look="pro"][data-pal="grafite"] #proNav .psectabs .pst{color:var(--muted)}
-html[data-look="pro"][data-pal="grafite"] #proNav .psectabs .pst[aria-current="page"]{border-bottom-color:var(--pacc);color:var(--ink);font-weight:600}
-html[data-look="pro"][data-pal="grafite"] #proNav .psectabs::before{background:var(--edge2)}
-html[data-look="pro"][data-pal="grafite"] .seg button[aria-pressed="true"],html[data-look="pro"][data-pal="grafite"] .tog[aria-pressed="true"]{background:#292623!important;box-shadow:inset 0 -2px 0 var(--pacc)!important}
-html[data-look="pro"][data-pal="grafite"] table.lbt tr.ours td:first-child,html[data-look="pro"][data-pal="grafite"] tr.ours td:first-child{box-shadow:inset 2px 0 var(--pacc)}
-html[data-look="pro"][data-pal="grafite"] main>.tabs.subtabs .tab[aria-selected="true"]{background:var(--psel);border-color:var(--edge2);box-shadow:inset 0 -2px 0 var(--pacc)}
+html[data-look="pro"][data-pal="grafite"] .seg button[aria-pressed="true"],html[data-look="pro"][data-pal="grafite"] .tog[aria-pressed="true"]{background:var(--panel2)!important;box-shadow:inset 0 -2px 0 var(--gold)!important}
+html[data-look="pro"][data-pal="grafite"] table.lbt tr.ours td:first-child,html[data-look="pro"][data-pal="grafite"] tr.ours td:first-child{box-shadow:inset 2px 0 var(--gold)}
 
 /* ---------- surfaces and controls ---------- */
-html[data-look="pro"][data-pal="grafite"] :is(.panel,.wcard,.lbcard,.suscard,.kpi,.modal .mbox){border-color:var(--line);border-radius:4px}
-html[data-look="pro"][data-pal="grafite"] .btn,html[data-look="pro"][data-pal="grafite"] .hdr-tools .btn{border-color:#3e3a35;transition:background-color .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease)}
-html[data-look="pro"][data-pal="grafite"] .btn:hover{background:#201e1b;border-color:#5c5752}
+html[data-look="pro"][data-pal="grafite"] :is(.panel,.wcard,.lbcard,.suscard,.kpi,.modal .mbox){border-color:var(--line);border-radius:var(--r1)}
+html[data-look="pro"][data-pal="grafite"] .btn,html[data-look="pro"][data-pal="grafite"] .hdr-tools .btn{border-color:var(--line);transition:background-color .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease)}
+html[data-look="pro"][data-pal="grafite"] .btn:hover{background:var(--panel2);border-color:#5c5752}
 html[data-look="pro"][data-pal="grafite"] .btn:active{transform:scale(.98)}
 html[data-look="pro"][data-pal="grafite"] #btnLoad{box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
-html[data-look="pro"][data-pal="grafite"] #btnLoad:hover{background:var(--pbtn2);border-color:var(--pbtn2)}
-html[data-look="pro"][data-pal="grafite"] main .btn.primary,html[data-look="pro"][data-pal="grafite"] .modal .btn.primary{color:var(--pacc2);border-color:rgba(139,106,47,.6)}
-html[data-look="pro"][data-pal="grafite"] :is(select,input[type=number],input[type=text],input:not([type]),textarea){background-color:var(--pinput);border-color:#312e2b}
-html[data-look="pro"][data-pal="grafite"] :is(button,a,select,input,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--pacc);outline-offset:2px}
+html[data-look="pro"][data-pal="grafite"] #btnLoad:hover{background:var(--gold2);border-color:var(--gold2)}
+html[data-look="pro"][data-pal="grafite"] main .btn.primary,html[data-look="pro"][data-pal="grafite"] .modal .btn.primary{color:var(--gold2);border-color:rgba(139,106,47,.6)}
+html[data-look="pro"][data-pal="grafite"] :is(select,input[type=number],input[type=text],input:not([type]),textarea){background-color:var(--bg);border-color:var(--line)}
+html[data-look="pro"][data-pal="grafite"] :is(button,a,select,input,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 html[data-look="pro"][data-pal="grafite"] tbody tr:hover td{background:rgba(255,255,255,.03)}
 html[data-look="pro"][data-pal="grafite"] .verchip.upd{animation:none}
 /* advice boxes in the Library: instructions, not errors, so no yellow fill */
@@ -221,7 +194,7 @@ html[data-look="pro"][data-pal="grafite"] .warnbar{background:var(--panel2)!impo
 html[data-look="pro"][data-pal="grafite"] .lstat.lbad{border-color:var(--line);border-left:2px solid var(--warn)}
 /* words in the text font next to the numbers of the cursor panel */
 html[data-look="pro"][data-pal="grafite"] .twty .kv span{font-family:var(--f-body);color:var(--muted)}
-html[data-look="pro"][data-pal="grafite"] .twty .tt b{font:600 .9rem var(--f-body)}
+html[data-look="pro"][data-pal="grafite"] .twty .tt b{font:600 var(--t3) var(--f-body)}
 html[data-look="pro"][data-pal="grafite"] .twty .bars i{font-weight:600}
 /* weather line icons */
 html[data-pal="grafite"] .skyi{display:block;margin:2px auto;color:var(--muted)}
@@ -233,41 +206,28 @@ html[data-pal="grafite"]{scrollbar-color:#383532 transparent}
    Lap times, gaps and sector figures in Barlow Condensed with tabular digits, like a timing tower;
    JetBrains Mono stays for tables and small numbers. The session strip reads as a timing bar:
    first the context (what session), then the three answers on the carbon, no boxes between them. */
-html[data-pal="grafite"]{--f-timing:"Barlow Condensed","Arial Narrow",var(--f-body)}
-html[data-look="pro"][data-pal="grafite"] :is(.pstrip .pv,.kpi .v:not(.txt),.dsecs .dv,.lrb b,.lvbig b){font-family:var(--f-timing);font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:0}
-html[data-look="pro"][data-pal="grafite"] .kpi .v:not(.txt){font-size:1.75rem;line-height:1.1}
-html[data-look="pro"][data-pal="grafite"] .dsecs .dv{font-size:2.4rem;line-height:1.05}
-html[data-look="pro"][data-pal="grafite"] .lrb b{font-size:1.7rem;line-height:1.1}
+
+html[data-look="pro"][data-pal="grafite"] :is(.pstrip .pv,.kpi .v:not(.txt),.dsecs .dv,.lrb b,.lvbig b){font-family:var(--f-mono);font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:0}
+html[data-look="pro"][data-pal="grafite"] .kpi .v:not(.txt){font-size:var(--t6);line-height:1.1}
+html[data-look="pro"][data-pal="grafite"] .dsecs .dv{font-size:var(--t7);line-height:1.05}
+html[data-look="pro"][data-pal="grafite"] .lrb b{font-size:var(--t6);line-height:1.1}
 /* words in the Muretto session row are words, not code */
 html[data-look="pro"][data-pal="grafite"] .cchip b{font-family:var(--f-body);font-weight:600}
 
 /* the timing bar (wide screens; the phone keeps its stacked layout) */
-@media (min-width:761px){
-  html[data-look="pro"][data-pal="grafite"] .pstrip .pline{order:-1;border-top:0;padding:12px 24px 0;background:none;color:var(--muted)}
-  html[data-look="pro"][data-pal="grafite"] .pstrip .pline>b{color:var(--ink);font-weight:600}
-  html[data-look="pro"][data-pal="grafite"]:not([data-pnav="tel"]):not([data-pnav="tech"]) .pstrip .pmain{display:flex;align-items:flex-end;gap:56px;padding:4px 24px 16px}
-  html[data-look="pro"][data-pal="grafite"]:is([data-pnav="tel"],[data-pnav="tech"]) .pstrip .pline{padding-bottom:12px}
-  html[data-look="pro"][data-pal="grafite"] .pstrip .pmain .pk{flex:none;padding:0;border:0;min-width:0;background:none}
-  html[data-look="pro"][data-pal="grafite"] .pstrip .pmain .pprob{flex:1 1 auto;align-self:stretch;justify-content:flex-end;padding:0 0 4px;border-radius:4px}
-  html[data-look="pro"][data-pal="grafite"] .pstrip .pmain .pk .pv{font-size:3rem;line-height:1;order:0;margin:0}
-  html[data-look="pro"][data-pal="grafite"] .pstrip .pmain .pk .pl{order:1;margin-top:6px}
-  html[data-look="pro"][data-pal="grafite"] .pstrip .pmain .pk>small,html[data-look="pro"][data-pal="grafite"] .pstrip .pmain .pk .pm{order:2}
-  html[data-look="pro"][data-pal="grafite"] .pstrip .pmain .pprob .pl{order:0;margin:0 0 4px}
-  html[data-look="pro"][data-pal="grafite"] .pstrip .pmain .pprob :is(.pv,.pn1,b){font-family:var(--f-body)}
-}
 
 /* ================= LAST PASS (2.25) ================= */
 /* a missing value is a quiet dash, not a dashed «manca» box (the word stays for screen readers) */
 html[data-pal="grafite"] .dmiss{border:0!important;padding:0!important;font:400 0/1 var(--f-body)!important;color:var(--faint)!important;font-style:normal!important}
-html[data-pal="grafite"] .dmiss::before{content:"—";font-size:1.4rem;line-height:1}
+html[data-pal="grafite"] .dmiss::before{content:"—";font-size:var(--t5);line-height:1}
 /* labels above page titles are labels: grey, not accent */
-html[data-look="pro"][data-pal="grafite"] :is(.ttl .ey,.eh1 .ey,.ehead .ey){font:400 .82rem/1.3 var(--f-body)!important;color:var(--muted)!important}
+html[data-look="pro"][data-pal="grafite"] :is(.ttl .ey,.eh1 .ey,.ehead .ey){font:400 var(--t2)/1.3 var(--f-body)!important;color:var(--muted)!important}
 /* automatic analysis: nothing urgent reads green, as in the session strip */
 html[data-look="pro"][data-pal="grafite"] .pai-h.ok{color:var(--good)}
 /* workflow steps: words in the text font, the counts as figures */
 html[data-look="pro"][data-pal="grafite"] .tstep strong{font-family:var(--f-body);font-weight:400;font-variant-numeric:tabular-nums;color:var(--ink)}
 /* tyre temperature chips: tinted, coloured number, the full colour as a 2 px bar */
-html[data-pal="grafite"] i.tchip{background:color-mix(in srgb,var(--c) 18%,transparent)!important;color:var(--c)!important;box-shadow:inset 0 -2px 0 var(--c);border-radius:2px;font-style:normal}
+html[data-pal="grafite"] i.tchip{background:color-mix(in srgb,var(--c) 18%,transparent)!important;color:var(--c)!important;box-shadow:inset 0 -2px 0 var(--c);border-radius:var(--r1);font-style:normal}
 
 /* ================= MURETTO PAGE (muretto.html, 2.26) =================
    The engineer's page: only the Muretto. The app chrome (sessions, files, menu, bridge state, version) is hidden;
@@ -275,6 +235,6 @@ html[data-pal="grafite"] i.tchip{background:color-mix(in srgb,var(--c) 18%,trans
 html[data-app="muretto"] :is(#gSess,#btnFiles,#btnSync,#btnLoad,#verChip,.top>.tabs,#proNav,#hero,.psync,.pstrip,.top .psel){display:none!important}
 html[data-app="muretto"] .hdr-tools{margin-left:auto}
 html[data-app="muretto"] label.chk:has(#liveOn){display:none}
-html[data-app="muretto"] .mubadge{align-self:center;margin-left:4px;padding-left:14px;border-left:1px solid var(--edge2);font:400 1.12rem/1 var(--f-body);color:var(--muted);white-space:nowrap}
+html[data-app="muretto"] .mubadge{align-self:center;margin-left:4px;padding-left:14px;border-left:1px solid var(--line2);font:400 var(--t4)/1 var(--f-body);color:var(--muted);white-space:nowrap}
 html[data-app="muretto"] main{padding-top:16px}
-html[data-app="muretto"] #muNew{border-color:var(--pacc);color:var(--pacc2)}
+html[data-app="muretto"] #muNew{border-color:var(--gold);color:var(--gold2)}

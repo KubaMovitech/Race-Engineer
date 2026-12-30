@@ -316,7 +316,7 @@ function lvFlip(host,key){const tb=host?.querySelector('tbody');if(!tb)return;co
     const left=m.until-now;td.insertAdjacentHTML('afterbegin',`<span class="lvmv ${m.d>0?'gain':'lose'}${left<700?' out':''}" title="${esc(tr(m.d>0?'posizioni guadagnate negli ultimi secondi':'posizioni perse negli ultimi secondi'))}">${m.d>0?'▲':'▼'}${Math.abs(m.d)}</span>`);});
   LV_FLIP.set(host,cur);}
 (function(){const st=document.createElement('style');st.textContent=`
-.lvmv{display:inline-block;margin-right:6px;padding:0 5px;border-radius:3px;font:600 .78rem/1.4 var(--f-timing,var(--f-mono));font-variant-numeric:tabular-nums;vertical-align:1px;transition:opacity .3s ease}
+.lvmv{display:inline-block;margin-right:6px;padding:0 5px;border-radius:var(--r1);font:600 var(--t2)/1.4 var(--f-mono);font-variant-numeric:tabular-nums;vertical-align:1px;transition:opacity .3s ease}
 .lvmv.gain{color:var(--good);background:color-mix(in srgb,var(--good) 16%,transparent)}.lvmv.lose{color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,transparent)}
 .lvmv.out{opacity:0}`;document.head.appendChild(st);})();
 
