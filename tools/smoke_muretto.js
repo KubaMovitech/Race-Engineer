@@ -30,7 +30,7 @@ const [base,file]=process.argv.slice(2);const html=fs.readFileSync(file,'utf8');
     assert(ops.sh<=h+1,`${tag}: la Postazione scorre (${ops.sh} > ${h})`);assert(ops.sw<=w+1,`${tag}: scorrimento orizzontale`);
     assert.deepEqual(ops.blocks,[],`${tag}: blocchi mancanti o schiacciati`);assert(ops.rows>0,'classifica vuota');assert(ops.dec>0,'nessuna decisione');checks+=5;
     // every panel of the dock (2.33): opened by its tab when it shares a cell, never scrolling the page
-    for(const [t,s] of [['riv','#opRiv'],['ev','#opEv'],['drv','#opDrv'],['trf','#opTrfL'],['stp','#opStp'],['res','#opRes'],['lb','#opLb']]){
+    for(const [t,s] of [['riv','#opRiv'],['ev','#opEv'],['drv','#opDrv'],['trf','#opTrfL'],['stp','#opStp'],['res','#opRes'],['fin','#opFin'],['dur','#opDur'],['gir','#opGir'],['lb','#opLb']]){
       const r=await p.evaluate(([t,s])=>{const i=OPS.lay.findIndex(c=>c.p.includes(t));const j=OPS.lay[i].p.indexOf(t);if(OPS.lay[i].p.length>1)document.querySelector(`section.opb:not([hidden]) [data-ptab="${i}:${j}"]`).click();
         const e=document.querySelector(s);return {h:e?e.getBoundingClientRect().height:0,sh:document.documentElement.scrollHeight};},[t,s]);
       assert(r.h>=8,`${tag}: ${s} non visibile`);assert(r.sh<=h+1,`${tag}: la Postazione scorre con la scheda ${t}`);checks++;}

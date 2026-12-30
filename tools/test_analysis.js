@@ -633,4 +633,27 @@ console.log('36. Linea ideale: posizione, bordi, tempo minimo, confronto con il 
   const same=C.lnCompare({...R},{...C.lapGrid(S,ref,1,T.len)});ok(near(same.cost,R.own.time-R.V.time,0.02),'il giro di riferimento confrontato con la sua linea: stesso totale');
   ok(C.lnIdeal(S,L,ref)===R,'seconda richiesta: risultato già pronto');
   const N=circuit(()=>({})),NL=C.enLaps(N);const no=C.lnIdeal(N,NL,NL[0]);ok(no.ok===false&&/Path Lateral/.test(no.why),'senza posizione in pista: nessuna linea, e il motivo');}
+console.log('37. Muretto: bandiera, durata gomme, stint');
+{// the leader has 40 s of a 100 s lap behind them and 250 s are left: they cross at 60, 160, 260
+  const F=C.stFlag({rem:250,leadPace:100,leadTil:40,myPace:100,myTil:10});
+  ok(F.ok&&F.lead===3&&near(F.tFin,260,1e-6)&&near(F.over,10,1e-6)&&near(F.spare,90,1e-6),'il leader taglia 10 s dopo lo zero');
+  ok(F.laps===3&&near(F.after,30,1e-6)&&near(F.up,10,1e-6)&&near(F.dn,70,1e-6),'noi 30 s dopo di lui: un giro in più se lui guadagna 10 s, uno in meno se ne perdiamo 70');
+  const G=C.stFlag({rem:252,leadPace:100,leadTil:40,myPace:100,myTil:10}),H=C.stFlag({rem:258,leadPace:100,leadTil:40,myPace:100,myTil:10}),J=C.stFlag({rem:263,leadPace:100,leadTil:40,myPace:100,myTil:10});
+  ok(G.near===''&&H.near==='up'&&J.near==='dn'&&J.laps===4,'vicino allo zero lo dice, nei due sensi');
+  let bad=0;for(let r=20.31;r<900;r+=7)for(const [lp,mp] of [[90,90],[90,104],[95.3,95.9]])for(const [a,b] of [[0,.13],[33,71.2],[80,5.3]]){const x=C.stFlag({rem:r,leadPace:lp,leadTil:a,myPace:mp,myTil:b}),y=C.stFlagLaps({kind:'time',rem:r,leadPace:lp,leadTil:a,myPace:mp,myTil:b});if(x.laps!==y.laps)bad++;
+    if(Number.isFinite(x.up)){const u=C.stFlag({rem:r,leadPace:lp,leadTil:a,myPace:mp,myTil:b,...(x.up===x.over?{leadLost:-(x.up+.01)}:{myLost:-(x.up+.01)})});if(u.laps!==x.laps+1)bad++;}
+    if(Number.isFinite(x.dn)){const u=C.stFlag({rem:r,leadPace:lp,leadTil:a,myPace:mp,myTil:b,...(x.dn===x.spare?{leadLost:x.dn+.01}:{myLost:x.dn+.01})});if(u.laps!==x.laps-1)bad++;}}
+  ok(bad===0,`stessi giri del calcolo della strategia, e i secondi per cambiare giro sono quelli veri (${bad} casi sbagliati)`);
+  ok(C.stFlag({rem:250,leadPace:100,leadTil:40,leader:true}).laps===3&&C.stFlag({rem:250,leadPace:100,leadTil:40,leader:true,leadLost:60}).laps===3&&C.stFlag({rem:250,leadPace:100,leadTil:40,leader:true,leadLost:95}).laps===2,'siamo noi il leader: una sosta lunga toglie un giro');
+  ok(C.stFlag({rem:NaN,leadPace:100,myPace:100}).ok===false&&C.stFlag({rem:10,leadPace:NaN,myPace:100}).ok===false,'senza tempo rimasto o senza passo: nessun numero');
+  ok(C.stStopsLeft({ok:true,in:5,len:20},50)===3&&C.stStopsLeft({ok:true,in:5,len:20},5)===0&&C.stStopsLeft({ok:true,in:-2,len:20},20)===1&&Number.isNaN(C.stStopsLeft({ok:false},50)),'soste che restano al leader dai suoi stint');
+  const N=C.stFlagNeeds({laps:10,lapDone:.5,fuel:30,fpl:3,ve:.2,vpl:.04});ok(N.length===3&&near(N[1].F.need,28.5,1e-9)&&near(N[1].F.d,1.5,1e-9)&&near(N[2].F.d,-1.5,1e-9)&&near(N[1].V.d,-.18,1e-9),'benzina ed energia per un giro in meno, i previsti, uno in più');
+  const wl=(a,b)=>({wear:[a,a,b,b]});const T=C.stTyreLife({now:[.9,.9,.85,.85],laps:[wl(.5,.8),wl(.5,.75),wl(.6,.75),wl(.5,.7)],limit:35,toStop:10,toFlag:70,stint:30});
+  ok(T.ok&&T.worst===2&&near(T.w[2].per,.75,1e-9)&&near(T.left,20/.75,1e-6)&&near(T.w[2].atStop,22.5,1e-6),'gomme: la peggiore, il consumo centrale e i giri fino al limite');
+  ok(T.sets.length===3&&near(T.sets[1].used,45,1e-6)&&T.sets[0].ok&&!T.sets[1].ok&&T.sets[2].laps===70,'un altro stint sulle stesse gomme supera il limite');
+  ok(C.stTyreLife({now:[.9,.9,.9,.9],laps:[wl(.5,.5)]}).ok===false&&C.stTyreLife({now:[0,0,0,0],laps:[]}).ok===false&&C.stTyreLife({now:null}).ok===false,'senza giri o senza usura: nessuna previsione');
+  const l=(n,t,o={})=>({n,t,fuel:3,ve:.04,drv:'P1',wear:[.5,.5,.7,.6],...o});const S=C.stStints([l(1,130),l(2,100),l(3,101),l(4,99),l(5,120),l(6,125,{pit:true}),l(7,128,{drv:'P2'}),l(8,100,{inv:true,drv:'P2'}),l(9,102,{drv:'P2'})]);
+  ok(S.length===2&&S[0].laps.length===6&&!S[0].open&&S[1].open&&S[1].from===7&&S[1].drv.join()==='P2','stint divisi dalle soste');
+  ok(near(S[0].avg,100,1e-9)&&S[0].n===3&&near(S[0].wear,4.2,1e-6)&&near(S[0].fuel,18,1e-9)&&near(S[1].avg,102,1e-9),'media senza primo giro, box, annullati e giri lenti; totali di benzina e gomme');
+  ok(C.stStints([]).length===0&&C.stStints(null).length===0,'nessun giro: nessuno stint');}
 console.log(`\n${n-fails}/${n} controlli superati`);process.exit(fails?1:0);
