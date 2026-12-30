@@ -79,16 +79,19 @@ const CHANGELOG=[
  {v:'1.1',d:'02/10/2026',items:['Piano squadra nel Muretto, rivali, passo di tutti.','Stima della sosta dal menu box, previsioni meteo dal gioco.','Registrazione automatica delle sessioni.']},
  {v:'1.0',d:'01/10/2026',items:['Muretto live e Data Engineer Bridge: telemetria in diretta per tutta la squadra.']},
  {v:'0.9',d:'01/10/2026',items:['Italiano / inglese, colori personalizzabili, logo, Progressi, Pioggia, Squadra endurance, Report, aggiornamento dalla cartella LMU.']}];
-const UPD={base:LS.get('upd:base','')||DEFAULT_UPD,remote:null,state:'',err:''};
+// one channel only, written here and in the bridge: no page and no setting can change where updates come from
+const UPD={base:DEFAULT_UPD,remote:null,state:'',err:''};
 const isBridgeHost=()=>/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&!!location.port;
 const isFileHost=()=>location.protocol==='file:';
 const isHosted=()=>!isBridgeHost()&&!isFileHost();
 function newerV(a,b){const pa=String(a).split('.'),pb=String(b).split('.');for(let i=0;i<Math.max(pa.length,pb.length);i++){const x=+pa[i]||0,y=+pb[i]||0;if(x!==y)return x>y;}return false;}
 
-const updChannel=()=>(UPD.base||DEFAULT_UPD).replace(/\/?$/,'/');
-async function updFetchRemote(){if(!UPD.base&&!DEFAULT_UPD)throw new Error(tr('Imposta prima il canale degli aggiornamenti'));const r=await fetch(updChannel()+'version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}
+const updChannel=()=>DEFAULT_UPD;
+// the bridge answers only to its own app, and changes something only for a POST with JSON
+const updPost=u=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+async function updFetchRemote(){const r=await fetch(updChannel()+'version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}
 async function updCheck(){UPD.err='';UPD.state='checking';updRender();
-  try{if(isBridgeHost()){const q=UPD.base?'?channel='+encodeURIComponent(UPD.base):'';let r=null;try{const x=await fetch('/update'+q,{method:'POST'});if(x.ok)r=await x.json();}catch(e){}
+  try{if(isBridgeHost()){let r=null;try{const x=await updPost('/update');if(x.ok)r=await x.json();}catch(e){}
       // bridges up to 1.7 have no updater: ask the channel directly and offer the new bridge as a download
       UPD.oldBridge=!r;if(r){if(!r.ok)throw new Error(r.error);UPD.remote=r.remote;}else UPD.remote=await updFetchRemote();}
     else UPD.remote=await updFetchRemote();
@@ -102,7 +105,7 @@ async function updApply(){const R=UPD.remote;if(!R)return;UPD.state='working';up
   try{
     if(isBridgeHost()&&UPD.oldBridge){const a=document.createElement('a');a.href=updChannel()+(R.bridge?.file||'DataEngineerBridge.exe');a.download='DataEngineerBridge.exe';document.body.appendChild(a);a.click();a.remove();
       UPD.state='available';updRender();toast(tr('Nuovo bridge scaricato: chiudi il bridge, sostituisci DataEngineerBridge.exe e riaprilo.'));return;}
-    if(isBridgeHost()){const r=await (await fetch('/update?apply=1',{method:'POST'})).json();if(!r.ok)throw new Error(r.error);
+    if(isBridgeHost()){const r=await (await updPost('/update?apply=1')).json();if(!r.ok)throw new Error(r.error);
       UPD.state='restart';updRender();LS.set('updJust',R.version);
       // the bridge restarts if it updated itself: wait for it, then reload the new app
       const t0=Date.now();const wait=async()=>{try{const v=await (await fetch('/version',{cache:'no-store'})).json();if(!newerV(R.version,v.app))return location.reload();}catch(e){}if(Date.now()-t0<60000)setTimeout(wait,1500);else location.reload();};setTimeout(wait,r.restart?2500:300);return;}
@@ -122,15 +125,14 @@ function updRender(){const chip=$('#verChip');if(chip){const av=UPD.state==='ava
   const box=$('#updBox');if(!box)return;const R=UPD.remote;
   let h='';if(isHosted()){h=`<p class="muted small">${tr('Questa pagina su claude.ai si aggiorna da sola: è sempre l\'ultima versione.')}</p>`;box.innerHTML=h;return;}
   h+=`<div class="lvrow"><span>${tr('Versione dell\'app')}</span><b>v${APP_VERSION}</b></div>`;
-  h+=`<label class="f" style="margin-top:8px">${tr('Canale degli aggiornamenti')}<input type="text" id="updBase" value="${esc(UPD.base)}" placeholder="https://raw.githubusercontent.com/…/main/"></label>`;
   h+=`<div class="row" style="margin-top:8px"><button class="btn" type="button" id="updCheck"${UPD.state==='checking'||UPD.state==='working'||UPD.state==='restart'?' disabled':''}>${tr('Controlla aggiornamenti')}</button>`;
   if(UPD.state==='available')h+=`<button class="btn primary" type="button" id="updGo">${UPD.oldBridge?tr('Scarica il nuovo bridge'):tr('Aggiorna alla')+' v'+esc(R.version)}</button>`;h+='</div>';
   const wt=t=>`<span class="waitnow">${spinHTML()}${t}</span>`;
   const msg={checking:wt(tr('Controllo…')),working:wt(tr('Aggiornamento in corso…')),restart:wt(tr('Riapro l\'app con la nuova versione…')),latest:tr('Hai già l\'ultima versione.'),done:tr('Aggiornato'),error:tr('Non riesco ad aggiornare')+': '+esc(UPD.err)}[UPD.state];if(msg)h+=`<p class="small ${UPD.state==='error'?'neg':'muted'}">${msg}</p>`;
   if(UPD.state==='available'&&R?.notes?.length)h+=`<div class="newsnew"><b>${tr('Novità della')} v${esc(R.version)}</b><ul>${R.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`;
   if(isBridgeHost()&&UPD.oldBridge)h+=`<p class="small neg">${tr('Questo bridge è di una versione vecchia e non sa aggiornarsi da solo: scarica il nuovo DataEngineerBridge.exe e sostituisci quello vecchio (basta una volta).')}</p>`;
-  else h+=`<p class="muted small">${isBridgeHost()?tr('Il bridge scarica la nuova versione sua e dell\'app e si riavvia da solo. Controlla gli aggiornamenti anche a ogni avvio.'):tr('Il file si sostituisce con un clic (Chrome o Edge); la prima volta scegli il file Data_Engineer.html che usi.')}</p>`;
-  box.innerHTML=h;$('#updCheck').onclick=()=>{const v=$('#updBase').value.trim();if(v&&!/^https?:\/\//.test(v)){toast(tr('Il canale deve essere un indirizzo web'));return;}UPD.base=v;LS.set('upd:base',v);updCheck();};const g=$('#updGo');if(g)g.onclick=updApply;}
+  else h+=`<p class="muted small">${isBridgeHost()?tr('Il bridge scarica la nuova versione sua e dell\'app, controlla la firma e si riavvia da solo. Cerca aggiornamenti anche a ogni avvio.'):tr('Il file si sostituisce con un clic (Chrome o Edge); la prima volta scegli il file Data_Engineer.html che usi.')}</p>`;
+  box.innerHTML=h;$('#updCheck').onclick=updCheck;const g=$('#updGo');if(g)g.onclick=updApply;}
 
 function openNews(tab){let m=$('#mNews');if(!m){m=document.createElement('div');m.className='modal';m.id='mNews';m.hidden=true;
     m.innerHTML=`<div class="mbox wide"><div class="panel-h"><h2>${tr('Novità e aggiornamenti')}</h2><button class="btn" type="button" data-close>${tr('Chiudi')}</button></div>
@@ -145,7 +147,7 @@ function openNews(tab){let m=$('#mNews');if(!m){m=document.createElement('div');
   const seen=LS.get('seenVer','');if(seen&&seen!==APP_VERSION&&!window.MURETTO_PAGE){const c=$('#verChip');if(c){c.classList.add('fresh');c.title=tr('Novità di questa versione');}}LS.set('seenVer',APP_VERSION);
   // arrived from the HTML file to update: check and update straight away
   if(isBridgeHost()&&location.hash==='#upd'){history.replaceState(null,'',location.pathname);updCheck().then(()=>{if(UPD.state==='available')updApply();else openNews();});}
-  else if(!isHosted()&&(UPD.base||isBridgeHost()))setTimeout(updCheck,3000);
+  else if(!isHosted())setTimeout(updCheck,3000);
   updRender();})();
 
 // ---------- one app window at a time: a newer window replaces the older ones ----------

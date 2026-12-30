@@ -22,5 +22,7 @@ json.dump({"version":v,"date":datetime.date.today().isoformat(),"notes":notes,
  "bridge":{"file":"DataEngineerBridge.exe","sha256":h("DataEngineerBridge.exe")},
  "app":{"file":"Data_Engineer.html","sha256":h("Data_Engineer.html")}},open(out+'/version.json','w'),ensure_ascii=False,indent=1)
 P
+# signed with the author's key (outside the repository): bridges from 3.4.1 refuse an unsigned version
+go run ./upd/sign "$OUT/version.json"
 cp "$OUT/Data_Engineer.html" "$OUT/DataEngineerBridge.exe" "$OUT/version.json" "$OUT/Muretto.html" "$ROOT/"
 ls -la "$OUT"

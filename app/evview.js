@@ -12,7 +12,7 @@ const EV_ALL=[...EV_ORD,...Object.keys(EV_X)];
 const evCol=k=>EV_K[k]?EV_K[k][2]:EV_X[k][0],evName=k=>EV_K[k]?EV_K[k][1]:EV_X[k][1],evDesc=k=>EV_K[k]?EV_K[k][3]:EV_X[k][2];
 function evStretch(g,k){const c=EV_X[k][3].map(n=>g.get(n));if(c.some(x=>!x))return null;const f=EV_X[k][4],R=[];let s=-1;for(let i=0;i<=g.n;i++){const on=i<g.n&&f(c,i);if(on&&s<0)s=i;if(!on&&s>=0){if(g.d[i-1]-g.d[s]>=4)R.push({k,i0:s,i1:i-1,dur:g.t[i-1]-g.t[s]});s=-1;}}return R;}
 // why a type is not there: said on the chip
-function evWhy(k,has){if(has==='no')return tr('questa auto non ha l’ABS');if(k==='tc'||k==='abs')return tr(EV_NODUCK);if(k==='lock'||k==='spin')return tr('nel file mancano le velocità delle ruote');if(k==='slide')return tr('nel file manca la velocità laterale a terra delle ruote');if(k==='dep'||k==='reg')return tr('nel file manca il motore elettrico');return tr('nel file mancano i pedali');}
+function evWhy(k,has){if(has==='no')return tr('questa auto non ha l’ABS');if(k==='tc'||k==='abs')return tr(EV_NODUCK);if(k==='lock'||k==='spin')return tr('nel file manca la rotazione delle ruote: serve il MoTeC della stessa uscita');if(k==='slide')return tr('nel file manca la velocità laterale a terra delle ruote');if(k==='dep'||k==='reg')return tr('nel file manca il motore elettrico');return tr('nel file mancano i pedali');}
 // the rows for two laps: {k, has, B:[…], A:[…]|null, sB, nB, sA, nA}
 function evRows(D){if(D.evR)return D.evR;const b=evOnGrid(D.gA),a=D.gB?evOnGrid(D.gB):null;const sum=L=>L.reduce((s,x)=>s+x.dur,0);
   D.evR=EV_ALL.map(k=>{let B,A,has;if(EV_K[k]){has=b.has[k];B=b.L.filter(x=>x.k===k);A=a?(a.has[k]&&a.has[k]!=='no'?a.L.filter(x=>x.k===k):null):null;if(!has||has==='no')B=null;}

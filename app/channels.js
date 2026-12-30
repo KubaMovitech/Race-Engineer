@@ -42,7 +42,7 @@ Long Patch Vel #|Scivolamento long.|m/s|2
 Lat Ground Vel #|Velocità laterale a terra|m/s|2
 Long Ground Vel #|Velocità longitudinale a terra|m/s|2
 Wheel Rot Speed #|Giri ruota|rad/s|0
-Wheel Speed #|Velocità ruota|m/s|1
+Wheel Ground Speed #|Velocità del suolo alla ruota|m/s|1
 Vertical Tyre Deflection #|Schiacciamento|mm|1
 Tyre Flat #|Foratura||0
 Front Tyre Compound|Mescola anteriore||0
@@ -81,6 +81,7 @@ Engine Torque|Coppia motore|Nm|0
 Turbo Boost Pressure|Turbo|kPa|0
 Clutch RPM|Giri frizione|rpm|0
 Engine Max RPM|Giri massimi|rpm|0
+Engine RPM Ceiling|Regime massimo teorico|rpm|0
 Fuel Level|Carburante|L|2
 FuelMixtureMap|Mappa motore||0
 Virtual Energy|Energia virtuale|%|1

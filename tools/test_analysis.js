@@ -223,7 +223,7 @@ function circuit(per){const Lt=3600,CR=[[1000,90,1],[1800,130,-1],[2500,140,1],[
     ch['Ground Speed'][i]=kmh;ch['Lap Number'][i]=L.k;ch['Throttle Pos'][i]=thr;ch['Brake Pos'][i]=brk;ch['G Force Lat'][i]=lat;ch['Steering'][i]=steer;ch['Local Rotation Y'][i]=yaw;
     ch['Gear'][i]=gear;ch['Engine RPM'][i]=3000+(kmh-bandLo)/40*5000;ch['Current Sector'][i]=d<1300?0:d<2600?1:2;}
   // longitudinal g from the speed, with a short dip after each upshift (the gearbox cut)
-  const sp=ch['Ground Speed'];for(let i=0;i<N;i++){const a=i>0&&i<N-1?(sp[i+1]-sp[i-1])/3.6*f/2/9.81:0;ch['G Force Long'][i]=a;}
+  const sp=ch['Ground Speed'];for(let i=0;i<N;i++){const a=i>0&&i<N-1?(sp[i+1]-sp[i-1])/3.6*f/2/9.81:0;ch['G Force Long'][i]=-a;}  // LMU writes + under braking, − under power
   for(let i=1;i<N;i++)if(ch['Gear'][i]>ch['Gear'][i-1])for(let j=i;j<Math.min(N,i+8);j++)ch['G Force Long'][j]*=0.1;
   const chs=names.map(n=>({name:n,unit:{'Ground Speed':'km/h','Throttle Pos':'%','Brake Pos':'%','G Force Lat':'G','G Force Long':'G','Steering':'%','Local Rotation Y':'rad/s','Engine RPM':'rpm'}[n]||'',f,v:ch[n]}));
   return C.buildSession(C.parseLD(ldWrite(chs,{venue:'Circuito Test'})),'circuit.ld');}
@@ -384,6 +384,7 @@ console.log('28. Telemetria LMU .duckdb: nomi, unità, eventi, giri');
     {name:'Steering Pos',f:F,unit:'%',cols:{value:A(t=>20*Math.sin(t),F)}},{name:'Lap Dist',f:10,unit:'m',cols:{value:A(t=>((t-20)%50+50)%50*50,10)}},
     {name:'Susp Pos',f:F,unit:'m',cols:W4(F,(t,w)=>0.02+0.001*w)},{name:'Wheel Speed',f:F,unit:'m/s',cols:W4(F,()=>50)},
     {name:'TyresTempLeft',f:F,unit:'C',cols:W4(F,(t,w)=>60+w)},{name:'TyresTempRight',f:F,unit:'C',cols:W4(F,(t,w)=>70+w)},
+    {name:'G Force Long',f:F,unit:'G',cols:{value:A(t=>t<50?-2:0.5,F)}},{name:'Brake Bias Rear',f:10,unit:'%',cols:{value:A(()=>0.4765,10)}},{name:'Engine Max RPM',f:10,unit:'rpm',cols:{value:A(()=>10656,10)}},{name:'Brake Pos Unfiltered',f:F,unit:'%',cols:{value:A(t=>t%50<3?90:0,F)}},
     {name:'Brakes Temp',f:50,unit:'C',cols:W4(50,(t,w)=>w===3?-273.15:400)},{name:'SoC',f:20,unit:'%',cols:{value:A(()=>55,20)}}];
   const ev=(name,unit,pts)=>({name,unit,ts:Float64Array.from(pts,p=>t0+p[0]),cols:{value:Float64Array.from(pts,p=>p[1])}});
   const events=[ev('Lap','',[[0,1],[20,2],[70,3],[120,4],[170,5]]),ev('Lap Time','s',[[0,0],[70,50.0123],[120,49.9871],[170,50.0042]]),
@@ -394,13 +395,18 @@ console.log('28. Telemetria LMU .duckdb: nomi, unità, eventi, giri');
   ok(near(ch['Susp Pos FL'].v[0],20,1e-3)&&near(ch['Susp Pos RR'].v[0],23,1e-3)&&ch['Susp Pos FL'].u==='mm','quattro ruote (value1..4 = FL FR RL RR), metri → mm');
   ok(ch['Tyre Temp FL Outer'].v[0]===60&&ch['Tyre Temp FR Inner'].v[0]===61&&ch['Tyre Temp FL Inner'].v[0]===70&&ch['Tyre Temp FR Outer'].v[0]===71,'gomme: lato sinistro = esterno sulle ruote di sinistra, interno su quelle di destra');
   ok(Number.isNaN(ch['Brake Temp RR'].v[0])&&ch['Brake Temp FL'].v[0]===400&&ch['Brake Temp FL'].u==='°C','−273 °C diventa «mancante»');
-  ok(ch['Wheel Rot Speed FL'].src==='derivato'&&near(ch['Wheel Rot Speed FL'].v[0]*0.33,50,1e-3),'rotazione ruota derivata dalla velocità della ruota');
+  ok(!ch['Wheel Rot Speed FL']&&!ch['Wheel Speed FL']&&ch['Wheel Ground Speed FL'].v[0]===50,'«Wheel Speed» del DuckDB è la velocità del suolo alla ruota: nessuna rotazione inventata');
+  ok(near(ch['G Force Long'].v[100],2,1e-6)&&near(ch['G Force Long'].v[6000],-0.5,1e-6)&&ch['G Force Long'].conv.some(c=>c.k===-1&&c.cert==='certa'),'G longitudinale: segno come nel MoTeC, + in frenata');
+  ok(near(ch['Brake Bias Rear'].v[5],47.65,1e-3)&&ch['Brake Bias Rear'].u==='%','ripartizione dei freni: 0,4765 → 47,65 %');
+  ok(!ch['Engine Max RPM']&&ch['Engine RPM Ceiling'].v[0]===10656,'giri massimi del DuckDB: non sono il limitatore, stanno sotto un altro nome');
   const ln=ch['Lap Number'];ok(ln.f===100&&ln.v[1999]===1&&ln.v[2000]===2&&ln.v[ln.n-1]===5&&ch['Gear'].v[600]===2,'eventi → canali a gradino (giro, marcia) con il cambio all\'istante giusto');
   ok(ch['Session Elapsed Time']&&near(ch['Session Elapsed Time'].v[100],t0+10,1e-3),'tempo di sessione dal primo GPS Time');
   const when=new Date(Date.UTC(2026,11,15,22,16,45)),p2=x=>String(x).padStart(2,'0');
   ok(P.meta.venue==='Pista Test'&&P.meta.fmt==='duckdb'&&P.meta.date===`${p2(when.getDate())}/${p2(when.getMonth()+1)}/${when.getFullYear()}`&&P.meta.time===`${p2(when.getHours())}:${p2(when.getMinutes())}:${p2(when.getSeconds())}`&&P.meta.setup?.VM_FRONT_WING?.value===3,'intestazione: pista, data e ora (da UTC a ora locale), setup del file');
   const S=C.buildSession(P,'test.duckdb'),L=S.laps.filter(l=>l.complete);
   ok(L.length===3&&L.every(l=>l.official)&&near(L[0].time,50.0123,1e-4)&&near(L[1].time,49.9871,1e-4)&&near(S.et0,t0,0.01),'sessione: 3 giri lanciati con il tempo ufficiale dell\'evento «Lap Time»');
+  const e0=C.enEvents(S,L[0]);ok(!e0.has.lock&&!e0.has.spin&&C.slipEvents(S,L)===null&&C.chqAnalysis(S,C.ANA.find(a=>a.id==='slip')).st!=='ok','solo DuckDB: bloccaggi e pattinamento non misurabili, mai «zero»');
+  const g0=C.gearingCheck(S,L);ok(!g0||!Number.isFinite(g0.lim),'solo DuckDB: nessun limitatore inventato');
   let thrown='';try{C.duckBuild({meta:{},chans:[],events:[]});}catch(e){thrown=e.message;}ok(/Ground Speed/.test(thrown),'senza «Ground Speed» il file è rifiutato con un messaggio chiaro');}
 
 console.log('29. Risparmio dello stint: obiettivi per +1 e +2 giri, controllo dell\'ultimo giro');

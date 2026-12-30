@@ -16,6 +16,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"databridge/upd"
 )
 
 // Updates: the bridge and the app it serves update themselves from an
@@ -24,24 +26,19 @@ import (
 //                            "bridge":{"file":"DataEngineerBridge.exe","sha256":"…"},
 //                            "app":{"file":"Data_Engineer.html","sha256":"…"}}
 //   DataEngineerBridge.exe, Data_Engineer.html
-// Files are checked against their SHA-256 before being used.
+// version.json is signed (package upd) and the files are checked against the SHA-256 written in it before being used.
 
-// DefaultUpdates is the channel used when databridge.json does not set one.
+// DefaultUpdates is the only channel, unless -updates is given.
 var DefaultUpdates = "https://raw.githubusercontent.com/KubaMovitech/Race-Engineer/main/"
 
-type Remote struct {
-	Version string   `json:"version"`
-	Date    string   `json:"date"`
-	Notes   []string `json:"notes"`
-	Relay   *string  `json:"relay"` // team server; absent = keep the last one known
-	Bridge  struct {
-		File   string `json:"file"`
-		Sha256 string `json:"sha256"`
-	} `json:"bridge"`
-	App struct {
-		File   string `json:"file"`
-		Sha256 string `json:"sha256"`
-	} `json:"app"`
+// updOverride is the channel given with -updates (for tests); nothing else can change it.
+var updOverride string
+
+func updBase() string {
+	if updOverride != "" {
+		return updOverride
+	}
+	return DefaultUpdates
 }
 
 var updClient = &http.Client{Timeout: 60 * time.Second}
@@ -72,7 +69,7 @@ func chanURL(base, file string) string {
 	return base + file
 }
 
-func fetchRemote(base string) (*Remote, error) {
+func fetchRemote(base string) (*upd.Remote, error) {
 	if base == "" {
 		return nil, errors.New("canale aggiornamenti non impostato")
 	}
@@ -85,8 +82,11 @@ func fetchRemote(base string) (*Remote, error) {
 	if r.StatusCode != 200 {
 		return nil, fmt.Errorf("canale aggiornamenti: HTTP %d", r.StatusCode)
 	}
-	var rm Remote
+	var rm upd.Remote
 	if err := json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&rm); err != nil {
+		return nil, err
+	}
+	if err := rm.Verify(); err != nil {
 		return nil, err
 	}
 	return &rm, nil
@@ -150,7 +150,7 @@ func servedApp() ([]byte, string) {
 
 // applyUpdate downloads what is newer. Returns whether the bridge itself changed
 // (the caller then restarts).
-func applyUpdate(base string) (rm *Remote, bridgeChanged bool, err error) {
+func applyUpdate(base string) (rm *upd.Remote, bridgeChanged bool, err error) {
 	updMu.Lock()
 	defer updMu.Unlock()
 	rm, err = fetchRemote(base)

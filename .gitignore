@@ -14,3 +14,5 @@ app/muretto-test.html
 bridge/app.html
 release/
 node_modules/
+# chiavi di firma: mai nel repository
+*.key

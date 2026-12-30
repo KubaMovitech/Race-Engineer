@@ -112,8 +112,9 @@ function enStraight(gA,gB,st){const step=gA.d[1]-gA.d[0];const i0=st.i0,i1=Math.
     const vIn=sp[i0];let vmax=0,iMax=i0;for(let i=i0;i<=i1;i++)if(sp[i]>vmax){vmax=sp[i];iMax=i;}
     let iBrk=i1;if(br)for(let i=iMax;i<=i1;i++)if(br[i]>5){iBrk=i;break;}
     const v100=[];for(let d=0;i0+Math.round(d/step)<=i1;d+=100)v100.push(sp[i0+Math.round(d/step)]);
-    // longitudinal acceleration: measured if the file has it, else from the speed (derived)
-    let acc,accSrc;if(lon){acc=lon;accSrc='mis';}else{acc=new Float32Array(g.n);for(let i=1;i<g.n-1;i++){const dt=g.t[i+1]-g.t[i-1];acc[i]=dt>0?(sp[i+1]-sp[i-1])/3.6/dt/9.81:0;}accSrc='der';}
+    // longitudinal acceleration, + when the car gains speed: measured if the file has it, else from the speed (derived)
+    let acc,accSrc;if(lon){acc=lon.map(x=>-x);accSrc='mis';}   // LMU writes + under braking
+    else{acc=new Float32Array(g.n);for(let i=1;i<g.n-1;i++){const dt=g.t[i+1]-g.t[i-1];acc[i]=dt>0?(sp[i+1]-sp[i-1])/3.6/dt/9.81:0;}accSrc='der';}
     const shifts=[];if(gear){for(let i=i0+1;i<=iMax;i++)if(gear[i]>gear[i-1]){const pre=[];for(let j=Math.max(1,i-Math.round(40/step));j<i-Math.round(8/step);j++)pre.push(acc[j]);const a0=vdMedSafe(pre);
         // the cut: the first sample around the change where the acceleration falls under 40% of the one before it
         let w0=i,w1=i;if(Number.isFinite(a0)&&a0>0.05){let j=Math.max(1,i-Math.round(10/step));const je=Math.min(iMax,i+Math.round(15/step));while(j<je&&acc[j]>=0.4*a0)j++;
