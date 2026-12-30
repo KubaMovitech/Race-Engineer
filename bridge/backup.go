@@ -28,6 +28,9 @@ const (
 	backupMax  = 32 << 20
 )
 
+// -data: another folder for everything the program keeps on this PC. For the trials, which must not touch the real one
+var dataDirF string
+
 var backupDir = func() string { return filepath.Join(appDataDir(), "backup") }
 var backupNow = time.Now
 var backupID = regexp.MustCompile(`^[0-9a-f]{6}$`)
@@ -95,7 +98,7 @@ func handleBackup(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "no-store")
 	fail := func(s string) { json.NewEncoder(w).Encode(M{"ok": false, "error": s}) }
-	if demoMode { // simulated data must not end up among the real copies
+	if demoMode && store == nil { // simulated data must not end up among the real copies
 		fail("prova con dati simulati: nessuna copia")
 		return
 	}

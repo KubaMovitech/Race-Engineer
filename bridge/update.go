@@ -223,6 +223,7 @@ func restart() {
 		exec.Command(exe, keep...).Start()
 	}
 	time.Sleep(500 * time.Millisecond)
+	store.copyIfNew()
 	os.Exit(0)
 }
 

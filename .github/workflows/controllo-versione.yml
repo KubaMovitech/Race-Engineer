@@ -51,6 +51,7 @@ jobs:
       - {name: Schermate dell'app, timeout-minutes: 5, run: 'node tools/smoke.js http://localhost:8790/ /tmp/fixture.ld'}
       - {name: Libreria e uso da tastiera, timeout-minutes: 5, run: 'node tools/smoke_desktop.js http://localhost:8790/ /tmp/fixture.ld'}
       - {name: Dati salvati e copie, timeout-minutes: 5, run: 'node tools/smoke_dati.js http://localhost:8790/ /tmp/fixture.ld'}
+      - {name: Archivio nel programma, timeout-minutes: 5, run: 'node tools/smoke_archivio.js /tmp/de-bridge'}
       - {name: MoTeC e DuckDB insieme, timeout-minutes: 5, run: 'node tools/smoke_fonti.js http://localhost:8790/ /tmp/fixture.ld /tmp/fixture.duckdb'}
       - {name: Telemetria, timeout-minutes: 6, run: 'node tools/smoke_telemetria.js http://localhost:8790/ /tmp/fixture.ld'}
       - {name: Vettura 3D, timeout-minutes: 6, run: 'node tools/smoke_vettura.js http://localhost:8790/ /tmp/499p.ld'}

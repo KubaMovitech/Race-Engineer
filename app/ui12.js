@@ -95,6 +95,7 @@ const LIVE_GATED=new Set(Object.keys(LIVE_STALE));
 function liveRegate(){Object.values(LIVE.gate||{}).forEach(g=>{g.live=false;g.pend=[];});}
 function liveIn_(id,kind,d,ret){
   if(kind==='id'){LIVE.myId=d;return;}
+  if(kind==='store'){depotLive(d);return;}   // another window of the app changed something (depot.js)
   if(kind==='ovc'){if(d&&typeof d==='object')LIVE.ovc=d;return;}   // the Regia's commands (ui20.js)
   const G=LIVE.gate||(LIVE.gate={});const g=G[id]||(G[id]={live:false,pend:[],lastLive:0});
   if(ret===undefined){ // local bridge (Server-Sent Events): same PC, same clock

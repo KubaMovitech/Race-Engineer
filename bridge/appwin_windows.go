@@ -29,6 +29,10 @@ var (
 func hasConsole() bool { h, _, _ := pConsoleWin.Call(); return h != 0 }
 
 func appDataDir() string {
+	if dataDirF != "" {
+		os.MkdirAll(dataDirF, 0755)
+		return dataDirF
+	}
 	d := os.Getenv("LOCALAPPDATA")
 	if d == "" {
 		d = os.TempDir()

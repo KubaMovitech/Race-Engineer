@@ -1,3 +1,5 @@
+<!--DE_STORE-->
+<script>/* the archive of this PC, written here by the program (depot.js); none without it */try{var e=document.getElementById('deStore');if(e){window.DE_STORE=JSON.parse(e.textContent);e.remove();}}catch(x){}</script>
 <!-- START SCREEN: covers the page while the script builds the interface and reopens the saved sessions (ui2.js boot),
      so the half-built page never shows. Same place and track as the daily opening (intro.js); the line fills as the
      sessions open (bootStep, wait.js) and the screen fades when the app is ready (bootEnd). Styles in wait.css. -->
@@ -9,7 +11,7 @@
 <script>/* the track of the last session (kept by intro.js), else a made-up circuit; none in the OBS overlays. If the app
   script never ran (a broken file), the screen goes 3 s after the page has loaded, so the page is never stuck on it. */
 (function(){var b=document.getElementById('boot');if(document.documentElement.classList.contains('ovmode')){b.remove();return;}
-  var P=null;try{var s=JSON.parse(localStorage.getItem('pitwall:intro:trk')||'null');if(s&&s.p&&s.p.length>20)P=s.p;}catch(e){}
+  var P=null;try{var s=JSON.parse((window.DE_STORE?DE_STORE.data['pitwall:intro:trk']:localStorage.getItem('pitwall:intro:trk'))||'null');if(s&&s.p&&s.p.length>20)P=s.p;}catch(e){}
   if(!P){P=[];for(var i=0;i<=240;i++){var t=i/240*Math.PI*2;P.push([300+230*Math.cos(t)+40*Math.cos(3*t)-18*Math.sin(2*t),130+92*Math.sin(t)-26*Math.sin(2*t)+10*Math.cos(5*t)]);}}
   var d='M'+P.map(function(p){return (+p[0]).toFixed(1)+' '+(+p[1]).toFixed(1);}).join('L')+'Z';window.BOOT_TRK=d;
   b.querySelectorAll('.bt-trk path').forEach(function(p){p.setAttribute('d',d);});
@@ -196,7 +198,7 @@
 <section class="view" id="v-bop" hidden><div id="bopBody"></div></section>
 <section class="view" id="v-prog" hidden>
   <div class="panel pgsel"><div class="panel-h"><h2>Progressi</h2><label class="f" style="min-width:280px">Pista e auto<select id="pgKey"></select></label></div>
-    <p class="muted small" style="margin:0">Tutte le sessioni caricate e quelle viste in passato su questa pista: il miglior giro e il passo restano salvati in questo browser anche quando togli i file.</p></div>
+    <p class="muted small" style="margin:0">Tutte le sessioni caricate e quelle viste in passato su questa pista: il miglior giro e il passo restano salvati su questo PC anche quando togli i file.</p></div>
   <div id="pgBody"></div>
 </section>
 
@@ -208,7 +210,7 @@
   <section class="setrow"><div><h3>Densità</h3><p>Quanto spazio prendono righe e testi</p></div>
     <div class="setctl"><span class="seg" id="segDensity"><button type="button" data-d="compact">Compatta</button><button type="button" data-d="normal">Normale</button><button type="button" data-d="large">Grande</button></span></div></section>
   <section class="setrow"><div><h3>Muretto</h3><p>La gara in diretta con la squadra</p></div><div class="setctl lookrow"></div></section>
-  <section class="setrow"><div><h3>Logo della squadra</h3><p>Compare in fondo al menu. Resta salvato in questo browser</p></div><div class="setctl" id="setTeam"></div></section>
+  <section class="setrow"><div><h3>Logo della squadra</h3><p>Compare in fondo al menu. Resta salvato su questo PC</p></div><div class="setctl" id="setTeam"></div></section>
   <section class="setrow"><div><h3>Copia di sicurezza</h3><p>Impostazioni, note, setup abbinati e piani, senza i file di telemetria</p></div>
     <div class="setctl"><button class="btn" type="button" id="bkExport">Esporta</button><button class="btn" type="button" id="bkImport">Importa</button><button class="btn" type="button" id="uiReset">Ripristina i colori</button></div></section>
 </div></div>

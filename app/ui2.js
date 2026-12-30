@@ -212,7 +212,7 @@ async function boot(){
   await Promise.all(SAMPLES.map(async([u,n])=>{try{const r=await fetch(u);if(!r.ok)throw 0;let buf;if(u.endsWith('.b64.txt')){const s=atob((await r.text()).trim());const a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);buf=a.buffer;}else buf=await r.arrayBuffer();await addFile(n,buf,{sample:true});}catch(e){console.warn('sample',u,e);}}));
   // what is needed now, counted on the start screen (wait.js); the rest after the app is on screen
   const own=plan.first;bootStep(0,own.length);await nextPaint();let drawn=performance.now();
-  for(let k=0;k<own.length;k++){bootStep(k,own.length);if(performance.now()-drawn>50){await nextPaint();drawn=performance.now();}
+  for(let k=0;k<own.length;k++){bootStep(k,own.length);if(byId((isTele(own[k])?'ld:':'xml:')+own[k]))continue;if(performance.now()-drawn>50){await nextPaint();drawn=performance.now();}
     try{await savedOpen(own[k]);}catch(e){console.warn(e);}}
   bootStep(own.length,own.length);
   store.items.sort((a,b)=>(a.sample?1:0)-(b.sample?1:0));

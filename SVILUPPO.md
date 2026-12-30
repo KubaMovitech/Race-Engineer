@@ -483,3 +483,16 @@ con la nuova, deve dare lo stesso HTML in ogni scheda.
 - **Prova grafica**: online misura a gara molto avanzata. Non giudica più il contrasto di un avviso mentre appare o svanisce, e scrive il motivo di un errore nelle note
   del controllo, leggibili senza accesso a GitHub.
 - **Skill di Claude Code**: fuori dal repository (`.claude/` è ignorata).
+
+## 3.9.0: l'archivio nel programma
+
+- **Dove**: `%LOCALAPPDATA%\DataEngineer\archivio`, un file per voce col nome ricavato dalla chiave (Windows non distingue maiuscole e minuscole) e dentro `{"k","t","v"}`. Si
+  scrive su un file a parte, `Sync`, poi si rinomina. Un file rovinato si mette da parte (`.bad`) e la voce torna dall'ultima copia.
+- **Come arriva all'app**: il programma scrive tutto nella pagina al posto di `<!--DE_STORE-->` (`body.html`), quindi `LS.get` risponde subito come prima. Ogni modifica parte
+  con `POST /store`, una richiesta alla volta. Usare sempre `LS` o `rawGet`/`rawSet`: mai `localStorage` diretto per le voci `pitwall:`.
+- **Restano nel browser** (`DEPOT_HERE`): `files:meta`, `lib:auto`, `bk:id`. Descrivono i file tenuti in quel browser.
+- **Altre finestre**: messaggio `store` su `/live` (solo pagine di questo PC, mai la squadra) con le voci cambiate, o solo `rev` se sono grandi: la pagina chiede `GET /store?rev=n`.
+- **Programma chiuso**: le modifiche aspettano in `depot:wait:<pagina>` nel browser. Alla riapertura valgono solo se più nuove di quelle dell'archivio.
+- **Senza archivio** (file aperto a mano, `Muretto.html`, `-demo` senza `-data`) tutto resta nel browser come prima.
+- **Copie**: le fa il programma ogni 3 minuti se qualcosa è cambiato e quando si chiude, con le regole di `backup.go` e il nome `000000-…`.
+- **`-data <cartella>`**: un'altra cartella per tutti i dati del programma. Va usata per ogni prova: senza, un programma di prova non demo scrive nei dati veri.

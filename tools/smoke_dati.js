@@ -17,6 +17,11 @@ try{const files=[];let n=0;
     await p.addInitScript(v=>{if(!localStorage.getItem('pitwall:seenVer'))localStorage.setItem('pitwall:seenVer',JSON.stringify(v));},version);
     await p.goto(url);await p.waitForFunction(()=>typeof store!=='undefined'&&typeof BK!=='undefined'&&document.querySelector('#proNav .pn[data-n="tel"]'));
     await p.evaluate(()=>document.querySelectorAll('.modal').forEach(m=>m.hidden=true));return {ctx,p,errors};};
+  // ---- a file opened while the app starts and opens the saved ones: read once, and its sums are finished
+  {const s=await open();const r=await s.p.evaluate(async b64=>{const buf=Uint8Array.from(atob(b64),c=>c.charCodeAt(0)).buffer,mk=()=>new File([buf],'avvio.ld');await handleFiles([mk()]);const mine=byId('ld:avvio.ld');
+      const again=await savedOpen('avvio.ld');
+      await addFile('avvio.ld',buf);return [again===mine,byId('ld:avvio.ld')===mine,store.items.filter(i=>i.file==='avvio.ld').length];},fs.readFileSync(fixture).toString('base64'));
+    assert.deepEqual(r,[true,true,1]);await s.p.waitForFunction(()=>lds().every(x=>x.cal==='done'));checks++;await s.ctx.close();}
   // ---- a copy leaves after a change, not when nothing changed
   const a=await open();await a.p.setInputFiles('#fileIn',fixture);await a.p.waitForFunction(()=>lds().length>0&&lds().every(s=>s.cal==='done'));
   // the page writes its own state (open tab, library) for a couple of seconds after a file: wait until it is quiet

@@ -19,7 +19,7 @@ import (
 	"time"
 )
 
-const VERSION = "3.8.3"
+const VERSION = "3.9.0"
 
 //go:embed app.html
 var appHTML []byte
@@ -117,6 +117,8 @@ func (h *Hub) routes(id string) http.Handler {
 	mux.HandleFunc("/libstatus", handleLibStatus)
 	mux.HandleFunc("/libdir", handleLibDir)
 	mux.HandleFunc("/backup", handleBackup)
+	mux.HandleFunc("/store", h.handleStore)
+	mux.HandleFunc("/store/copy", h.handleStoreCopy)
 	mux.HandleFunc("/duckdb/", handleDuck)
 	mux.HandleFunc("/ai", handleAI)
 	mux.HandleFunc("/ai/key", handleAIKey)
@@ -129,6 +131,12 @@ func (h *Hub) routes(id string) http.Handler {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
 		b, _ := servedApp()
+		if store != nil {
+			if !localOnly(w, r) { // the page carries what is in the archive
+				return
+			}
+			b = store.page(b)
+		}
 		w.Write(b)
 	})
 	mux.HandleFunc("/version", func(w http.ResponseWriter, r *http.Request) {
@@ -384,6 +392,7 @@ func main() {
 	relayF := flag.String("relay", "", "solo per prove: indirizzo del server della squadra")
 	winF := flag.Bool("window", false, "apri la finestra dell'app anche con la console")
 	noWinF := flag.Bool("nowindow", false, "non aprire la finestra dell'app")
+	flag.StringVar(&dataDirF, "data", "", "solo per prove: un'altra cartella per i dati")
 	flag.Parse()
 	demoSpeed = *speed
 	demoSes = *demoSesF
@@ -443,6 +452,16 @@ func main() {
 	}
 	cfg.save()
 	cleanupOld()
+	// the archive of the app. The simulation has one only in a folder of its own: it never touches the real data
+	if !*demo || dataDirF != "" {
+		s, err := openStore(filepath.Join(appDataDir(), "archivio"))
+		if err != nil {
+			fmt.Println("ATTENZIONE: l'archivio non si apre, l'app usa la memoria del browser:", err)
+		} else {
+			store = s
+			go s.keepCopies(3 * time.Minute)
+		}
+	}
 	// the local page first (so a second launch finds us), then the window, then updates
 	hub := &Hub{subs: map[chan []byte]bool{}, last: map[string][]byte{}, cfg: cfg}
 	if err := hub.serve(cfg.Port, cfg.ID); err != nil {
@@ -588,6 +607,7 @@ func main() {
 			off, _ := json.Marshal(M{"id": cfg.ID, "on": false, "t": time.Now().UnixMilli()})
 			mq.Close(base+"hi", team.seal(off))
 		}
+		store.copyIfNew()
 		os.Exit(0)
 	}
 	if gui {
