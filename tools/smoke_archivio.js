@@ -4,17 +4,10 @@
 // node tools/smoke_archivio.js <the program> [port]
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
-const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{spawn}=require('node:child_process');
+const fs=require('node:fs'),path=require('node:path');
 const [exe,port='8794']=process.argv.slice(2);if(!exe)throw new Error('Usage: node tools/smoke_archivio.js <program> [port]');
 const version=/const APP_VERSION='([^']+)'/.exec(fs.readFileSync(path.join(__dirname,'../app/ui17.js'),'utf8'))[1];
-const dir=fs.mkdtempSync(path.join(os.tmpdir(),'de-archivio-')),data=path.join(dir,'dati'),url=`http://localhost:${port}/`,prog=path.join(dir,path.basename(exe));
-fs.copyFileSync(exe,prog);fs.chmodSync(prog,0o755);fs.mkdirSync(path.join(dir,'UserData'));fs.writeFileSync(path.join(dir,'lmu_userdata.txt'),path.join(dir,'UserData'));
-fs.writeFileSync(path.join(dir,'databridge.json'),JSON.stringify({team:'',id:'0a0a0a0a0a0a',port:+port,hz:4,local:true}));
-let proc=null;const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const start=async()=>{proc=spawn(prog,['-demo','-nowindow','-data',data],{cwd:dir,stdio:'ignore'});for(let i=0;i<80;i++){try{await fetch(url+'version');return;}catch(e){await wait(100);}}throw new Error('il programma non risponde');};
-const stop=()=>new Promise(r=>{const p=proc;proc=null;if(!p)return r();p.once('exit',r);p.kill();});
-const kept=async()=>(await (await fetch(url+'store')).json()).data;
-const until=async(f,what,ms=8000)=>{const end=Date.now()+ms;for(;;){if(await f())return;if(Date.now()>end)throw new Error('non è successo: '+what);await wait(60);}};
+const P=require('./own_program.js')(exe,port,'archivio'),{data,url,wait,kept}=P,start=()=>P.start(),stop=()=>P.stop(),until=(...a)=>P.until(...a);
 (async()=>{const browser=await chromium.launch();let checks=0;const ok=(a,b,m)=>{assert.deepEqual(a,b,m);checks++;};
 try{await start();const errors=[];
   const ctxOf=async seed=>{const c=await browser.newContext({viewport:{width:1366,height:768}});await c.route('**/*',r=>new URL(r.request().url()).origin===new URL(url).origin?r.continue():r.abort());
@@ -24,14 +17,14 @@ try{await start();const errors=[];
 
   // ---- 1. the first time: what was in the browser goes to the program, and stays in the browser too
   const run=t=>({date:t,trk:'Prova',car:'Auto',best:100});
-  const old={'pitwall:hist':JSON.stringify({a:run(1),b:run(2)}),'pitwall:note:prova':'"frenare </script> prima à €"','pitwall:su:Tab':'"grande"','pitwall:su:tab':'"piccola"','pitwall:files:meta':'{"x.ld":{"n":1}}','pitwall:rotta':'{non vale','altro':'non mio'};
+  const old={'pitwall:hist':JSON.stringify({a:run(1),b:run(2)}),'pitwall:note:prova':'"frenare </script> prima à €"','pitwall:su:Tab':'"grande"','pitwall:su:tab':'"piccola"','pitwall:lib:auto':'{"x.svm":"1"}','pitwall:rotta':'{non vale','altro':'non mio'};
   for(let i=0;i<30;i++)old['pitwall:note:'+i]=JSON.stringify('nota '+i);
   const one=await ctxOf(old),a=await open(one);
   await until(()=>a.evaluate(()=>!!localStorage.getItem('depot:done')),'passaggio al programma');
   let d=await kept();
   for(const k of ['pitwall:note:prova','pitwall:su:Tab','pitwall:su:tab','pitwall:note:29'])ok(d[k],old[k],k);
   ok(Object.keys(JSON.parse(d['pitwall:hist'])),['a','b']);
-  ok(['altro','pitwall:rotta','pitwall:files:meta'].filter(k=>k in d),[],'non vanno nell\'archivio');
+  ok(['altro','pitwall:rotta','pitwall:lib:auto'].filter(k=>k in d),[],'non vanno nell\'archivio');
   ok(await a.evaluate(k=>localStorage.getItem(k),'pitwall:note:prova'),old['pitwall:note:prova'],'il browser non si svuota');
   ok(await a.evaluate(()=>[LS.get('note:prova'),LS.get('su:Tab'),document.querySelector('#deStore')]),['frenare </script> prima à €','grande',null]);
   assert.match(await a.locator('#toastStack').innerText(),/cartella di questo PC/);checks++;
@@ -58,6 +51,15 @@ try{await start();const errors=[];
   await c.evaluate(()=>{const n=DEPOT.rev;DEPOT.rev=1;depotPull();DEPOT.rev=n;});await wait(300);await c.evaluate(()=>LS.set('note:prova','mia'));await until(async()=>(await kept())['pitwall:note:prova']==='"mia"','salvata');await wait(200);
   free();await wait(400);ok(await c.evaluate(()=>LS.get('note:prova')),'mia');await c.unroute('**/store?rev=*');
   ok(await c.evaluate(async()=>{await depotPull();return DEPOT.rev;}),(await (await fetch(url+'store')).json()).rev);await c.evaluate(()=>LS.set('note:prova','tre'));await until(()=>e.evaluate(()=>LS.get('note:prova')==='tre'),'di nuovo uguali');
+
+  // two windows add to the history at the same moment, one without hearing the other: both stay, also after a wait with the program closed
+  const deaf=await ctxOf();await deaf.route('**/live*',r=>r.abort());const g1=await open(deaf);
+  await c.evaluate(()=>LS.set('hist',{...LS.get('hist',{}),x1:{date:11,trk:'Prova',car:'Auto',best:99}}));await until(async()=>/"x1"/.test((await kept())['pitwall:hist']),'prima aggiunta');
+  ok(await g1.evaluate(()=>'x1' in LS.get('hist',{})),false);await g1.evaluate(()=>LS.set('hist',{...LS.get('hist',{}),x2:{date:12,trk:'Prova',car:'Auto',best:98}}));
+  await until(async()=>/"x2"/.test((await kept())['pitwall:hist']),'seconda aggiunta');ok(Object.keys(JSON.parse((await kept())['pitwall:hist'])).sort(),['a','b','x1','x2','z']);
+  await until(()=>g1.evaluate(()=>'x1' in LS.get('hist',{})),'lo sa anche chi non ascoltava');await until(()=>c.evaluate(()=>'x2' in LS.get('hist',{})),'e l\'altra');checks++;
+  // a plain setting: the last one written counts
+  await c.evaluate(()=>LS.set('note:insieme','prima'));await until(async()=>(await kept())['pitwall:note:insieme'],'nota');await g1.evaluate(()=>LS.set('note:insieme','dopo'));await until(async()=>(await kept())['pitwall:note:insieme']==='"dopo"','ultima nota');checks++;await deaf.close();
 
   // ---- 4. the pages for OBS read and never write
   const o=await open(one,'#ov');ok(await o.evaluate(()=>[DEPOT.ro,LS.get('note:prova')]),[true,'tre']);
@@ -92,4 +94,4 @@ try{await start();const errors=[];
   const g=await open(three);await g.waitForSelector('#toastStack .toast.sticky');assert.match(await g.locator('#toastStack .toast.sticky').innerText(),/restano nel browser/);checks++;
   await g.evaluate(()=>LS.set('note:mia','ancora mia'));ok(await g.evaluate(()=>[DEPOT.on,localStorage.getItem('pitwall:note:mia'),localStorage.getItem('depot:done')]),[false,'"ancora mia"',null]);
   ok(errors,[]);console.log(`Archivio nel programma: ${checks} controlli superati`);
-}finally{await browser.close();await stop();for(let i=0;i<20;i++)try{fs.rmSync(dir,{recursive:true,force:true});break;}catch(e){await wait(200);}}})().catch(e=>{console.error(e);process.exitCode=1;});
+}finally{await browser.close();await P.clean();}})().catch(e=>{console.error(e);process.exitCode=1;});

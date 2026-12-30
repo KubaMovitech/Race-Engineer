@@ -25,17 +25,22 @@ let _cfg=null;function cfg(){if(!_cfg)_cfg={...CFG_DEF,...LS.get('cfg',{})};retu
 function saveCfg(){LS.set('cfg',_cfg);}
 const num=v=>v===''||v==null?NaN:+v;
 
-// ---------- local library (IndexedDB, only in this browser)
+// ---------- local library (IndexedDB, only in this browser; with the program the telemetries are not here but on the PC: depot.js)
 const IDB={db:null,
   open(){return new Promise(res=>{try{const r=indexedDB.open('pitwall',1);r.onupgradeneeded=()=>r.result.createObjectStore('files',{keyPath:'name'});r.onsuccess=()=>{this.db=r.result;res(true);};r.onerror=()=>res(false);}catch(e){res(false);}});},
   tx(m){return this.db.transaction('files',m).objectStore('files');},
   all(){return new Promise(res=>{if(!this.db)return res([]);try{const r=this.tx('readonly').getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>res([]);}catch(e){res([]);}});},
   // true when the file is really on disk: the space can run out while it is written
-  put(o){return new Promise(res=>{const no=e=>{saveFail(`${tr('File aperto ma non salvato')}: ${o.name}. ${/quota/i.test(e?.name||'')?tr('Lo spazio del browser è pieno: togli qualche telemetria.'):tr('Alla prossima apertura andrà ricaricato.')}`);res(false);};
+  put(o){if(teleHere(o.name))return teleKeep(o).then(()=>{this.drop(o.name);return true;},e=>{saveFail(`${tr('File aperto ma non salvato')}: ${o.name}. ${e.message}`);return false;});
+    delete o.from;return new Promise(res=>{const no=e=>{saveFail(`${tr('File aperto ma non salvato')}: ${o.name}. ${/quota/i.test(e?.name||'')?tr('Lo spazio del browser è pieno: togli qualche telemetria.'):tr('Alla prossima apertura andrà ricaricato.')}`);res(false);};
     if(!this.db)return no();try{const t=this.db.transaction('files','readwrite');t.oncomplete=()=>res(true);t.onabort=()=>no(t.error);t.objectStore('files').put(o);}catch(e){no(e);}});},
-  del(n){SAVED.names.delete(n);try{this.db&&this.tx('readwrite').delete(n);}catch(e){}},
-  names(){return new Promise(res=>{if(!this.db)return res([]);try{const r=this.tx('readonly').getAllKeys();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>res([]);}catch(e){res([]);}});},
-  get(n){return new Promise(res=>{if(!this.db)return res(null);try{const r=this.tx('readonly').get(n);r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null);}catch(e){res(null);}});}
+  del(n){SAVED.names.delete(n);teleDrop(n);this.drop(n);},
+  drop(n){return new Promise(res=>{if(!this.db)return res();try{const t=this.db.transaction('files','readwrite');t.oncomplete=t.onabort=()=>res();t.objectStore('files').delete(n);}catch(e){res();}});},
+  async names(){return [...new Set([...Object.keys(teleRefs()),...await this.copies()])];},
+  copies(){return new Promise(res=>{if(!this.db)return res([]);try{const r=this.tx('readonly').getAllKeys();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>res([]);}catch(e){res([]);}});},
+  // {name,buf,added}; without buf, why says what is wrong
+  async get(n){const r=teleRefs()[n];if(!r)return this.copy(n);try{return {name:n,buf:await teleRead(n),added:r.added};}catch(e){return {name:n,why:e instanceof TypeError?tr('Data Engineer è chiuso'):e.message};}},
+  copy(n){return new Promise(res=>{if(!this.db)return res(null);try{const r=this.tx('readonly').get(n);r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null);}catch(e){res(null);}});}
 };
 // ---------- the files kept in this browser ----------
 // A telemetry takes time and memory. At the start only the session in use is opened before the app shows; the others open
@@ -59,13 +64,13 @@ function savedNote(){const old=LS.get('files:meta',{}),m={};for(const n of SAVED
     m[S.file]={date:x.date,time:x.time,driver:x.driver,car:x.car,venue:x.venue,s:S.size,laps:L.length,...(S.best?{best:+S.best.time.toFixed(3)}:{}),added:S.addedAt||old[S.file]?.added||0,
       with:[o?(o.P===S?o.D:o.P).file:'',(S.merged||(o?.P.merged))?.R.file||''].filter(n=>n&&SAVED.names.has(n))};}
   if(JSON.stringify(m)!==JSON.stringify(old))LS.set('files:meta',m);}
-const savedClosed=()=>{const m=LS.get('files:meta',{});return [...SAVED.names].filter(n=>isTele(n)&&m[n]&&!byId('ld:'+n)).map(n=>({...m[n],p:n,saved:true}));};
+const savedClosed=()=>{const m=LS.get('files:meta',{}),R=teleRefs();return [...SAVED.names].filter(n=>isTele(n)&&m[n]&&!byId('ld:'+n)).map(n=>({...m[n],p:n,saved:true,gone:teleGone(R[n])}));};
 const savedIdle=()=>new Promise(r=>window.requestIdleCallback?requestIdleCallback(()=>r(),{timeout:600}):setTimeout(r,40));
-async function savedOpen(name){const f=await IDB.get(name);if(!f?.buf)throw new Error('il file non è più nel browser: caricalo di nuovo');const it=await addFile(name,f.buf);it.addedAt=f.added;return it;}
+async function savedOpen(name){const f=await IDB.get(name);if(!f?.buf)throw new Error(f?.why||tr('il file non è più nel browser: caricalo di nuovo'));const it=await addFile(name,f.buf);it.addedAt=f.added;return it;}
 async function gunzip(buf){const ds=new DecompressionStream('gzip');return await new Response(new Blob([buf]).stream().pipeThrough(ds)).arrayBuffer();}
 function extOf(n){const m=n.toLowerCase().match(/\.(ld|duckdb|xml|svm)(\.gz)?$/);return m?m[1]:null;}
 
-async function addFile(name,buf,{persist=false,sample=false}={}){
+async function addFile(name,buf,{persist=false,sample=false,from}={}){
   const orig=buf; // saved as it came: a .gz stays compressed, so it opens again next time
   if(/\.gz$/i.test(name))buf=await gunzip(buf);
   const ext=extOf(name);let item;
@@ -81,7 +86,7 @@ async function addFile(name,buf,{persist=false,sample=false}={}){
   // A re-import may reuse the filename. Never reuse a match referencing an earlier recording.
   if(typeof SRC!=='undefined')for(const [k,r] of SRC.m)if(r.P.id===item.id||r.D.id===item.id)SRC.m.delete(k);
   if(old>=0)store.items.splice(old,1,item);else store.items.push(item);
-  if(persist){item.addedAt=Date.now();SAVED.names.add(name);IDB.put({name,buf:orig,added:item.addedAt});}
+  if(persist){item.addedAt=Date.now();SAVED.names.add(name);IDB.put({name,buf:orig,added:item.addedAt,from});}
   return item;
 }
 function sessLabel(S){const m=S.meta;return `${m.venue||'Pista'}${m.car?' · '+m.car:''} · ${m.date?m.date.slice(0,5):''} ${m.time?m.time.slice(0,5):''}`.trim();}
@@ -106,27 +111,27 @@ function renderLib(){
       return `<div class="lbrow${on?' on':''}" data-id="${esc(it.id)}"><div class="lbn"><b title="${esc(it.file)}">${esc(it.label)}</b><small>${[info,mb(it.size),it.sample?tr('esempio'):''].filter(Boolean).join(' · ')}</small></div>
         ${tw&&!it.dupOf?`<button type="button" class="btn" data-a="split" title="${esc(tr('Torna a due sessioni distinte'))}">${tr('Separa')}</button>`:''}${k!=='svm'&&!it.dupOf?`<button type="button" class="btn" data-a="open">${tr('Apri')}</button>`:''}${k==='ld'?`<button type="button" class="btn${isRef(it)?' on':''}" data-a="ref" title="${esc(tr('Giro di riferimento nel Coach'))}">${isRef(it)?'★':'☆'}</button>`:''}<button type="button" class="btn" data-a="del" aria-label="${esc(tr('Rimuovi'))}">×</button></div>`;};
     return `<div class="lbcard" data-k="${k}"><div class="lbh"><b>${tr(title)}</b><span class="mono">${ext} · ${its.length+(k==='ld'?closed.length:0)}</span></div><p class="muted small">${tr(what)}</p>
-      <div class="lblist">${its.map(row).join('')+(k==='ld'?closed.map(f=>`<div class="lbrow" data-saved="${esc(f.p)}"><div class="lbn"><b title="${esc(f.p)}">${esc([f.venue,f.car,(f.date||'').slice(0,5)+' '+(f.time||'').slice(0,5)].filter(x=>x&&x.trim()).join(' · '))}</b><small>${tr('chiusa')} · ${f.laps} ${tr('giri')} · ${mb(f.s)}</small></div><button type="button" class="btn" data-a="open">${tr('Apri')}</button><button type="button" class="btn" data-a="del" aria-label="${esc(tr('Rimuovi'))}">×</button></div>`).join(''):'')||`<div class="muted small">${tr('Nessun file')}</div>`}</div><p class="small" style="color:var(--faint)">${tr('In LMU di solito in')}: <span class="mono">${esc(where)}</span></p></div>`;};
+      <div class="lblist">${its.map(row).join('')+(k==='ld'?closed.map(f=>`<div class="lbrow" data-saved="${esc(f.p)}"><div class="lbn"><b title="${esc(f.p)}">${esc([f.venue,f.car,(f.date||'').slice(0,5)+' '+(f.time||'').slice(0,5)].filter(x=>x&&x.trim()).join(' · '))}</b><small>${f.gone?`<span style="color:var(--warn)">${tr('non è più sul PC')}</span>`:tr('chiusa')} · ${f.laps} ${tr('giri')} · ${mb(f.s)}</small></div>${f.gone?'':`<button type="button" class="btn" data-a="open">${tr('Apri')}</button>`}<button type="button" class="btn" data-a="del" aria-label="${esc(tr('Rimuovi'))}">×</button></div>`).join(''):'')||`<div class="muted small">${tr('Nessun file')}</div>`}</div><p class="small" style="color:var(--faint)">${tr('In LMU di solito in')}: <span class="mono">${esc(where)}</span></p></div>`;};
   const samples=store.items.filter(x=>x.sample);
   el.innerHTML=`<div class="lbtop"><button type="button" class="btn primary" data-a="add">${tr('Aggiungi file')}</button><span class="muted small">${tr('oppure trascinali qui (.ld · .duckdb · .xml · .svm, anche più insieme)')}</span><span class="sp"></span>
       ${samples.length?`<button type="button" class="btn" data-a="nosamples">${tr('Togli gli esempi')}</button>`:''}${store.items.some(x=>!x.sample)?`<button type="button" class="btn" data-a="clear">${tr('Togli tutti i miei file')}</button>`:''}</div>
     ${closed.length?`<p class="muted small">${tr('All\'avvio si riaprono le ultime')} ${SAVED_OPEN} ${tr('telemetrie. Le altre restano salvate e chiuse: si aprono da qui o dalla Libreria.')}</p>`:''}
     <div class="lbgrid">${LIB_KINDS.map(card).join('')}</div>
-    <p class="muted small" style="margin:6px 0 0">${tr('I file restano solo in questo browser. Progressi, tempo di sosta per pista e passo sul bagnato si salvano a parte: restano anche se togli i file.')}</p>`;
+    <p class="muted small" style="margin:6px 0 0">${tr(DEPOT.on?'Le telemetrie si leggono dalle cartelle di LMU: se le cancelli da lì non si riaprono più. Quelle che importi da altrove e i riferimenti ★ li tiene Data Engineer.':'I file restano solo in questo browser.')} ${tr('Progressi, tempo di sosta per pista e passo sul bagnato si salvano a parte: restano anche se togli i file.')}</p>`;
   el.querySelector('[data-a="add"]').onclick=()=>$('#fileIn').click();
   const ns=el.querySelector('[data-a="nosamples"]');if(ns)ns.onclick=()=>libRemove(samples);
   const cl=el.querySelector('[data-a="clear"]');if(cl)cl.onclick=()=>{if(confirm(tr('Togliere tutti i file caricati? Progressi e dati imparati restano.'))){savedClosed().forEach(f=>IDB.del(f.p));libRemove(store.items.filter(x=>!x.sample));}};
   el.querySelectorAll('[data-saved]').forEach(r=>{const n=r.dataset.saved;r.querySelector('[data-a="del"]').onclick=()=>{IDB.del(n);savedNote();renderLib();};
-    r.querySelector('[data-a="open"]').onclick=e=>withBusy(e.currentTarget,async()=>{try{const it=await savedOpen(n);relink();const v=it.dupOf||it.id;$('#gSess').dataset.want=v;LS.set('sess',v);refreshAll();}catch(x){toast(n+': '+x.message);}});});
+    const op=r.querySelector('[data-a="open"]');if(op)op.onclick=e=>withBusy(e.currentTarget,async()=>{try{const it=await savedOpen(n);relink();const v=it.dupOf||it.id;$('#gSess').dataset.want=v;LS.set('sess',v);refreshAll();}catch(x){toast(n+': '+x.message);}});});
   el.querySelectorAll('.lbrow[data-id]').forEach(r=>{const it=byId(r.dataset.id);if(!it)return;
     r.querySelectorAll('button').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
       if(a==='del')libRemove([it]);
       else if(a==='split'){const o=srcOf(it);if(o&&confirm(tr('Separare MoTeC e DuckDB? Torneranno due sessioni distinte.'))){srcSet(o.P,o.D,'split');relink();refreshAll();}}
-      else if(a==='ref'){LS.set('ref:'+it.id,!isRef(it));$('#coRef').dataset.sess='';renderLib();if(curView()==='coach')RENDER.coach();}
+      else if(a==='ref'){LS.set('ref:'+it.id,!isRef(it));if(isRef(it))teleStar(it.file);$('#coRef').dataset.sess='';renderLib();if(curView()==='coach')RENDER.coach();}
       else if(a==='open'){const v=it.kind==='ld'?it.id:(lds().find(S=>S.merged?.R===it)?.id||it.id+'|0');$('#gSess').value=v;LS.set('sess',v);renderHero();RENDER[curView()]();renderLib();}});});
 }
 async function handleFiles(files){
-  for(const f of files){try{if(/\.duckdb(\.gz)?$/i.test(f.name))toast(`Apro ${f.name}…`);const it=await addFile(f.name,await f.arrayBuffer(),{persist:true});toast('Caricato: '+it.label);if(it.kind==='ld'){$('#gSess').dataset.want=it.id;if(typeof ARCH!=='undefined')ARCH.key='';}if(it.kind==='xml'){relink();if(!lds().some(S=>S.merged?.R===it))$('#gSess').dataset.want=it.id+'|0';}}catch(e){console.error(e);toast(`${f.name}: ${e.message}`);}}
+  for(const f of files){try{if(/\.duckdb(\.gz)?$/i.test(f.name))toast(`Apro ${f.name}…`);const it=await addFile(f.name,await f.arrayBuffer(),{persist:true,from:f.from});toast('Caricato: '+it.label);if(it.kind==='ld'){$('#gSess').dataset.want=it.id;if(typeof ARCH!=='undefined')ARCH.key='';}if(it.kind==='xml'){relink();if(!lds().some(S=>S.merged?.R===it))$('#gSess').dataset.want=it.id+'|0';}}catch(e){console.error(e);toast(`${f.name}: ${e.message}`);}}
   relink();learnPitLoss();lds().forEach(S=>{try{recordHistory(S);}catch(e){}});refreshAll();
   // later, one at a time: what these runs say about the normal balance of their car (engine.js) and their record for the live gap (dlive.js)
   (async()=>{for(const S of lds()){if(S.cal)continue;S.cal='wait';await savedIdle();try{if(typeof enRecord==='function'&&enRecord(S))lds().forEach(o=>o.cache.delete('en:base'));}catch(e){console.error(e);}try{dlFromSession(S);}catch(e){console.error(e);}S.cal='done';}})();

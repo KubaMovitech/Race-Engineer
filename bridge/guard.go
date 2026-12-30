@@ -10,14 +10,15 @@ import (
 // browser can send requests to localhost: without a check it could read the telemetry or change the settings.
 //   - the address must be localhost (a site can make its own name point to 127.0.0.1);
 //   - a request from another page is refused, whatever it asks; only opening the app itself from a link is allowed;
-//   - whatever changes something is a POST with JSON.
+//   - whatever changes something is a POST with JSON; only the telemetries of the user are a PUT with the file (files.go).
 func guard(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !isLocalHost(r.Host) || foreignPage(r) {
 			http.Error(w, "solo dall'app di questo PC", http.StatusForbidden)
 			return
 		}
-		if r.Method != http.MethodGet && r.Method != http.MethodHead && !strings.HasPrefix(r.Header.Get("Content-Type"), "application/json") {
+		file := r.Method == http.MethodPut && r.URL.Path == "/files" && r.Header.Get("Content-Type") == "application/octet-stream"
+		if r.Method != http.MethodGet && r.Method != http.MethodHead && !file && !strings.HasPrefix(r.Header.Get("Content-Type"), "application/json") {
 			http.Error(w, "POST json", http.StatusBadRequest)
 			return
 		}

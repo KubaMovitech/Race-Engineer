@@ -6,11 +6,12 @@
 const LDSYNC={files:[],dir:'',err:'',busy:false,last:0};
 const ldIsRef=p=>/^(riferimenti|SET:)\//i.test(p)||(typeof shopOfFile==='function'&&!!shopOfFile(p));
 const ldName=p=>p.split('/').pop();
-async function ldFetch(p){const r=await fetch('/ldlib/file?p='+encodeURIComponent(p),{cache:'no-store'});if(!r.ok)throw new Error(await r.text());return new File([await r.arrayBuffer()],ldName(p));}
+async function ldFetch(p){const r=await fetch('/ldlib/file?p='+encodeURIComponent(p),{cache:'no-store'});if(!r.ok)throw new Error(await r.text());const b=await r.arrayBuffer();
+  return Object.assign(new File([b],ldName(p)),{from:{p,s:b.byteLength,t:LDSYNC.files.find(f=>f.p===p)?.t||0}});}   // from: where it is, so it is not kept twice
 async function ldOpen(p,{ref=false,select=true}={}){toast(tr('Carico')+' '+ldName(p)+'…');try{const f=await ldFetch(p);const id='ld:'+f.name;
   if(ref)LS.set('ref:'+id,true);
   if(!select){// a reference: load it without making it the session on screen
-    await addFile(f.name,await f.arrayBuffer(),{persist:true});relink();const keep=[TW.SA,TW.a];refreshAll();if(keep[0]&&byId(keep[0].id)){TW.SA=keep[0];TW.a=keep[1];}}
+    await addFile(f.name,await f.arrayBuffer(),{persist:true,from:f.from});relink();const keep=[TW.SA,TW.a];refreshAll();if(keep[0]&&byId(keep[0].id)){TW.SA=keep[0];TW.a=keep[1];}}
   else await handleFiles([f]);const seen=LS.get('ld:seen',{});const e=LDSYNC.files.find(x=>x.p===p);if(e){seen[p]=e.t+':'+e.s;LS.set('ld:seen',seen);}
   const primary=byId(byId(id)?.dupOf||id);if(select&&primary){$('#gSess').value=primary.id;LS.set('sess',primary.id);renderHero();RENDER[curView()]?.();resAttach(primary,(e||LIBV.ld?.find(x=>x.p===p))?.t);}return primary;}catch(e){toast(ldName(p)+': '+e.message);return null;}}
 // ---------- the results of the same session (UserData\Log\Results) join the telemetry by themselves ----------

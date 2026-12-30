@@ -221,6 +221,7 @@ async function boot(){
   let tab=LS.get('tab',!window.MURETTO_PAGE&&!lds().some(s=>!s.sample)?'lib':'stint');if(location.hash&&RENDER[location.hash.slice(1)])tab=location.hash.slice(1);
   showView(tab);
   if(plan.rest.length)bootRest(plan.rest);
+  setTimeout(()=>teleTidy(),20000);
 }
 // The other saved files, one at a time while the page has nothing to do. What is on screen is drawn again only if it changed.
 async function bootRest(list){SAVED.left=list.length;const now=()=>{const S=active()?.S;return S?S.id+'|'+(S.merged?.R.id||'')+'|'+(S.src?.twin||''):'';},was=now();

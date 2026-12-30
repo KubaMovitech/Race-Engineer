@@ -19,7 +19,7 @@ import (
 	"time"
 )
 
-const VERSION = "3.9.0"
+const VERSION = "3.10.0"
 
 //go:embed app.html
 var appHTML []byte
@@ -118,6 +118,7 @@ func (h *Hub) routes(id string) http.Handler {
 	mux.HandleFunc("/libdir", handleLibDir)
 	mux.HandleFunc("/backup", handleBackup)
 	mux.HandleFunc("/store", h.handleStore)
+	mux.HandleFunc("/files", handleFiles)
 	mux.HandleFunc("/store/copy", h.handleStoreCopy)
 	mux.HandleFunc("/duckdb/", handleDuck)
 	mux.HandleFunc("/ai", handleAI)
