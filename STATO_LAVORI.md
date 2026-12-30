@@ -549,3 +549,12 @@ migliore corrisponde un tempo migliore a Silverstone (correlazione 0,74 su 99 pa
 - Primo avvio: le voci del browser si aggiungono all'archivio, si rileggono e si confrontano. Se qualcosa non torna l'app resta sul browser e lo dice. Dal browser non si cancella niente.
 - Provato con la copia vera di chi sviluppa, solo sul suo PC: 230 voci su 230 identiche, e la 3.8.3 riaperta ritrova ancora i suoi dati.
 - Prova nuova `tools/smoke_archivio.js` (34 controlli); con tre guasti messi apposta fallisce.
+
+## 3.10.0 · telemetrie lette dal loro posto (31/12/2026)
+
+- Le telemetrie si leggono dalle cartelle di LMU: nel browser non resta una seconda copia. Quelle importate da altrove e i riferimenti ★ li tiene il programma in `%LOCALAPPDATA%\DataEngineer\file\`.
+- Le copie vecchie si tolgono da sole, una alla volta, dopo il confronto byte per byte. Provato su una copia del profilo vero di chi sviluppa: 168 su 168 passate, 152 lette dal gioco e 16 tenute dal programma, spazio nel browser da 1.201 a 26 MB.
+- Una telemetria cancellata dalle cartelle di LMU non si riapre più: la Libreria scrive «non è più sul PC». Storico, tempi e giri migliori restano.
+- Archivio: due finestre che aggiungono allo storico nello stesso momento non si cancellano più l'aggiunta. Il programma se ne accorge e l'app unisce le due (nella 3.9.0 vinceva l'ultima).
+- Un file aperto mentre l'app si avvia non resta più a metà.
+- Prova nuova `tools/smoke_file.js` (26 controlli); con tre guasti messi apposta fallisce.

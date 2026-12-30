@@ -1,20 +1,19 @@
 {
  "app": {
   "file": "Data_Engineer.html",
-  "sha256": "f6bfd3fa646abc2aa9512ce2ed3be718514167f54e91c46f8e3919e08c500058"
+  "sha256": "dd93b33f519f443730e61b07175d4e468d9fa1e3fe170991295aef8b976f2c94"
  },
  "bridge": {
   "file": "DataEngineerBridge.exe",
-  "sha256": "cce83a05a00eea90fce14425cdefc857726fbbf106ae57a612931bcae5f97891"
+  "sha256": "2c1630ed510904c2c34731600c90794c3ebff1d3891871393d4979829f79227a"
  },
  "date": "2026-12-31",
  "notes": [
-  "I tuoi dati stanno sul PC: storico, note, prove e impostazioni ora sono in una cartella di Data Engineer e non più nella memoria del browser. Il passaggio è automatico, al primo avvio, e quello che c'era resta anche nel browser finché non è tutto controllato.\r",
-  "Se Data Engineer si chiude mentre lavori, le ultime modifiche aspettano e si salvano appena lo riapri. Un avviso te lo dice.\r",
-  "Due finestre aperte insieme mostrano sempre gli stessi dati.\r",
-  "Copie di sicurezza: le fa il programma da solo, anche quando si chiude. Le copie di prima si ripristinano ancora da Personalizza.\r",
-  "Un file aperto mentre l'app si avvia ora si carica fino in fondo: a volte mancavano i dati per il distacco dal vivo.\r"
+  "Telemetrie senza doppioni: Data Engineer le legge dalle cartelle di LMU e non ne tiene più una seconda copia nel browser. Le copie vecchie si tolgono da sole, una alla volta, solo dopo aver controllato che il file sul PC sia identico.\r",
+  "I file che importi da altrove e i giri di riferimento ★ li tiene Data Engineer in una sua cartella: restano anche se pulisci LMU.\r",
+  "Se cancelli una telemetria dalle cartelle di LMU non si riapre più, e la Libreria lo dice. Storico, tempi e giri migliori restano.\r",
+  "Due finestre aperte insieme non si cancellano più a vicenda le ultime uscite nello storico.\r"
  ],
- "sig": "9E6AatW55FcvqT3LNdMdLLcORuzT4fPjc04O3L+JmZcCgjawzbmORxtXjv4Sp9fk6X6dEu+7wJgpt15QYYM8Ag==",
- "version": "3.9.0"
+ "sig": "1mMNoBDbxYdYb11inbDzRTx1Zs09MCR6QaMmIaYAlRHfSrWTmMdBTfIDFdXolr/nOkYdkUoXjHQ0taGW6Dz+AA==",
+ "version": "3.10.0"
 }

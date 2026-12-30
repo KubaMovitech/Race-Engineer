@@ -24,7 +24,9 @@ import (
 // The page gets everything written inside itself (storePage), so it can read it at once as it did from the browser.
 //
 //	GET  /store        → {"id":"…","rev":n,"data":{key:text},"t":{key:ms}}      ?rev=n → only what changed since n, 204 for nothing
-//	POST /store?page=x → body {"set":{key:text}}; {"ok":true,"rev":n}, or {"ok":false,"bad":{key:reason}}: the others are saved
+//	POST /store?page=x → body {"set":{key:text},"base":{key:n}}; {"ok":true,"rev":n}, or {"ok":false,"bad":{key:reason}}: the others are saved.
+//	                     base = the rev the page knew when it changed that entry (sent for the collections). When somebody else has
+//	                     changed it since, it is not saved: "late":{key:text now}, and the page joins the two and sends again
 //	POST /store/copy   → a copy now, in the folder of backup.go
 //
 // Only this PC. Nothing here goes to the team: Hub.send speaks only to the pages of this PC.
@@ -40,6 +42,7 @@ const (
 type storeEntry struct {
 	K string `json:"k"`
 	T int64  `json:"t"`
+	R int64  `json:"r"` // rev of its last change
 	V string `json:"v"`
 }
 
@@ -48,10 +51,8 @@ type Store struct {
 	dir   string
 	id    string
 	m     map[string]storeEntry
-	rev   int64            // grows at every change, and from one start to the next
-	first int64            // rev at the start
-	at    map[string]int64 // rev of the last change of a key, for those changed since the start
-	dirty bool             // changed since the last copy
+	rev   int64 // grows at every change, and from one start to the next
+	dirty bool  // changed since the last copy
 }
 
 var store *Store // nil = the app keeps using the browser (simulation, folder that cannot be written)
@@ -91,8 +92,7 @@ func openStore(dir string) (*Store, error) {
 	if err := os.MkdirAll(dir, 0755); err != nil {
 		return nil, err
 	}
-	s := &Store{dir: dir, m: map[string]storeEntry{}, at: map[string]int64{}, rev: time.Now().UnixMilli()}
-	s.first = s.rev
+	s := &Store{dir: dir, m: map[string]storeEntry{}, rev: time.Now().UnixMilli()}
 	if b, err := os.ReadFile(filepath.Join(dir, "id")); err == nil && len(b) == 16 {
 		s.id = string(b)
 	} else {
@@ -120,6 +120,7 @@ func openStore(dir string) (*Store, error) {
 			continue
 		}
 		s.m[x.K] = x
+		s.rev = max(s.rev, x.R)
 	}
 	if len(bad) > 0 {
 		s.repair(bad)
@@ -158,7 +159,7 @@ func (s *Store) repair(bad []string) {
 }
 
 func (s *Store) put(k, v string) error {
-	e := storeEntry{k, time.Now().UnixMilli(), v}
+	e := storeEntry{k, time.Now().UnixMilli(), s.rev + 1, v}
 	b, err := json.Marshal(e)
 	if err == nil {
 		err = writeWhole(filepath.Join(s.dir, storeFile(k)), b)
@@ -169,16 +170,20 @@ func (s *Store) put(k, v string) error {
 	return err
 }
 
-// Put saves the entries one by one; bad says which ones were not, and why. An entry equal to the saved one is left alone.
-func (s *Store) Put(set map[string]string) (changed map[string]string, bad map[string]string, rev int64) {
+// Put saves the entries one by one; bad says which ones were not, and why; late the ones that somebody else changed after base,
+// as they are now. An entry equal to the saved one is left alone.
+func (s *Store) Put(set map[string]string, base map[string]int64) (changed, bad, late map[string]string, rev int64) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	changed, bad = map[string]string{}, map[string]string{}
+	changed, bad, late = map[string]string{}, map[string]string{}, map[string]string{}
 	for k, v := range set {
 		var err error
 		if !strings.HasPrefix(k, storePrefix) || len(k) > 300 || len(v) > storeMax || !json.Valid([]byte(v)) {
 			err = errors.New("voce non valida")
 		} else if old, ok := s.m[k]; ok && old.V == v {
+			continue
+		} else if n, asked := base[k]; ok && asked && old.R > n {
+			late[k] = old.V
 			continue
 		} else {
 			err = s.put(k, v)
@@ -192,11 +197,8 @@ func (s *Store) Put(set map[string]string) (changed map[string]string, bad map[s
 	if len(changed) > 0 {
 		s.rev++
 		s.dirty = true
-		for k := range changed {
-			s.at[k] = s.rev
-		}
 	}
-	return changed, bad, s.rev
+	return changed, bad, late, s.rev
 }
 
 // everything, or what changed after since; nil when there is nothing
@@ -208,7 +210,7 @@ func (s *Store) json(since int64) []byte {
 	}
 	d, t := make(map[string]string, len(s.m)), make(map[string]int64, len(s.m))
 	for k, e := range s.m {
-		if since < s.first || since > s.rev || s.at[k] > since {
+		if since <= 0 || since > s.rev || e.R > since {
 			d[k], t[k] = e.V, e.T
 		}
 	}
@@ -291,14 +293,15 @@ func (h *Hub) handleStore(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var q struct {
-		Set map[string]string `json:"set"`
+		Set  map[string]string `json:"set"`
+		Base map[string]int64  `json:"base"`
 	}
 	b, err := io.ReadAll(io.LimitReader(r.Body, storeBody+1))
 	if err != nil || len(b) > storeBody || json.Unmarshal(b, &q) != nil {
 		json.NewEncoder(w).Encode(M{"ok": false, "error": "richiesta non valida"})
 		return
 	}
-	changed, bad, rev := store.Put(q.Set)
+	changed, bad, late, rev := store.Put(q.Set, q.Base)
 	if len(changed) > 0 {
 		n := 0
 		for k, v := range changed {
@@ -311,7 +314,7 @@ func (h *Hub) handleStore(w http.ResponseWriter, r *http.Request) {
 		js, _ := json.Marshal(m)
 		h.send("store", js, false)
 	}
-	json.NewEncoder(w).Encode(M{"ok": len(bad) == 0, "rev": rev, "bad": bad})
+	json.NewEncoder(w).Encode(M{"ok": len(bad) == 0, "rev": rev, "bad": bad, "late": late})
 }
 
 func (h *Hub) handleStoreCopy(w http.ResponseWriter, r *http.Request) {

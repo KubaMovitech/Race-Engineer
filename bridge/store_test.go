@@ -37,11 +37,11 @@ func again(t *testing.T, s *Store) *Store {
 func TestStorePutAll(t *testing.T) {
 	s := testStore(t)
 	set := map[string]string{"pitwall:hist": `{"a":1}`, "pitwall:note:Autódromo José Carlos Pace|#007": `"frenare </script> prima"`}
-	ch, bad, rev := s.Put(set)
+	ch, bad, _, rev := s.Put(set, nil)
 	if len(ch) != 2 || len(bad) != 0 {
 		t.Fatal(ch, bad)
 	}
-	if ch, _, r := s.Put(set); len(ch) != 0 || r != rev {
+	if ch, _, _, r := s.Put(set, nil); len(ch) != 0 || r != rev {
 		t.Error("le stesse voci non sono una modifica")
 	}
 	n := again(t, s)
@@ -54,7 +54,7 @@ func TestStorePutAll(t *testing.T) {
 		}
 	}
 	for k, v := range map[string]string{"hist": `1`, "pitwall:x": `{rotto`, "pitwall:y": strings.Repeat(" ", storeMax) + "1"} {
-		if _, bad, _ := s.Put(map[string]string{k: v}); len(bad) != 1 {
+		if _, bad, _, _ := s.Put(map[string]string{k: v}, nil); len(bad) != 1 {
 			t.Error("accettata:", k)
 		}
 	}
@@ -63,7 +63,7 @@ func TestStorePutAll(t *testing.T) {
 // Windows does not tell capitals from small letters in the names of the files
 func TestStoreChiaviSimili(t *testing.T) {
 	s := testStore(t)
-	s.Put(map[string]string{"pitwall:su:Tab": `1`, "pitwall:su:tab": `2`, `pitwall:C:\a/b?*`: `3`})
+	s.Put(map[string]string{"pitwall:su:Tab": `1`, "pitwall:su:tab": `2`, `pitwall:C:\a/b?*`: `3`}, nil)
 	if n := again(t, s); n.m["pitwall:su:Tab"].V != "1" || n.m["pitwall:su:tab"].V != "2" || n.m[`pitwall:C:\a/b?*`].V != "3" {
 		t.Error(n.m)
 	}
@@ -71,7 +71,7 @@ func TestStoreChiaviSimili(t *testing.T) {
 
 func TestStoreFileRovinato(t *testing.T) {
 	s := testStore(t)
-	s.Put(map[string]string{"pitwall:hist": `{"giri":12}`, "pitwall:tab": `"lib"`})
+	s.Put(map[string]string{"pitwall:hist": `{"giri":12}`, "pitwall:tab": `"lib"`}, nil)
 	if err := s.copy(); err != nil {
 		t.Fatal(err)
 	}
@@ -92,7 +92,7 @@ func TestStoreFileRovinato(t *testing.T) {
 
 func TestStoreDiscoPieno(t *testing.T) {
 	s := testStore(t)
-	s.Put(map[string]string{"pitwall:hist": `1`})
+	s.Put(map[string]string{"pitwall:hist": `1`}, nil)
 	good := writeWhole
 	writeWhole = func(p string, b []byte) error {
 		if strings.HasSuffix(p, storeFile("pitwall:hist")) {
@@ -100,7 +100,7 @@ func TestStoreDiscoPieno(t *testing.T) {
 		}
 		return good(p, b)
 	}
-	ch, bad, _ := s.Put(map[string]string{"pitwall:hist": `2`, "pitwall:tab": `"tel"`})
+	ch, bad, _, _ := s.Put(map[string]string{"pitwall:hist": `2`, "pitwall:tab": `"tel"`}, nil)
 	if len(ch) != 1 || bad["pitwall:hist"] != "disco pieno" {
 		t.Error(ch, bad)
 	}
@@ -111,7 +111,7 @@ func TestStoreDiscoPieno(t *testing.T) {
 
 func TestStorePagina(t *testing.T) {
 	s := testStore(t)
-	s.Put(map[string]string{"pitwall:note:x": `"</script><b>"`})
+	s.Put(map[string]string{"pitwall:note:x": `"</script><b>"`}, nil)
 	got := string(s.page([]byte("<title>x</title>" + storeMark + "<p>dopo</p>")))
 	if strings.Count(got, "</script>") != 1 || !strings.HasPrefix(got, `<title>x</title><script type="application/json" id="deStore">{`) || !strings.HasSuffix(got, "</script><p>dopo</p>") {
 		t.Error(got)
@@ -163,8 +163,8 @@ func TestStoreSoloQuestoPC(t *testing.T) {
 	if j := string(s.json(s.rev - 1)); strings.Contains(j, `"pitwall:tab"`) || !strings.Contains(j, `"pitwall:big"`) {
 		t.Error("solo le voci cambiate", len(j))
 	}
-	if j := string(s.json(s.first - 5)); !strings.Contains(j, `"pitwall:tab"`) || !strings.Contains(j, `"pitwall:big"`) {
-		t.Error("dopo un riavvio serve tutto")
+	if n := again(t, s); n.rev < s.rev || strings.Contains(string(n.json(s.rev-1)), `"pitwall:tab"`) || !strings.Contains(string(n.json(s.rev-1)), `"pitwall:big"`) {
+		t.Error("il conto delle modifiche deve continuare dopo un riavvio")
 	}
 	if len(hub.last) != 0 {
 		t.Error("l'archivio non resta nei messaggi per chi arriva dopo")
@@ -203,7 +203,7 @@ func TestStoreCopie(t *testing.T) {
 	if len(backupList("")) != 0 {
 		t.Error("niente da copiare")
 	}
-	s.Put(map[string]string{"pitwall:hist": `{"a":1}`})
+	s.Put(map[string]string{"pitwall:hist": `{"a":1}`}, nil)
 	s.copyIfNew()
 	l := backupList(storeID)
 	if len(l) != 1 {
@@ -220,5 +220,23 @@ func TestStoreCopie(t *testing.T) {
 	}
 	if s.copyIfNew(); s.dirty || len(backupList(storeID)) != 1 {
 		t.Error("nessuna modifica, nessuna copia nuova")
+	}
+}
+
+// two pages start from the same history: the second is told what the first has written, and nothing is lost
+func TestStoreInsieme(t *testing.T) {
+	s := testStore(t)
+	_, _, _, r0 := s.Put(map[string]string{"pitwall:hist": `{"a":1}`}, nil)
+	base := map[string]int64{"pitwall:hist": r0}
+	if ch, _, late, _ := s.Put(map[string]string{"pitwall:hist": `{"a":1,"b":2}`}, base); len(ch) != 1 || len(late) != 0 {
+		t.Error("la prima si salva", ch, late)
+	}
+	n := again(t, s) // also over a restart
+	ch, bad, late, r := n.Put(map[string]string{"pitwall:hist": `{"a":1,"c":3}`, "pitwall:tab": `"x"`}, base)
+	if len(bad) != 0 || late["pitwall:hist"] != `{"a":1,"b":2}` || ch["pitwall:tab"] == "" || ch["pitwall:hist"] != "" {
+		t.Error("la seconda deve saperlo", ch, late)
+	}
+	if ch, _, late, _ := n.Put(map[string]string{"pitwall:hist": `{"a":1,"b":2,"c":3}`}, map[string]int64{"pitwall:hist": r}); len(ch) != 1 || len(late) != 0 {
+		t.Error("unita, si salva", ch, late)
 	}
 }

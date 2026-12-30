@@ -492,7 +492,21 @@ con la nuova, deve dare lo stesso HTML in ogni scheda.
   con `POST /store`, una richiesta alla volta. Usare sempre `LS` o `rawGet`/`rawSet`: mai `localStorage` diretto per le voci `pitwall:`.
 - **Restano nel browser** (`DEPOT_HERE`): `files:meta`, `lib:auto`, `bk:id`. Descrivono i file tenuti in quel browser.
 - **Altre finestre**: messaggio `store` su `/live` (solo pagine di questo PC, mai la squadra) con le voci cambiate, o solo `rev` se sono grandi: la pagina chiede `GET /store?rev=n`.
+- **Due finestre insieme** (dalla 3.10.0): per le raccolte (`DEPOT_JOIN`) la pagina manda anche `base`, l'ultima modifica che conosceva. Se nel frattempo la voce è cambiata il
+  programma non la salva e la rimanda (`late`): l'app unisce le due e riprova. Per le altre voci vale l'ultima scritta.
 - **Programma chiuso**: le modifiche aspettano in `depot:wait:<pagina>` nel browser. Alla riapertura valgono solo se più nuove di quelle dell'archivio.
 - **Senza archivio** (file aperto a mano, `Muretto.html`, `-demo` senza `-data`) tutto resta nel browser come prima.
 - **Copie**: le fa il programma ogni 3 minuti se qualcosa è cambiato e quando si chiude, con le regole di `backup.go` e il nome `000000-…`.
 - **`-data <cartella>`**: un'altra cartella per tutti i dati del programma. Va usata per ogni prova: senza, un programma di prova non demo scrive nei dati veri.
+
+## 3.10.0: le telemetrie si leggono dal loro posto
+
+- **Elenco**: voce `files:ref` dell'archivio, `{nome:{src,p,s,t,added}}`. `src:'ld'` = file nelle cartelle del gioco (`/ldlib/file`), `src:'files'` = tenuto dal programma in
+  `%LOCALAPPDATA%\DataEngineer\file\` (`/files`, `bridge/files.go`). Tutte le finestre e tutti i browser vedono le stesse telemetrie.
+- **`IDB`** (`ui1.js`) resta la porta unica: `put`, `get`, `names`, `del` passano dal programma per i `.ld` e `.duckdb`; `copies`, `copy`, `drop` guardano solo le copie nel
+  browser. Setup e risultati restano nel browser come prima. Senza archivio non cambia niente.
+- **`PUT /files`**: il programma confronta il contenuto (nome, peso, SHA-256) con le cartelle del gioco. Uguale: non tiene niente e risponde col percorso. Diverso, o
+  `keep=1` (riferimenti ★): lo tiene. È l'unico indirizzo che accetta byte (`guard.go`).
+- **Pulizia** (`teleTidy`): 20 secondi dopo l'avvio, una telemetria alla volta, mai durante una sessione dal vivo, in una sola finestra (`navigator.locks`). La copia nel browser
+  si toglie solo dopo averla riletta dal PC e confrontata byte per byte.
+- **Prove**: `tools/own_program.js` avvia un programma con cartelle sue; lo usano `smoke_archivio.js` e `smoke_file.js`.

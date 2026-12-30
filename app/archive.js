@@ -55,7 +55,7 @@ function archiveRows(){
     return {...f,loaded,collision,changed:!!s&&!loaded&&!collision};
   });
   for(const s of mine)if(!used.has(s.id))sources.push({...s.meta,p:s.file,loaded:s,s:s.size,local:true});
-  // saved in this browser, still closed, and no longer in the folders of the game
+  // kept by the program or in this browser, still closed; gone = it was in the folders of the game and is not there any more
   for(const f of savedClosed())if(!byName.has(f.p))sources.push({...f,local:true});
   const candidates=archiveCandidates(sources);
   const byIdMap=new Map(sources.filter(x=>x.loaded).map(x=>[x.loaded.id,x])),seen=new Set(),rows=[];
@@ -172,11 +172,11 @@ async function archiveLoad(row,btn,take){
   try{
     const opened=[],fail=(what,e)=>toast(what+' · '+e.message);
     for(const f of row.group){
-      if(f.loaded||f.w||f.changed||f.collision||!take[archiveFmt(f)==='DuckDB'?'db':'ld'])continue;
+      if(f.loaded||f.w||f.gone||f.changed||f.collision||!take[archiveFmt(f)==='DuckDB'?'db':'ld'])continue;
       try{
         const file=f.saved?null:await ldFetch(f.p);
         if(file&&file.size!==f.s)throw new Error('Il file è cambiato. Aggiorna la libreria e riprova.');
-        const item=file?await addFile(file.name,await file.arrayBuffer(),{persist:true}):await savedOpen(f.p);
+        const item=file?await addFile(file.name,await file.arrayBuffer(),{persist:true,from:file.from}):await savedOpen(f.p);
         if(ldIsRef(f.p))LS.set('ref:'+item.id,true);
         if(file){const seen=LS.get('ld:seen',{});seen[f.p]=f.t+':'+f.s;LS.set('ld:seen',seen);}
         opened.push(item);
@@ -225,7 +225,7 @@ function archiveSources(r){
   const {ld,db,res,setup}=r.info,S=r.s,mb=f=>labF(f.s/1048576,f.s<10485760?1:0)+' MB',rows=[];
   const row=(k,name,note,state,extra='')=>rows.push(`<div class="arTake${state==='open'?' on':''}"><label><input type="checkbox" data-take="${k}"${state==='off'?' disabled':state==='open'?' checked disabled':ARCH_TAKE()[k]===false?'':' checked'}>
     <span><b>${name}</b><small>${esc(note)}</small><em>${ARCH_GIVES[k]}</em></span></label>${extra}</div>`);
-  const file=(k,name,f)=>f&&row(k,name,f.loaded?'aperto':f.w?'LMU sta ancora scrivendo':f.changed||f.collision?'un file con lo stesso nome è già aperto':mb(f),f.loaded?'open':f.w||f.changed||f.collision?'off':'');
+  const file=(k,name,f)=>f&&row(k,name,f.loaded?'aperto':f.gone?'non è più sul PC':f.w?'LMU sta ancora scrivendo':f.changed||f.collision?'un file con lo stesso nome è già aperto':mb(f),f.loaded?'open':f.w||f.gone||f.changed||f.collision?'off':'');
   file('ld','MoTeC',ld);file('db','DuckDB',db);
   const x=r.xml||res?.r;
   if(S?.merged)row('xml','Risultati XML','uniti','open');
@@ -302,7 +302,7 @@ function archiveRender(el){
   const row=(r,i)=>`${!i||archiveDay(shown[i-1])!==archiveDay(r)?`<div class="arDay">${esc(archiveDay(r))}</div>`:''}<button class="arEntry" type="button" data-row="${i}" aria-pressed="${r===cur}">
     <span><b>${esc(archiveTrack(r.venue))}</b><small>${esc(r.ref?archiveRefName(r):archiveCar(r.car)||'—')}</small></span>
     <span>${esc(r.date.split(' ').pop())}<small>${esc(r.info.kind||'')}</small></span>
-    <span class="arChips">${ARCH_CHIPS(r).map(c=>`<i>${c}</i>`).join('')}<small class="${r.s?.srcAmbiguous?'arFlag':r.s?'arOk':''}">${r.s?.srcAmbiguous?'Da verificare':r.group.some(f=>f.w)?'In scrittura':r.s?'Aperta':''}</small></span>
+    <span class="arChips">${ARCH_CHIPS(r).map(c=>`<i>${c}</i>`).join('')}<small class="${r.s?.srcAmbiguous?'arFlag':r.s?'arOk':''}">${r.s?.srcAmbiguous?'Da verificare':r.group.some(f=>f.w)?'In scrittura':r.s?'Aperta':r.group.every(f=>f.gone)?'Non più sul PC':''}</small></span>
     <span class="arTime">${r.info.best?labTm(r.info.best):'—'}<small>${r.info.laps==null?'':r.info.laps===1?'1 giro':r.info.laps+' giri'}</small></span><span class="arArrow" aria-hidden="true">›</span></button>`;
   const empty=rows.length?`<h2>Nessuna corrispondenza</h2><p>Cambia la ricerca o rimuovi i filtri.</p><button class="btn" type="button" id="arClear">Rimuovi filtri</button>`:
     `<h2>Apri la prima sessione</h2><p>Trascina un file MoTeC (.ld) o DuckDB. Se hai entrambi, importali insieme. I risultati XML e il setup SVM sono facoltativi.</p>${isBridgeHost()?'<button type="button" class="btn" data-archive="files">Controlla cartelle LMU</button>':'<button type="button" class="btn" id="arFirst">Scegli telemetria</button>'}`;

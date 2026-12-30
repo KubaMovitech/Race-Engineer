@@ -19,6 +19,7 @@ for(const f of ['core','chq','duck','srcmatch','runinfo','archive','garage'])vm.
 const ldIsRef=vm.runInContext('ldIsRef',C);
 // the files kept in the browser: what opens at the start, what after, what stays closed (ui1.js)
 {const u=code('ui1'),i=u.indexOf('const SAVED='),j=u.indexOf('const savedIdle=');vm.runInContext(u.slice(i,j)+';globalThis.SAVED=SAVED;globalThis.savedClosed=savedClosed;',C);
+  let refs={};C.teleRefs=()=>refs;C.teleGone=r=>!!r?.gone;
   const list=x=>JSON.parse(JSON.stringify(x)),many=Array.from({length:14},(_,k)=>`t${String(k).padStart(2,'0')}.ld`),meta=Object.fromEntries(many.map((n,k)=>[n,{added:1000+k,with:[]}]));
   let p=list(C.savedPlan([...many,'r.xml','s.svm'],meta,['ld:t03.ld']));
   assert.deepEqual(p.first,['t03.ld'],'only the session in use before the app shows');
@@ -29,7 +30,8 @@ const ldIsRef=vm.runInContext('ldIsRef',C);
   p=list(C.savedPlan(many,{},[]));assert.equal(p.first.length+p.rest.length,14,'never opened by this version: all read once');assert.equal(p.closed.length,0);
   meta['t05.ld'].with=['e.duckdb'];meta['e.duckdb']={added:0,with:['t05.ld']};p=list(C.savedPlan([...many,'e.duckdb'],meta,['ld:t13.ld']));assert.equal(p.rest.includes('t05.ld'),p.rest.includes('e.duckdb'),'the two recordings of a run open together');
   C.SAVED.names.add('chiusa.ld');cache.set('files:meta',{'chiusa.ld':{venue:'Monza',date:'01/12/2026',time:'20:00:00',car:'Genesis',s:5,laps:4,best:95.1,with:[]}});
-  const r=C.archiveRows();assert.equal(r.length,1);assert.ok(!r[0].s&&r[0].group[0].saved&&r[0].info.laps===4&&r[0].info.best===95.1,'a closed file is in the list with its laps');
+  const r=C.archiveRows();assert.equal(r.length,1);assert.ok(!r[0].s&&r[0].group[0].saved&&r[0].info.laps===4&&r[0].info.best===95.1,'a closed file is in the list with its laps');assert.ok(!r[0].group[0].gone);
+  refs={'chiusa.ld':{src:'ld',p:'chiusa.ld',gone:true}};const q=C.archiveRows()[0];assert.ok(q.group[0].gone&&q.info.laps===4,'a file deleted from the PC stays in the list, with what is known of it');
   C.SAVED.names.clear();cache.delete('files:meta');}
 const a={p:'a.ld',date:'13/12/2026',time:'23:16:15',venue:'Monza',car:'Genesis',s:123};
 const b={...a,p:'b.duckdb',car:''};
