@@ -4,7 +4,7 @@ place on the track, fuel and wind the way that file records them. Needs `pip ins
 
 usage: python3 tools/make_fixture_duckdb.py out.duckdb
 """
-import os, sys
+import os, sys, tempfile
 import duckdb
 from make_fixture_ld import build, HZ
 
@@ -23,12 +23,20 @@ def main(path):
         db.execute('INSERT INTO metadata VALUES (?, ?)', [k, v])
     t0 = 100.0
 
+    # the values go through a text file: as parameters of the query they took 45 s here and many minutes on GitHub's computers
+    def fill(name, kind, names, cols):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = os.path.join(tmp, 'v.csv').replace('\\', '/')
+            with open(p, 'w', newline='\n') as f:
+                f.writelines(','.join(map(repr, r)) + '\n' for r in zip(*(map(float, c) for c in cols)))
+            spec = ', '.join("'%s': '%s'" % (c, kind) for c in names)
+            db.execute('CREATE TABLE "%s" AS SELECT * FROM read_csv(\'%s\', header=false, auto_detect=false, columns={%s})' % (name, p.replace("'", "''"), spec))
+
     def table(name, f, unit, cols):
         db.execute('INSERT INTO channelsList VALUES (?, ?, ?)', [name, f, unit])
         names = ['value'] if len(cols) == 1 else ['value%d' % (i + 1) for i in range(len(cols))]
         rows = len(cols[0])
-        sel = ', '.join('unnest(?::FLOAT[]) AS %s' % c for c in names)
-        db.execute('CREATE TABLE "%s" AS SELECT %s' % (name, sel), [list(map(float, c)) for c in cols])
+        fill(name, 'FLOAT', names, cols)
         assert db.execute('SELECT count(*) FROM "%s"' % name).fetchone()[0] == rows
 
     def every(name, f, fn=lambda x: x):
@@ -36,7 +44,7 @@ def main(path):
         return [fn(x) for x in ch[name][::step]]
 
     db.execute('INSERT INTO channelsList VALUES (?, ?, ?)', ['GPS Time', 50, 's'])
-    db.execute('CREATE TABLE "GPS Time" AS SELECT unnest(?::DOUBLE[]) AS value', [[t0 + i / 50 for i in range(n)]])
+    fill('GPS Time', 'DOUBLE', ['value'], [[t0 + i / 50 for i in range(n)]])
     table('Ground Speed', 50, 'km/h', [every('Ground Speed', 50)])
     table('Throttle Pos Unfiltered', 50, '%', [every('Throttle Pos', 50)])
     table('Brake Pos Unfiltered', 50, '%', [every('Brake Pos', 50)])
@@ -57,7 +65,7 @@ def main(path):
                 ts.append(t0 + i / HZ)
                 v.append(float(x))
         db.execute('INSERT INTO eventsList VALUES (?, ?)', [name, unit])
-        db.execute('CREATE TABLE "%s" AS SELECT unnest(?::DOUBLE[]) AS ts, unnest(?::DOUBLE[]) AS value' % name, [ts, v])
+        fill(name, 'DOUBLE', ['ts', 'value'], [ts, v])
     db.close()
 
 
