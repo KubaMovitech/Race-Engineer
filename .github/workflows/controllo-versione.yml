@@ -40,7 +40,7 @@ jobs:
           python3 tools/make_fixture_ld.py /tmp/fixture.ld
           python3 tools/make_fixture_ld.py /tmp/499p.ld --car "Ferrari 499P" --vary
           python3 -m venv /tmp/py
-          /tmp/py/bin/pip install --quiet duckdb==1.3.2
+          /tmp/py/bin/pip install --quiet --only-binary=:all: duckdb==1.5.2   # mai compilato: ci vuole mezz'ora
           /tmp/py/bin/python tools/make_fixture_duckdb.py /tmp/fixture.duckdb
           npm install --no-save --no-package-lock playwright@1.47.2
           npx playwright install --with-deps chromium
