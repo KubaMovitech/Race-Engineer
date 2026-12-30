@@ -1,24 +1,21 @@
 {
- "version": "3.4.0",
- "date": "2026-12-30",
- "notes": [
-  "Telemetria, eventi: bloccaggi, pattinamenti, sbandate, TC, ABS, tratti senza pedali e lift-and-coast segnati sui grafici e sulla mappa, con durata e curva. Cliccando un evento si va in quel punto.",
-  "Driver Coach, curva per curva: quanto ci metti ad arrivare al picco di frenata e quanto ti costa, i secondi senza pedali, e i consigli su ripartizione dei freni, TC e ABS.",
-  "Race Engineer, cause: sottosterzo e sovrasterzo divisi per ingresso, centro e uscita e per curve lente, medie e veloci. Per ogni problema le cause possibili, il dato che le conferma o le esclude, e cosa cambiare per primo.",
-  "Corretto: i consigli sul differenziale si contraddicevano tra due pagine. Ora la regola è una sola.",
-  "Telemetria, linea ideale: la linea più veloce possibile sulla tua pista, con la tua auto e il tuo grip, contro la tua. Per ogni curva dice i metri in ingresso, alla corda e in uscita e quanto vale. Si vede in pianta, sulla mappa e in 3D da dietro, dal volante e dall'alto. È una stima: l'app mostra quanto sbaglia il modello e quali punti non hai mai provato.",
-  "Telemetria, tratti: tempi curva per curva e rettilineo per rettilineo con il giro migliore possibile, accelerazioni e frenate da una velocità all'altra, minimo, massimo e media di ogni canale. Sotto i grafici, la barra con curve e rettilinei.",
-  "Muretto, tre pannelli nuovi nella Postazione. Arrivo: dove cade la bandiera e quanti secondi mancano a un giro in più. Durata gomme: se reggono un altro stint o altri due. Giri e stint: ogni giro contro la media dello stint.",
-  "Le curve hanno lo stesso numero in tutti i giri della sessione, anche se in un giro alzi il piede sul dritto.",
-  "Mappa più precisa: la posizione del file MoTeC va a scatti di oltre un metro, ora è corretta con la forza laterale.",
-  "Corrette le unità di recupero, forza e spessore dei freni e ripartizione automatica nei file DuckDB."
- ],
- "bridge": {
-  "file": "DataEngineerBridge.exe",
-  "sha256": "7fd2fbb36ba08e14be1cd1580098e090ae544d28464d52195d93614bbe503656"
- },
  "app": {
   "file": "Data_Engineer.html",
-  "sha256": "12f3213e8d3203d9d60ac8895b212bb80d4294a45b332a5f72a4b30c5d07a6a3"
- }
+  "sha256": "9a6bef5930ef61e6890b282271f94fb2ed1aa6389afe4bb0ec58f62a1ecfca79"
+ },
+ "bridge": {
+  "file": "DataEngineerBridge.exe",
+  "sha256": "e8f04cd8c6be015b526400b90d90d43b0252b96188129efab5763b73de02ba7d"
+ },
+ "date": "2026-12-30",
+ "notes": [
+  "Aggiornamenti firmati: il programma installa solo versioni con la firma dell'autore",
+  "Telemetrie DuckDB lette come le MoTeC; con il solo DuckDB bloccaggi e pattinamento risultano non misurabili",
+  "Cambiate sui rettilinei viste anche nei file MoTeC",
+  "A è sempre il giro di riferimento, B quello da analizzare, in tutte le pagine",
+  "Copia automatica su questo PC di storico, note e impostazioni; avviso quando qualcosa non viene salvato",
+  "Numeri con la virgola ovunque"
+ ],
+ "sig": "252fQTaIAZglHJdMi+mF0/kebPxlWjW3b4o6KCOrN0abmVgLC88gZFBFsD3fqfTGKDHcZq7foS8FL263GHpTCg==",
+ "version": "3.4.1"
 }
