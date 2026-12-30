@@ -82,6 +82,10 @@ try{
     [['50',94.5,'HYPERCAR','Squadra Rossa','Ferrari'],['8',94.9,'HYPERCAR','Squadra Bianca','Toyota'],['5',99,'HYPERCAR','Squadra Lenta','Porsche'],['46',105,'LMGT3','Squadra Gialla','BMW']].forEach(([n,b,c,tm,mf])=>{for(let i=1;i<=20;i++){const x=b+(i===1?12:(i%4)*.2);rows.push([n,1,i,t(x),'',t(x*.35),t(x*.33),t(x*.32),'Nome Inventato','',c,tm,mf,i===9?'FCY':'GF'].join(';'));}});
     const csv={name:'23_Analysis_Race_Monza.csv',mimeType:'text/csv',buffer:Buffer.from(rows.join('\r\n'))};
     await p.setInputFiles('#fileIn',[{name:'altro.csv',mimeType:'text/csv',buffer:Buffer.from('a;b\n1;2')}]);await p.waitForFunction(()=>/non è la tabella/.test(document.querySelector('#toastStack')?.textContent||''));checks++;
+    // the real files are called like this, with no track in the name: it is asked, never guessed
+    const keep=await p.evaluate(()=>{const k=document.querySelector('#pgKey'),h=k?.innerHTML||'';if(k)k.innerHTML='';return h;});await p.setInputFiles('#fileIn',[{...csv,name:'23_Analysis_Race_Hour 6.CSV'}]);await p.waitForSelector('#mReal:not([hidden])');
+    eq(await p.locator('#rtTrk').inputValue(),'');eq(await p.locator('#rtName').inputValue(),'Analysis Race Hour 6');await p.click('#rtSave');ok(await p.locator('#mReal').isVisible());eq(await p.evaluate(()=>LS.get('real',[]).length),0);
+    await p.evaluate(h=>{document.querySelector('#mReal').hidden=true;const k=document.querySelector('#pgKey');if(k)k.innerHTML=h;},keep);
     await p.setInputFiles('#fileIn',[csv]);await p.waitForSelector('#mReal:not([hidden])');eq(await p.locator('#rtTrk').inputValue(),'Monza');eq(await p.locator('#rtName').inputValue(),'Analysis Race Monza');await shot(p,'veri-importa');
     await p.fill('#rtName','6 Ore di prova');await p.click('#rtSave');await p.waitForSelector('#rtBox table');
     ok(/^\+1,900 s sul passo \(2,0%\): il tuo 1:37,200, la mediana Hypercar 1:35,300/.test(await p.locator('.rth').innerText()),await p.locator('.rth').innerText());

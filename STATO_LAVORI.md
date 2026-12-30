@@ -522,7 +522,7 @@ migliore corrisponde un tempo migliore a Silverstone (correlazione 0,74 su 99 pa
 - Fatto: distacco metro per metro nel Muretto, ingegnere IA in tre pagine con la chiave nel bridge, confronto con le gare WEC ed ELMS nella pagina Progressi.
 - Escluso per scelta: ingegnere vocale e finestra sopra il gioco.
 - Non provato: una risposta vera dell'IA (serve una chiave; provato con un servizio finto), il distacco dal vivo con il gioco acceso (provato con i dati simulati),
-  un CSV scaricato dal sito dei tempi (provato con un file inventato nello stesso formato).
+  un CSV scaricato dal sito dei tempi (provato con un file inventato nello stesso formato; dal 30/12 anche con uno vero, vedi 3.8.2).
 
 ## 3.8.1 · server della squadra, pulizia (30/12/2026)
 
@@ -532,3 +532,8 @@ migliore corrisponde un tempo migliore a Silverstone (correlazione 0,74 su 99 pa
   sono usciti due casi, corretti qui: il titolo tagliato (dell'app) e gli avvisi misurati mentre svaniscono (della prova).
 - Non provato: il server pubblicato davvero su Cloudflare (serve un account); provato in locale con wrangler, bridge simulato e pagina dell'ingegnere.
 - Restano 40 funzioni avvolte, soprattutto Setup, Telemetria e Race Engineer: si uniscono un'area alla volta, quando si toccano.
+
+## 3.8.2 · tempi veri provati su una gara (30/12/2026)
+
+- Provato un file ufficiale del WEC (35 macchine, 5.660 giri): numero di giri, passo e giro migliore uguali a un calcolo separato per tutte le macchine.
+- Corretto: il file non contiene la pista e il menu proponeva la prima in ordine alfabetico. Ora parte vuoto e senza scelta non si salva.
