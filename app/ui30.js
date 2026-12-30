@@ -39,7 +39,7 @@ function raceMode(on){let o=$('#raceMode');if(!on){if(o){o.remove();clearInterva
   pull();clearInterval(raceMode.t);raceMode.t=setInterval(pull,1000);}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#raceMode'))raceMode(false);});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('#raceMode'))raceMode(false);});
-(function(){const sk=liveSkeleton;window.liveSkeleton=liveSkeleton=function(){sk();const b=$('#v-live .lvbtns');if(b&&!$('#btnRace')){b.insertAdjacentHTML('beforeend',`<button class="btn primary" type="button" id="btnRace" title="${esc(tr('Schermo intero con i numeri che servono in gara'))}">${tr('Modalità gara')}</button>`);$('#btnRace').onclick=()=>raceMode(true);}};})();
+function lvAddRace(){const b=$('#v-live .lvbtns');if(b&&!$('#btnRace')){b.insertAdjacentHTML('beforeend',`<button class="btn primary" type="button" id="btnRace" title="${esc(tr('Schermo intero con i numeri che servono in gara'))}">${tr('Modalità gara')}</button>`);$('#btnRace').onclick=()=>raceMode(true);}}
 
 // ---------- 5. live numbers that change flash once ----------
 (function(){const seen=new WeakMap();setInterval(()=>{if(curView()!=='live')return;$$('#lvKpi .kpi .v').forEach(v=>{const t=v.textContent;const p=seen.get(v);if(p!==undefined&&p!==t){const k=v.closest('.kpi');k.classList.remove('flash');void k.offsetWidth;k.classList.add('flash');}seen.set(v,t);});},1000);})();

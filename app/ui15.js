@@ -63,23 +63,17 @@ function humNow(I){const n=LIVE.wx?.nodes;if(!n?.length||!(I.end>0))return NaN;c
 function sgnT(d){return Number.isFinite(d)?`${d>0?'▲':d<0?'▼':''} ${fx(Math.abs(d),1)} °C ${tr('in 10 min')}`:'';}
 
 const GAME_N={currentFuel:'Carburante attuale',maxFuel:'Serbatoio',fuelCapacity:'Serbatoio',currentVirtualEnergy:'Energia attuale',maxVirtualEnergy:'Energia massima',fuelRatio:'Ratio carburante/EV',fuelPerLap:'Carburante per giro',energyPerLap:'Energia per giro',lapsRemaining:'Giri rimanenti'};
-function lvGame(x){const {stt}=x;const Dp=(stt.Ds||[]).filter(D=>D.pit).sort((a,b)=>(b.pitAt||0)-(a.pitAt||0))[0];const g=Dp?.pit?.game||LIVE.rec?.pitRec?.game;
-  if(!g||!Object.keys(g).length){$('#lvGame').innerHTML=`<div class="muted small">${tr('Appare con il bridge 1.3 quando il pilota è in pista')}</div>`;return;}
-  const nice=k=>{const last=k.split('.').slice(-2).filter(p=>!/^\d+$/.test(p));const key=last[last.length-1]||k;return tr(GAME_N[key]||key.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,c=>c.toUpperCase()));};
-  const groups={};Object.entries(g).forEach(([k,v])=>{const grp=k.split('.')[0];(groups[grp]=groups[grp]||[]).push([nice(k),v]);});
-  const GN={fuelInfo:'Carburante ed energia',pitRecommendations:'Consigli per la sosta',pitStopLength:'Durata della sosta'};
-  $('#lvGame').innerHTML=`<div class="grid3g">${Object.entries(groups).map(([k,rows])=>`<div><h4>${esc(tr(GN[k]||k))}</h4>${rows.slice(0,20).map(([l,v])=>`<div class="lvrow"><span>${esc(l)}</span><b>${esc(typeof v==='number'?String(Math.round(v*1000)/1000):String(v))}</b></div>`).join('')}</div>`).join('')}</div>`;}
 
 // tyre life in the Auto tab
-(function(){const base=lvCar;window.lvCar=lvCar=function(x){base(x);const {c,stt}=x;if(!c||!c.w)return;const L=stt.laps.filter(l=>!l.pit&&l.wear&&l.n>1&&l.wear.every(v=>v>=0)).slice(-5);if(!L.length)return;
+function lvTyreLife(x){const {c,stt}=x;if(!c||!c.w)return;const L=stt.laps.filter(l=>!l.pit&&l.wear&&l.n>1&&l.wear.every(v=>v>=0)).slice(-5);if(!L.length)return;
   const lim=+(LS.get('strategy',{}).wearMax)||35;const per=[0,1,2,3].map(i=>avg_(L.map(l=>l.wear[i]).filter(v=>v>0&&v<10)));if(!per.some(v=>v>0))return;
   const html=`<div class="lvlife">${[0,1,2,3].map(i=>{const used=(1-c.w[i].wear)*100;const left=per[i]>0?(lim-used)/per[i]:NaN;return `<div><span>${tr(WN[i])}</span><b class="${left<5?'neg':''}">${fx(per[i],2)}%/${tr('giro')}</b><small>${Number.isFinite(left)?`≈ ${Math.max(0,Math.floor(left))} ${tr('giri al')} ${lim}%`:''}</small></div>`;}).join('')}</div>`;
-  $('#lvTyres').insertAdjacentHTML('beforeend',html);};})();
+  $('#lvTyres').insertAdjacentHTML('beforeend',html);}
 
 // laps table: add lift-and-coast column
-(function(){const base=lvCar;window.lvCar=lvCar=function(x){base(x);const L=x.stt.laps;if(!L.length||!L.some(l=>Number.isFinite(l.coast)))return;const tb=$('#lvLaps table');if(!tb)return;
+function lvLapsCoast(x){const L=x.stt.laps;if(!L.length||!L.some(l=>Number.isFinite(l.coast)))return;const tb=$('#lvLaps table');if(!tb)return;
   const h=tb.querySelector('thead tr');h.insertAdjacentHTML('beforeend',`<th title="${esc(tr('secondi senza gas né freno sopra i 60 km/h'))}">${tr('Senza pedali s')}</th>`);
-  const rev=[...L].reverse().slice(0,120);tb.querySelectorAll('tbody tr').forEach((tr_,i)=>tr_.insertAdjacentHTML('beforeend',`<td>${fx(rev[i]?.coast,1)}</td>`));};})();
+  const rev=[...L].reverse().slice(0,120);tb.querySelectorAll('tbody tr').forEach((tr_,i)=>tr_.insertAdjacentHTML('beforeend',`<td>${fx(rev[i]?.coast,1)}</td>`));}
 
 // ---------- app icon, installable app, team logo ----------
 // The marks are in logo.js, read before the start screen

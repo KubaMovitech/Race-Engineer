@@ -31,6 +31,8 @@ jobs:
         run: node tools/test_analysis.js
       - name: Libreria e vetture 3D
         run: node tools/test_archive.js && node tools/test_channels.js && node tools/test_coachwork.js
+      - name: Server della squadra (scadenza e limiti)
+        run: node tools/test_server.mjs
       # the app built from the sources, not the published one, on a demo bridge that stays on for the steps below
       - name: Bridge demo, file di prova e browser
         timeout-minutes: 6
@@ -54,5 +56,6 @@ jobs:
       - {name: Vettura 3D, timeout-minutes: 6, run: 'node tools/smoke_vettura.js http://localhost:8790/ /tmp/499p.ld'}
       # the engineer's page (Muretto.html): only the Muretto, on the same demo data
       - {name: Pagina Muretto, timeout-minutes: 6, run: 'node tools/smoke_muretto.js http://localhost:8790/ app/muretto-test.html'}
+      - {name: 'Distacco dal vivo, ingegnere IA, tempi veri e server', timeout-minutes: 6, run: 'node tools/smoke_vivo.js http://localhost:8790/ /tmp/fixture.ld app/muretto-test.html'}
       # misure, testi tagliati, contrasto e un solo pulsante oro, a gara avanzata
       - {name: Grafica di 58 schermate, timeout-minutes: 5, run: 'node tools/smoke_grafica.js http://localhost:8790/ /tmp/fixture.ld app/muretto-test.html'}

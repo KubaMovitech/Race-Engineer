@@ -23,14 +23,14 @@ function teamInvite(){inviteFriend();}
 (function(){if(!isBridgeHost())return;const c=LS.get('live:team','');if(!c||LS.get('team:synced','')===c)return;
   fetch('/team',{cache:'no-store'}).then(r=>r.json()).then(st=>{LS.set('team:synced',c);if(st&&!st.team)bridgeTeam(c).then(()=>toast(tr('Bridge collegato alla squadra'))).catch(()=>{});}).catch(()=>{});})();
 // the Squadra menu: shows the team instead of a generic label; simpler words
-(function(){const sk=liveSkeleton;window.liveSkeleton=liveSkeleton=function(){const fresh=!$('#v-live')?.dataset.ok;sk();if(!fresh)return;
+function lvAddTeam(){
   const t=teamParse(LS.get('live:team',''));const sum=$('#v-live details.menu>summary');if(sum){sum.innerHTML=t?`<span class="tmdot"></span>${esc(t.n||tr('Squadra'))} ▾`:`${tr('Collega squadra')} ▾`;sum.classList.toggle('on',!!t);}
   const menu=$('#v-live details.menu');if(menu&&!$('#lvInviteLink')){const b=document.createElement('button');b.type='button';b.id='lvInviteLink';b.className='btn';b.textContent=tr('Invita con link');b.onclick=inviteFriend;menu.before(b);}
   const j=$('#lvJoin');if(j)j.textContent=tr('Entra in una squadra');
   const c=$('#lvCode');if(c){c.textContent=tr('Invita un compagno');c.onclick=teamInvite;}
   const n=$('#lvNew');if(n&&t)n.textContent=tr('Crea un\'altra squadra');
   // the strip with every car on the lap, visible in every tab of the Muretto
-  $('#lvSess')?.insertAdjacentHTML('afterend','<div id="lvStrip" class="lvstrip" aria-label="'+esc(tr('Posizioni sul giro'))+'"></div>');};})();
+  $('#lvSess')?.insertAdjacentHTML('afterend','<div id="lvStrip" class="lvstrip" aria-label="'+esc(tr('Posizioni sul giro'))+'"></div>');}
 
 // ---------- 2. every car on the lap, in one strip ----------
 function lvStripHTML(){const sc=LIVE.sc;const I=sc?.i||{};const len=I.lapDist;if(!sc||!(len>0))return '';const rows=liveRows(sc);const riv=typeof liveRivals==='function'?liveRivals():[];
@@ -40,7 +40,7 @@ function lvStripHTML(){const sc=LIVE.sc;const I=sc?.i||{};const len=I.lapDist;if
   R.forEach(o=>{let k=0;while(k<3&&lane[k]!=null&&o.f-lane[k]<th)k++;if(k>=3)k=2;lane[k]=o.f;o.k=k;nl=Math.max(nl,k+1);});
   return `<div class="lsbar" style="height:${30+(nl-1)*24}px"><i class="sf" title="${esc(tr('Traguardo'))}"></i>${R.map(({r,f,k})=>{const us=r.veh===LIVE.focus,rv=riv.includes(r.veh);
     return `<span class="lsc${us?' us':''}${rv?' rv':''}${r.inPit?' pit':''}${me&&r.cls===me.cls?' cl':''}" style="left:${(f*100).toFixed(2)}%;--c:${LV_CLS(r.cls)};--k:${k}" title="${esc(`P${r.pos} · ${r.drv} · ${r.label||r.veh}`)}">${r.pos}</span>`;}).join('')}</div>`;}
-(function(){const rl=renderLive;window.renderLive=renderLive=function(force){rl(force);const el=$('#lvStrip');if(!el||curView()!=='live')return;try{const h=lvStripHTML();if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h;}}catch(e){}};})();
+function lvStripDraw(){const el=$('#lvStrip');if(!el||curView()!=='live')return;try{const h=lvStripHTML();if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h;}}catch(e){}}
 
 // ---------- 3. the leaderboard: last 3 laps of energy, trend, incidents ----------
 // consumption of each of the last 3 laps (virtual energy, or fuel when the car has none), in % of the tank
@@ -49,14 +49,14 @@ function last3(veh){const L=fLaps(veh);const pick=L.some(l=>l[9]>0)?9:8;const ou
   return {v:out,k:pick===9?'VE':'B'};}
 function incidents(){const n={};const rows=liveRows(LIVE.sc);const byDrv=d=>rows.find(r=>r.drv===d)?.veh||Object.entries(LIVE.field?.cars||{}).find(([,c])=>c.drivers?.includes(d)||c.name===d)?.[0];
   (LIVE.field?.stream||[]).forEach(e=>{if(e.tag!=='Incident')return;const v=byDrv(e.drv);if(v)n[v]=(n[v]||0)+1;});return n;}
-(function(){const lb=lvBoard;window.lvBoard=lvBoard=function(x){lb(x);const t=$('#lvStand table');if(!t||t.querySelector('th.l3'))return;
+function lvBoardLast3(){const t=$('#lvStand table');if(!t||t.querySelector('th.l3'))return;
   const hr=t.querySelector('thead tr');if(!hr)return;
   hr.insertAdjacentHTML('beforeend',`<th class="l3" title="${esc(tr('Consumo di ognuno degli ultimi 3 giri (energia virtuale, o benzina se l\'auto non ne ha), in % del serbatoio'))}">${tr('Ultimi 3')}</th><th title="${esc(tr('Ultimo giro meno la media degli ultimi 5: negativo = sta andando più forte'))}">${tr('Tend.')}</th><th title="${esc(tr('Contatti segnalati dal gioco in questa sessione'))}">Inc</th>`);
   const inc=incidents();const rows=liveRows(LIVE.sc);
   t.querySelectorAll('tbody tr[data-car]').forEach(tr_=>{const veh=tr_.dataset.car;const r=rows.find(z=>z.veh===veh);let l3={v:[]},trd=NaN;try{l3=last3(veh);const s=carStats(veh,r);trd=s.lastT-s.pace5;}catch(e){}
     const c=l3.v.length?`<span class="l3v"><em>${l3.k}</em>${l3.v.map(v=>numIt(v,2)).join(' ')}</span>`:'<span class="muted">—</span>';
     const td=Number.isFinite(trd)&&Math.abs(trd)<20?`<b class="${trd<-0.05?'pos':trd>0.05?'neg':''}">${trd>0?'+':''}${numIt(trd,2)}</b>`:'<span class="muted">—</span>';
-    const ni=inc[veh]||0;tr_.insertAdjacentHTML('beforeend',`<td class="l3">${c}</td><td>${td}</td><td>${ni?`<b class="${ni>=3?'neg':''}">${ni}</b>`:'<span class="muted">0</span>'}</td>`);});};})();
+    const ni=inc[veh]||0;tr_.insertAdjacentHTML('beforeend',`<td class="l3">${c}</td><td>${td}</td><td>${ni?`<b class="${ni>=3?'neg':''}">${ni}</b>`:'<span class="muted">0</span>'}</td>`);});}
 
 (function(){const st=document.createElement('style');st.textContent=`
 .lvstrip:empty{display:none}.lvstrip{margin:10px 0 2px;padding:14px 10px 8px}

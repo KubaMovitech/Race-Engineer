@@ -191,7 +191,7 @@ setTimeout(()=>{if(!/^https?:/.test(location.protocol))return;fetch('/status',{c
   document.documentElement.dataset.demo='1';const t=$('.top-in');if(t&&!$('#wsDemo')){const d=document.createElement('span');d.id='wsDemo';d.className='wsdemo';d.textContent=tr('Dati simulati');(t.querySelector('.hdr-tools')||t).before(d);}}).catch(()=>{});},0);
 // the hero band at the top of a page: black and gold block (small label, big title) and the key numbers beside it
 function deHero(o){const k=(o.kpi||[]).filter(Boolean).map(x=>`<div class="dhk${x.cls?' '+x.cls:''}"${x.title?` title="${esc(x.title)}"`:''}><span>${x.l}</span><b>${x.v}${x.u?`<small>${x.u}</small>`:''}</b>${x.s?`<em>${x.s}</em>`:''}</div>`).join('');
-  return `<div class="dhero${o.lvl?' '+o.lvl:''}${o.cls?' '+o.cls:''}"><div class="dhl"><span class="dhe">${o.eb||''}</span><b class="dht">${o.t||''}</b>${o.sub?`<small class="dhs">${o.sub}</small>`:''}</div><i class="dhx" aria-hidden="true"></i><div class="dhr">${k}</div></div>`;}
+  return `<div class="dhero${o.lvl?' '+o.lvl:''}${o.cls?' '+o.cls:''}"><div class="dhl"><span class="dhe">${o.eb||''}</span><b class="dht${String(o.t||'').replace(/<[^>]+>/g,'').length>32?' long':''}">${o.t||''}</b>${o.sub?`<small class="dhs">${o.sub}</small>`:''}</div><i class="dhx" aria-hidden="true"></i><div class="dhr">${k}</div></div>`;}
 setTimeout(()=>{proApply();renderHero();setInterval(()=>{proSyncChip();wsCtx();},1000);},0);
 
 // ---------- Personalizza: the row where later files add their switches (live on/off, invite) ----------

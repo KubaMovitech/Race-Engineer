@@ -2501,6 +2501,9 @@ html[data-look="pro"][data-pal="grafite"] #twLoss .deeb{letter-spacing:0;text-tr
 :root[data-look="pro"][data-pal="grafite"][data-skin] #raceMode.desk .rmgrid{display:flex;flex-direction:column;gap:18px;min-height:0}
 :root[data-look="pro"][data-pal="grafite"][data-skin] #raceMode .dhero{min-height:190px}
 :root[data-look="pro"][data-pal="grafite"][data-skin] #raceMode .op-dec .dht{font-size:clamp(34px,3.4vw,66px)}
+/* the decision of the Postazione is never cut: a long one is a step smaller and takes two lines, its reason as many as it needs */
+:root[data-look="pro"][data-pal="grafite"][data-skin] .op-dec .dhs{display:block;overflow:visible}
+:root[data-look="pro"][data-pal="grafite"][data-skin] .op-dec .dht.long{font-size:var(--t5);line-height:1.2;white-space:normal;text-wrap:balance}:root[data-look="pro"][data-pal="grafite"][data-skin] #raceMode .op-dec .dht.long{font-size:clamp(24px,2.4vw,46px)}
 :root[data-look="pro"][data-pal="grafite"][data-skin] #raceMode :is(.dhe,.dhs){font-size:clamp(15px,1.05vw,21px)}
 :root[data-look="pro"][data-pal="grafite"][data-skin] #raceMode .dhk>:is(span,em){font-size:clamp(14px,.95vw,19px)}
 :root[data-look="pro"][data-pal="grafite"][data-skin] #raceMode .dhk>b{font-size:clamp(32px,3vw,58px)}
@@ -2541,6 +2544,20 @@ html[data-look="pro"][data-pal="grafite"] #twLoss .deeb{letter-spacing:0;text-tr
 #toastStack .toast.sticky span{flex:1}
 .panel.noai{display:none!important}
 .bklist{max-height:46vh;overflow:auto;margin:8px 0}.bklist .lvrow{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center}
+/* live gap (dlive.js): the number, its line along the lap, one chip per corner */
+.dlg{display:grid;grid-template-columns:minmax(170px,auto) minmax(0,1fr);gap:20px;align-items:center}.dlg canvas{width:100%;height:150px;display:block}
+.dln{display:grid;gap:4px}.dln b{font:600 var(--t7)/1 var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}.dln span{color:var(--ink2)}.dln small{color:var(--muted);font-size:var(--t2)}
+.dls{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px}.dls span{display:grid;justify-items:center;min-width:62px;padding:5px 8px;border:1px solid var(--line);border-radius:var(--r2);background:var(--panel2)}
+.dls small{color:var(--muted);font-size:var(--t1)}.dls b{font:600 var(--t3) var(--f-mono);font-variant-numeric:tabular-nums}
+@media(max-width:760px){.dlg{grid-template-columns:minmax(0,1fr)}}
+/* AI engineer (ai.js) */
+.aist{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 12px}.aist span{flex:1 1 320px;max-width:95ch}.panel.aioff :is(textarea,#suFollowWrap){display:none}
+.aiwhat{list-style:none;margin:12px 0;padding:0;display:grid;gap:8px}.aiwhat li{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px}.aiwhat b{color:var(--ink)}#mAI .f input{width:100%}
+@media(max-width:640px){.aiwhat li{grid-template-columns:minmax(0,1fr);gap:0}}
+/* against the real times (realt.js) */
+.rth{font-size:var(--fs-lg,18px);margin:4px 0}.rth b{font-variant-numeric:tabular-nums;margin-right:4px}.rtw{margin:0;padding-left:20px;display:grid;gap:6px}.rtf{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;margin:16px 0}.rtf :is(select,input){width:100%}
+.rtt{max-height:460px;overflow:auto;margin:12px 0}.rtme td{background:rgba(246,215,154,.1);color:var(--gold)}.rtsm td{color:var(--ink)}.rtsm td:first-child{box-shadow:inset 2px 0 0 var(--gold)}#rtBox .panel-h .row{align-items:center}
+@media(max-width:640px){.rtf{grid-template-columns:minmax(0,1fr)}}
 
 /* ================= THE HEAD OF EVERY PAGE (3.6): title and session on the left, pages on the right, one answer under them ================= */
 :root[data-look="pro"][data-pal="grafite"] .phd:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 28px;align-items:end;margin:0 0 16px}
@@ -2723,7 +2740,7 @@ deMarks();
       <button class="btn primary" id="btnLoad" type="button">Carica</button>
       <button class="btn dark icon" id="btnSettings" type="button" title="Personalizza" aria-label="Personalizza"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
-    <input type="file" id="fileIn" multiple accept=".ld,.duckdb,.xml,.svm,.gz,.json" hidden>
+    <input type="file" id="fileIn" multiple accept=".ld,.duckdb,.xml,.svm,.gz,.json,.csv" hidden>
   </div>
   <nav class="tabs" role="tablist" aria-label="Sezioni">
     <button class="tab" role="tab" id="t-stint" data-view="stint" aria-selected="true">Sessione</button>
@@ -2815,8 +2832,8 @@ deMarks();
     </div>
   </div>
   <div class="panel"><div class="panel-h"><h3>Curva per curva</h3><span class="hint">Δ = tempo di B meno tempo di A nel tratto · clic per zoomare</span></div><div class="tw" id="cmpCorners"></div></div>
-  <div class="panel ai" id="cmpAI">
-    <div class="panel-h"><h3>Coach AI</h3><button class="btn primary" id="cmpAsk" type="button">Analizza il confronto</button></div>
+  <div class="panel ai noai" id="cmpAI">
+    <div class="panel-h"><h3>Ingegnere IA</h3><button class="btn" id="cmpAsk" type="button">Analizza il confronto</button></div>
     <div id="cmpAnswer"></div>
   </div>
 </section>
@@ -2851,10 +2868,10 @@ deMarks();
     <div class="chips" id="suChips"></div>
     <div id="docOut" style="margin-top:14px"></div>
   </div>
-  <div class="panel ai" id="suAI">
-    <div class="panel-h"><h3>Ingegnere AI</h3><span class="muted small">facoltativo · usa i problemi scelti sopra e consuma l'uso del tuo piano Claude</span></div>
+  <div class="panel ai noai" id="suAI">
+    <div class="panel-h"><h3>Ingegnere IA</h3><span class="muted small">facoltativo · parte dai problemi scelti e dalla diagnosi dell'app</span></div>
     <textarea id="suText" placeholder="Aggiungi dettagli: in quali curve, in quale fase (ingresso, centro, uscita), da quando succede…"></textarea>
-    <div class="row"><button class="btn primary" id="suAsk" type="button">Chiedi all'ingegnere AI</button></div>
+    <div class="row"><button class="btn" id="suAsk" type="button">Chiedi all'ingegnere IA</button></div>
     <div id="suAnswer"></div>
     <div class="row" id="suFollowWrap" hidden><input type="text" id="suFollow" placeholder="Domanda di approfondimento…" style="flex:1;min-width:200px"><button class="btn" id="suFollowBtn" type="button">Invia</button></div>
   </div>
@@ -2916,8 +2933,10 @@ deMarks();
   <div class="row" style="margin-top:8px"><button class="btn primary" type="button" id="mCodeGo">OK</button><button class="btn" type="button" id="mCodeCopy">Copia</button><button class="btn" type="button" id="mCodeFile">Salva come file</button><button class="btn" type="button" id="mCodeOpen">Apri file…</button></div></div></div>
 <div class="modal" id="mReport" hidden><div class="mbox wide"><div class="panel-h no-print"><h2>Report</h2><button class="btn" type="button" id="rpPrint">Stampa / PDF</button><button class="btn" type="button" id="rpCopy">Copia testo</button><button class="btn" type="button" data-close>Chiudi</button></div><div id="rpBody" class="report"></div></div></div>
 <div class="modal" id="mLive" hidden><div class="mbox"><div class="panel-h"><h2>Crea squadra</h2><button class="btn" type="button" data-close>Chiudi</button></div>
-  <p class="muted small">I dati viaggiano cifrati: il server li inoltra senza poterli leggere. Solo chi ha il codice squadra li vede. Il server pubblico è gratuito e non serve registrarsi; per un server tutto vostro puoi usare un piano gratuito (es. HiveMQ Cloud) e inserire qui indirizzo e credenziali.</p>
+  <p class="muted small">I dati viaggiano cifrati: il server li inoltra senza poterli leggere. Solo chi ha il codice squadra li vede. Il server pubblico è gratuito e non serve registrarsi; per un server tutto vostro c'è quello di Data Engineer da pubblicare su Cloudflare, con il piano gratuito: cancella i dati dopo 48 ore.</p>
   <div class="setgrid"><label class="f">Nome squadra<input id="lvTName" placeholder="es. Team Rosso"></label><label class="f">Server<select id="lvBroker"></select></label></div>
+  <div id="lvRelayBox" style="margin-top:12px" hidden><label class="f">Indirizzo del server<input id="lvRelay" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://data-engineer-relay.tuonome.workers.dev"></label>
+    <p class="muted small">Come si pubblica: <a href="https://github.com/KubaMovitech/Race-Engineer/blob/main/server/LEGGIMI.md" target="_blank" rel="noopener">istruzioni</a>, una decina di minuti e una volta sola. L'indirizzo resta dentro il codice squadra: lo usano solo i tuoi compagni.</p></div>
   <div class="setgrid" id="lvCustom" hidden><label class="f">Indirizzo server<input id="lvH" placeholder="xxxx.s1.eu.hivemq.cloud"></label><label class="f">Porta WebSocket (wss)<input id="lvWP" value="8884"></label><label class="f">Porta TLS<input id="lvTP" value="8883"></label><label class="f">Utente<input id="lvU" autocomplete="off"></label><label class="f">Password<input id="lvP" type="password" autocomplete="off"></label></div>
   <div class="row" style="margin-top:12px"><button class="btn primary" type="button" id="lvMake">Crea codice squadra</button></div></div></div>
 <script>window.MURETTO_PAGE=true</script>
@@ -3814,6 +3833,82 @@ const calFuelTxt=c=>c.fuel.ok?`${tr('misurato su')} ${c.fuel.n} ${tr('tuoi giri 
 const calCarOf=S=>S.merged?.d?.car||S.meta?.car||S.meta?.carTwin||'';
 // seconds per litre for a session: what the user wrote, else what the archive says, else the typical value
 function calFuelOf(S,t){const own=LS.get('su:fuelEff',null),c=calOf(calCarOf(S),S.meta?.venue,t),u=own===null||own===''?NaN:+own;return Number.isFinite(u)?{v:u,own:true,c}:{v:c.fuel.v,own:false,c};}
+// ================= LIVE GAP: the lap in progress against a lap of ours, metre by metre =================
+// The bridge sends distance and time into the lap several times a second. Kept as [metres, seconds] for the lap in progress, then turned into
+// a table every 10 m when the lap is complete and the game counts it. The gap at a point is the difference of the two times at that distance.
+// References: best lap of this session, own record on the track with the same car (also from the telemetry opened in the app), last lap.
+const DL_STEP=10,DL_KEEP=5;
+const DLV={cars:{},_r:null,get ref(){return this._r||(this._r=LS.get('dl:ref','ses'));},set ref(v){this._r=v;}};
+const dlKey=(car,trk)=>calKey(car)+'|'+calKey(trk);
+// time at distance d (m) of a table, whatever the length its lap was measured with
+const dlAt=(R,d,L)=>{const x=Math.max(0,Math.min(1,d/L))*(R.t.length-1),i=Math.min(R.t.length-2,Math.floor(x));return R.t[i]+(R.t[i+1]-R.t[i])*(x-i);};
+const dlPt=(P,d)=>{let a=0,b=P.length-1;if(b<0||d<P[0][0]||d>P[b][0])return NaN;while(b-a>1){const m=(a+b)>>1;P[m][0]<=d?a=m:b=m;}if(a===b)return P[a][1];const [x0,y0]=P[a],[x1,y1]=P[b];return x1>x0?y0+(y1-y0)*(d-x0)/(x1-x0):y0;};
+// a complete lap → {L, time, t: seconds every L/n metres, cs: corners}
+function dlTable(P,L,time){const n=Math.round(L/DL_STEP),Q=[[0,0],...P.filter(p=>p[0]>1&&p[0]<L-1),[L,time]],t=[];for(let i=0;i<=n;i++)t.push(dlPt(Q,i*L/n));const R={L,time,t};R.cs=dlCorners(R);return R;}
+// corners from the speed of the table, with the same finder of the telemetry pages: [name, start, end] tile the lap; a stretch is the corner with
+// the straight that leads to it
+function dlCorners(R){const n=R.t.length,h=R.L/(n-1),v=new Float32Array(n),d=new Float32Array(n);for(let i=0;i<n;i++){const a=Math.max(0,i-1),b=Math.min(n-1,i+1);v[i]=(b-a)*h/Math.max(.02,R.t[b]-R.t[a])*3.6;d[i]=i*h;}
+  let C=[];try{C=detectCorners({d,t:R.t,n,get:k=>k==='Ground Speed'?v:null},true);}catch(e){}return dlSpans(C.map(c=>[c.dApex,c.k]),R.L);}
+function dlSpans(A,L){if(!A.length)return [];const o=[];let s=0;A.forEach(([d,k],i)=>{const e=i<A.length-1?(d+(A[i+1][0]-d)*.35):L;o.push(['T'+k,Math.round(s),Math.round(e)]);s=e;});return o;}
+// one message of a car: k = car, d = live state, I = session (track, length, number)
+function dlAdd(k,d,I){const L=I?.lapDist;if(!(L>500)||!(d.til>=0)||!(d.ld>=0))return;const ses=(I.trk||'')+'|'+I.ses;let D=DLV.cars[k];
+  if(!D||D.ses!==ses||d.et<D.et-5)D=DLV.cars[k]={ses,trk:I.trk||'',car:d.car||k,L,cur:null,wait:null,best:null,last:null,hist:[],et:d.et};
+  D.et=d.et;D.L=L;const c=D.cur;
+  if(!c||d.til<c.til-2||d.ld<c.ld-L/2){   // over the line
+    if(c&&c.ok&&!c.pit&&!c.inv&&c.ld>L-200)D.wait={P:c.P,til:c.til,ld:c.ld,v:c.v,at:d.et};else D.wait=null;
+    D.cur={P:[],til:d.til,ld:d.ld,v:0,ok:d.ld<250&&d.til<8,pit:false,inv:false};}
+  const q=D.cur;if(d.pit)q.pit=true;if(d.inv)q.inv=true;if(d.ld>q.ld){if(d.til>q.til)q.v=(d.ld-q.ld)/(d.til-q.til);if(q.P.length&&d.ld-q.ld>500)q.ok=false;}
+  if(!q.P.length||d.ld>q.ld+.5&&d.til>q.til)q.P.push([d.ld,d.til]);if(d.ld>q.ld)q.ld=d.ld;if(d.til>q.til)q.til=d.til;
+  // the game gives the time of the lap a moment after the line: it must be the lap just seen (none = the lap does not count)
+  const w=D.wait;if(w){const est=w.til+(L-w.ld)/Math.max(20,w.v||50);if(d.last>0&&Math.abs(d.last-est)<.6){D.wait=null;dlDone(D,dlTable(w.P,L,d.last));}else if(d.et-w.at>4)D.wait=null;}}
+function dlDone(D,R){const ref=dlRef(D);if(ref)D.hist=[...D.hist,dlSplit(D,ref,R)].slice(-DL_KEEP);D.last=R;if(!D.best||R.time<D.best.time)D.best=R;dlRecord(D.car,D.trk,R,'live');}
+// own record on a track with a car, kept between sessions (30 of them)
+function dlRecord(car,trk,R,src,when){const k=dlKey(car,trk);if(k[0]==='|'||k.endsWith('|'))return false;const A=LS.get('dl:pb',{})||{},o=A[k];if(o&&o.time<=R.time)return false;
+  delete A[k];A[k]={time:R.time,L:Math.round(R.L*10)/10,t:R.t.map(x=>Math.round(x*1000)/1000),cs:R.cs,src,at:when||Date.now()};const ks=Object.keys(A);ks.slice(0,Math.max(0,ks.length-30)).forEach(x=>delete A[x]);LS.set('dl:pb',A);return true;}
+// the best valid lap of a telemetry opened in the app becomes the record when it is faster; the laps of somebody else do not count
+function dlFromSession(S){if(typeof isRef==='function'&&isRef(S))return false;const b=S.laps.filter(l=>l.complete&&l.type==='lanciato'&&!l.invalid&&l.time>0).sort((x,y)=>x.time-y.time)[0];if(!b)return false;const g=lapGrid(S,b,2),t=[],n=Math.round(g.len/DL_STEP);
+  for(let i=0;i<=n;i++)t.push(g.t[Math.min(g.n-1,Math.round(i*(g.n-1)/n))]*b.time/Math.max(1,g.t[g.n-1]));
+  return dlRecord(calCarOf(S),S.meta.venue,{time:b.time,L:g.len,t,cs:dlSpans(detectCorners(g).map(c=>[c.dApex,c.k]),g.len)},'file',srcAbsOf(S));}
+const srcAbsOf=S=>{const m=/(\d+)\/(\d+)\/(\d{4})/.exec(S.meta?.date||'');return m?+new Date(+m[3],m[2]-1,+m[1]):Date.now();};
+function dlRef(D,kind){const k=kind||DLV.ref,pb=()=>LS.get('dl:pb',{})?.[dlKey(D.car,D.trk)]||null;return k==='pb'?pb():k==='last'?D.last:D.best;}
+// gap of a lap in each stretch of the reference: [name, seconds lost (+) or gained (−)]
+function dlSplit(D,ref,R){const L=D.L;return ref.cs.map(([k,a,b])=>{const f=x=>x/ref.L*L;return [k,(dlAt(R,f(b),L)-dlAt(ref,b,ref.L))-(dlAt(R,f(a),L)-dlAt(ref,a,ref.L))];});}
+// what the page shows: gap now, lap time it leads to, the line of the gap, each stretch of this lap, where time goes in the last laps
+function dlView(D,kind){if(!D?.cur)return null;const ref=dlRef(D,kind),q=D.cur,L=D.L;if(!ref)return {ref:null,cur:q,L};
+  const line=q.P.map(([d,t])=>[d,t-dlAt(ref,d,L)]),now=line.length?line[line.length-1][1]:NaN;const f=x=>x/ref.L*L;
+  const seg=ref.cs.map(([k,a,b])=>{const A=a<=0?0:dlPt(q.P,f(a)),B=dlPt(q.P,f(b));return {k,a:f(a),b:f(b),d:Number.isFinite(A)&&Number.isFinite(B)?(B-dlAt(ref,b,ref.L))-(A-dlAt(ref,a,ref.L)):NaN};});
+  const avg=ref.cs.map(([k],i)=>{const v=D.hist.map(h=>h[i]?.[0]===k?h[i][1]:NaN).filter(Number.isFinite);return {k,n:v.length,d:v.length?v.reduce((x,y)=>x+y,0)/v.length:NaN};});
+  return {ref,cur:q,L,line,now,pred:ref.time+now,seg,avg,bad:q.pit?'box':q.inv?'inv':!q.ok?'part':''};}
+
+// ---------- the panel in Muretto › Auto ----------
+const DL_REF=[['ses','Miglior giro della sessione','Sessione'],['pb','Record su questa pista','Record'],['last','Ultimo giro','Ultimo']];
+const dlSg=(v,d=2)=>Number.isFinite(v)?(v>=5*10**-(d+1)?'+':v<=-5*10**-(d+1)?'−':'±')+numIt(Math.abs(v),d):'—';
+const dlCol=v=>!Number.isFinite(v)||Math.abs(v)<.005?'':v>0?'neg':'pos';
+function lvDelta(x){const el=$('#lvDl');if(!el)return;const D=LIVE.rec?null:DLV.cars[x.c?.car];
+  const seg=$('#lvDlR');if(seg&&!seg.children.length){seg.innerHTML=DL_REF.map(([k,l,s])=>`<button type="button" data-r="${k}" title="${esc(tr(l))}">${tr(s)}</button>`).join('');
+    seg.querySelectorAll('button').forEach(b=>b.onclick=()=>{DLV.ref=b.dataset.r;LS.set('dl:ref',DLV.ref);if(D)D.hist=[];renderLive(true);});}
+  seg?.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===DLV.ref));
+  const say=t=>{el.innerHTML=`<div class="muted small">${t}</div>`;};
+  if(LIVE.rec)return say(tr('Solo in diretta: nelle sessioni registrate la posizione metro per metro non c\'è.'));const V=dlView(D);
+  if(!V)return say(tr('Appare quando il pilota è in pista con il bridge acceso.'));
+  if(!V.ref)return say(DLV.ref==='pb'?tr('Nessun giro salvato con questa auto su questa pista: si salva da solo al primo giro valido, o quando apri una telemetria.'):tr('Serve un giro completo e valido di questa sessione. Nel frattempo prova «Record».'));
+  if(!el.querySelector('canvas'))el.innerHTML='<div class="dlg"><div class="dln"><b></b><span></span><small></small></div><canvas role="img"></canvas></div><div class="dls"></div><p class="muted small dlt"></p>';
+  const src=DLV.ref==='pb'?`${tr('record')}${V.ref.at?' '+tr('del')+' '+new Date(V.ref.at).toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'}):''}`:tr(DL_REF.find(r=>r[0]===DLV.ref)[1]).toLowerCase();
+  const b=el.querySelector('.dln b');b.textContent=`${dlSg(V.now)} s`;b.className=V.bad?'':dlCol(V.now);
+  el.querySelector('.dln span').textContent=V.bad?tr({box:'giro dai box: non fa testo',inv:'giro annullato: non conta',part:'giro preso a metà: il prossimo è completo'}[V.bad]):`${tr('giro previsto')} ${fmtLap(V.pred)}`;
+  el.querySelector('.dln small').textContent=`${tr('contro')} ${fmtLap(V.ref.time)} · ${src}`;
+  el.querySelector('.dls').innerHTML=V.seg.map(s=>`<span class="${dlCol(s.d)}"><small>${esc(s.k)}</small><b>${Number.isFinite(s.d)?dlSg(s.d):'·'}</b></span>`).join('');
+  const w=V.avg.filter(a=>a.n>1&&a.d>.03).sort((p,q)=>q.d-p.d).slice(0,3),n=Math.max(0,...V.avg.map(a=>a.n));
+  el.querySelector('.dlt').textContent=n<2?tr('Da due giri validi in poi qui leggi dove perdi di solito.'):w.length?`${tr('Negli ultimi')} ${n} ${tr('giri validi perdi soprattutto in')} ${w.map(a=>`${a.k} (${dlSg(a.d)} s)`).join(', ')}.`:`${tr('Negli ultimi')} ${n} ${tr('giri validi non perdi tempo in un punto preciso.')}`;
+  dlDraw(el.querySelector('canvas'),V);}
+function dlDraw(cv,V){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(!r.width)return;cv.width=r.width*dpr;cv.height=r.height*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);const cs=getComputedStyle(document.documentElement),C=k=>cs.getPropertyValue(k).trim();
+  const W0=r.width,H=r.height,l=44,b=20,t=8,X=d=>l+(W0-l-8)*d/V.L,m=Math.max(.2,...V.line.map(p=>Math.abs(p[1])))*1.15,Y=v=>t+(H-t-b)*(1-(v+m)/(2*m));
+  cv.setAttribute('aria-label',`${tr('Distacco lungo il giro')}: ${dlSg(V.now)} s`);g.font=`12px ${C('--f-mono')}`;g.fillStyle=C('--muted');g.strokeStyle=C('--grid');g.lineWidth=1;
+  g.textAlign='right';g.textBaseline='middle';[m/1.15,0,-m/1.15].forEach(v=>g.fillText(dlSg(v,1),l-6,Y(v)));
+  g.textAlign='center';g.textBaseline='alphabetic';let last=-99;V.seg.forEach(s=>{g.beginPath();g.moveTo(X(s.b)+.5,t);g.lineTo(X(s.b)+.5,H-b);g.stroke();const x=X((s.a+s.b)/2);if(x-last>26){g.fillText(s.k,x,H-5);last=x;}});
+  g.strokeStyle=C('--line2');g.beginPath();g.moveTo(l,Y(0));g.lineTo(W0-8,Y(0));g.stroke();
+  g.lineWidth=2;g.lineJoin='round';for(const up of [true,false]){g.save();g.beginPath();g.rect(l,up?0:Y(0),W0,up?Y(0):H);g.clip();g.strokeStyle=V.bad?C('--faint'):C(up?'--bad':'--good');g.beginPath();V.line.forEach(([d,v],i)=>i?g.lineTo(X(d),Y(v)):g.moveTo(X(d),Y(v)));g.stroke();g.restore();}
+  if(V.line.length){const [d,v]=V.line[V.line.length-1];g.fillStyle=C('--ink');g.beginPath();g.arc(X(d),Y(v),4,0,7);g.fill();}}
 // ================= CHARTS =================
 // the workstation skin draws clean lines, the Muretto keeps the glow
 // no glow on the lines in Workspace and in Grafite
@@ -4153,8 +4248,8 @@ function renderLib(){
 async function handleFiles(files){
   for(const f of files){try{if(/\.duckdb(\.gz)?$/i.test(f.name))toast(`Apro ${f.name}…`);const it=await addFile(f.name,await f.arrayBuffer(),{persist:true});toast('Caricato: '+it.label);if(it.kind==='ld'){$('#gSess').dataset.want=it.id;if(typeof ARCH!=='undefined')ARCH.key='';}if(it.kind==='xml'){relink();if(!lds().some(S=>S.merged?.R===it))$('#gSess').dataset.want=it.id+'|0';}}catch(e){console.error(e);toast(`${f.name}: ${e.message}`);}}
   relink();learnPitLoss();lds().forEach(S=>{try{recordHistory(S);}catch(e){}});refreshAll();
-  // later, one at a time: what these runs say about the normal balance of their car (engine.js)
-  if(typeof enRecord==='function')(async()=>{for(const S of lds()){if(S.cal)continue;S.cal='wait';await savedIdle();try{if(enRecord(S))lds().forEach(o=>o.cache.delete('en:base'));}catch(e){console.error(e);}S.cal='done';}})();
+  // later, one at a time: what these runs say about the normal balance of their car (engine.js) and their record for the live gap (dlive.js)
+  (async()=>{for(const S of lds()){if(S.cal)continue;S.cal='wait';await savedIdle();try{if(typeof enRecord==='function'&&enRecord(S))lds().forEach(o=>o.cache.delete('en:base'));}catch(e){console.error(e);}try{dlFromSession(S);}catch(e){console.error(e);}S.cal='done';}})();
 }
 
 // ---------- tabs + selects
@@ -4758,7 +4853,7 @@ const BROKERS=[['EMQX (pubblico, gratis)','broker.emqx.io',8084,8883],['HiveMQ (
 const b64u={enc:b=>btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),
   dec:s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0))};
 function teamParse(code){try{code=(code||'').trim();if(!code.startsWith('DE1-'))return null;const t=JSON.parse(new TextDecoder().decode(b64u.dec(code.slice(4))));if(!t.h||!t.t||!t.k||b64u.dec(t.k).length!==32)return null;return t;}catch(e){return null;}}
-function teamMake({name,host,wp,tp,user,pass,tls}){const r=n=>crypto.getRandomValues(new Uint8Array(n));const t={h:host,wp:+wp,tp:+tp||8883,t:b64u.enc(r(9)),k:b64u.enc(r(32))};if(name)t.n=name;if(user)t.u=user;if(pass)t.p=pass;if(tls===false)t.s=false;
+function teamMake({name,host,wp,tp,user,pass,tls,relay}){const r=n=>crypto.getRandomValues(new Uint8Array(n));const t={h:host,wp:+wp,tp:+tp||8883,t:b64u.enc(r(9)),k:b64u.enc(r(32))};if(name)t.n=name;if(user)t.u=user;if(pass)t.p=pass;if(tls===false)t.s=false;if(relay)t.r=relay;
   return 'DE1-'+b64u.enc(new TextEncoder().encode(JSON.stringify(t)));}
 
 // ---- tiny MQTT 3.1.1 client over WebSocket (subscribe only) ----
@@ -4821,6 +4916,7 @@ const LIVE_GATED=new Set(Object.keys(LIVE_STALE));
 function liveRegate(){Object.values(LIVE.gate||{}).forEach(g=>{g.live=false;g.pend=[];});}
 function liveIn_(id,kind,d,ret){
   if(kind==='id'){LIVE.myId=d;return;}
+  if(kind==='ovc'){if(d&&typeof d==='object')LIVE.ovc=d;return;}   // the Regia's commands (ui20.js)
   const G=LIVE.gate||(LIVE.gate={});const g=G[id]||(G[id]={live:false,pend:[],lastLive:0});
   if(ret===undefined){ // local bridge (Server-Sent Events): same PC, same clock
     if(LIVE_STALE[kind]&&d&&typeof d==='object'){if(d.t){if(Date.now()-d.t>LIVE_STALE[kind])return;}else if(Date.now()-(LIVE.subAt||0)<4000)return;}
@@ -4844,7 +4940,7 @@ function liveIn_(id,kind,d,ret){
   const D=LIVE.drivers[id]||(LIVE.drivers[id]={id,hi:null,car:null,carAt:0,laps:null,ev:null,seen:0});D.seen=Date.now();
   if(kind==='hi')D.hi=d;
   else if(kind==='car'){D.car=d;D.carAt=Date.now();const k=d.car||id;const B=LIVE.buf[k]||(LIVE.buf[k]=[]);(d.smp||[]).forEach(s=>{if(!B.length||s[0]>B[B.length-1][0])B.push(s);else if(s[0]<B[B.length-1][0]-5)B.length=0,B.push(s);});
-    while(B.length&&B[B.length-1][0]-B[0][0]>90)B.shift();
+    while(B.length&&B[B.length-1][0]-B[0][0]>90)B.shift();dlAdd(k,d,LIVE.L.sc?.i);
     if(LIVE.trailKey&&(d.x||d.z)&&!d.pit){const x=Math.round(d.x/4)*4,z=Math.round(d.z/4)*4,k=x+','+z;if(!LIVE.trail.has(k)&&LIVE.trail.size<6000)LIVE.trail.set(k,[x,z]);}}
   // standings from one bridge at a time: every PC sees them a little differently, mixing them made the board jump.
   // Another bridge takes over only when this one has been silent for 4 s.
@@ -4885,6 +4981,7 @@ function liveLine(){const L=LIVE.line;if(!L||!L.length)return null;const N=L.len
   return {runs:sm,cov:n/N,closed:runs.length===1&&closed,start:L[0]||null,next:L[1]||L[2]||null};}
 
 function liveStart(){
+  if(liveOff()){try{LIVE.conns.forEach(c=>c.close());LIVE.conns=[];}catch(e){}return;}
   LIVE.conns.forEach(c=>c.close());LIVE.conns=[];LIVE.status={local:'off',team:'off'};
   const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&location.port;
   if(local&&window.EventSource){const es=new EventSource('/live');LIVE.status.local='connecting';
@@ -4935,9 +5032,16 @@ function evText(e){const w=n=>tr(WN[n]||'');
 const EVC={pit_in:'info',pit_out:'info',hit:'bad',dent:'bad',flat:'bad',ovh:'bad',pen:'bad',blue:'warn',fcy:'warn',inv:'bad',drv_on:'good',drv_off:'info',ses:'info'};
 
 // ---- view: see ui14.js ----
-function liveNewTeam(){openModal('#mLive');const sel=$('#lvBroker');sel.innerHTML=BROKERS.map((b,i)=>`<option value="${i}">${esc(b[0])}</option>`).join('')+`<option value="c">${esc(tr('Server mio (es. HiveMQ Cloud gratuito)'))}</option>`;
-  const upd=()=>{$('#lvCustom').hidden=sel.value!=='c';};sel.onchange=upd;upd();
-  $('#lvMake').onclick=()=>{const name=$('#lvTName').value.trim();let o;if(sel.value==='c'){o={host:$('#lvH').value.trim(),wp:$('#lvWP').value||8884,tp:$('#lvTP').value||8883,user:$('#lvU').value.trim(),pass:$('#lvP').value};if(!o.host){toast(tr('Inserisci l\'indirizzo del server'));return;}}
+// the address of a team server: https only (http for a trial on this PC), without path; null if it is not one
+function relayAddr(x){try{const u=new URL(/^[a-z]+:\/\//i.test(x.trim())?x.trim():'https://'+x.trim()),here=/^(localhost|127\.0\.0\.1)$/.test(u.hostname);return u.protocol==='https:'&&u.hostname.includes('.')||here&&u.protocol==='http:'?u.origin:null;}catch(e){return null;}}
+async function relayUp(u){try{const r=await fetch(u+'/health',{cache:'no-store',signal:AbortSignal.timeout(8000)});return r.ok&&/^Data Engineer relay: ok/.test(await r.text());}catch(e){return false;}}
+function liveNewTeam(){openModal('#mLive');const sel=$('#lvBroker');sel.innerHTML=BROKERS.map((b,i)=>`<option value="${i}">${esc(b[0])}</option>`).join('')+`<option value="r">${esc(tr('Server mio su Cloudflare (gratuito)'))}</option><option value="c">${esc(tr('Server mio MQTT (es. HiveMQ Cloud)'))}</option>`;
+  const mine=LS.get('relay:mine','');if(mine){sel.value='r';$('#lvRelay').value=mine;}
+  const upd=()=>{$('#lvCustom').hidden=sel.value!=='c';$('#lvRelayBox').hidden=sel.value!=='r';};sel.onchange=upd;upd();
+  $('#lvMake').onclick=()=>{const name=$('#lvTName').value.trim();let o;
+    if(sel.value==='r'){const u=relayAddr($('#lvRelay').value);if(!u)return;   // address and answer are checked in ui52.js, before this
+      LS.set('relay:mine',u);o={host:new URL(u).hostname,wp:443,tp:443,relay:u};}
+    else if(sel.value==='c'){o={host:$('#lvH').value.trim(),wp:$('#lvWP').value||8884,tp:$('#lvTP').value||8883,user:$('#lvU').value.trim(),pass:$('#lvP').value};if(!o.host){toast(tr('Inserisci l\'indirizzo del server'));return;}}
     else{const b=BROKERS[+sel.value];o={host:b[1],wp:b[2],tp:b[3]};}
     const code=teamMake({name,...o});LS.set('live:team',code);$('#mLive').hidden=true;liveStart();
     openCode({title:tr('Codice squadra'),help:tr('Squadra creata. Manda questo codice ai compagni: in Data Engineer vanno in Muretto › Squadra › Entra con codice e lo incollano. Chi ha il codice vede i dati: non pubblicarlo.'),text:code});
@@ -5071,7 +5175,7 @@ function liveHistory(it){try{const j=it.data;const L=(j.laps||[]).filter(l=>!l.p
 })();
 function sesName_(k){const s=+String(k||'').split('|')[1];return !Number.isFinite(s)?'Sessione':s===0?'Test':s<=4?'Prove':s<=8?'Qualifica':s===9?'Warmup':'Gara';}
 // ================= MURETTO: vista a schede (Panoramica, Classifica, Auto, Strategia, Rivali, Meteo, Eventi) =================
-const LV_SUBS=[['ops','Postazione'],['ov','Panoramica'],['lb','Classifica'],['car','Auto'],['str','Strategia'],['riv','Rivali'],['wx','Meteo'],['ev','Eventi']];
+const LV_SUBS=[['ops','Postazione'],['ov','Panoramica'],['lb','Classifica'],['car','Auto'],['str','Strategia'],['riv','Rivali'],['wx','Meteo'],['ev','Eventi'],['tv','Regia TV']];
 const sesKind=I=>I&&I.ses>=10?'race':I&&I.ses>=5&&I.ses<=8?'qual':I&&I.ses===9?'warm':'prac';
 const SES_BADGE={race:'Gara',qual:'Qualifica',prac:'Prove',warm:'Warmup'};
 const COMP_COL={S:'#F4F4F4',M:'#F5C518',H:'#FF3B3B',W:'#35B6FF','?':'#68635e'};
@@ -5158,6 +5262,9 @@ function liveNotify(kind,veh,d){const mode=LS.get('live:notif','class');if(mode=
   while(box.children.length>3)box.lastChild.remove();setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),400);},6000);}
 
 // ---------- skeleton ----------
+// The parts other files add to the page, once, right after it is built. The order matters: some look for the panel of an
+// earlier one. A new part goes here, and what it draws in LV_DRAW below: no file wraps another's function in the Muretto.
+function lvBuild(){for(const f of [lvAddObs,lvAddBridgeTeam,lvAddPc,lvAddTv,lvAddFuel,lvAddForecast,lvAddBell,lvAddRace,lvAddBop,lvAddTeam])try{f();}catch(e){console.error(e);}}
 function liveSkeleton(){const v=$('#v-live');if(v.dataset.ok)return;v.dataset.ok=1;const sub=LS.get('live:sub','ops');
   v.innerHTML=`<div class="panel lvtop"><div class="panel-h lvhdr"><h2>Muretto</h2><span id="lvBadge" class="sesbadge"></span><span id="lvStat" class="lvstat"></span><span class="sp"></span>
       <label class="f lvsel" style="min-width:180px">Sorgente<select id="lvSrc"></select></label><label class="f lvsel" style="min-width:230px">Nostra auto<select id="lvCar"></select></label>
@@ -5182,6 +5289,7 @@ function liveSkeleton(){const v=$('#v-live');if(v.dataset.ok)return;v.dataset.ok
       <span class="seg" id="lvGapMode"><button type="button" data-g="all">Assoluto</button><button type="button" data-g="cls">Classe</button></span></div><div id="lvStand" class="tw lvlb"></div>
       <div class="sxleg"><span><i class="sx sp">S</i> miglior settore della classe</span><span><i class="sx sg">S</i> miglior settore personale</span><span><i class="sx sy">S</i> più lento del personale</span><span><i class="sx sy old">S</i> giro precedente</span><span><i class="sx run">S</i> settore in corso</span></div></div></div>
   <div class="lvsub" data-p="car"${sub!=='car'?' hidden':''}>
+    <div class="panel"><div class="panel-h"><h3>Distacco dal vivo</h3><span class="seg" id="lvDlR" role="group" aria-label="Giro di riferimento"></span></div><div id="lvDl"></div></div>
     <div class="lvgrid3"><div class="panel"><div class="panel-h"><h3>Gomme e freni</h3><span class="muted small" id="lvComp"></span></div><div id="lvTyres"></div></div>
       <div class="panel"><div class="panel-h"><h3>Danni e motore</h3></div><div id="lvDmg"></div></div>
       <div class="panel"><div class="panel-h"><h3>Elettronica</h3></div><div id="lvEl"></div></div></div>
@@ -5226,10 +5334,19 @@ function liveSkeleton(){const v=$('#v-live');if(v.dataset.ok)return;v.dataset.ok
     openCode({title:tr('Salva dati'),help:tr('Giri, soste ed eventi ricevuti finora. Il file si riapre con «Carica».'),text:JSON.stringify(data),file:n});};
   $('#v-live').addEventListener('click',e=>{const st=e.target.closest('[data-rv]');if(st){e.stopPropagation();const v=st.dataset.rv;let Rv=liveRivals();Rv=Rv.includes(v)?Rv.filter(x=>x!==v):[...Rv,v].slice(-6);LS.set('live:rivals',Rv);renderLive(true);return;}
     const row=e.target.closest('[data-car]');if(row)openCarModal(row.dataset.car);});
+  lvBuild();
 }
 
 // ---------- main render ----------
-function renderLive(force){
+// what every tab draws, in order; a part that fails is reported and does not stop the others
+const LV_DRAW={ops:[x=>lvOps(x)],ov:[x=>lvOverview(x),x=>lvFuel('#lvGwOv',x),x=>lvTrafficPanel(x)],lb:[x=>lvBoard(x),()=>lvBoardLast3()],
+  car:[x=>lvCar(x),x=>lvTyreLife(x),x=>lvLapsCoast(x),x=>lvSetupPanel(x),x=>lvFuel('#lvGwCar',x),x=>lvBopPanel(x)],
+  str:[x=>lvStrategy(x),x=>lvStintLive(x),x=>lvStintPanel(x),x=>lvFinishPanel(x)],riv:[x=>lvRivals(x)],wx:[x=>lvWeather(x),x=>lvCrossPanel(x),x=>lvLightPanel(x)],ev:[x=>lvEvents(x)]};
+// the Regia and the strip with the cars follow every call; the rest slows itself down (liveDraw). Nothing in the OBS pages.
+function renderLive(force){if(document.documentElement.classList.contains('ovmode'))return;liveDraw(force);
+  if(curView()==='live'&&LS.get('live:sub','ov')==='tv')try{lvRegia({rows:liveRows(LIVE.sc)});}catch(e){console.error(e);}
+  lvStripDraw();}
+function liveDraw(force){
   if(curView()!=='live'||(!force&&document.hidden))return;liveSkeleton();const now=Date.now();if(!force&&(now-LIVE.lastRender<700||(!LIVE.dirty&&now-LIVE.lastRender<1000)))return;LIVE.dirty=false;LIVE.lastRender=now;LIVE.memo=new Map();
   const sub=LS.get('live:sub','ops');const team=teamParse(LS.get('live:team',''));const S=LIVE.status;const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   liveSrcSel();const rec=LIVE.rec;$('#v-live').classList.toggle('rec',!!rec);
@@ -5269,8 +5386,7 @@ function renderLive(force){
     return `<div class="lvrow"><span><span class="dot ${on?(h.drv?'good':'warn'):'bad'}"></span> ${esc(h.name||'pilota')}</span><b class="small">${!on?'offline':h.drv?'in auto':h.lmu?'LMU aperto':'LMU chiuso'}</b></div>`;}).join(''):`<div class="muted small">${tr('Nessun bridge collegato')}</div>`);
   // connected and receiving: the configuration shrinks to one line (CSS: .lvtop.lvok)
   $('#v-live .lvtop')?.classList.toggle('lvok',!!sc&&(S.local==='on'||S.team==='on'||!!rec));document.documentElement.dataset.lvsub=sub;
-  const fns={ops:typeof lvOps==='function'?lvOps:()=>{},ov:lvOverview,lb:lvBoard,car:lvCar,str:lvStrategy,riv:lvRivals,wx:lvWeather,ev:lvEvents,tv:()=>{}};
-  try{fns[sub](ctx);}catch(e){console.error(e);}
+  for(const f of LV_DRAW[sub]||[])try{f(ctx);}catch(e){console.error(e);}
 }
 
 // ---------- Panoramica ----------
@@ -5302,7 +5418,7 @@ function lvOverview(x){const {sc,I,kind,stt,c,S2,names,now,rows,me,rec}=x;
         liveTile('Giri',me?me.laps:'—',`${tr('tempo rimasto')} ${hms(I.rem)}`),liveTile('Gomme',compHTML(me?.comp,me?.cf,me?.cr),''),
         liveTile('Settori',me?secMini(me,rows):'—',me?tr('in diretta'):''));}
     $('#lvKpi').innerHTML=`<div class="kpis">${T.join('')}</div>`;}
-  drawLiveMap(sc,names);
+  drawLiveMap(sc,names);liveMapGhost(sc);liveMapRefs(sc);
   // around us
   if(me){const cl=rows.filter(r=>r.cls===me.cls);let L;
     if(kind==='race'){L=cl.sort((a,b)=>a.pos-b.pos);$('#lvNearT').textContent=tr('Intorno a noi in classe');}
@@ -5410,7 +5526,7 @@ function lvCar(x){const {c,stt}=x;
       ['Mappa motore',lv(c.map)],['Migrazione freno',c.mig??'—'],['Barre ant / post',`${c.arb?.[0]??'—'} / ${c.arb?.[1]??'—'}`],['Batteria',fx((c.bat||0)*100,0)+' %'],['Limitatore box',c.lim?'<span class="pill warn">ON</span>':'off'],['Fari',c.hl?'accesi':'spenti']]
       .map(([l,v])=>`<div class="lvrow"><span>${l}</span><b>${v}</b></div>`).join('');}
   else{['#lvTyres','#lvDmg','#lvEl'].forEach(s=>$(s).innerHTML=`<div class="muted small">${tr('Nessun dato: l\'auto non è in pista.')}</div>`);}
-  drawLiveInputs(LIVE.buf[LIVE.focus]||[]);
+  lvDelta(x);drawLiveInputs(LIVE.buf[LIVE.focus]||[]);
   // pit menu estimate
   const Dp=(stt.Ds||[]).filter(D=>D.pit).sort((a,b)=>(b.pitAt||0)-(a.pitAt||0))[0];const pit=Dp?.pit||LIVE.rec?.pitRec;const losses=liveLapsLoss(stt);
   if(!pit&&!losses.length)$('#lvPit').innerHTML=`<div class="muted small">Appare quando il pilota è in pista con il bridge acceso: il gioco calcola quanto dura la sosta con quello che è selezionato nel menu box (energia, gomme, riparazioni, cambio pilota).</div>`;
@@ -5522,7 +5638,8 @@ function lvEvents(x){const T=LS.get('live:evT',{hit:1,tl:1,pen:1,pit:1,swap:1,ch
   const list=lvEventList(x,LS.get('live:evF','cls'));$('#lvEv').innerHTML=list.slice(0,300).join('')||`<div class="muted small">${tr('Nessun evento per ora')}</div>`;}
 
 // ---------- car detail ----------
-function openCarModal(veh){let m=$('#mCar');if(!m){m=document.createElement('div');m.className='modal';m.id='mCar';m.hidden=true;m.innerHTML='<div class="mbox wide"><div class="panel-h"><h2 id="mCarT"></h2><button class="btn" type="button" data-close>Chiudi</button></div><div id="mCarB"></div></div>';document.body.appendChild(m);}
+function openCarModal(veh){carModalDraw(veh);try{carModalFuel(veh);}catch(e){console.error(e);}}
+function carModalDraw(veh){let m=$('#mCar');if(!m){m=document.createElement('div');m.className='modal';m.id='mCar';m.hidden=true;m.innerHTML='<div class="mbox wide"><div class="panel-h"><h2 id="mCarT"></h2><button class="btn" type="button" data-close>Chiudi</button></div><div id="mCarB"></div></div>';document.body.appendChild(m);}
   const rows=liveRows(LIVE.sc);const r=rows.find(z=>z.veh===veh);const s=carStats(veh,r);const c=fCar(veh);const kind=sesKind(LIVE.sc?.i);
   $('#mCarT').innerHTML=`<span class="clsdot" style="background:${LV_CLS(r?.cls||c?.cls)}"></span>${esc(r?.drv||c?.name||'')} <span class="muted small">${esc(r?.label||veh)}</span>`;
   const L=s.L;const best=Math.min(...L.filter(l=>!l[7]&&l[1]>0).map(l=>l[1]));const drvs=c?.drivers||[];
@@ -5549,11 +5666,11 @@ function openCarModal(veh){let m=$('#mCar');if(!m){m=document.createElement('div
   g.textAlign='center';g.fillStyle=tok('faint');niceTicks(x0,x1,8).forEach(n=>{if(n>=x0&&n<=x1)g.fillText('G'+n,X(n),rr.height-4);});}
 
 // map: add the pit-out ghost
-(function(){const base=drawLiveMap;window.drawLiveMap=drawLiveMap=function(sc,ours){base(sc,ours);const v=LIVE.ghost&&(sc?.v||[]).find(r=>r[2]===LIVE.ghost);const cv=$('#lvMap');if(!v||!cv)return;
+function liveMapGhost(sc){const v=LIVE.ghost&&(sc?.v||[]).find(r=>r[2]===LIVE.ghost);const cv=$('#lvMap');if(!v||!cv)return;
   const pts=[...LIVE.trail.values()];const cars=(sc?.v||[]).filter(r=>!r[30]&&(r[21]||r[22]));const all=pts.length>30?pts:cars.map(r=>[r[21],r[22]]);if(!all.length)return;
   const r=cv.getBoundingClientRect();let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;all.forEach(([x,z])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);});
   const pad=16,s=Math.min((r.width-2*pad)/((x1-x0)||1),(r.height-2*pad)/((z1-z0)||1));const ox=(r.width-(x1-x0)*s)/2,oz=(r.height-(z1-z0)*s)/2;const a=ox+(v[21]-x0)*s,b=r.height-(oz+(v[22]-z0)*s);
-  const c=cv.getContext('2d');c.save();c.setLineDash([3,3]);c.strokeStyle=tok('warn');c.lineWidth=2;c.beginPath();c.arc(a,b,12,0,7);c.stroke();c.restore();};})();
+  const c=cv.getContext('2d');c.save();c.setLineDash([3,3]);c.strokeStyle=tok('warn');c.lineWidth=2;c.beginPath();c.arc(a,b,12,0,7);c.stroke();c.restore();}
 
 // ---------- two-level main navigation ----------
 (function(){const GROUPS=[['ana','Analisi',['stint','tele','lap','cmp','coach']],['set','Setup',['setup','diary','bop']],['prog','Progressi',['prog']],['live','Muretto',['live']]];
@@ -5633,23 +5750,17 @@ function humNow(I){const n=LIVE.wx?.nodes;if(!n?.length||!(I.end>0))return NaN;c
 function sgnT(d){return Number.isFinite(d)?`${d>0?'▲':d<0?'▼':''} ${fx(Math.abs(d),1)} °C ${tr('in 10 min')}`:'';}
 
 const GAME_N={currentFuel:'Carburante attuale',maxFuel:'Serbatoio',fuelCapacity:'Serbatoio',currentVirtualEnergy:'Energia attuale',maxVirtualEnergy:'Energia massima',fuelRatio:'Ratio carburante/EV',fuelPerLap:'Carburante per giro',energyPerLap:'Energia per giro',lapsRemaining:'Giri rimanenti'};
-function lvGame(x){const {stt}=x;const Dp=(stt.Ds||[]).filter(D=>D.pit).sort((a,b)=>(b.pitAt||0)-(a.pitAt||0))[0];const g=Dp?.pit?.game||LIVE.rec?.pitRec?.game;
-  if(!g||!Object.keys(g).length){$('#lvGame').innerHTML=`<div class="muted small">${tr('Appare con il bridge 1.3 quando il pilota è in pista')}</div>`;return;}
-  const nice=k=>{const last=k.split('.').slice(-2).filter(p=>!/^\d+$/.test(p));const key=last[last.length-1]||k;return tr(GAME_N[key]||key.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,c=>c.toUpperCase()));};
-  const groups={};Object.entries(g).forEach(([k,v])=>{const grp=k.split('.')[0];(groups[grp]=groups[grp]||[]).push([nice(k),v]);});
-  const GN={fuelInfo:'Carburante ed energia',pitRecommendations:'Consigli per la sosta',pitStopLength:'Durata della sosta'};
-  $('#lvGame').innerHTML=`<div class="grid3g">${Object.entries(groups).map(([k,rows])=>`<div><h4>${esc(tr(GN[k]||k))}</h4>${rows.slice(0,20).map(([l,v])=>`<div class="lvrow"><span>${esc(l)}</span><b>${esc(typeof v==='number'?String(Math.round(v*1000)/1000):String(v))}</b></div>`).join('')}</div>`).join('')}</div>`;}
 
 // tyre life in the Auto tab
-(function(){const base=lvCar;window.lvCar=lvCar=function(x){base(x);const {c,stt}=x;if(!c||!c.w)return;const L=stt.laps.filter(l=>!l.pit&&l.wear&&l.n>1&&l.wear.every(v=>v>=0)).slice(-5);if(!L.length)return;
+function lvTyreLife(x){const {c,stt}=x;if(!c||!c.w)return;const L=stt.laps.filter(l=>!l.pit&&l.wear&&l.n>1&&l.wear.every(v=>v>=0)).slice(-5);if(!L.length)return;
   const lim=+(LS.get('strategy',{}).wearMax)||35;const per=[0,1,2,3].map(i=>avg_(L.map(l=>l.wear[i]).filter(v=>v>0&&v<10)));if(!per.some(v=>v>0))return;
   const html=`<div class="lvlife">${[0,1,2,3].map(i=>{const used=(1-c.w[i].wear)*100;const left=per[i]>0?(lim-used)/per[i]:NaN;return `<div><span>${tr(WN[i])}</span><b class="${left<5?'neg':''}">${fx(per[i],2)}%/${tr('giro')}</b><small>${Number.isFinite(left)?`≈ ${Math.max(0,Math.floor(left))} ${tr('giri al')} ${lim}%`:''}</small></div>`;}).join('')}</div>`;
-  $('#lvTyres').insertAdjacentHTML('beforeend',html);};})();
+  $('#lvTyres').insertAdjacentHTML('beforeend',html);}
 
 // laps table: add lift-and-coast column
-(function(){const base=lvCar;window.lvCar=lvCar=function(x){base(x);const L=x.stt.laps;if(!L.length||!L.some(l=>Number.isFinite(l.coast)))return;const tb=$('#lvLaps table');if(!tb)return;
+function lvLapsCoast(x){const L=x.stt.laps;if(!L.length||!L.some(l=>Number.isFinite(l.coast)))return;const tb=$('#lvLaps table');if(!tb)return;
   const h=tb.querySelector('thead tr');h.insertAdjacentHTML('beforeend',`<th title="${esc(tr('secondi senza gas né freno sopra i 60 km/h'))}">${tr('Senza pedali s')}</th>`);
-  const rev=[...L].reverse().slice(0,120);tb.querySelectorAll('tbody tr').forEach((tr_,i)=>tr_.insertAdjacentHTML('beforeend',`<td>${fx(rev[i]?.coast,1)}</td>`));};})();
+  const rev=[...L].reverse().slice(0,120);tb.querySelectorAll('tbody tr').forEach((tr_,i)=>tr_.insertAdjacentHTML('beforeend',`<td>${fx(rev[i]?.coast,1)}</td>`));}
 
 // ---------- app icon, installable app, team logo ----------
 // The marks are in logo.js, read before the start screen
@@ -5745,10 +5856,9 @@ function lvSetupPanel(x){const el=$('#lvSetup');if(!el)return;const {stt}=x;cons
   const entries=Object.entries(st.v).sort((a,b)=>setupName(a[0]).localeCompare(setupName(b[0])));
   el.innerHTML=`<div class="setupgrid">${entries.map(([k,v])=>`<div class="${changed.has(k)?'chg':''}"><span>${esc(setupName(k))}</span><b>${esc(String(v))}</b></div>`).join('')}</div>
     ${log.length?`<h4 style="margin:12px 0 6px">${tr('Modifiche durante la sessione')}</h4>${log.slice(0,10).map(l=>`<div class="lve warn"><span class="t">${hms(l.et)}</span><span>${esc(l.drv||'')}: ${l.ch.map(c=>`${esc(setupName(c.k))} ${esc(String(c.from))} → <b>${esc(String(c.to))}</b>`).join(' · ')}</span></div>`).join('')}`:''}`;}
-(function(){const base=lvCar;window.lvCar=lvCar=function(x){base(x);try{lvSetupPanel(x);}catch(e){console.error(e);}};})();
 
 // game strategy data, in readable units
-window.lvGame=lvGame=function(x){const {stt}=x;const Dp=(stt.Ds||[]).filter(D=>D.pit).sort((a,b)=>(b.pitAt||0)-(a.pitAt||0))[0];const g=Dp?.pit?.game||LIVE.rec?.pitRec?.game;
+function lvGame(x){const {stt}=x;const Dp=(stt.Ds||[]).filter(D=>D.pit).sort((a,b)=>(b.pitAt||0)-(a.pitAt||0))[0];const g=Dp?.pit?.game||LIVE.rec?.pitRec?.game;
   if(!g||!Object.keys(g).length){$('#lvGame').innerHTML=`<div class="muted small">${tr('Appare con il bridge 1.3 quando il pilota è in pista')}</div>`;return;}
   const v=k=>{const e=Object.entries(g).find(([kk])=>kk.toLowerCase().endsWith('.'+k.toLowerCase()));return e?e[1]:undefined;};const pct=(a,b)=>Number.isFinite(a)&&b>0?a/b*100:NaN;
   const fuel=v('currentFuel'),fmax=v('maxFuel'),ve=v('currentVirtualEnergy'),vmax=v('maxVirtualEnergy'),bat=v('currentBattery'),bmax=v('maxBattery');
@@ -5758,7 +5868,7 @@ window.lvGame=lvGame=function(x){const {stt}=x;const Dp=(stt.Ds||[]).filter(D=>D
   const known=['currentfuel','maxfuel','currentvirtualenergy','maxvirtualenergy','currentbattery','maxbattery'];
   const other=Object.entries(g).filter(([k])=>!known.includes(k.split('.').pop().toLowerCase()));
   const nice=k=>{const p=k.split('.').filter(z=>!/^\d+$/.test(z));const key=p[p.length-1]||k;return tr(GAME_N[key]||key.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,c=>c.toUpperCase()));};
-  $('#lvGame').innerHTML=(tiles.length?`<div class="kpis">${tiles.join('')}</div>`:'')+(other.length?`<div class="grid3g" style="margin-top:10px">${other.slice(0,30).map(([k,val])=>`<div class="lvrow"><span>${esc(nice(k))}</span><b>${esc(typeof val==='number'?String(Math.round(val*100)/100):String(val))}</b></div>`).join('')}</div>`:'');};
+  $('#lvGame').innerHTML=(tiles.length?`<div class="kpis">${tiles.join('')}</div>`:'')+(other.length?`<div class="grid3g" style="margin-top:10px">${other.slice(0,30).map(([k,val])=>`<div class="lvrow"><span>${esc(nice(k))}</span><b>${esc(typeof val==='number'?String(Math.round(val*100)/100):String(val))}</b></div>`).join('')}</div>`:'');}
 
 // ---------- debrief ----------
 function debriefData(){const x={sc:LIVE.sc,I:LIVE.sc?.i||{},rows:liveRows(LIVE.sc)};const me=x.rows.find(r=>r.veh===LIVE.focus);const stt=liveCarState(LIVE.focus);const L=stt.laps;const kind=sesKind(x.I);
@@ -5786,12 +5896,12 @@ function debriefData(){const x={sc:LIVE.sc,I:LIVE.sc?.i||{},rows:liveRows(LIVE.s
   // wet vs dry
   const wet=clean.filter(l=>l.rain>0.1),dry=clean.filter(l=>!(l.rain>0.1));if(wet.length>=2&&dry.length>=2)it('info',tr('Pioggia'),`${tr('passo sul bagnato')} ${fmtLap(med_(wet.map(l=>l.t)))} ${tr('contro')} ${fmtLap(med_(dry.map(l=>l.t)))} ${tr('sull\'asciutto')}`);
   out.pace=pace;out.best=best;return out;}
-function openDebrief(){let m=$('#mDeb');if(!m){m=document.createElement('div');m.className='modal';m.id='mDeb';m.hidden=true;m.innerHTML=`<div class="mbox wide"><div class="panel-h"><h2>${tr('Debrief')}</h2><button class="btn primary" type="button" id="debAI">${tr('Chiedi all\'AI')}</button><button class="btn" type="button" data-close>${tr('Chiudi')}</button></div><div id="debB"></div><div id="debAns"></div></div>`;document.body.appendChild(m);}
+function openDebrief(){let m=$('#mDeb');if(!m){m=document.createElement('div');m.className='modal';m.id='mDeb';m.hidden=true;m.innerHTML=`<div class="mbox wide"><div class="panel-h"><h2>${tr('Debrief')}</h2><button class="btn primary" type="button" id="debAI">${tr('Chiedi all\'IA')}</button><button class="btn" type="button" data-close>${tr('Chiudi')}</button></div><div id="debB"></div><div id="debAns"></div></div>`;document.body.appendChild(m);}
   const D=debriefData();const k={good:'good',warn:'warn',bad:'bad',info:'info'};
   $('#debB').innerHTML=D.items.length?`<p class="muted small">${tr('Calcolato dai dati ricevuti in questa sessione')} (${esc(SESN(LIVE.sc?.i?.ses))} · ${esc(LIVE.sc?.i?.trk||'')}).</p>${D.items.map(i=>`<div class="debit ${k[i.k]}"><b>${esc(i.t)}</b><span>${i.v}</span></div>`).join('')}`:`<div class="muted">${tr('Servono dati di una sessione: apri il Muretto durante una sessione o carica una registrazione.')}</div>`;
-  $('#debAns').innerHTML='';const ai=$('#debAI');ai.hidden=!SAMPLE||!D.items.length;
-  ai.onclick=async()=>{ai.disabled=true;$('#debAns').innerHTML='';const txt=D.items.map(i=>`- ${i.t}: ${i.v.replace(/<[^>]+>/g,'')}`).join('\n');
-    const prompt=`Sei l'ingegnere di pista di una squadra di Le Mans Ultimate. Scrivi il debrief della sessione (${SESN(LIVE.sc?.i?.ses)} a ${LIVE.sc?.i?.trk||''}) per il pilota e la squadra. Rispondi in italiano, conciso e pratico.\n\nDati:\n${txt}\n\nFormato: 3 punti su cosa è andato bene, 3 su dove si è perso tempo (con i numeri), e le 3 cose da fare nella prossima sessione (guida, setup o strategia). Niente premesse.`;
+  $('#debAns').innerHTML='';const ai=$('#debAI');ai.hidden=!SAMPLE&&!AIS.can||!D.items.length;
+  ai.onclick=async()=>{if(!SAMPLE)return aiSettings();ai.disabled=true;$('#debAns').innerHTML='';const txt=D.items.map(i=>`- ${i.t}: ${i.v.replace(/<[^>]+>/g,'')}`).join('\n');
+    const prompt=`Scrivi il debrief della sessione (${SESN(LIVE.sc?.i?.ses)} a ${LIVE.sc?.i?.trk||''}) per il pilota e la squadra.\n\nDati:\n${txt}\n\nFormato: 3 punti su cosa è andato bene, 3 su dove si è perso tempo (con i numeri), e le 3 cose da fare nella prossima sessione (guida, setup o strategia).`;
     await runAI([{role:'user',content:prompt}],$('#debAns'),'default');ai.disabled=false;};
   openModal('#mDeb');}
 // ================= LINGUA: solo italiano =================
@@ -5801,9 +5911,11 @@ const tr=s=>s;
 document.documentElement.lang='it';
 const AI_LANG=()=>'';
 // ================= VERSIONE, NOVITÀ E AGGIORNAMENTI =================
-const APP_VERSION='3.7.0';
+const APP_VERSION='3.8.1';
 const DEFAULT_UPD='https://raw.githubusercontent.com/KubaMovitech/Race-Engineer/main/';   // update channel (folder with version.json), set when the team repository exists
 const CHANGELOG=[
+{v:'3.8.1',d:'30/12/2026',items:['Server della squadra tutto tuo: si pubblica gratis su Cloudflare e si sceglie in «Crea squadra», nelle impostazioni avanzate. L\'app controlla l\'indirizzo prima di creare il codice. I dati si cancellano dopo 48 ore.','Corretto: con le gomme fredde Race Engineer consigliava di alzare la pressione. Ora consiglia di abbassarla, come dice anche la guida, e non lo propone se sei già al minimo.','Corretto: nel Muretto le decisioni lunghe, come «Risparmia … per evitare una sosta», non vengono più tagliate.','Muretto riordinato all\'interno: le schede sono uguali a prima, ma se un riquadro ha un problema gli altri continuano a funzionare.']},
+{v:'3.8.0',d:'30/12/2026',items:['Muretto, scheda Auto: distacco dal vivo metro per metro mentre la macchina gira, contro il miglior giro della sessione, il tuo record o l\'ultimo giro. Vedi il tempo previsto a fine giro e in quale curva stai perdendo.','Ingegnere IA, facoltativo: un modello di Anthropic legge i numeri già calcolati e scrive cosa provare. Lo trovi in Race Engineer, nella Telemetria e nel Debrief. È spento finché non inserisci una tua chiave Anthropic. Si paga a consumo sul tuo account, e sotto ogni risposta leggi quanto è costata.','Dell\'IA partono solo tempi, curve, setup e diagnosi: mai i file, mai i nomi dei piloti. La chiave resta sul tuo PC, cifrata da Windows. Se il modello non risponde a una domanda, può rispondere al suo posto un altro modello di Anthropic.','Progressi: confronta il tuo passo con una gara vera del WEC o dell\'ELMS. Scarichi il CSV dal sito dei tempi ufficiali, lo importi e vedi il distacco dalla tua classe e da ogni macchina.','Il programma pesa 6 MB in più per l\'ingegnere IA. L\'aggiornamento ora aspetta fino a 5 minuti, così arriva anche con una linea lenta.']},
 {v:'3.7.0',d:'30/12/2026',items:['Sottosterzo e sovrasterzo ora si leggono da quanto scivolano davvero le ruote davanti e dietro, e si confrontano con il normale della tua auto. I valori di partenza vengono da 365 uscite vere; dopo 8 uscite con la stessa auto valgono i tuoi.','Corretto un errore importante: l\'app diceva quasi sempre «sottosterzo nelle curve veloci» e consigliava di togliere ala. Era un difetto della formula, non dell\'auto. Su 148 uscite vere scattava 123 volte, adesso 3.','Corretta l\'aderenza delle gomme: il gioco scrive quella che resta e l\'app la mostrava come quella usata.','I file MoTeC dicono finalmente quale auto e quale classe sono: la Libreria lo scrive e i Progressi non mescolano più auto diverse sulla stessa pista.','Degrado delle gomme misurato sul tuo archivio, per auto e pista, quando i giri bastano. Lo trovi nella Panoramica e nella strategia del Muretto, con scritto su quanti giri.','Effetto della benzina proporzionato alla lunghezza del giro, invece di 0,03 s per litro su tutte le piste. Se non si può misurare sui tuoi giri, l\'app lo dice.']},
 {v:'3.6.0',d:'30/12/2026',items:['Nuova grafica, uguale in tutte le pagine: in alto c\'è sempre il titolo, la sessione che stai guardando e una risposta in una riga, con il pulsante per la cosa da fare. Il resto della pagina la spiega.','Un solo pulsante oro per pagina: è l\'azione principale. Gli altri sono contornati.','Telemetria lunga meno della metà: distacco, eventi, linea ideale, tratti e confronto sono schede sotto i grafici, non più una pagina infinita. Anche sugli schermi piccoli la mappa resta leggibile.','Panoramica con tre numeri soli: passo, distanza dal riferimento, miglior giro.','Senza una sessione aperta ogni pagina dice a cosa serve e porta alla Libreria. Prima c\'erano riquadri vuoti.','Muretto: tolti i dati ripetuti due o tre volte, testi non più tagliati, auto ai box e settori vecchi più leggibili.','Una sola scala per caratteri, colori e angoli in tutta l\'app. Un controllo automatico guarda 58 schermate, su monitor grande e piccolo: testi tagliati, contrasto e misure.']},
 {v:'3.5.0',d:'30/12/2026',items:['MoTeC e DuckDB della stessa uscita si uniscono sempre, anche se non hai finito nemmeno un giro. L\'app confronta la velocità di tutta l\'uscita: provato su 77 coppie vere, tutte unite, e su 154 coppie sbagliate, nessuna unita.','Di ogni dato si usa il file che lo registra meglio: pedali, gomme e sospensioni dal MoTeC; posizione in pista, vento, carburante e usura dal DuckDB. In «Fonti» la colonna «In uso» dice quale.','Posizione in pista molto più precisa: la linea passa da mezzo metro a 2 cm di errore, e con il solo MoTeC non è più in ritardo di un decimo.','Giri non validi riconosciuti anche senza i risultati XML: il gioco non dà il tempo a un giro tagliato. Prima un giro non valido poteva diventare il tuo miglior giro.','I tempi sul giro sono quelli del gioco, al millesimo.','Avvio veloce: si apre subito la sessione in uso, le altre dopo, senza bloccare. Aprire un file MoTeC richiede un quarto del tempo. Oltre le ultime 10, le telemetrie restano salvate e chiuse in Libreria: si aprono con un clic.','I file DuckDB si aprono anche senza internet: il programma tiene sul PC il lettore.']},
@@ -6101,7 +6213,7 @@ function mapXform(cv,sc){const pts=[...LIVE.trail.values()];const cars=(sc?.v||[
 const MAPC={lead:'warn',ahead:'good',behind:'bad'};
 function mapRefTxt(m,kind){if(!m)return '';const g=m.gap;const gs=Number.isFinite(g)?(kind==='race'?(g<0?'+'+fx(-g,1):'−'+fx(g,1)):(g<0?'−'+fx(-g,3):'+'+fx(g,3))):'';
   return `${m.role==='lead'?'P1':m.role==='ahead'?'▲ P'+m.p:'▼ P'+m.p}${gs?' · '+gs:''}`;}
-(function(){const base=drawLiveMap;window.drawLiveMap=drawLiveMap=function(sc,ours){base(sc,ours);const cv=$('#lvMap');const leg=$('#lvMapLeg');if(!cv)return;
+function liveMapRefs(sc){const cv=$('#lvMap');const leg=$('#lvMapLeg');if(!cv)return;
   const rows=liveRows(sc);const me=rows.find(r=>r.veh===LIVE.focus);const kind=sesKind(sc?.i);const M=mapRefs({rows,me,kind});if(!M){if(leg)leg.innerHTML='';return;}
   const T=mapXform(cv,sc);if(!T)return;const c=cv.getContext('2d');c.save();
   [M.lead,M.ahead,M.behind].filter(Boolean).forEach(m=>{const o=m.o;if(!(o.x||o.z))return;const [a,b]=T(o.x,o.z);const col=tok(MAPC[m.role]);
@@ -6110,7 +6222,7 @@ function mapRefTxt(m,kind){if(!m)return '';const g=m.gap;const gs=Number.isFinit
   // where we would rejoin now (race)
   if(kind==='race'&&!LS.get('live:sub','ov').startsWith('str')){const loss=liveLoss(liveCarState(LIVE.focus));if(Number.isFinite(loss)){const w=rejoin({rows,me,I:sc.i},loss,0);LIVE.ghost=w&&(w.aC||w.ah)?(w.aC||w.ah).o.veh:null;}}
   c.restore();
-  if(leg){const it=[M.lead,M.ahead,M.behind].filter(Boolean);leg.innerHTML=`<span class="mlg me"><i></i>${tr('Tu')} · P${M.P} ${tr('di classe')}</span>`+it.map(m=>`<span class="mlg ${m.role}" data-car="${esc(m.o.veh)}"><i></i><b>${mapRefTxt(m,kind)}</b> ${esc(m.o.drv)}</span>`).join('')+(LIVE.ghost&&kind==='race'?`<span class="mlg gh"><i></i>${tr('rientro dopo la sosta')}</span>`:'');}};})();
+  if(leg){const it=[M.lead,M.ahead,M.behind].filter(Boolean);leg.innerHTML=`<span class="mlg me"><i></i>${tr('Tu')} · P${M.P} ${tr('di classe')}</span>`+it.map(m=>`<span class="mlg ${m.role}" data-car="${esc(m.o.veh)}"><i></i><b>${mapRefTxt(m,kind)}</b> ${esc(m.o.drv)}</span>`).join('')+(LIVE.ghost&&kind==='race'?`<span class="mlg gh"><i></i>${tr('rientro dopo la sosta')}</span>`:'');}}
 
 // ================= OVERLAY OBS =================
 // The same app opened with #ov=… shows only the chosen widgets on a transparent page: an OBS "Browser" source.
@@ -6189,7 +6301,7 @@ function ovRender(root,o){const x=ovCtx(o);root.style.setProperty('--ovs',o.sc);
 // overlay page mode
 (function(){if(!/^#ov(&|$)/.test(location.hash))return;const o=ovDecode(location.hash);document.documentElement.classList.add('ovmode');
   const root=document.createElement('div');root.id='ovRoot';document.body.appendChild(root);
-  window.renderLive=renderLive=function(){};if(o.t&&teamParse(o.t)){LS.set('live:team',o.t);}liveStart();
+  if(o.t&&teamParse(o.t)){LS.set('live:team',o.t);}liveStart();
   setInterval(()=>ovRender(root,o),300);})();
 
 // builder (Muretto › Overlay OBS)
@@ -6214,8 +6326,7 @@ function openOverlay(){let m=$('#mObs');if(!m){m=document.createElement('div');m
     $$('#obUrls [data-cp]').forEach(b=>b.onclick=()=>{navigator.clipboard?.writeText(b.dataset.cp).then(()=>toast(tr('Copiato')),()=>{});});};
   $('#obLay').value=o.lay;$$('#mObs input,#mObs select').forEach(i=>i.oninput=i.onchange=save);urls(o);openModal('#mObs');
   const prev=$('#obPrev');const tick=()=>{if(m.hidden){clearInterval(t);return;}ovRender(prev,ovCfg());};const t=setInterval(tick,400);tick();}
-(function(){const add=()=>{const d=$('#lvDeb');if(!d||$('#lvObs'))return;const b=document.createElement('button');b.className='btn';b.type='button';b.id='lvObs';b.textContent=tr('Overlay OBS');b.onclick=openOverlay;d.after(b);};
-  const os=liveSkeleton;window.liveSkeleton=liveSkeleton=function(){os();add();};add();})();
+function lvAddObs(){const d=$('#lvDeb');if(!d||$('#lvObs'))return;const b=document.createElement('button');b.className='btn';b.type='button';b.id='lvObs';b.textContent=tr('Overlay OBS');b.onclick=openOverlay;d.after(b);}
 
 // ================= CONFRONTO SETUP (Setup) =================
 // effect of raising each parameter by one step: bal + = more understeer, top = top speed, df = downforce, brk = braking stability,
@@ -6371,7 +6482,6 @@ function lvStintLive(x){const {c,kind,I}=x;const el=$('#lvStr');if(!el)return;co
           <td class="l">${pit&&pit.k==='pit'?`${pit.addV>=0&&Number.isFinite(pit.addV)?'+'+fmtPct(pit.addV,0)+' VE · ':''}+${fmtL(pit.addF,1)}${Number.isFinite(pit.ratio)?' · ratio '+fx(pit.ratio,2):''}`:'—'}</td></tr>`;}).join('')}</tbody></table></div>
       <p class="muted small" style="margin:6px 0 0">${tr('Si aggiorna in continuo con benzina ed energia a bordo e i consumi degli ultimi 5 giri. Soste da')} ${fx(o.loss,0)} s.</p>`;}
   el.innerHTML=h;}
-(function(){const base=lvStrategy;window.lvStrategy=lvStrategy=function(x){base(x);try{lvStintLive(x);}catch(e){console.error(e);}};})();
 
 // ---------- leaderboard cells: tyres and energy, fixed width and aligned ----------
 function tyreCell(r){const c=r.comp||'';if(!c)return `<td class="tyc2"><span class="muted small">${esc((r.cf||r.cr||'—').slice(0,6))}</span></td>`;
@@ -6392,10 +6502,9 @@ async function bridgeTeam(code){const r=await fetch('/team',{method:'POST',heade
 function openBridgeTeam(){fetch('/team',{cache:'no-store'}).then(r=>r.json()).catch(()=>({})).then(st=>{
   openCode({title:tr('Codice squadra del bridge'),help:(st.team?tr('Il bridge di questo PC ora manda i dati alla squadra')+(st.name?' «'+st.name+'»':'')+'. ':tr('Il bridge di questo PC ora non è in nessuna squadra. '))+tr('Incolla il nuovo codice (DE1-…) e premi OK; lascia vuoto e premi OK per toglierlo. Il bridge si riavvia da solo.'),text:'',
     onOk:txt=>{if(txt&&!teamParse(txt))throw new Error(tr('codice squadra non valido'));bridgeTeam(txt).then(()=>{if(txt){LS.set('live:team',txt);}toast(txt?tr('Codice salvato nel bridge: riavvio in corso…'):tr('Codice tolto dal bridge: riavvio in corso…'));setTimeout(()=>location.reload(),4000);}).catch(e=>toast(tr('Il bridge non ha accettato il codice')+': '+e.message));}});});}
-(function(){const add=()=>{if(!isBridgeHost())return;const ml=$('#v-live .menu-list');if(!ml||$('#lvBTeam'))return;const b=document.createElement('button');b.type='button';b.id='lvBTeam';b.textContent=tr('Codice del bridge di questo PC');b.onclick=openBridgeTeam;ml.insertBefore(b,$('#lvSave'));
+function lvAddBridgeTeam(){if(!isBridgeHost())return;const ml=$('#v-live .menu-list');if(!ml||$('#lvBTeam'))return;const b=document.createElement('button');b.type='button';b.id='lvBTeam';b.textContent=tr('Codice del bridge di questo PC');b.onclick=openBridgeTeam;ml.insertBefore(b,$('#lvSave'));
     // joining a team from the bridge's own page also moves the bridge to that team
-    const j=$('#lvJoin');if(j)j.onclick=()=>openCode({title:tr('Entra con codice'),help:tr('Incolla il codice squadra (inizia con DE1-): lo usano sia questa pagina sia il bridge di questo PC, che si riavvia da solo.'),text:'',onOk:txt=>{if(!teamParse(txt))throw new Error(tr('codice squadra non valido'));LS.set('live:team',txt.trim());liveStart();bridgeTeam(txt.trim()).then(()=>toast(tr('Collegato alla squadra: il bridge si riavvia con il nuovo codice'))).catch(()=>toast(tr('Collegato alla squadra')));}});};
-  const os=liveSkeleton;window.liveSkeleton=liveSkeleton=function(){os();add();};})();
+    const j=$('#lvJoin');if(j)j.onclick=()=>openCode({title:tr('Entra con codice'),help:tr('Incolla il codice squadra (inizia con DE1-): lo usano sia questa pagina sia il bridge di questo PC, che si riavvia da solo.'),text:'',onOk:txt=>{if(!teamParse(txt))throw new Error(tr('codice squadra non valido'));LS.set('live:team',txt.trim());liveStart();bridgeTeam(txt.trim()).then(()=>toast(tr('Collegato alla squadra: il bridge si riavvia con il nuovo codice'))).catch(()=>toast(tr('Collegato alla squadra')));}});}
 
 // ---------- every bridge of the team: last live data, at a glance ----------
 function liveBridgeChips(){const now=Date.now();const G=LIVE.gate||{};const Ds=Object.values(LIVE.drivers).filter(D=>D.hi&&D.id);
@@ -6421,8 +6530,7 @@ function openPcPanel(){let m=$('#mPc');if(!m){m=document.createElement('div');m.
       <div>${s.team?row(tr('Squadra'),esc(s.teamName||tr('collegata')))+row(tr('Server'),(s.relay?'Data Engineer':'MQTT pubblico')+' · '+(s.up?`<span class="pos">${tr('online')}</span>`:`<span class="neg">${tr('riconnessione…')}</span>`))+row(tr('Dati inviati'),Math.round((s.sent||0)/1024)+' KB')+(s.err&&!s.up?row(tr('Ultimo errore'),esc(s.err),'neg'):''):row(tr('Squadra'),tr('nessuna: il Muretto funziona solo su questo PC'),'muted')}</div></div>`;
     $('#pcLog').textContent=(s.log||[]).join('\n');};
   const t=setInterval(tick,2000);tick();openModal('#mPc');}
-(function(){const add=()=>{if(!isBridgeHost())return;const d=$('#lvDeb');if(!d||$('#lvPc'))return;const b=document.createElement('button');b.className='btn';b.type='button';b.id='lvPc';b.textContent=tr('Questo PC');b.onclick=openPcPanel;d.before(b);};
-  const os=liveSkeleton;window.liveSkeleton=liveSkeleton=function(){os();add();};})();
+function lvAddPc(){if(!isBridgeHost())return;const d=$('#lvDeb');if(!d||$('#lvPc'))return;const b=document.createElement('button');b.className='btn';b.type='button';b.id='lvPc';b.textContent=tr('Questo PC');b.onclick=openPcPanel;d.before(b);}
 // ================= 1.7: GRAFICA TV (overlay stile WEC / F1) + REGIA =================
 // The overlay page (#tv) draws broadcast graphics on a transparent 1920×1080 canvas for OBS.
 // The "Regia" (Muretto › Regia TV) decides what is on screen; its state reaches every overlay
@@ -6590,12 +6698,11 @@ function tvSend(st){LS.set('tv:state',st);LIVE.ovc={...st,at:Date.now()};tvQ=st;
 function tvFlush(){const st=tvQ;tvQ=null;if(!st)return;const js=JSON.stringify(st);if(js===tvLast)return;tvLast=js;const msg={...st,at:Date.now()};
   if(isBridgeHost())fetch('/ovc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(msg)}).catch(()=>{});
   const t=teamParse(LS.get('live:team',''));if(t&&LIVE.mq)liveSeal(t,msg).then(b=>LIVE.mq.pub('de/'+t.t+'/regia/ovc',b,true)).catch(()=>{});}
-(function(){const base=liveIn_;window.liveIn_=liveIn_=function(id,kind,d,ret){if(kind==='ovc'){if(d&&typeof d==='object')LIVE.ovc=d;return;}return base(id,kind,d,ret);};})();
 
 // ---------- the OBS page (#tv) ----------
 (function(){if(!/^#tv(&|$)/.test(location.hash))return;const p=new URLSearchParams(location.hash.replace(/^#tv&?/,''));document.documentElement.classList.add('ovmode','tvmode');
   const root=document.createElement('div');root.id='ovRoot';document.body.appendChild(root);const v=new TVView(root);
-  window.renderLive=renderLive=function(){};const t=p.get('t');if(t&&teamParse(t))LS.set('live:team',t);liveStart();
+  const t=p.get('t');if(t&&teamParse(t))LS.set('live:team',t);liveStart();
   const fix=()=>{root.style.width=innerWidth+'px';root.style.height=innerHeight+'px';};fix();addEventListener('resize',fix);
   setInterval(()=>{const st=tvMerge(TV_DEF,LIVE.ovc||LS.get('tv:state',{}));v.render(st);},250);})();
 
@@ -6654,10 +6761,9 @@ function lvRegiaSync(st,x){const g=$('#rgG');if(!g)return;
   v('#rgPmap',st.pos.map);v('#rgPbattle',st.pos.battle);v('#rgPcard',st.pos.card);v('#rgUrl',tvUrl());}
 // preview runs on its own timer while the Regia is open
 setInterval(()=>{const p=LIVE.tvPrev;if(!p||!p.root.isConnected||p.root.offsetParent===null)return;p.render(tvState());},300);
-// Muretto: new tab
-(function(){LV_SUBS.push(['tv','Regia TV']);const base=liveSkeleton;window.liveSkeleton=liveSkeleton=function(){const v=$('#v-live');const fresh=!v.dataset.ok;base();if(!fresh||$('#lvTv'))return;
-    const sub=LS.get('live:sub','ov');const d=document.createElement('div');d.className='lvsub';d.dataset.p='tv';d.hidden=sub!=='tv';d.innerHTML='<div id="lvTv"></div>';v.appendChild(d);};
-  const rl=renderLive;window.renderLive=renderLive=function(force){rl(force);if(!document.documentElement.classList.contains('ovmode')&&curView()==='live'&&LS.get('live:sub','ov')==='tv'){try{lvRegia({rows:liveRows(LIVE.sc)});}catch(e){console.error(e);}}};})();
+// the tab of the Regia
+function lvAddTv(){const v=$('#v-live');if($('#lvTv'))return;
+    const sub=LS.get('live:sub','ov');const d=document.createElement('div');d.className='lvsub';d.dataset.p='tv';d.hidden=sub!=='tv';d.innerHTML='<div id="lvTv"></div>';v.appendChild(d);}
 
 // keyboard: 1…8 switch the Muretto tabs (not while typing)
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||''))return;if(curView()!=='live')return;const i=+e.key;if(!(i>=1&&i<=LV_SUBS.length))return;const b=$$('#v-live .lvtabs button')[i-1];if(b){b.click();e.preventDefault();}});
@@ -6694,7 +6800,8 @@ function gwSaver(c,fu,vu,lapT,x){const fA=avg_(fu),vA=avg_(vu);const lf=c.fuel>0
       end=`<p class="small ${need>12?'muted':'pos'}" style="margin:6px 0 0">${need>25?`${tr('Alla bandiera mancano')} ${toEnd} ${tr('giri: servono ancora soste')}`:need>12?tr('Alla bandiera serve un\'altra sosta: risparmiare il')+` ${fx(need,0)}% `+tr('è troppo'):tr('Alla bandiera si arriva risparmiando il')+` ${fx(need,1)}% `+tr('per giro')}</p>`;}}
   return `<div class="gwbox gwsave"><div class="gwh">${tr('Risparmio')}<span>${fx(laps,1)} ${tr('giri nel serbatoio')}</span></div><table class="gwtab"><thead><tr><th>${tr('Obiettivo')}</th><th>${tr('Benzina per giro')}</th><th>${tr('Energia per giro')}</th><th>${tr('Risparmio')}</th></tr></thead><tbody>${rows.join('')}</tbody></table>${end}
     <p class="muted small" style="margin:6px 0 0">${tr('Consumo per giro da tenere per fare quei giri con quello che c\'è in auto (con il consumo medio degli ultimi giri). Fino al 5–6% si fa con lift & coast, oltre costa tempo.')}</p></div>`;}
-function gwOurs(c,stt,x){if(!c?.w)return `<div class="muted small">${tr('Nessun dato: l\'auto non è in pista.')}</div>`;
+function gwOurs(c,stt,x){const h=gwOursHTML(c,stt,x);try{const d=gwDamage(stt,c);if(d&&h.endsWith('</div>'))return h.slice(0,-6)+d+'</div>';}catch(e){console.error(e);}return h;}   // with the damage (ui25.js)
+function gwOursHTML(c,stt,x){if(!c?.w)return `<div class="muted small">${tr('Nessun dato: l\'auto non è in pista.')}</div>`;
   const L=stt.laps.filter(l=>!l.pit&&l.n>1&&l.t>0).slice(-10);const cap=c.fuelCap>0?c.fuelCap:200;
   const fu=L.map(l=>l.fuel).filter(v=>v>0&&v<cap*0.3),vu=L.map(l=>l.ve).filter(v=>v>0&&v<0.3);
   const lapT=avg_(L.slice(-5).map(l=>l.t))||c.estL;const ratio=fu.length&&vu.length?avg_(fu)/(avg_(vu)*100):NaN;
@@ -6707,20 +6814,16 @@ function gwOther(veh,r){const s=carStats(veh,r);const L=s.L;const fu=[],vu=[];
   if(!fu.length&&!vu.length)return '';const lapT=s.pace5||r?.estL;const pc=u=>fx(u*100,2)+'%';
   return `<div class="gw3 two">${r&&r.ve>=0?gwCons(tr('Energia virtuale'),r.ve,Math.round(r.ve*100)+'%',vu.slice(-10),lapT,pc):''}${r&&r.fuel>=0?gwCons(tr('Carburante'),r.fuel,Math.round(r.fuel*100)+'%',fu.slice(-10),lapT,pc):''}</div>`;}
 
-(function(){const sk=liveSkeleton;window.liveSkeleton=liveSkeleton=function(){const v=$('#v-live');const fresh=!v.dataset.ok;sk();if(!fresh)return;
+function lvAddFuel(){const v=$('#v-live');
     const box=(id)=>`<div class="panel"><div class="panel-h"><h3>${tr('Gomme, carburante ed energia')}</h3><span class="muted small">${tr('come nel gioco')}</span></div><div id="${id}"></div></div>`;
     const car=v.querySelector('.lvsub[data-p="car"]');if(car)car.insertAdjacentHTML('afterbegin',box('lvGwCar'));
     const ov=v.querySelector('.lvsub[data-p="ov"]');if(ov)ov.insertAdjacentHTML('afterbegin',box('lvGwOv'));
     const wx=v.querySelector('.lvsub[data-p="wx"]');if(wx)wx.insertAdjacentHTML('afterbegin',`<div class="panel"><div class="panel-h"><h3>${tr('Slick o wet?')}</h3><span class="muted small">${tr('tempi degli ultimi 4 minuti, auto della nostra classe')}</span></div><div id="lvCross"></div></div>`);
     const st=v.querySelector('.lvsub[data-p="str"]');if(st)st.insertAdjacentHTML('afterbegin',`<div class="panel"><div class="panel-h"><h3>${tr('Piloti e stint')}</h3><label class="f" style="min-width:170px">${tr('Stint massimo (min)')}<input type="number" id="lvStMax" min="0" step="5"></label></div><div id="lvStint"></div></div>`);
-    const mx=$('#lvStMax');if(mx){mx.value=LS.get('live:stintMax','')||'';mx.onchange=()=>{LS.set('live:stintMax',+mx.value||'');renderLive(true);};}};
-  const gw=(id,x)=>{const el=$(id);if(el)el.innerHTML=gwOurs(x.c,x.stt,x);};
-  const oc=lvCar;window.lvCar=lvCar=function(x){oc(x);try{gw('#lvGwCar',x);}catch(e){console.error(e);}};
-  const oo=lvOverview;window.lvOverview=lvOverview=function(x){oo(x);try{gw('#lvGwOv',x);}catch(e){console.error(e);}};
-  const ow=lvWeather;window.lvWeather=lvWeather=function(x){ow(x);try{lvCrossPanel(x);}catch(e){console.error(e);}};
-  const os=lvStrategy;window.lvStrategy=lvStrategy=function(x){os(x);try{lvStintPanel(x);}catch(e){console.error(e);}};
-  const om=openCarModal;window.openCarModal=openCarModal=function(veh){om(veh);try{const r=liveRows(LIVE.sc).find(z=>z.veh===veh);const h=gwOther(veh,r);const b=$('#mCarB');
-    if(h&&b)b.insertAdjacentHTML('afterbegin',`<h3>${tr('Carburante ed energia')} <span class="muted small">${tr('come nel gioco')}</span></h3>${h}`);}catch(e){console.error(e);}};})();
+    const mx=$('#lvStMax');if(mx){mx.value=LS.get('live:stintMax','')||'';mx.onchange=()=>{LS.set('live:stintMax',+mx.value||'');renderLive(true);};}}
+function lvFuel(id,x){const el=$(id);if(el)el.innerHTML=gwOurs(x.c,x.stt,x);}
+function carModalFuel(veh){const r=liveRows(LIVE.sc).find(z=>z.veh===veh);const h=gwOther(veh,r);const b=$('#mCarB');
+    if(h&&b)b.insertAdjacentHTML('afterbegin',`<h3>${tr('Carburante ed energia')} <span class="muted small">${tr('come nel gioco')}</span></h3>${h}`);}
 
 // ---------- slick or wet: lap times of the cars of our class, grouped by the tyres they have on now ----------
 const isWetTyre=r=>r.comp?[...r.comp].every(k=>k==='W'):/wet|rain/i.test(r.cf||'');
@@ -6853,15 +6956,11 @@ function lvLightPanel(x){const el=$('#lvLight');if(!el)return;const L=lightInfo(
   el.innerHTML=`<div class="kpis">${k.join('')}</div><p class="muted small" style="margin:8px 0 0">${L.known?tr('Alba e tramonto sono una stima dalla posizione della pista e dalla data tipica della gara: il gioco non li comunica.'):tr('Pista non in elenco: niente alba e tramonto, solo l\'orario.')}</p>`;}
 
 // ---------- panels and alerts ----------
-(function(){const sk=liveSkeleton;window.liveSkeleton=liveSkeleton=function(){const v=$('#v-live');const fresh=!v.dataset.ok;sk();if(!fresh)return;
+function lvAddForecast(){const v=$('#v-live');
     const P=(id,t,sub)=>`<div class="panel"><div class="panel-h"><h3>${tr(t)}</h3>${sub?`<span class="muted small">${tr(sub)}</span>`:''}</div><div id="${id}"></div></div>`;
     const ov=v.querySelector('.lvsub[data-p="ov"]');const gwp=$('#lvGwOv')?.closest('.panel');if(gwp)gwp.insertAdjacentHTML('afterend',P('lvTraf','Traffico','classi diverse dalla nostra entro 15 s'));else if(ov)ov.insertAdjacentHTML('afterbegin',P('lvTraf','Traffico',''));
     const stp=$('#lvStint')?.closest('.panel');if(stp)stp.insertAdjacentHTML('afterend',P('lvFin','Arrivo previsto','nostra classe, alla bandiera'));
-    const cr=$('#lvCross')?.closest('.panel');if(cr)cr.insertAdjacentHTML('afterend',P('lvLight','Luce e orario',''));};
-  const oo=lvOverview;window.lvOverview=lvOverview=function(x){oo(x);try{lvTrafficPanel(x);}catch(e){console.error(e);}};
-  const os=lvStrategy;window.lvStrategy=lvStrategy=function(x){os(x);try{lvFinishPanel(x);}catch(e){console.error(e);}};
-  const ow=lvWeather;window.lvWeather=lvWeather=function(x){ow(x);try{lvLightPanel(x);}catch(e){console.error(e);}};
-  const og=gwOurs;window.gwOurs=gwOurs=function(c,stt,x){const h=og(c,stt,x);try{const d=gwDamage(stt,c);if(d&&h.endsWith('</div>'))return h.slice(0,-6)+d+'</div>';}catch(e){console.error(e);}return h;};})();
+    const cr=$('#lvCross')?.closest('.panel');if(cr)cr.insertAdjacentHTML('afterend',P('lvLight','Luce e orario',''));}
 setInterval(()=>{try{const sc=LIVE.sc;if(!sc||LIVE.rec||Date.now()-LIVE.scAt>15000)return;const I=sc.i||{};const rows=liveRows(sc),me=rows.find(r=>r.veh===LIVE.focus);if(!me)return;const ses=liveSes(sc);
   const T=trafficList(rows,me,I);if(T){T.behind.filter(o=>o.t>-3).forEach(o=>lvAlert(ses+'|trf|'+o.r.veh+'|'+me.laps,'warn',`${esc(o.r.cls)} ${tr('in arrivo')}`,`${esc(o.r.drv)} ${tr('a')} ${fx(-o.t,1)} s ${tr('dietro')}`));
     T.ahead.filter(o=>o.t<3).forEach(o=>lvAlert(ses+'|trs|'+o.r.veh+'|'+me.laps,'info',`${esc(o.r.cls)} ${tr('davanti')}`,`${esc(o.r.drv)} ${tr('a')} ${fx(o.t,1)} s`));}
@@ -6877,14 +6976,14 @@ function bellUpdate(){const b=$('#lvBell');if(!b)return;const n=NOTIF.filter(x=>
 window.bellUpdate=bellUpdate;
 document.addEventListener('click',e=>{const l=$('#lvBellList');if(l&&!l.hidden&&!e.target.closest('.bellw'))l.hidden=true;});
 
-(function(){const sk=liveSkeleton;window.liveSkeleton=liveSkeleton=function(){const v=$('#v-live');const fresh=!v.dataset.ok;sk();if(!fresh)return;
+function lvAddBell(){const v=$('#v-live');
     const btns=v.querySelector('.lvbtns');if(btns&&!$('#lvBell')){btns.insertAdjacentHTML('afterbegin',`<div class="bellw"><button class="btn" type="button" id="lvBell" title="${esc(tr('Avvisi della sessione'))}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><i></i></button><div id="lvBellList" class="belllist" hidden></div></div>`);
       $('#lvBell').onclick=()=>{const l=$('#lvBellList');l.hidden=!l.hidden;if(!l.hidden){bellList();LIVE.bellSeen=Date.now();bellUpdate();}};}
     // ---------- 2. Panoramica: the essentials first (car, gaps, pace, map), the detail panels after them ----------
     // one screen: tyres, fuel and energy in the middle under the car, traffic on the right with the other short panels
     const ov=v.querySelector('.lvsub[data-p="ov"]');const gw=$('#lvGwOv')?.closest('.panel'),tf=$('#lvTraf')?.closest('.panel');
     const mid=ov?.querySelector('.lvo-c'),right=ov?.querySelector('.lvo-r');if(mid&&gw)mid.firstElementChild?mid.firstElementChild.after(gw):mid.append(gw);if(right&&tf)right.prepend(tf);
-    bellUpdate();};})();
+    bellUpdate();}
 
 // ---------- 3. welcome page when nothing is open; a slim line on the other tabs ----------
 function welcomeHTML(){const mine=lds().filter(x=>!x.sample).slice(-4).reverse();const team=teamParse(LS.get('live:team',''));const local=isBridgeHost();const nLib=(typeof SETLIB!=='undefined'?SETLIB.length:0);
@@ -6956,7 +7055,7 @@ function raceMode(on){let o=$('#raceMode');if(!on){if(o){o.remove();clearInterva
   pull();clearInterval(raceMode.t);raceMode.t=setInterval(pull,1000);}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#raceMode'))raceMode(false);});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('#raceMode'))raceMode(false);});
-(function(){const sk=liveSkeleton;window.liveSkeleton=liveSkeleton=function(){sk();const b=$('#v-live .lvbtns');if(b&&!$('#btnRace')){b.insertAdjacentHTML('beforeend',`<button class="btn primary" type="button" id="btnRace" title="${esc(tr('Schermo intero con i numeri che servono in gara'))}">${tr('Modalità gara')}</button>`);$('#btnRace').onclick=()=>raceMode(true);}};})();
+function lvAddRace(){const b=$('#v-live .lvbtns');if(b&&!$('#btnRace')){b.insertAdjacentHTML('beforeend',`<button class="btn primary" type="button" id="btnRace" title="${esc(tr('Schermo intero con i numeri che servono in gara'))}">${tr('Modalità gara')}</button>`);$('#btnRace').onclick=()=>raceMode(true);}}
 
 // ---------- 5. live numbers that change flash once ----------
 (function(){const seen=new WeakMap();setInterval(()=>{if(curView()!=='live')return;$$('#lvKpi .kpi .v').forEach(v=>{const t=v.textContent;const p=seen.get(v);if(p!==undefined&&p!==t){const k=v.closest('.kpi');k.classList.remove('flash');void k.offsetWidth;k.classList.add('flash');}seen.set(v,t);});},1000);})();
@@ -7093,15 +7192,15 @@ RENDER.bop=()=>{const el=$('#bopBody');if(!BOPV){el.innerHTML=`<div class="panel
   $$('[data-fpdel]').forEach(b=>b.onclick=()=>{const F=BOPFP();delete F[b.dataset.fpdel];LS.set('bop:fp',F);RENDER.bop();});};
 
 // ---------- Muretto › Auto: the BOP of our car on this track ----------
-(function(){const sk=liveSkeleton;window.liveSkeleton=liveSkeleton=function(){const fresh=!$('#v-live').dataset.ok;sk();if(!fresh||$('#lvBop'))return;
-  $('#v-live .lvsub[data-p="car"] .lvgrid3')?.insertAdjacentHTML('afterend',`<div class="panel"><div class="panel-h"><h3>BOP</h3><span class="muted small" id="lvBopT"></span></div><div id="lvBop"></div></div>`);};})();
-(function(){const lc=lvCar;window.lvCar=lvCar=function(x){lc(x);const el=$('#lvBop');if(!el)return;const c=x.c;const trk=bopTrack(x.I?.trk);const car=bopCar(c?.car||x.me?.label);
+function lvAddBop(){if($('#lvBop'))return;
+  $('#v-live .lvsub[data-p="car"] .lvgrid3')?.insertAdjacentHTML('afterend',`<div class="panel"><div class="panel-h"><h3>BOP</h3><span class="muted small" id="lvBopT"></span></div><div id="lvBop"></div></div>`);}
+function lvBopPanel(x){const el=$('#lvBop');if(!el)return;const c=x.c;const trk=bopTrack(x.I?.trk);const car=bopCar(c?.car||x.me?.label);
   $('#lvBopT').textContent=BOPV?`${tr('ufficiale')} ${BOPV.ver} · ${trk||tr('pista non trovata')}`:'';
   if(!BOPV||!trk||!car){el.innerHTML=`<div class="muted small">${!BOPV?tr('Nessun BOP caricato'):!trk?tr('Pista non presente nel BOP.'):tr('Auto non riconosciuta nel BOP.')}</div>`;return;}
   const r=bopRow(car.cls,car.model,trk);const day=new Date().toISOString().slice(0,10);const F=BOPFP();const id=`live|${car.model}|${trk}|${day}|${x.I?.ses??''}`;const e=F[id];
   const B=BOPLIVE.buf.get(id)||[];const v=e?bopVerdict(e,F):null;
   el.innerHTML=(r?bopTable(car.cls,[[`${r.mfr} ${r.model}`,r,'x']],'x',tr('Auto')):'')+
-   `<div class="lvrow" style="margin-top:8px"><span>${tr('Potenza misurata a gas pieno')}</span><b>${e?fx(e.kw,1)+' kW':B.length?`${tr('raccolta')} ${B.length}/40`:tr('serve un tratto a gas pieno')}</b></div>${v?`<div class="lvrow"><span>${tr('Controllo BOP')}</span><b class="bopv ${v.k}">${esc(v.t)}</b></div>`:''}`;};})();
+   `<div class="lvrow" style="margin-top:8px"><span>${tr('Potenza misurata a gas pieno')}</span><b>${e?fx(e.kw,1)+' kW':B.length?`${tr('raccolta')} ${B.length}/40`:tr('serve un tratto a gas pieno')}</b></div>${v?`<div class="lvrow"><span>${tr('Controllo BOP')}</span><b class="bopv ${v.k}">${esc(v.t)}</b></div>`:''}`;}
 
 (function(){const st=document.createElement('style');st.textContent=`
 .bopbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin-bottom:12px}.bopbar .sp{flex:1}
@@ -7135,14 +7234,14 @@ function teamInvite(){inviteFriend();}
 (function(){if(!isBridgeHost())return;const c=LS.get('live:team','');if(!c||LS.get('team:synced','')===c)return;
   fetch('/team',{cache:'no-store'}).then(r=>r.json()).then(st=>{LS.set('team:synced',c);if(st&&!st.team)bridgeTeam(c).then(()=>toast(tr('Bridge collegato alla squadra'))).catch(()=>{});}).catch(()=>{});})();
 // the Squadra menu: shows the team instead of a generic label; simpler words
-(function(){const sk=liveSkeleton;window.liveSkeleton=liveSkeleton=function(){const fresh=!$('#v-live')?.dataset.ok;sk();if(!fresh)return;
+function lvAddTeam(){
   const t=teamParse(LS.get('live:team',''));const sum=$('#v-live details.menu>summary');if(sum){sum.innerHTML=t?`<span class="tmdot"></span>${esc(t.n||tr('Squadra'))} ▾`:`${tr('Collega squadra')} ▾`;sum.classList.toggle('on',!!t);}
   const menu=$('#v-live details.menu');if(menu&&!$('#lvInviteLink')){const b=document.createElement('button');b.type='button';b.id='lvInviteLink';b.className='btn';b.textContent=tr('Invita con link');b.onclick=inviteFriend;menu.before(b);}
   const j=$('#lvJoin');if(j)j.textContent=tr('Entra in una squadra');
   const c=$('#lvCode');if(c){c.textContent=tr('Invita un compagno');c.onclick=teamInvite;}
   const n=$('#lvNew');if(n&&t)n.textContent=tr('Crea un\'altra squadra');
   // the strip with every car on the lap, visible in every tab of the Muretto
-  $('#lvSess')?.insertAdjacentHTML('afterend','<div id="lvStrip" class="lvstrip" aria-label="'+esc(tr('Posizioni sul giro'))+'"></div>');};})();
+  $('#lvSess')?.insertAdjacentHTML('afterend','<div id="lvStrip" class="lvstrip" aria-label="'+esc(tr('Posizioni sul giro'))+'"></div>');}
 
 // ---------- 2. every car on the lap, in one strip ----------
 function lvStripHTML(){const sc=LIVE.sc;const I=sc?.i||{};const len=I.lapDist;if(!sc||!(len>0))return '';const rows=liveRows(sc);const riv=typeof liveRivals==='function'?liveRivals():[];
@@ -7152,7 +7251,7 @@ function lvStripHTML(){const sc=LIVE.sc;const I=sc?.i||{};const len=I.lapDist;if
   R.forEach(o=>{let k=0;while(k<3&&lane[k]!=null&&o.f-lane[k]<th)k++;if(k>=3)k=2;lane[k]=o.f;o.k=k;nl=Math.max(nl,k+1);});
   return `<div class="lsbar" style="height:${30+(nl-1)*24}px"><i class="sf" title="${esc(tr('Traguardo'))}"></i>${R.map(({r,f,k})=>{const us=r.veh===LIVE.focus,rv=riv.includes(r.veh);
     return `<span class="lsc${us?' us':''}${rv?' rv':''}${r.inPit?' pit':''}${me&&r.cls===me.cls?' cl':''}" style="left:${(f*100).toFixed(2)}%;--c:${LV_CLS(r.cls)};--k:${k}" title="${esc(`P${r.pos} · ${r.drv} · ${r.label||r.veh}`)}">${r.pos}</span>`;}).join('')}</div>`;}
-(function(){const rl=renderLive;window.renderLive=renderLive=function(force){rl(force);const el=$('#lvStrip');if(!el||curView()!=='live')return;try{const h=lvStripHTML();if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h;}}catch(e){}};})();
+function lvStripDraw(){const el=$('#lvStrip');if(!el||curView()!=='live')return;try{const h=lvStripHTML();if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h;}}catch(e){}}
 
 // ---------- 3. the leaderboard: last 3 laps of energy, trend, incidents ----------
 // consumption of each of the last 3 laps (virtual energy, or fuel when the car has none), in % of the tank
@@ -7161,14 +7260,14 @@ function last3(veh){const L=fLaps(veh);const pick=L.some(l=>l[9]>0)?9:8;const ou
   return {v:out,k:pick===9?'VE':'B'};}
 function incidents(){const n={};const rows=liveRows(LIVE.sc);const byDrv=d=>rows.find(r=>r.drv===d)?.veh||Object.entries(LIVE.field?.cars||{}).find(([,c])=>c.drivers?.includes(d)||c.name===d)?.[0];
   (LIVE.field?.stream||[]).forEach(e=>{if(e.tag!=='Incident')return;const v=byDrv(e.drv);if(v)n[v]=(n[v]||0)+1;});return n;}
-(function(){const lb=lvBoard;window.lvBoard=lvBoard=function(x){lb(x);const t=$('#lvStand table');if(!t||t.querySelector('th.l3'))return;
+function lvBoardLast3(){const t=$('#lvStand table');if(!t||t.querySelector('th.l3'))return;
   const hr=t.querySelector('thead tr');if(!hr)return;
   hr.insertAdjacentHTML('beforeend',`<th class="l3" title="${esc(tr('Consumo di ognuno degli ultimi 3 giri (energia virtuale, o benzina se l\'auto non ne ha), in % del serbatoio'))}">${tr('Ultimi 3')}</th><th title="${esc(tr('Ultimo giro meno la media degli ultimi 5: negativo = sta andando più forte'))}">${tr('Tend.')}</th><th title="${esc(tr('Contatti segnalati dal gioco in questa sessione'))}">Inc</th>`);
   const inc=incidents();const rows=liveRows(LIVE.sc);
   t.querySelectorAll('tbody tr[data-car]').forEach(tr_=>{const veh=tr_.dataset.car;const r=rows.find(z=>z.veh===veh);let l3={v:[]},trd=NaN;try{l3=last3(veh);const s=carStats(veh,r);trd=s.lastT-s.pace5;}catch(e){}
     const c=l3.v.length?`<span class="l3v"><em>${l3.k}</em>${l3.v.map(v=>numIt(v,2)).join(' ')}</span>`:'<span class="muted">—</span>';
     const td=Number.isFinite(trd)&&Math.abs(trd)<20?`<b class="${trd<-0.05?'pos':trd>0.05?'neg':''}">${trd>0?'+':''}${numIt(trd,2)}</b>`:'<span class="muted">—</span>';
-    const ni=inc[veh]||0;tr_.insertAdjacentHTML('beforeend',`<td class="l3">${c}</td><td>${td}</td><td>${ni?`<b class="${ni>=3?'neg':''}">${ni}</b>`:'<span class="muted">0</span>'}</td>`);});};})();
+    const ni=inc[veh]||0;tr_.insertAdjacentHTML('beforeend',`<td class="l3">${c}</td><td>${td}</td><td>${ni?`<b class="${ni>=3?'neg':''}">${ni}</b>`:'<span class="muted">0</span>'}</td>`);});}
 
 (function(){const st=document.createElement('style');st.textContent=`
 .lvstrip:empty{display:none}.lvstrip{margin:10px 0 2px;padding:14px 10px 8px}
@@ -7372,7 +7471,7 @@ setTimeout(()=>{if(!/^https?:/.test(location.protocol))return;fetch('/status',{c
   document.documentElement.dataset.demo='1';const t=$('.top-in');if(t&&!$('#wsDemo')){const d=document.createElement('span');d.id='wsDemo';d.className='wsdemo';d.textContent=tr('Dati simulati');(t.querySelector('.hdr-tools')||t).before(d);}}).catch(()=>{});},0);
 // the hero band at the top of a page: black and gold block (small label, big title) and the key numbers beside it
 function deHero(o){const k=(o.kpi||[]).filter(Boolean).map(x=>`<div class="dhk${x.cls?' '+x.cls:''}"${x.title?` title="${esc(x.title)}"`:''}><span>${x.l}</span><b>${x.v}${x.u?`<small>${x.u}</small>`:''}</b>${x.s?`<em>${x.s}</em>`:''}</div>`).join('');
-  return `<div class="dhero${o.lvl?' '+o.lvl:''}${o.cls?' '+o.cls:''}"><div class="dhl"><span class="dhe">${o.eb||''}</span><b class="dht">${o.t||''}</b>${o.sub?`<small class="dhs">${o.sub}</small>`:''}</div><i class="dhx" aria-hidden="true"></i><div class="dhr">${k}</div></div>`;}
+  return `<div class="dhero${o.lvl?' '+o.lvl:''}${o.cls?' '+o.cls:''}"><div class="dhl"><span class="dhe">${o.eb||''}</span><b class="dht${String(o.t||'').replace(/<[^>]+>/g,'').length>32?' long':''}">${o.t||''}</b>${o.sub?`<small class="dhs">${o.sub}</small>`:''}</div><i class="dhx" aria-hidden="true"></i><div class="dhr">${k}</div></div>`;}
 setTimeout(()=>{proApply();renderHero();setInterval(()=>{proSyncChip();wsCtx();},1000);},0);
 
 // ---------- Personalizza: the row where later files add their switches (live on/off, invite) ----------
@@ -7450,8 +7549,7 @@ setTimeout(()=>{const m=$('main');if(!m)return;let q=0;new MutationObserver(()=>
 function bDash(){return LS.get('bdash',true)!==false;}
 
 // ---------- the Muretto can be switched off (Personalizza): no menu entry and no live connections ----------
-const liveOff=()=>LS.get('live:off',false)===true;
-(function(){const ls=window.liveStart;if(typeof ls!=='function')return;window.liveStart=liveStart=function(...a){if(liveOff()){try{LIVE.conns.forEach(c=>c.close());LIVE.conns=[];}catch(e){}return;}return ls.apply(this,a);};})();
+function liveOff(){return LS.get('live:off',false)===true;}
 function liveApplyOff(){const off=liveOff();document.documentElement.classList.toggle('no-live',off);
   if(off){try{LIVE.conns.forEach(c=>c.close());LIVE.conns=[];}catch(e){}if(curView()==='live')showView('stint');}}
 setTimeout(liveApplyOff,0);
@@ -7800,10 +7898,10 @@ function mqttProbe({host,wp,tls=true,user,pass},ms=6000){return new Promise(res=
 setTimeout(()=>{const m=$('#mLive');if(!m||$('#lvProbe'))return;const sel=$('#lvBroker');
   // the server choice is an advanced setting: the free public servers are not run by Data Engineer, so they are checked here first
   const g=sel?.closest('.setgrid');const box=document.createElement('details');box.className='muadv';box.innerHTML=`<summary>${tr('Impostazioni avanzate: server della squadra')}</summary><p class="muted small">${tr('I server pubblici gratuiti non sono gestiti da Data Engineer e possono essere lenti o non raggiungibili: prima di creare la squadra il collegamento viene provato da questo PC.')}</p>`;
-  if(g&&sel){const lab=sel.closest('label');box.append(lab);box.append($('#lvCustom'));g.after(box);}
+  if(g&&sel){const lab=sel.closest('label');box.append(lab);box.append($('#lvRelayBox'),$('#lvCustom'));g.after(box);}
   const row=$('#lvMake')?.parentElement;row?.insertAdjacentHTML('afterbegin',`<button type="button" class="btn" id="lvProbe">${tr('Prova il server')}</button><span id="lvProbeR" class="small" aria-live="polite"></span>`);
-  const cur=()=>{if(sel.value==='c')return {host:$('#lvH').value.trim(),wp:+$('#lvWP').value||8884,user:$('#lvU').value.trim(),pass:$('#lvP').value};const b=BROKERS[+sel.value]||BROKERS[0];return {host:b[1],wp:b[2]};};
-  const probe=async()=>{const o=cur();const r=$('#lvProbeR');if(!o.host){r.textContent=tr('Inserisci l\'indirizzo del server');return null;}r.className='small muted';r.textContent=tr('Provo il collegamento…');const x=await mqttProbe(o);
+  const cur=()=>{if(sel.value==='r'){const u=relayAddr($('#lvRelay').value);return {host:u&&new URL(u).hostname,relay:u};}if(sel.value==='c')return {host:$('#lvH').value.trim(),wp:+$('#lvWP').value||8884,user:$('#lvU').value.trim(),pass:$('#lvP').value};const b=BROKERS[+sel.value]||BROKERS[0];return {host:b[1],wp:b[2]};};
+  const probe=async()=>{const o=cur();const r=$('#lvProbeR');if(!o.host){r.className='small w';r.textContent=tr(sel.value==='r'?'Inserisci l\'indirizzo del server: comincia con https:// e di solito finisce con workers.dev':'Inserisci l\'indirizzo del server');return null;}r.className='small muted';r.textContent=tr('Provo il collegamento…');const x=o.relay?(await relayUp(o.relay)?{ok:true}:{ok:false,why:tr('qui non risponde il server di Data Engineer')}):await mqttProbe(o);
     r.className='small '+(x.ok?'pos':'w');r.textContent=x.ok?`✓ ${o.host}: ${tr('risponde da questo PC')}`:`✗ ${o.host}: ${x.why}`;return x;};
   $('#lvProbe').onclick=probe;
   // creating the team: check the server first; if it does not answer, say so and ask
@@ -8618,6 +8716,69 @@ function opsEndWarn(x,D){const out=[];if(x.kind!=='race'||!x.me||!D.enough)retur
 #opDur,#opGir{container-type:inline-size}@container (max-width:470px){.opgir td:nth-child(6),.opgir th:nth-child(6){display:none}#opDur table.optab{font-size:var(--t1)}#opDur table.optab :is(td,th){padding-left:3px;padding-right:3px}}
 table.optab.opgir tr.opst td{background:var(--panel2);color:var(--ink);border-top:1px solid var(--line)}table.optab.opgir td small{font-family:var(--f-body)}table.optab tr.best td:nth-child(2){color:#c9a2ff}
 `;document.head.append(st);})();
+// ================= AI ENGINEER: questions on numbers the app has already worked out =================
+// The bridge holds the key and does the asking (bridge/ai.go). From here goes text only: lap times, corners, setup values,
+// the findings of the app. Never a file, never a driver's name (aiAnon). Every question is one click: nothing starts by itself.
+const AIS={can:false,ready:false,src:'',model:'',tw:{k:'',html:''}};
+const AI_SAY={nokey:'Manca la chiave: premi «Attiva» e incollala.',key:'La chiave non è più valida. Creane una nuova e incollala nelle impostazioni dell\'IA.',credit:'Il credito del tuo account Anthropic è finito: ricaricalo dalla Console, poi riprova.',
+  denied:'Questa chiave non ha il permesso di usare il modello.',model:'Il tuo account non vede questo modello.',retention:'Il tuo account ha la conservazione dei dati a zero: questo modello richiede 30 giorni.',rate:'Troppe domande ravvicinate per il tuo account: aspetta un minuto e riprova.',
+  down:'Il servizio non risponde in questo momento. Riprova tra poco.',net:'Collegamento interrotto. Controlla internet e riprova.',refusal:'Il modello non ha voluto rispondere a questa domanda. Prova a scriverla in un altro modo.',
+  busy:'Sta già rispondendo a un\'altra domanda: aspetta che finisca.',limit:'Hai fatto 40 domande in un\'ora, il massimo per non spendere senza accorgertene. Riprova più tardi.',form:'La domanda è troppo lunga o vuota.',bad:'Il servizio ha rifiutato la richiesta.',disk:'Non riesco a salvare la chiave su questo PC.'};
+const aiErr=(code,text)=>Object.assign(new Error(tr(AI_SAY[code]||AI_SAY.bad)),{code,say:tr(AI_SAY[code]||AI_SAY.bad),text});
+const aiCost=u=>!(u>0)?'':u<.01?tr('Costo: meno di un centesimo di dollaro.'):`${tr('Costo: circa')} ${numIt(u,2)} $.`;
+const aiPost=(p,b)=>fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+async function aiState(){let d=null;if(isBridgeHost())try{const r=await fetch('/ai',{cache:'no-store'});if(r.ok)d=await r.json();}catch(e){}
+  Object.assign(AIS,{can:!!d&&'ready' in d,ready:!!d?.ready,src:d?.src||'',model:d?.model||''});SAMPLE=AIS.ready?aiAsk:null;aiPanels();}
+// names of drivers seen in the files or in the live session: out of the text before it leaves
+function aiAnon(t){const N=new Set(),add=(n,w)=>{n=String(n||'').replace(/#\d+$/,'').trim();if(n.length>2)N.add(n+'\u0000'+w);};
+  try{store.items.forEach(x=>{add(x.meta?.driver,'pilota');(x.merged?.drivers||[]).forEach(d=>add(d?.name||d,'pilota'));add(x.merged?.d?.name,'pilota');});}catch(e){}
+  try{liveRows(LIVE.sc).forEach(r=>add(r.drv,r.veh===LIVE.focus?'pilota':'un avversario'));Object.values(LIVE.drivers).forEach(d=>add(d.hi?.name,'pilota'));}catch(e){}
+  [...N].map(x=>x.split('\u0000')).sort((a,b)=>b[0].length-a[0].length).forEach(([n,w])=>{t=t.replace(new RegExp(`(?<![\\p{L}\\p{N}])${n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}(?![\\p{L}\\p{N}])`,'gu'),w);});return t;}
+// the answer arrives in pieces, one JSON a line
+async function aiAsk(turns,{onText}={}){let r;try{r=await aiPost('/ai/ask',{turns:turns.map(t=>({role:t.role,content:t.role==='user'?aiAnon(t.content):t.content}))});}catch(e){throw aiErr('net');}
+  if(!r.ok||!r.body)throw aiErr('net');const rd=r.body.getReader(),td=new TextDecoder();let buf='',text='',end=null;
+  const line=l=>{if(!l.trim())return;const m=JSON.parse(l);if(m.t){text+=m.t;onText?.({text});}else end=m;};
+  try{for(;;){const {done,value}=await rd.read();if(done)break;buf+=td.decode(value,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){line(buf.slice(0,i));buf=buf.slice(i+1);}}line(buf);}catch(e){throw aiErr('net',text);}
+  if(!end?.done){if(end?.error==='key'||end?.error==='nokey')aiState();throw aiErr(end?.error||'net',end?.error==='refusal'?'':text);}
+  return {text:end.cut?text+'\n\n'+tr('(Risposta tagliata: era troppo lunga.)'):text,usd:end.usd||0};}
+// what every AI panel says about itself: on or off, whose account, what leaves the PC
+function aiPanels(){[['#suAI','#suAsk'],['#cmpAI','#cmpAsk'],['#twAI','#twAsk']].forEach(([p,b])=>{const e=$(p);if(!e)return;e.classList.toggle('noai',!AIS.can&&!SAMPLE);if(!AIS.can)return;
+    let n=e.querySelector('.aist');if(!n){n=document.createElement('p');n.className='aist muted small';e.querySelector('.panel-h').after(n);}
+    e.classList.toggle('aioff',!AIS.ready);$(b).hidden=!AIS.ready;
+    n.innerHTML=`<span>${esc(AIS.ready?`${tr('Risponde')} ${AIS.model}, ${tr('di solito per pochi centesimi di dollaro a domanda, sul tuo account Anthropic. Partono solo numeri già calcolati: mai i file, mai i nomi. Può sbagliare: valgono le tabelle.')}`:tr('Spenta. Un modello IA legge i numeri già calcolati e ti scrive cosa provare. Serve una tua chiave Anthropic e si paga a consumo.'))}</span><button type="button" class="btn aiset">${tr(AIS.ready?'Impostazioni':'Attiva')}</button>`;
+    n.querySelector('.aiset').onclick=aiSettings;});if(typeof twDeck==='function'&&$('#twBody .twdeck'))try{twDeck();}catch(e){}}
+function aiSettings(){let m=$('#mAI');if(!m){m=document.createElement('div');m.className='modal';m.id='mAI';m.hidden=true;document.body.appendChild(m);}
+  m.innerHTML=`<div class="mbox"><div class="panel-h"><h2>${tr('Ingegnere IA')}</h2><button class="btn" type="button" data-close>${tr('Chiudi')}</button></div>
+    <p>${tr('L\'analisi la scrive un modello di Anthropic. Le domande le paghi tu, a consumo, sul tuo account: di solito pochi centesimi di dollaro l\'una, al massimo 40 all\'ora. Sotto ogni risposta leggi quanto è costata.')}</p>
+    <ul class="aiwhat"><li><b>${tr('Cosa parte')}</b> ${tr('tempi, curve, valori del setup, diagnosi dell\'app e quello che scrivi tu')}</li><li><b>${tr('Cosa non parte')}</b> ${tr('i file di telemetria e i nomi dei piloti')}</li><li><b>${tr('Dove resta la chiave')}</b> ${tr('su questo PC, cifrata da Windows per il tuo utente. La pagina non la può rileggere')}</li></ul>
+    ${AIS.src==='pc'?`<p>${tr('È già attiva: usa l\'accesso Anthropic di questo PC. Con una chiave qui sotto usa quella.')}</p>`:''}
+    <label class="f">${tr('Chiave Anthropic')}<input id="aiKey" type="password" autocomplete="off" spellcheck="false" placeholder="${AIS.src==='key'?tr('salvata: incollane un\'altra per cambiarla'):'sk-ant-…'}"></label>
+    <p class="muted small">${tr('Si crea nella Console di Anthropic, alla voce API keys.')} <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">${tr('Apri la Console')}</a></p>
+    <div class="row"><button class="btn primary" type="button" id="aiSave">${tr('Salva e prova')}</button>${AIS.src==='key'?`<button class="btn" type="button" id="aiDrop">${tr('Togli la chiave')}</button>`:''}<span class="small" id="aiMsg" role="status"></span></div></div>`;
+  const msg=(t,bad)=>{const e=$('#aiMsg');e.textContent=t;e.className='small '+(bad?'neg':'pos');},b=$('#aiSave');
+  const send=async key=>{b.disabled=true;msg(tr('Un momento…'));let r=null;try{r=await (await aiPost('/ai/key',{key})).json();}catch(e){}b.disabled=false;
+    if(r?.ok){await aiState();closeModal(m);toast(tr(key?'Ingegnere IA attivo':'Chiave tolta'));}else msg(tr({form:'Non sembra una chiave Anthropic: comincia con sk-ant-.',key:'Anthropic non riconosce questa chiave.',net:'Non riesco a provarla: controlla internet.'}[r?.error]||AI_SAY[r?.error]||'Non riesco a salvarla.'),true);};
+  b.onclick=()=>{const k=$('#aiKey').value.trim();k?send(k):msg(tr('Incolla la chiave qui sopra.'),true);};$('#aiKey').onkeydown=e=>{if(e.key==='Enter')b.click();};if($('#aiDrop'))$('#aiDrop').onclick=()=>send('');
+  openModal('#mAI');$('#aiKey').focus();}
+
+// ---------- the numbers for the setup question: the findings of the engineer page, in its own words ----------
+function aiFindings(S,su){try{const F=engFindings(DIAG,S,su,engLaps(S)).filter(f=>f.s>0).sort((a,b)=>b.s-a.s).slice(0,8);
+    return F.map(f=>`- ${f.s>1?'IMPORTANTE':'da controllare'}: ${f.t}${f.ev.length?` (${f.ev.join('; ')})`:''}${f.fx.length?`. L'app propone: ${f.fx.filter(x=>!x.conflict).slice(0,2).map(x=>`${x.label} ${x.dir}${x.now?` (ora ${x.now})`:''}`).join('; ')}`:''}`).join('\n');}catch(e){return '';}}
+// ---------- Telemetria: the two laps on screen (B = yours, A = the reference) ----------
+function aiTwPrompt(){const D=TW.D,lB=TW.SA?.laps.find(l=>l.i===TW.a),lA=TW.SB?.laps.find(l=>l.i===TW.b);if(!D||!lA||!lB)return '';const n=(v,d=0)=>Number.isFinite(v)?v.toFixed(d):'n.d.',c=S=>`${S.cond?.label||''}, pista ${n(S.cond?.track?.avg,0)} °C`;
+  const R=D.corners.filter(x=>x.B&&Number.isFinite(x.dt)).map(x=>{const p=x.dt>.005?twLossPick(x):null;return `T${x.k}: ${x.dt>0?'+':''}${n(x.dt,3)} s; frenata B ${n(x.brake)} m / A ${n(x.B.brake)} m; velocità minima B ${n(x.vMin)} / A ${n(x.B.vMin)} km/h; marcia B ${n(x.gear)} / A ${n(x.B.gear)}; gas pieno B ${n(x.fullThr)} m / A ${n(x.B.fullThr)} m; velocità in uscita B ${n(x.vExit)} / A ${n(x.B.vExit)} km/h${p?`; l'app indica: ${p.t}`:''}`;});
+  return `Confronta due giri sulla stessa pista e spiega al pilota dove e come guadagnare tempo.
+
+Pista: ${TW.SA.meta.venue}. Auto: ${TW.SA.meta.car||TW.SA.meta.carTwin||'n.d.'}${TW.SB.id!==TW.SA.id?` (B), ${TW.SB.meta.car||TW.SB.meta.carTwin||'n.d.'} (A)`:''}.
+Giro B, quello del pilota: ${fmtLap(lB.time)} (${c(TW.SA)}). Giro A, il riferimento: ${fmtLap(lA.time)} (${c(TW.SB)}).
+Curva per curva: tempo B meno A nel tratto (+ = il pilota perde), metri dal traguardo.
+${R.join('\n')}
+
+Formato: una riga con quanto si può recuperare; le 3 curve più importanti, ognuna con cosa fa di diverso il giro A (numeri) e cosa provare; un'abitudine generale solo se si ripete in più curve. Se le condizioni o le auto sono diverse, dillo.`;}
+function aiTwPanel(w){if(!AIS.can||!TW.D?.gB)return $('#twAI')?.remove();const k=[TW.SA?.id,TW.a,TW.SB?.id,TW.b].join('|');let e=$('#twAI');if(AIS.tw.k!==k)AIS.tw={k,html:''};
+  if(!e){e=document.createElement('div');e.id='twAI';e.className='panel ai';e.innerHTML=`<div class="panel-h"><h3>${tr('Ingegnere IA')}</h3><button class="btn" id="twAsk" type="button">${tr('Analizza i due giri')}</button></div><div id="twAnswer"></div>`;w.append(e);
+    $('#twAsk').onclick=async()=>{const q=aiTwPrompt(),b=$('#twAsk'),key=AIS.tw.k;if(!q)return;$('#twAnswer').innerHTML='';b.disabled=true;const t=await runAI([{role:'user',content:q}],$('#twAnswer'));b.disabled=false;if(t&&AIS.tw.k===key)AIS.tw.html=$('#twAnswer').innerHTML;};aiPanels();}
+  if(e.dataset.k!==k){e.dataset.k=k;$('#twAnswer').innerHTML=AIS.tw.html;}}
 // ================= SETUP =================
 let DIAG=null;
 RENDER.setup=()=>{
@@ -8728,7 +8889,7 @@ function diagnose(S,laps,su){
 let SAMPLE=null;
 async function initAI(){
   try{if(window.claude?.use)SAMPLE=await window.claude.use('sample');}catch(e){SAMPLE=null;}
-  if(!SAMPLE)['#suAI','#cmpAI'].forEach(id=>{const p=$(id);if(p)p.classList.add('noai');});   // no answer possible here: the panels are not shown
+  if(!SAMPLE)await aiState();   // through the bridge (ai.js); without it no answer is possible and the panels are not shown
 }
 function md(s){
   const lines=esc(s).split('\n');let html='',inList=null,inTable=false;
@@ -8747,24 +8908,24 @@ function md(s){
 async function runAI(turns,outEl,tier='complex'){
   if(!SAMPLE)return null;
   const box=document.createElement('div');box.className='answer';box.innerHTML='<span class="spin"></span> <span class="muted small">L’ingegnere sta analizzando i dati…</span>';outEl.appendChild(box);
-  try{const r=await SAMPLE(turns.map((t,i)=>i===0&&t.role==="user"?{...t,content:t.content+AI_LANG()}:t),{modelTier:tier,cache:false,onText:({text})=>{box.innerHTML=md(text);}});box.innerHTML=md(r.text);return r.text;}
-  catch(e){if(e?.code==='not_granted')box.innerHTML='<div class="note">Serve il tuo consenso per usare l’assistente: riprova e accetta la richiesta.</div>';else if(e?.code==='rate_limited')box.innerHTML='<div class="note">Troppe richieste ravvicinate: aspetta un minuto e riprova</div>';else{box.innerHTML=`<div class="note">Nessuna risposta (${esc(e?.message||e?.code||'errore')}). Riprova tra poco.</div>`;if(e?.text)box.innerHTML+=md(e.text);}return null;}
+  try{const r=await SAMPLE(turns.map((t,i)=>i===0&&t.role==="user"?{...t,content:t.content+AI_LANG()}:t),{modelTier:tier,cache:false,onText:({text})=>{box.innerHTML=md(text);}});box.innerHTML=md(r.text)+(r.usd>0?`<p class="muted small">${esc(aiCost(r.usd))}</p>`:'');return r.text;}
+  catch(e){if(e?.say){box.innerHTML=(e.text?md(e.text):'')+`<div class="note">${esc(e.say)}</div>`;}else if(e?.code==='not_granted')box.innerHTML='<div class="note">Serve il tuo consenso per usare l’assistente: riprova e accetta la richiesta.</div>';else if(e?.code==='rate_limited')box.innerHTML='<div class="note">Troppe richieste ravvicinate: aspetta un minuto e riprova</div>';else{box.innerHTML=`<div class="note">Nessuna risposta (${esc(e?.message||e?.code||'errore')}). Riprova tra poco.</div>`;if(e?.text)box.innerHTML+=md(e.text);}return null;}
 }
 let suTurns=[];
 function setupPrompt(){
   const S=active()?.S,su=analysisSetup(S);
   const probs=$$('#suChips .pchip[aria-pressed="true"]').map(b=>b.dataset.label||b.textContent),txt=$('#suText').value.trim();
-  const tele=DIAG&&S?`TELEMETRIA (${S.label}, pilota ${S.meta.driver}, auto ${S.meta.car||S.merged?.d.car||'n.d.'}):\n- `+DIAG.summary.join('\n- '):'Nessuna telemetria.';
-  return `Sei un ingegnere di pista esperto di Le Mans Ultimate (simulatore, fisica rFactor 2). Aiuti un pilota sim racing a risolvere problemi di guida modificando il setup. Rispondi in italiano, concreto.
+  const tele=DIAG&&S?`TELEMETRIA (${S.label}, auto ${S.meta.car||S.merged?.d.car||S.meta.carTwin||'n.d.'}):\n- `+DIAG.summary.join('\n- '):'Nessuna telemetria.',found=DIAG&&S?aiFindings(S,su):'';
+  return `Il pilota vuole risolvere un problema di guida modificando il setup.
 
 PROBLEMI RIFERITI: ${probs.length?probs.join(', '):'nessuno: individua tu i problemi principali dai dati'}
 DESCRIZIONE: ${txt||'(nessuna)'}
 
-SETUP ATTUALE (${su?su.name:'non caricato'}; dopo = il valore mostrato nel gioco, l'indice è il click):
-${su?setupText(su):'Setup non disponibile: ragiona in termini generici.'}
+SETUP ATTUALE (${su?'caricato':'non caricato'}; dopo = il valore mostrato nel gioco, l'indice è il click):
+${su?setupText(su).replace(/^Note: .*(\n(?![\[]|Auto:).*)*\n?/m,''):'Setup non disponibile: ragiona in termini generici.'}
 
 ${tele}
-
+${found?`\nDIAGNOSI DELL'APP (regole fisse sugli stessi dati: confermala o spiega perché no):\n${found}\n`:''}
 ISTRUZIONI:
 1. Diagnosi breve (3-5 righe) che collega problemi e dati; di' se i dati confermano o no il problema, e se le condizioni pista (temperatura, bagnato) possono spiegarlo.
 2. Tabella Markdown delle modifiche in ordine di priorità: Priorità | Parametro (nome del menu setup) | Da | A | Perché. Passi piccoli (1-2 click), massimo 5 modifiche, partendo dai valori del setup.
@@ -8773,9 +8934,9 @@ ISTRUZIONI:
 }
 function cmpPrompt(){
   const {SA,SB,la,lb,rows,ga,gb}=cmpCur;const tot=gb.t[gb.n-1]-ga.t[ga.n-1];
-  return `Sei un coach di guida per Le Mans Ultimate. Confronta due giri sulla stessa pista e spiega dove e come guadagnare tempo. Italiano, consigli pratici (punti di frenata, velocità minima, gas, marce). Niente premesse.
+  return `Confronta due giri sulla stessa pista e spiega dove e come guadagnare tempo: punti di frenata, velocità minima, gas, marce.
 
-Pista: ${SA.meta.venue}. Giro A ${fmtLap(la.time)} (${SA.meta.driver||'A'}, pista ${fx(SA.cond.track?.avg,1)} °C, ${SA.cond.label}). Giro B ${fmtLap(lb.time)} (${SB.meta.driver||'B'}, pista ${fx(SB.cond.track?.avg,1)} °C, ${SB.cond.label}). Distacco B−A ${tot.toFixed(3)} s. Chi chiede aiuto guida il giro più lento (${tot>0?'B':'A'}).
+Pista: ${SA.meta.venue}. Giro A ${fmtLap(la.time)} (pista ${fx(SA.cond.track?.avg,1)} °C, ${SA.cond.label}). Giro B ${fmtLap(lb.time)} (pista ${fx(SB.cond.track?.avg,1)} °C, ${SB.cond.label}). Distacco B−A ${tot.toFixed(3)} s. Chi chiede aiuto guida il giro più lento (${tot>0?'B':'A'}).
 
 Curva per curva (metri dal traguardo; lift = nessuna frenata; Δ = tempo B − A nel tratto):
 ${rows.map(r=>`T${r.k} [${r.dS.toFixed(0)}-${r.dE.toFixed(0)}m]: frenata A ${r.brake!=null?r.brake.toFixed(0):'lift'} / B ${r.brakeB!=null?r.brakeB.toFixed(0):'lift'}; vel.min A ${r.vMin.toFixed(0)} / B ${r.vMinB.toFixed(0)}; marcia A ${r.gear}; gas pieno A ${r.fullThr!=null?r.fullThr.toFixed(0):'-'} / B ${r.fullB!=null?r.fullB.toFixed(0):'-'}; tempo A ${r.tA.toFixed(2)} / B ${r.tB.toFixed(2)}; Δ ${r.dt>0?'+':''}${r.dt.toFixed(3)}`).join('\n')}

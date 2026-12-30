@@ -192,6 +192,9 @@
 :root[data-look="pro"][data-pal="grafite"][data-skin] #raceMode.desk .rmgrid{display:flex;flex-direction:column;gap:18px;min-height:0}
 :root[data-look="pro"][data-pal="grafite"][data-skin] #raceMode .dhero{min-height:190px}
 :root[data-look="pro"][data-pal="grafite"][data-skin] #raceMode .op-dec .dht{font-size:clamp(34px,3.4vw,66px)}
+/* the decision of the Postazione is never cut: a long one is a step smaller and takes two lines, its reason as many as it needs */
+:root[data-look="pro"][data-pal="grafite"][data-skin] .op-dec .dhs{display:block;overflow:visible}
+:root[data-look="pro"][data-pal="grafite"][data-skin] .op-dec .dht.long{font-size:var(--t5);line-height:1.2;white-space:normal;text-wrap:balance}:root[data-look="pro"][data-pal="grafite"][data-skin] #raceMode .op-dec .dht.long{font-size:clamp(24px,2.4vw,46px)}
 :root[data-look="pro"][data-pal="grafite"][data-skin] #raceMode :is(.dhe,.dhs){font-size:clamp(15px,1.05vw,21px)}
 :root[data-look="pro"][data-pal="grafite"][data-skin] #raceMode .dhk>:is(span,em){font-size:clamp(14px,.95vw,19px)}
 :root[data-look="pro"][data-pal="grafite"][data-skin] #raceMode .dhk>b{font-size:clamp(32px,3vw,58px)}
@@ -232,3 +235,17 @@
 #toastStack .toast.sticky span{flex:1}
 .panel.noai{display:none!important}
 .bklist{max-height:46vh;overflow:auto;margin:8px 0}.bklist .lvrow{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center}
+/* live gap (dlive.js): the number, its line along the lap, one chip per corner */
+.dlg{display:grid;grid-template-columns:minmax(170px,auto) minmax(0,1fr);gap:20px;align-items:center}.dlg canvas{width:100%;height:150px;display:block}
+.dln{display:grid;gap:4px}.dln b{font:600 var(--t7)/1 var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}.dln span{color:var(--ink2)}.dln small{color:var(--muted);font-size:var(--t2)}
+.dls{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px}.dls span{display:grid;justify-items:center;min-width:62px;padding:5px 8px;border:1px solid var(--line);border-radius:var(--r2);background:var(--panel2)}
+.dls small{color:var(--muted);font-size:var(--t1)}.dls b{font:600 var(--t3) var(--f-mono);font-variant-numeric:tabular-nums}
+@media(max-width:760px){.dlg{grid-template-columns:minmax(0,1fr)}}
+/* AI engineer (ai.js) */
+.aist{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 12px}.aist span{flex:1 1 320px;max-width:95ch}.panel.aioff :is(textarea,#suFollowWrap){display:none}
+.aiwhat{list-style:none;margin:12px 0;padding:0;display:grid;gap:8px}.aiwhat li{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px}.aiwhat b{color:var(--ink)}#mAI .f input{width:100%}
+@media(max-width:640px){.aiwhat li{grid-template-columns:minmax(0,1fr);gap:0}}
+/* against the real times (realt.js) */
+.rth{font-size:var(--fs-lg,18px);margin:4px 0}.rth b{font-variant-numeric:tabular-nums;margin-right:4px}.rtw{margin:0;padding-left:20px;display:grid;gap:6px}.rtf{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;margin:16px 0}.rtf :is(select,input){width:100%}
+.rtt{max-height:460px;overflow:auto;margin:12px 0}.rtme td{background:rgba(246,215,154,.1);color:var(--gold)}.rtsm td{color:var(--ink)}.rtsm td:first-child{box-shadow:inset 2px 0 0 var(--gold)}#rtBox .panel-h .row{align-items:center}
+@media(max-width:640px){.rtf{grid-template-columns:minmax(0,1fr)}}

@@ -16,9 +16,6 @@ dashDraw
     ui42.js    wrap
 drawLap
     ui31.js    wrap
-drawLiveMap
-    ui14.js    wrap
-    ui18.js    wrap
 extOf
     ui13.js    wrap
 fillSelects
@@ -26,47 +23,9 @@ fillSelects
     ui41.js    wrap
 guideHTML
     ui39.js    wrap
-gwOurs
-    ui25.js    wrap
 handleFiles
     ui46.js    wrap
-liveIn_
-    ui20.js    wrap
-liveSkeleton
-    ui18.js    wrap
-    ui19.js    wrap
-    ui19.js    wrap
-    ui20.js    wrap
-    ui21.js    wrap
-    ui25.js    wrap
-    ui27.js    wrap
-    ui30.js    wrap
-    ui34.js    wrap
-    ui37.js    wrap
-liveStart
-    ui48.js    wrap
-lvBoard
-    ui37.js    wrap
-lvCar
-    ui15.js    wrap
-    ui15.js    wrap
-    ui16.js    wrap
-    ui21.js    wrap
-    ui34.js    wrap
-lvGame
-    ui16.js    replace
-lvOverview
-    ui21.js    wrap
-    ui25.js    wrap
-lvStrategy
-    ui19.js    wrap
-    ui21.js    wrap
-    ui25.js    wrap
-lvWeather
-    ui21.js    wrap
-    ui25.js    wrap
-openCarModal
-    ui21.js    wrap
+    realt.js   wrap
 openGuide
     ui39.js    wrap
 openReport
@@ -91,11 +50,6 @@ renderHero
     intro.js   wrap
 renderLib
     ui40.js    wrap
-renderLive
-    ui18.js    replace
-    ui20.js    replace
-    ui20.js    wrap
-    ui37.js    wrap
 sessDebrief
     ui24.js    wrap
 showView
@@ -137,6 +91,7 @@ RENDER.live
     ui12.js    define
 RENDER.prog
     ui10.js    define
+    realt.js   wrap
 RENDER.setup
     ui18.js    wrap later
     ui24.js    wrap later

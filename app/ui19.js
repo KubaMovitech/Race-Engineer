@@ -46,7 +46,6 @@ function lvStintLive(x){const {c,kind,I}=x;const el=$('#lvStr');if(!el)return;co
           <td class="l">${pit&&pit.k==='pit'?`${pit.addV>=0&&Number.isFinite(pit.addV)?'+'+fmtPct(pit.addV,0)+' VE · ':''}+${fmtL(pit.addF,1)}${Number.isFinite(pit.ratio)?' · ratio '+fx(pit.ratio,2):''}`:'—'}</td></tr>`;}).join('')}</tbody></table></div>
       <p class="muted small" style="margin:6px 0 0">${tr('Si aggiorna in continuo con benzina ed energia a bordo e i consumi degli ultimi 5 giri. Soste da')} ${fx(o.loss,0)} s.</p>`;}
   el.innerHTML=h;}
-(function(){const base=lvStrategy;window.lvStrategy=lvStrategy=function(x){base(x);try{lvStintLive(x);}catch(e){console.error(e);}};})();
 
 // ---------- leaderboard cells: tyres and energy, fixed width and aligned ----------
 function tyreCell(r){const c=r.comp||'';if(!c)return `<td class="tyc2"><span class="muted small">${esc((r.cf||r.cr||'—').slice(0,6))}</span></td>`;
@@ -67,10 +66,9 @@ async function bridgeTeam(code){const r=await fetch('/team',{method:'POST',heade
 function openBridgeTeam(){fetch('/team',{cache:'no-store'}).then(r=>r.json()).catch(()=>({})).then(st=>{
   openCode({title:tr('Codice squadra del bridge'),help:(st.team?tr('Il bridge di questo PC ora manda i dati alla squadra')+(st.name?' «'+st.name+'»':'')+'. ':tr('Il bridge di questo PC ora non è in nessuna squadra. '))+tr('Incolla il nuovo codice (DE1-…) e premi OK; lascia vuoto e premi OK per toglierlo. Il bridge si riavvia da solo.'),text:'',
     onOk:txt=>{if(txt&&!teamParse(txt))throw new Error(tr('codice squadra non valido'));bridgeTeam(txt).then(()=>{if(txt){LS.set('live:team',txt);}toast(txt?tr('Codice salvato nel bridge: riavvio in corso…'):tr('Codice tolto dal bridge: riavvio in corso…'));setTimeout(()=>location.reload(),4000);}).catch(e=>toast(tr('Il bridge non ha accettato il codice')+': '+e.message));}});});}
-(function(){const add=()=>{if(!isBridgeHost())return;const ml=$('#v-live .menu-list');if(!ml||$('#lvBTeam'))return;const b=document.createElement('button');b.type='button';b.id='lvBTeam';b.textContent=tr('Codice del bridge di questo PC');b.onclick=openBridgeTeam;ml.insertBefore(b,$('#lvSave'));
+function lvAddBridgeTeam(){if(!isBridgeHost())return;const ml=$('#v-live .menu-list');if(!ml||$('#lvBTeam'))return;const b=document.createElement('button');b.type='button';b.id='lvBTeam';b.textContent=tr('Codice del bridge di questo PC');b.onclick=openBridgeTeam;ml.insertBefore(b,$('#lvSave'));
     // joining a team from the bridge's own page also moves the bridge to that team
-    const j=$('#lvJoin');if(j)j.onclick=()=>openCode({title:tr('Entra con codice'),help:tr('Incolla il codice squadra (inizia con DE1-): lo usano sia questa pagina sia il bridge di questo PC, che si riavvia da solo.'),text:'',onOk:txt=>{if(!teamParse(txt))throw new Error(tr('codice squadra non valido'));LS.set('live:team',txt.trim());liveStart();bridgeTeam(txt.trim()).then(()=>toast(tr('Collegato alla squadra: il bridge si riavvia con il nuovo codice'))).catch(()=>toast(tr('Collegato alla squadra')));}});};
-  const os=liveSkeleton;window.liveSkeleton=liveSkeleton=function(){os();add();};})();
+    const j=$('#lvJoin');if(j)j.onclick=()=>openCode({title:tr('Entra con codice'),help:tr('Incolla il codice squadra (inizia con DE1-): lo usano sia questa pagina sia il bridge di questo PC, che si riavvia da solo.'),text:'',onOk:txt=>{if(!teamParse(txt))throw new Error(tr('codice squadra non valido'));LS.set('live:team',txt.trim());liveStart();bridgeTeam(txt.trim()).then(()=>toast(tr('Collegato alla squadra: il bridge si riavvia con il nuovo codice'))).catch(()=>toast(tr('Collegato alla squadra')));}});}
 
 // ---------- every bridge of the team: last live data, at a glance ----------
 function liveBridgeChips(){const now=Date.now();const G=LIVE.gate||{};const Ds=Object.values(LIVE.drivers).filter(D=>D.hi&&D.id);
@@ -96,5 +94,4 @@ function openPcPanel(){let m=$('#mPc');if(!m){m=document.createElement('div');m.
       <div>${s.team?row(tr('Squadra'),esc(s.teamName||tr('collegata')))+row(tr('Server'),(s.relay?'Data Engineer':'MQTT pubblico')+' · '+(s.up?`<span class="pos">${tr('online')}</span>`:`<span class="neg">${tr('riconnessione…')}</span>`))+row(tr('Dati inviati'),Math.round((s.sent||0)/1024)+' KB')+(s.err&&!s.up?row(tr('Ultimo errore'),esc(s.err),'neg'):''):row(tr('Squadra'),tr('nessuna: il Muretto funziona solo su questo PC'),'muted')}</div></div>`;
     $('#pcLog').textContent=(s.log||[]).join('\n');};
   const t=setInterval(tick,2000);tick();openModal('#mPc');}
-(function(){const add=()=>{if(!isBridgeHost())return;const d=$('#lvDeb');if(!d||$('#lvPc'))return;const b=document.createElement('button');b.className='btn';b.type='button';b.id='lvPc';b.textContent=tr('Questo PC');b.onclick=openPcPanel;d.before(b);};
-  const os=liveSkeleton;window.liveSkeleton=liveSkeleton=function(){os();add();};})();
+function lvAddPc(){if(!isBridgeHost())return;const d=$('#lvDeb');if(!d||$('#lvPc'))return;const b=document.createElement('button');b.className='btn';b.type='button';b.id='lvPc';b.textContent=tr('Questo PC');b.onclick=openPcPanel;d.before(b);}

@@ -1,21 +1,19 @@
 {
  "app": {
   "file": "Data_Engineer.html",
-  "sha256": "fe03c4442b0cb64681933cf6ee2934f139d63b86f98db1d32f7fb3f2ba07472a"
+  "sha256": "13d10a79c7013a722734115b354d14ce61b80dc26efb9d5b9a2efb33ff3c9aad"
  },
  "bridge": {
   "file": "DataEngineerBridge.exe",
-  "sha256": "e2f7f81b6f5cae87fc048c03bbf97680f7d8ae3f2b5b94de7c0d4da06881009f"
+  "sha256": "ae38b5f72c061065b2fa39281267a38e1cc5127e6364c23812fdae356e71528e"
  },
  "date": "2026-12-30",
  "notes": [
-  "Sottosterzo e sovrasterzo ora si leggono da quanto scivolano davvero le ruote davanti e dietro, e si confrontano con il normale della tua auto. I valori di partenza vengono da 365 uscite vere; dopo 8 uscite con la stessa auto valgono i tuoi.\r",
-  "Corretto un errore importante: l'app diceva quasi sempre «sottosterzo nelle curve veloci» e consigliava di togliere ala. Era un difetto della formula, non dell'auto. Su 148 uscite vere scattava 123 volte, adesso 3.\r",
-  "Corretta l'aderenza delle gomme: il gioco scrive quella che resta e l'app la mostrava come quella usata.\r",
-  "I file MoTeC dicono finalmente quale auto e quale classe sono: la Libreria lo scrive e i Progressi non mescolano più auto diverse sulla stessa pista.\r",
-  "Degrado delle gomme misurato sul tuo archivio, per auto e pista, quando i giri bastano. Lo trovi nella Panoramica e nella strategia del Muretto, con scritto su quanti giri.\r",
-  "Effetto della benzina proporzionato alla lunghezza del giro, invece di 0,03 s per litro su tutte le piste. Se non si può misurare sui tuoi giri, l'app lo dice.\r"
+  "Server della squadra tutto tuo: si pubblica gratis su Cloudflare e si sceglie in «Crea squadra», nelle impostazioni avanzate. L'app controlla l'indirizzo prima di creare il codice. I dati si cancellano dopo 48 ore.\r",
+  "Corretto: con le gomme fredde Race Engineer consigliava di alzare la pressione. Ora consiglia di abbassarla, come dice anche la guida, e non lo propone se sei già al minimo.\r",
+  "Corretto: nel Muretto le decisioni lunghe, come «Risparmia … per evitare una sosta», non vengono più tagliate.\r",
+  "Muretto riordinato all'interno: le schede sono uguali a prima, ma se un riquadro ha un problema gli altri continuano a funzionare.\r"
  ],
- "sig": "TWmQGbgy0+vlUpd+ZS1QmWBGujv86vnPCJ/ShCmykEuHGgtNAhuUj05H3xPVUxJVqEllza7ix+oQ9ao4nKPNBw==",
- "version": "3.7.0"
+ "sig": "IAgXQVl50R8ZhVe6eF4v74+QyXatpjwsVMby28FBA2y7kPW4mgzdq9YnWMz9Saogo4XZj6h6xuRrO4p0Tj8oBw==",
+ "version": "3.8.1"
 }

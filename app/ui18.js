@@ -136,7 +136,7 @@ function mapXform(cv,sc){const pts=[...LIVE.trail.values()];const cars=(sc?.v||[
 const MAPC={lead:'warn',ahead:'good',behind:'bad'};
 function mapRefTxt(m,kind){if(!m)return '';const g=m.gap;const gs=Number.isFinite(g)?(kind==='race'?(g<0?'+'+fx(-g,1):'−'+fx(g,1)):(g<0?'−'+fx(-g,3):'+'+fx(g,3))):'';
   return `${m.role==='lead'?'P1':m.role==='ahead'?'▲ P'+m.p:'▼ P'+m.p}${gs?' · '+gs:''}`;}
-(function(){const base=drawLiveMap;window.drawLiveMap=drawLiveMap=function(sc,ours){base(sc,ours);const cv=$('#lvMap');const leg=$('#lvMapLeg');if(!cv)return;
+function liveMapRefs(sc){const cv=$('#lvMap');const leg=$('#lvMapLeg');if(!cv)return;
   const rows=liveRows(sc);const me=rows.find(r=>r.veh===LIVE.focus);const kind=sesKind(sc?.i);const M=mapRefs({rows,me,kind});if(!M){if(leg)leg.innerHTML='';return;}
   const T=mapXform(cv,sc);if(!T)return;const c=cv.getContext('2d');c.save();
   [M.lead,M.ahead,M.behind].filter(Boolean).forEach(m=>{const o=m.o;if(!(o.x||o.z))return;const [a,b]=T(o.x,o.z);const col=tok(MAPC[m.role]);
@@ -145,7 +145,7 @@ function mapRefTxt(m,kind){if(!m)return '';const g=m.gap;const gs=Number.isFinit
   // where we would rejoin now (race)
   if(kind==='race'&&!LS.get('live:sub','ov').startsWith('str')){const loss=liveLoss(liveCarState(LIVE.focus));if(Number.isFinite(loss)){const w=rejoin({rows,me,I:sc.i},loss,0);LIVE.ghost=w&&(w.aC||w.ah)?(w.aC||w.ah).o.veh:null;}}
   c.restore();
-  if(leg){const it=[M.lead,M.ahead,M.behind].filter(Boolean);leg.innerHTML=`<span class="mlg me"><i></i>${tr('Tu')} · P${M.P} ${tr('di classe')}</span>`+it.map(m=>`<span class="mlg ${m.role}" data-car="${esc(m.o.veh)}"><i></i><b>${mapRefTxt(m,kind)}</b> ${esc(m.o.drv)}</span>`).join('')+(LIVE.ghost&&kind==='race'?`<span class="mlg gh"><i></i>${tr('rientro dopo la sosta')}</span>`:'');}};})();
+  if(leg){const it=[M.lead,M.ahead,M.behind].filter(Boolean);leg.innerHTML=`<span class="mlg me"><i></i>${tr('Tu')} · P${M.P} ${tr('di classe')}</span>`+it.map(m=>`<span class="mlg ${m.role}" data-car="${esc(m.o.veh)}"><i></i><b>${mapRefTxt(m,kind)}</b> ${esc(m.o.drv)}</span>`).join('')+(LIVE.ghost&&kind==='race'?`<span class="mlg gh"><i></i>${tr('rientro dopo la sosta')}</span>`:'');}}
 
 // ================= OVERLAY OBS =================
 // The same app opened with #ov=… shows only the chosen widgets on a transparent page: an OBS "Browser" source.
@@ -224,7 +224,7 @@ function ovRender(root,o){const x=ovCtx(o);root.style.setProperty('--ovs',o.sc);
 // overlay page mode
 (function(){if(!/^#ov(&|$)/.test(location.hash))return;const o=ovDecode(location.hash);document.documentElement.classList.add('ovmode');
   const root=document.createElement('div');root.id='ovRoot';document.body.appendChild(root);
-  window.renderLive=renderLive=function(){};if(o.t&&teamParse(o.t)){LS.set('live:team',o.t);}liveStart();
+  if(o.t&&teamParse(o.t)){LS.set('live:team',o.t);}liveStart();
   setInterval(()=>ovRender(root,o),300);})();
 
 // builder (Muretto › Overlay OBS)
@@ -249,8 +249,7 @@ function openOverlay(){let m=$('#mObs');if(!m){m=document.createElement('div');m
     $$('#obUrls [data-cp]').forEach(b=>b.onclick=()=>{navigator.clipboard?.writeText(b.dataset.cp).then(()=>toast(tr('Copiato')),()=>{});});};
   $('#obLay').value=o.lay;$$('#mObs input,#mObs select').forEach(i=>i.oninput=i.onchange=save);urls(o);openModal('#mObs');
   const prev=$('#obPrev');const tick=()=>{if(m.hidden){clearInterval(t);return;}ovRender(prev,ovCfg());};const t=setInterval(tick,400);tick();}
-(function(){const add=()=>{const d=$('#lvDeb');if(!d||$('#lvObs'))return;const b=document.createElement('button');b.className='btn';b.type='button';b.id='lvObs';b.textContent=tr('Overlay OBS');b.onclick=openOverlay;d.after(b);};
-  const os=liveSkeleton;window.liveSkeleton=liveSkeleton=function(){os();add();};add();})();
+function lvAddObs(){const d=$('#lvDeb');if(!d||$('#lvObs'))return;const b=document.createElement('button');b.className='btn';b.type='button';b.id='lvObs';b.textContent=tr('Overlay OBS');b.onclick=openOverlay;d.after(b);}
 
 // ================= CONFRONTO SETUP (Setup) =================
 // effect of raising each parameter by one step: bal + = more understeer, top = top speed, df = downforce, brk = braking stability,

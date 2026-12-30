@@ -41,7 +41,8 @@ try{const files=[];let n=0;
   await a.p.evaluate(()=>proGo('dash'));await a.p.waitForTimeout(400);
   const txt=await a.p.evaluate(()=>['dash','tel','eng','setb','ses'].map(v=>{try{proGo(v);}catch(e){}return document.querySelector('main')?.innerText||document.body.innerText;}).join('\n'));
   assert.deepEqual([...new Set(txt.match(/\b\d+:\d\d\.\d{3}\b|[+−-]\d+\.\d{2,3}\b/g)||[])],[],'numeri con il punto');checks++;
-  assert.equal(await a.p.evaluate(()=>['#suAI','#cmpAI'].some(id=>{const e=document.querySelector(id);return e&&getComputedStyle(e).display!=='none';})),false);checks++;
+  // without a key no question can be asked: the buttons are out, only «Attiva» is there
+  assert.deepEqual(await a.p.evaluate(()=>[AIS.can,AIS.ready,...['#suAsk','#cmpAsk'].map(id=>getComputedStyle(document.querySelector(id)).display)]),[true,false,'none','none']);checks++;
   assert.deepEqual(a.errors,[]);await a.ctx.close();
   // ---- another browser (or cleared data) is offered the copy and takes it back
   const b=await open();await b.p.waitForSelector('#toastStack .toast.sticky [data-go]',{timeout:15000});checks++;

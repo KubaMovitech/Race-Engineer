@@ -41,7 +41,7 @@ func updBase() string {
 	return DefaultUpdates
 }
 
-var updClient = &http.Client{Timeout: 60 * time.Second}
+var updClient = &http.Client{Timeout: 5 * time.Minute} // about 18 MB: enough for a line of 0.5 Mbit/s
 var updMu sync.Mutex
 
 // newer reports whether version a is newer than b ("1.10" > "1.9").

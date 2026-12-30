@@ -516,3 +516,19 @@ migliore corrisponde un tempo migliore a Silverstone (correlazione 0,74 su 99 pa
   (il canale era letto al contrario), auto e classe dal MoTeC, benzina proporzionata al giro, degrado gomme misurato sull'archivio.
 - Non misurabile con i file di oggi: l'effetto della benzina, in nessuna coppia auto e pista. Servono soste con sola benzina, senza cambiare gomme.
 - Pochi file di GTE e LMP2 (6 uscite): per loro i valori tipici sono incerti finché non ci sono 8 uscite della stessa auto.
+
+## 3.8.0 · distacco dal vivo, ingegnere IA, tempi veri (30/12/2026)
+
+- Fatto: distacco metro per metro nel Muretto, ingegnere IA in tre pagine con la chiave nel bridge, confronto con le gare WEC ed ELMS nella pagina Progressi.
+- Escluso per scelta: ingegnere vocale e finestra sopra il gioco.
+- Non provato: una risposta vera dell'IA (serve una chiave; provato con un servizio finto), il distacco dal vivo con il gioco acceso (provato con i dati simulati),
+  un CSV scaricato dal sito dei tempi (provato con un file inventato nello stesso formato).
+
+## 3.8.1 · server della squadra, pulizia (30/12/2026)
+
+- Fatto: scadenza a 48 ore e limiti del server, scelta del server nell'app, Muretto senza funzioni avvolte (da 53 a 40 nella mappa), skill fuori dal repository.
+- Corretto: consiglio sulla pressione a gomme fredde (andava al contrario), titoli lunghi tagliati nella Postazione.
+- La 3.8.0 non è mai stata distribuita: il controllo grafico online si era fermato. Il motivo lì non si leggeva; ripetendo la misura per 7 minuti di gara
+  sono usciti due casi, corretti qui: il titolo tagliato (dell'app) e gli avvisi misurati mentre svaniscono (della prova).
+- Non provato: il server pubblicato davvero su Cloudflare (serve un account); provato in locale con wrangler, bridge simulato e pagina dell'ingegnere.
+- Restano 40 funzioni avvolte, soprattutto Setup, Telemetria e Race Engineer: si uniscono un'area alla volta, quando si toccano.

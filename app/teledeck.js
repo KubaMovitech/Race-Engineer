@@ -1,9 +1,10 @@
 // ================= TELEMETRIA, UNDER THE CHARTS (3.6): one deck with tabs instead of eight panels in a row =================
 // Each file still draws its own panel; here they are gathered into one box and only the chosen one is shown.
 const TW_DECK=[['gap','Dove nasce il distacco','#twEng'],['cur','Curva per curva','.pccp,.twlow'],['ev','Eventi','.pevp'],['ln','Linea ideale','#twLn'],
-  ['sx','Tratti e accelerazioni','#twSx'],['laps','Confronto giri','.pcmpr'],['all','Tutti i dati','#twAll']];
+  ['sx','Tratti e accelerazioni','#twSx'],['laps','Confronto giri','.pcmpr'],['all','Tutti i dati','#twAll'],['ai','Ingegnere IA','#twAI']];
 function twDeck(){const w=$('#twBody .tw2'),top=w?.querySelector('.twtr');if(!top)return;let d=w.querySelector('.twdeck');
   if(!d){d=document.createElement('section');d.className='twdeck';d.innerHTML=`<nav class="twdk" role="tablist" aria-label="${esc(tr('Analisi del giro'))}"></nav>`;top.after(d);}
+  if(typeof aiTwPanel==='function')aiTwPanel(w);
   const has=TW_DECK.filter(([k,,q])=>{const L=[...w.querySelectorAll(q)].filter(e=>e.id!=='twAll'||!e.hidden);L.forEach(e=>{e.dataset.dk=k;if(e.parentNode!==d)d.append(e);});return L.length;});
   const cur=has.some(h=>h[0]===LS.get('tw:deck','gap'))?LS.get('tw:deck','gap'):has[0]?.[0];
   d.querySelector('nav').innerHTML=has.map(([k,l])=>`<button type="button" role="tab" data-k="${k}" aria-selected="${k===cur}">${tr(l)}</button>`).join('');
