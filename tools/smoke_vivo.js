@@ -113,7 +113,24 @@ try{
     await p.evaluate(()=>{document.querySelectorAll('.modal').forEach(m=>m.hidden=true);liveNewTeam();});eq(await p.evaluate(()=>[document.querySelector('#lvBroker').value,document.querySelector('#lvRelay').value]),['r',R]);
     eq(errors,[]);await ctx.close();};
 
-  const only=process.env.ONLY,T={gap,ai,real,team};
+  // ---------- the bar on top in the Muretto, and the way a track is turned ----------
+  const bar=async()=>{const {ctx,p,errors}=await open();await p.waitForFunction(()=>typeof store!=='undefined'&&!document.getElementById('boot')&&typeof proGo==='function');await hush(p);
+    const tools=()=>p.evaluate(()=>['.top .psel','#btnFiles','#btnLoad'].map(q=>!!document.querySelector(q)?.checkVisibility()));
+    await p.evaluate(()=>proGo('dash'));eq(await tools(),[true,true,true]);await p.evaluate(()=>proGo('live'));await p.waitForSelector('#wsCtx .wlap',{timeout:30000});eq(await tools(),[false,false,false]);
+    for(const [w,h] of [[1366,768],[1600,900],[1920,1080]]){await p.setViewportSize({width:w,height:h});await p.waitForTimeout(350);
+      const r=await p.evaluate(()=>{const E=[...document.querySelectorAll('#wsCtx span')].filter(e=>e.checkVisibility()),x=document.querySelector('#wsCtx');return {cut:E.filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.className+' '+e.textContent.trim()),out:x.scrollWidth-x.clientWidth,seen:E.map(e=>e.className)};});
+      await shot(p,'barra-'+w,'header.top');eq(r.cut,[],w+'px');ok(r.out<=1,w+'px: '+r.out);for(const c of ['w0','wcar','wlap','wtime'])ok(r.seen.includes(c),w+'px senza '+c);}
+    // the longest names of the game
+    for(const w of [1366,1600,1920]){await p.setViewportSize({width:w,height:900});await p.waitForTimeout(200);const r=await p.evaluate(()=>{const I=LIVE.sc.i,me=liveRows(LIVE.sc).find(r=>r.veh===LIVE.focus),keep=I.trk,rows=liveRows;I.trk='Autódromo José Carlos Pace';
+        liveRows=sc=>rows(sc).map(r=>r.veh===LIVE.focus?{...r,veh:LIVE.focus}:r);const de=deCar;deCar=()=>({num:'#007',model:'Aston Martin Valkyrie AMR-LMH'});wsCtx();const x=document.querySelector('#wsCtx'),b=x.getBoundingClientRect(),q=c=>x.querySelector(c),t=q('.wtime').getBoundingClientRect();
+        const o={full:q('.w0').scrollWidth<=q('.w0').clientWidth+1,time:t.right<=b.right+1&&t.width>40,lap:!!q('.wlap')?.checkVisibility(),car:q('.wcar').getBoundingClientRect().width>90};I.trk=keep;liveRows=rows;deCar=de;wsCtx();return o;});await shot(p,'barra-lunga-'+w,'header.top');
+      eq(r,{full:true,time:true,lap:true,car:true},w+'px nomi lunghi');}
+    // turned maps: read from where they were kept before 3.8.3, then saved with everything else, so they are in the copies
+    eq(await p.evaluate(()=>{localStorage.setItem('map:Prova vecchia',JSON.stringify({rot:2,flip:true}));const old={...getMapView('Prova vecchia')};getMapView('Prova nuova').rot=3;saveMapView('Prova vecchia');saveMapView('Prova nuova');const d=bkData();
+      return [old,JSON.parse(d['pitwall:map:Prova vecchia']||'null'),JSON.parse(d['pitwall:map:Prova nuova']||'null'),localStorage.getItem('map:Prova vecchia')];}),[{rot:2,flip:true},{rot:2,flip:true},{rot:3,flip:false},null]);
+    eq(errors,[]);await ctx.close();};
+
+  const only=process.env.ONLY,T={gap,ai,real,team,bar};
   await Promise.all(Object.entries(T).filter(([k])=>!only||only.split(',').includes(k)).map(async([k,f])=>{try{await f();}catch(e){e.message=k+': '+e.message;throw e;}}));
-  console.log(`OK: ${checks} controlli su distacco dal vivo, ingegnere IA, tempi veri e server della squadra`);
+  console.log(`OK: ${checks} controlli su distacco dal vivo, ingegnere IA, tempi veri, server della squadra e barra del Muretto`);
 }finally{await browser.close();}})().catch(e=>{console.error(e.message,'\n',String(e.stack).split('\n').filter(l=>/smoke_vivo/.test(l)).slice(0,3).join('\n'));process.exit(1);});

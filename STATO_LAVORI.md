@@ -537,3 +537,8 @@ migliore corrisponde un tempo migliore a Silverstone (correlazione 0,74 su 99 pa
 
 - Provato un file ufficiale del WEC (35 macchine, 5.660 giri): numero di giri, passo e giro migliore uguali a un calcolo separato per tutte le macchine.
 - Corretto: il file non contiene la pista e il menu proponeva la prima in ordine alfabetico. Ora parte vuoto e senza scelta non si salva.
+
+## 3.8.3 · barra del Muretto e mappe (31/12/2026)
+
+- Nel Muretto dell'app la barra in alto non ha più scelta della sessione, filtro, File e Importa: pista, auto, giro e tempo si leggono per intero a 1366, 1600 e 1920 px, anche con i nomi più lunghi.
+- L'orientamento delle mappe era salvato fuori dalle voci dell'app e non entrava nelle copie: ora passa da `LS`; la voce vecchia si legge ancora.

@@ -1,17 +1,17 @@
 {
  "app": {
   "file": "Data_Engineer.html",
-  "sha256": "7607d92659acd969fa008356631eaafc9d5033f678c47ebd51bac768e676f110"
+  "sha256": "ee4e71d13c7b28b946893d4ba9624c94ad98e1ff54513c3ed7f79479cf0c2eb4"
  },
  "bridge": {
   "file": "DataEngineerBridge.exe",
-  "sha256": "738bc540e75019389aa71f0c41686ae01f2fcac60d166e16d755679ada60a839"
+  "sha256": "7b5670e504b5acaa871cf802a3cd19c826e0e472eaf5033a77398635f45af4c1"
  },
  "date": "2026-12-30",
  "notes": [
-  "Tempi veri: se il file ufficiale non dice la pista, l'app te la chiede. Prima ne proponeva una a caso.\r",
-  "Il confronto con le gare vere è stato controllato su una 6 ore del WEC: 35 macchine e 5.660 giri, tutti i passi giusti.\r"
+  "Muretto: la barra in alto mostra per intero pista, auto, giro e tempo su ogni schermo. I comandi dei file lì non servivano e non ci sono più.\r",
+  "Mappe: se giri un tracciato, l'orientamento entra nella copia di sicurezza.\r"
  ],
- "sig": "rQNDjyeIVhKo3pt/FL9hk+IvUi1iUaE2WOF/77k32ULr/bDlrrWsgEX6EXHLyIdQikTAoaxLjXjIglEA8kHTCA==",
- "version": "3.8.2"
+ "sig": "uQamqn5ZHBunzO6Lqv6aSbWssMsbRzj6ayH0DaDJnewEfSh6L9v1O+2HfvirUoWGmRMXCEKrdmv6OR4zcTMVAw==",
+ "version": "3.8.3"
 }

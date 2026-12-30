@@ -102,8 +102,9 @@ class Stack{
 // Track map from GPS
 const MAPVIEW={};
 function mapKey(venue){return 'map:'+venue;}
-function getMapView(venue){if(MAPVIEW[venue])return MAPVIEW[venue];let v={rot:0,flip:false};try{const s=localStorage.getItem(mapKey(venue));if(s)v=JSON.parse(s);}catch(e){}MAPVIEW[venue]=v;return v;}
-function saveMapView(venue){try{localStorage.setItem(mapKey(venue),JSON.stringify(MAPVIEW[venue]));}catch(e){}}
+// kept with everything else (LS), so it is in the copies; until 3.8.2 it was on its own, outside them: still read from there
+function getMapView(venue){if(MAPVIEW[venue])return MAPVIEW[venue];const k=mapKey(venue);let v=LS.get(k,null);if(!v)try{v=JSON.parse(localStorage.getItem(k));}catch(e){}return MAPVIEW[venue]=v||{rot:0,flip:false};}
+function saveMapView(venue){const k=mapKey(venue);if(LS.set(k,MAPVIEW[venue]))try{localStorage.removeItem(k);}catch(e){}}
 class TrackMap{
   // GPS map: free zoom and pan (wheel, drag, double click = whole track), corner numbers that zoom on the corner,
   // a second line (reference lap) and the distance between the two lines at the cursor
