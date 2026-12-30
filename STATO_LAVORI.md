@@ -496,3 +496,10 @@ migliore corrisponde un tempo migliore a Silverstone (correlazione 0,74 su 99 pa
 - Linea ideale dove nessun giro è mai passato («da provare»): il file non dice se il cordolo è alto.
 - Diario dei setup in una guida vera (dalla 3.2.0).
 - Durata gomme e Arrivo in una gara vera: provati con il bridge in demo.
+
+## 3.5.0 · unione MoTeC + DuckDB e avvio veloce (30/12/2026)
+
+- Fatto: abbinamento per velocità, canale migliore da ogni file, tempi e giri non validi del gioco, posizione senza ritardo, colonna «In uso» in Fonti,
+  una riga sola in Libreria, lettore DuckDB sul PC, avvio con la sola sessione in uso.
+- Provato sui file veri: 72–77 coppie (Hypercar, GTE e un'auto «Innovative», 6 piste), tutte unite; 144–154 coppie sbagliate, nessuna unita.
+- Non provato sui file veri: LMP2 e LMGT3 nei due formati (nell'archivio c'è un solo DuckDB LMGT3 e nessun LMP2). Il metodo non dipende dalla classe.

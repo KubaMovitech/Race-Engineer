@@ -26,6 +26,9 @@ function parseLD(buf){
       // unit and conversion from the file's metadata (chq.js): radians → degrees, metres → mm, m/s² → G …, each one recorded in c.conv
       const P=chqPrepare(name,unit,f||1,n,(dta===7?'float':'int')+size*8);
       const c={f:f||1,u:P.u,n,_v:null,_k:P.k,_nil:P.nil,raw:P.raw,conv:P.conv,src:'misurato'};Object.defineProperty(c,'v',{get(){if(!this._v){this._v=decode();const k=this._k,z=this._nil;if(k!==1)for(let i=0;i<this._v.length;i++)this._v[i]*=k;if(z!=null)for(let i=0;i<this._v.length;i++)if(this._v[i]<=z)this._v[i]=NaN;}return this._v;}});
+      // one sample without reading the whole channel (chqDead)
+      Object.defineProperty(c,'_at',{enumerable:false,value:i=>{if(c._v)return c._v[i];const o=dp+i*size;let x;if(dta===7)x=size===4?dv.getFloat32(o,true):f16(dv.getUint16(o,true));else x=(size===1?dv.getInt8(o):size===2?dv.getInt16(o,true):dv.getInt32(o,true))*k+sh;
+        x=Math.fround(Math.fround(x)*c._k);return c._nil!=null&&x<=c._nil?NaN:x;}});
       ch[name]=c;
     }
     if(next===p)break;p=next;
@@ -70,7 +73,9 @@ function buildSession(parsed,name){
     let type=complete?'lanciato':(isStart?'partenza':'parziale');if(complete&&pitS)type='uscita box';if(complete&&pitE)type='rientro box';
     const L={i:S.laps.length,num:nums[k],t0,t1,time:t1-t0,complete,type,et:S.et0+t0,flags:[],start:isStart};
     const ll=ch['Last Laptime'];if(S._llq==null&&ll){let q=0,m=0;const v=ll.v;for(let i=0;i<v.length;i+=Math.max(1,ll.f)){if(v[i]>10){m++;if(Math.abs(v[i]*10-Math.round(v[i]*10))<1e-3)q++;}}S._llq=m>0&&q/m>0.9;}
-    if(ll&&complete&&!S._llq){const v=sampleStep(ll,Math.min(dur-0.01,t1+0.6));if(Math.abs(v-L.time)<0.3){L.time=v;L.official=true;}}
+    if(ll&&complete){const v=sampleStep(ll,Math.min(dur-0.01,t1+0.6));if(!S._llq&&Math.abs(v-L.time)<0.3){L.time=v;L.official=true;}
+      // the game writes no time for a lap that does not count (track limits): −1 in the MoTeC, 0 in the DuckDB
+      if(S.meta.fmt==='duckdb'?v===0:v<0)L.invalid=L.noGame=true;}
     S.laps.push(L);
   }
   // distance per lap for sanity (reject laps shorter than 85% of median)

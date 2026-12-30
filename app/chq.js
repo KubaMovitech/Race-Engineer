@@ -97,10 +97,12 @@ function chqStats(c,moving){const v=c.v,n=v.length;let nf=0,lo=Infinity,hi=-Infi
 // 134 of 796 files): only a whole session of zeros counts, any other constant is a real value. Tyre wear and fuel are not
 // here: with the consumption switched off zero wear is the truth.
 const CHQ_ZERO=/^((Grip Fract|Lat Force|Long Force) (FL|FR|RL|RR)|Engine Torque|Battery Charge Level|Motor (State|Torque|RPM|Temp|Water Temp))$/;
+// two different values among a few samples: the channel moves, no need to read it all (nor to keep it in memory)
+function chqMoves(c){if(!c._at||c._v)return false;let a=NaN;const n=c.n,st=Math.max(1,Math.floor(n/97));for(let i=0;i<n;i+=st){const x=c._at(i);if(!Number.isFinite(x))continue;if(Number.isNaN(a))a=x;else if(Math.abs(x-a)>=1e-6)return true;}return false;}
 function chqDead(S){const ch=S.ch,sp=ch['Ground Speed'];S.deadCh=S.deadCh||{};if(!sp)return S.deadCh;
   let lo=Infinity,hi=-Infinity;for(let i=0;i<sp.v.length;i+=Math.max(1,sp.f>>2)){const x=sp.v[i];if(x<lo)lo=x;if(x>hi)hi=x;}
   if(!(hi-lo>20))return S.deadCh; // the car did not move: nothing can be judged
-  for(const name of Object.keys(ch)){if(name==='Ground Speed')continue;const s=chqSpec(name),zero=CHQ_ZERO.test(name);if(!zero&&(!s||s[4]!=='cont'))continue;const c=ch[name];const v=c.v;
+  for(const name of Object.keys(ch)){if(name==='Ground Speed')continue;const s=chqSpec(name),zero=CHQ_ZERO.test(name);if(!zero&&(!s||s[4]!=='cont'))continue;const c=ch[name];if(chqMoves(c))continue;const v=c.v;
     let a=Infinity,b=-Infinity,fin=0;for(let i=0;i<v.length;i++){const x=v[i];if(!Number.isFinite(x))continue;fin++;if(x<a)a=x;if(x>b)b=x;}
     if(!fin){S.deadCh[name]={c,why:'nessun valore numerico nel file'};delete ch[name];continue;}
     if(zero&&(a!==0||b!==0)&&!(s&&s[4]==='cont'))continue;

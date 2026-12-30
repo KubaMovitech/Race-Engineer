@@ -55,6 +55,8 @@ function archiveRows(){
     return {...f,loaded,collision,changed:!!s&&!loaded&&!collision};
   });
   for(const s of mine)if(!used.has(s.id))sources.push({...s.meta,p:s.file,loaded:s,s:s.size,local:true});
+  // saved in this browser, still closed, and no longer in the folders of the game
+  for(const f of savedClosed())if(!byName.has(f.p))sources.push({...f,local:true});
   const candidates=archiveCandidates(sources);
   const byIdMap=new Map(sources.filter(x=>x.loaded).map(x=>[x.loaded.id,x])),seen=new Set(),rows=[];
   for(const f of sources){
@@ -172,11 +174,11 @@ async function archiveLoad(row,btn,take){
     for(const f of row.group){
       if(f.loaded||f.w||f.changed||f.collision||!take[archiveFmt(f)==='DuckDB'?'db':'ld'])continue;
       try{
-        const file=await ldFetch(f.p);
-        if(file.size!==f.s)throw new Error('Il file è cambiato. Aggiorna la libreria e riprova.');
-        const item=await addFile(file.name,await file.arrayBuffer(),{persist:true});
+        const file=f.saved?null:await ldFetch(f.p);
+        if(file&&file.size!==f.s)throw new Error('Il file è cambiato. Aggiorna la libreria e riprova.');
+        const item=file?await addFile(file.name,await file.arrayBuffer(),{persist:true}):await savedOpen(f.p);
         if(ldIsRef(f.p))LS.set('ref:'+item.id,true);
-        const seen=LS.get('ld:seen',{});seen[f.p]=f.t+':'+f.s;LS.set('ld:seen',seen);
+        if(file){const seen=LS.get('ld:seen',{});seen[f.p]=f.t+':'+f.s;LS.set('ld:seen',seen);}
         opened.push(item);
       }catch(e){fail(archiveFmt(f),e);}
     }
@@ -194,7 +196,7 @@ async function archiveLoad(row,btn,take){
     if(!s){if(xml){$('#gSess').value=xml.id+'|0';LS.set('sess',xml.id+'|0');proGo('dash');}return;}
     ARCH.key=archiveRows().find(x=>x.s===s)?.key||'';
     if(!opened.length&&!xml&&!su)return;
-    if(unique.length>1)toast('MoTeC e DuckDB non coincidono nei segnali: restano due sessioni separate');
+    if(unique.length>1)toast('MoTeC e DuckDB non coincidono nella velocità: restano due sessioni separate');
     // a reference never takes the place of the session in use: it goes under the own session of the same track, or it waits
     if(!row.ref)archiveOpen(s,'dash');
     else if(archiveMine(s))archiveOpen(s,'ref');
@@ -217,7 +219,7 @@ function archiveSetups(r){
 const ARCH_GIVES={
   ld:'Carico e grip delle gomme, forze delle sospensioni, camber e convergenza',
   db:'Energia virtuale, recupero, livelli di TC e ABS',
-  xml:'Tempi ufficiali, giri non validi, mescola, avversari',
+  xml:'Tempi ufficiali, mescola, contatti, avversari',
   su:'I valori dell\'assetto accanto alla telemetria'};
 function archiveSources(r){
   const {ld,db,res,setup}=r.info,S=r.s,mb=f=>labF(f.s/1048576,f.s<10485760?1:0)+' MB',rows=[];
@@ -264,7 +266,7 @@ function archiveDetail(r){
   return `<div class="arInfo"><div class="arLine"><span>${esc(archiveDay(r))}${r.ref?' · Riferimento '+esc(archiveShop(r)):''}</span><strong>${s?'Aperta':r.xml?'Solo risultati':'Non aperta'}</strong></div>
     <h2>${esc(i.track||archiveTrack(r.venue))}</h2>
     <p class="arCar">${esc(r.ref?archiveRefName(r):[archiveCar(r.car)||'Auto non ancora scritta dal gioco',archiveClass(i.cls)].filter(Boolean).join(' · '))}</p><p class="arFacts">${archiveFacts(r).map(esc).join(' · ')}</p>${plot}</div>
-    ${go}<div class="arInfo"><div class="arLine"><h3>${s?'Fonti':'Cosa vuoi aprire'}</h3>${left?`<button id="arRead" type="button" class="btn${s?'':' primary'}"${LIBV.opening?' disabled':''}>${s?'Aggiungi scelti':'Apri scelti'}</button>`:link?`<span>${link.P.src.pairs.length} giri in comune</span>`:''}</div>
+    ${go}<div class="arInfo"><div class="arLine"><h3>${s?'Fonti':'Cosa vuoi aprire'}</h3>${left?`<button id="arRead" type="button" class="btn${s?'':' primary'}"${LIBV.opening?' disabled':''}>${s?'Aggiungi scelti':'Apri scelti'}</button>`:link?`<span>${link.P.src.pairs.length?link.P.src.pairs.length===1?'1 giro in comune':link.P.src.pairs.length+' giri in comune':'stessa uscita, senza giri completi'}</span>`:''}</div>
     <div class="arTakes">${src.join('')}</div>
     <details class="arFiles"><summary>File sul PC</summary>${files.map(p=>`<span>${esc(p)}</span>`).join('')}</details></div>`;
 }
@@ -282,7 +284,8 @@ function archivePace(laps,s){
     <div class="arPace" aria-label="${laps.length>32?'Ultimi 32 giri':'Tempi sul giro'}. Barre più alte per i giri più veloci">${arr.map(l=>`<button type="button" class="${l===s.best?'arBest':l.invalid?'arInv':''}" data-lap="${l.i}" title="Apri G${l.num} · ${labTm(l.time)}${l.invalid?' · non valido':''}" aria-label="Apri giro ${l.num} in telemetria">
     <i style="height:${Math.round(10+25*Math.max(0,Math.min(1,(hi-l.time)/Math.max(.001,hi-lo))))}px"></i><small>${arr.length<13?'G'+l.num:''}</small></button>`).join('')}</div>`;
 }
-const ARCH_CHIPS=r=>[...r.formats,...(r.s?.merged||r.xml||r.info.res?['XML']:[])];
+// the two recordings of one run are one thing: «MoTeC + DuckDB»
+const ARCH_CHIPS=r=>[...(r.formats.length===2&&(r.link||r.suggested)?[r.formats.join(' + ')]:r.formats),...(r.s?.merged||r.xml||r.info.res?['XML']:[])];
 function archiveRender(el){
   if(ARCH.files&&isBridgeHost())return false;
   const rows=archiveRows(),q=libNorm(ARCH.q);
@@ -310,7 +313,7 @@ function archiveRender(el){
     ${cur?`<div class="arGrid"><section class="arStack" aria-label="Elenco delle sessioni">
     <div class="arPane"><div class="arEntry arCols"><span>Pista e auto</span><span>Ora</span><span>Fonti</span><span>Miglior giro</span><span></span></div>
     <div id="arList">${shown.map(row).join('')}${list.length>shown.length?'<button id="arMore" type="button" class="btn">Mostra altre sessioni</button>':''}</div>
-    <div class="arFoot">${shown.length} di ${list.length} · ${isBridgeHost()?'Cartelle LMU e importazioni':'Importazioni di questo browser'}</div></div>${archiveLapTable(cur)}</section>
+    <div class="arFoot">${shown.length} di ${list.length}${SAVED.left?` · riapro altri ${SAVED.left} file`:''} · ${isBridgeHost()?'Cartelle LMU e importazioni':'Importazioni di questo browser'}</div></div>${archiveLapTable(cur)}</section>
     <aside class="arPane" id="arDetail" aria-label="Sessione selezionata">${archiveDetail(cur)}</aside></div>`:`<div class="arPane arEmpty">${empty}</div>`}`;
   archiveBindHeader(el);
   const render=(selector)=>{RENDER.lib();if(selector)$(selector)?.focus({preventScroll:true});};

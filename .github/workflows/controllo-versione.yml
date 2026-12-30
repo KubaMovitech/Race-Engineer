@@ -38,6 +38,7 @@ jobs:
           (cd bridge && go build -o /tmp/de-bridge .)
           python3 tools/make_fixture_ld.py /tmp/fixture.ld
           python3 tools/make_fixture_ld.py /tmp/499p.ld --car "Ferrari 499P" --vary
+          pip install --quiet duckdb==1.3.2 && python3 tools/make_fixture_duckdb.py /tmp/fixture.duckdb
           (/tmp/de-bridge -demo -nowindow -speed 8 > /tmp/de-bridge.log 2>&1 &)
           npm install --no-save --no-package-lock playwright@1.47.2
           npx playwright install --with-deps chromium
@@ -45,6 +46,7 @@ jobs:
           node tools/smoke.js http://localhost:8790/ /tmp/fixture.ld
           node tools/smoke_desktop.js http://localhost:8790/ /tmp/fixture.ld
           node tools/smoke_dati.js http://localhost:8790/ /tmp/fixture.ld
+          node tools/smoke_fonti.js http://localhost:8790/ /tmp/fixture.ld /tmp/fixture.duckdb
           node tools/smoke_telemetria.js http://localhost:8790/ /tmp/fixture.ld
           node tools/smoke_vettura.js http://localhost:8790/ /tmp/499p.ld
           # the engineer's page (Muretto.html): only the Muretto, on the same demo data

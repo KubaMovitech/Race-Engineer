@@ -182,7 +182,7 @@ function chRow(name){const k=CH_KEY.get(name);if(k)return k;
   const o={R,w:m?m[2]:''};CH_KEY.set(name,o);return o;}
 // the signals a recording holds by itself (with `twin` also the ones taken from the other file of the same run), by row: Map id → {R, ch:{wheel: name}, f}
 function chOwn(S,twin){const out=new Map();if(!S)return out;
-  for(const n of Object.getOwnPropertyNames(S.ch)){let d=Object.getOwnPropertyDescriptor(S.ch,n);if(!twin&&d.value?.from)d=S.src?.own?.[n];if(!d?.enumerable||S.deadCh?.[n])continue;const c=d.get?d.get.call(S.ch):d.value;if(!c)continue;
+  for(const n of Object.getOwnPropertyNames(S.ch)){let d=Object.getOwnPropertyDescriptor(S.ch,n);if(!twin&&d.value?.from)d=S.src?.own?.[n];if(!d?.enumerable||S.deadCh?.[n]||S.src?.dead?.[n])continue;const c=d.get?d.get.call(S.ch):d.value;if(!c)continue;
     const {R,w}=chRow(n);let e=out.get(R.id);if(!e)out.set(R.id,e={R,ch:{},f:c.f,calc:c.src==='derivato'});if(!(w in e.ch)||n===R.names[0].replace('#',w))e.ch[w]=n;}
   out.forEach(e=>{e.ch=Object.fromEntries(['',...TW4].filter(w=>w in e.ch).map(w=>[w,e.ch[w]]));});   // always FL FR RL RR
   return out;}
@@ -191,5 +191,5 @@ function chRows(maps,g,q){const ids=new Set();maps.forEach(M=>M.forEach((e,id)=>
   return [...ids].map(id=>CH_ROW.get(id)).filter(R=>(!g||R.g===g)&&w.every(x=>`${R.label} ${R.names.join(' ')} ${G[R.g]}`.toLowerCase().includes(x)))
     .sort((a,b)=>CH_GROUPS.findIndex(x=>x[0]===a.g)-CH_GROUPS.findIndex(x=>x[0]===b.g)||a.at-b.at||a.id.localeCompare(b.id));}
 // mean of a signal over a lap (settings, states and timing: the value at the end), in the units of the app
-function chLapMean(S,l,name){const c=S?.ch[name];if(!c?.v||!l)return NaN;const a=Math.max(0,Math.ceil(l.t0*c.f)),b=Math.min(c.v.length,Math.floor((l.t0+l.time)*c.f));if(b<=a)return NaN;const k=twK(S,name);
+function chLapMean(S,l,name,c=S?.ch[name]){if(!c?.v||!l)return NaN;const a=Math.max(0,Math.ceil(l.t0*c.f)),b=Math.min(c.v.length,Math.floor((l.t0+l.time)*c.f));if(b<=a)return NaN;const k=twK(S,name);
   if(STEP_CH.test(name)||chRow(name).R.unit===''||chRow(name).R.g==='gar')return c.v[b-1]*k;let s=0,n=0;const st=Math.max(1,Math.floor((b-a)/4000));for(let i=a;i<b;i+=st)if(Number.isFinite(c.v[i])){s+=c.v[i];n++;}return n?s/n*k:NaN;}

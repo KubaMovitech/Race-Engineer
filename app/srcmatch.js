@@ -169,7 +169,7 @@ function srcSet(a,b,st,adj){const [P,D]=srcMain(a,b);const k=srcKey(P,D),dec=LS.
 // the two files of a session (main first) or null
 function srcOf(S){if(!S)return null;if(S.dupOf){const P=byId(S.dupOf);return P?{P,D:S,r:P.src?.r}:null;}if(S.src?.twin){const D=byId(S.src.twin);return D?{P:S,D,r:S.src.r}:null;}return null;}
 // the channel as S itself recorded it, even when the session now uses the one of the other file; null when only the other has it
-function srcOwn(S,n){const d=S.src?.own?.[n];if(d)return d.get?d.get.call(S.ch):d.value;return Object.getOwnPropertyDescriptor(S.ch,n)?.value?.from?null:S.ch[n]||null;}
+function srcOwn(S,n){if(S.src?.dead?.[n])return null;const d=S.src?.own?.[n];if(d)return d.get?d.get.call(S.ch):d.value;return Object.getOwnPropertyDescriptor(S.ch,n)?.value?.from?null:S.ch[n]||null;}
 const lapsOnce=S=>S.laps.filter(l=>!l.dup);
 
 // ---------- geometry (2.33): one validated frame for two laps ----------

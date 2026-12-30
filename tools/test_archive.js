@@ -17,6 +17,20 @@ for(const [file,keys] of [['ui28',['SHOPS','shopOfFile']],['ui40',['ldName','ldI
 }
 for(const f of ['core','chq','duck','srcmatch','runinfo','archive','garage'])vm.runInContext(code(f),C,{filename:f+'.js'});
 const ldIsRef=vm.runInContext('ldIsRef',C);
+// the files kept in the browser: what opens at the start, what after, what stays closed (ui1.js)
+{const u=code('ui1'),i=u.indexOf('const SAVED='),j=u.indexOf('const savedIdle=');vm.runInContext(u.slice(i,j)+';globalThis.SAVED=SAVED;globalThis.savedClosed=savedClosed;',C);
+  const list=x=>JSON.parse(JSON.stringify(x)),many=Array.from({length:14},(_,k)=>`t${String(k).padStart(2,'0')}.ld`),meta=Object.fromEntries(many.map((n,k)=>[n,{added:1000+k,with:[]}]));
+  let p=list(C.savedPlan([...many,'r.xml','s.svm'],meta,['ld:t03.ld']));
+  assert.deepEqual(p.first,['t03.ld'],'only the session in use before the app shows');
+  assert.equal(p.rest.filter(n=>/ld$/.test(n)).length,9);assert.deepEqual(p.rest.slice(0,3),['r.xml','s.svm','t13.ld'],'small files, then the newest');assert.deepEqual(p.closed,['t04.ld','t02.ld','t01.ld','t00.ld']);
+  meta['t03.ld'].with=['d.duckdb','r.xml'];meta['d.duckdb']={added:1,with:['t03.ld']};
+  p=list(C.savedPlan([...many,'d.duckdb','r.xml'],meta,['ld:t03.ld']));assert.deepEqual(p.first,['t03.ld','d.duckdb','r.xml'],'with its other recording and its results');
+  p=list(C.savedPlan(many,meta,[null,'ld:gone.ld|2'],['ld:t00.ld']));assert.deepEqual(p.first,['t00.ld'],'nothing in use: one opens anyway');
+  p=list(C.savedPlan(many,{},[]));assert.equal(p.first.length+p.rest.length,14,'never opened by this version: all read once');assert.equal(p.closed.length,0);
+  meta['t05.ld'].with=['e.duckdb'];meta['e.duckdb']={added:0,with:['t05.ld']};p=list(C.savedPlan([...many,'e.duckdb'],meta,['ld:t13.ld']));assert.equal(p.rest.includes('t05.ld'),p.rest.includes('e.duckdb'),'the two recordings of a run open together');
+  C.SAVED.names.add('chiusa.ld');cache.set('files:meta',{'chiusa.ld':{venue:'Monza',date:'01/12/2026',time:'20:00:00',car:'Genesis',s:5,laps:4,best:95.1,with:[]}});
+  const r=C.archiveRows();assert.equal(r.length,1);assert.ok(!r[0].s&&r[0].group[0].saved&&r[0].info.laps===4&&r[0].info.best===95.1,'a closed file is in the list with its laps');
+  C.SAVED.names.clear();cache.delete('files:meta');}
 const a={p:'a.ld',date:'13/12/2026',time:'23:16:15',venue:'Monza',car:'Genesis',s:123};
 const b={...a,p:'b.duckdb',car:''};
 assert.equal(C.archiveCandidates([a,b]).get(a.p),b);
@@ -61,7 +75,7 @@ C.srcSet(P,D,null);store.items.push(P,D);
 assert.equal(C.archiveRows().length,2,'two loaded recordings still need a real match');
 const good=(P,D)=>({P,D,st:'ok',pairs:[[0,0],[1,1]],checks:[],off:0,drift:0,ev:0});
 C.srcMatch=good;C.srcLink();
-assert.equal(C.archiveRows().length,1);assert.equal(C.archiveRows()[0].link.P,P);
+assert.equal(C.archiveRows().length,1);assert.equal(C.archiveRows()[0].link.P,P);assert.deepEqual([...vm.runInContext('ARCH_CHIPS',C)(C.archiveRows()[0])],['MoTeC + DuckDB'],'one run, one label');
 store.items.push(D2);C.srcLink();
 assert.equal(C.archiveRows().length,3);assert.ok(P.srcAmbiguous&&D.srcAmbiguous&&D2.srcAmbiguous);
 C.srcSet(P,D2,'pair');C.srcLink();assert.equal(C.srcOf(P).D,D2);assert.equal(C.srcOf(D),null);

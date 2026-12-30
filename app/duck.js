@@ -4,18 +4,23 @@
 //   one table per event (ts = session time when the value changed, value or value1..4), listed in eventsList(eventName, unit);
 //   metadata(key, value): track, car, session, date, the car setup (JSON) …
 // Sample i of a channel is at i/frequency from the start of the recording; an event's time is ts − the first GPS Time.
-// The file is read with duckdb-wasm, loaded from the CDN the first time it is needed (then from the browser cache).
+// The file is read with duckdb-wasm. In the program it comes from this PC (bridge/duckdb.go keeps it after the first time, so it
+// works without internet); on the web page, or when the program cannot give it, from the CDN, then from the browser cache.
 // duckBuild() turns the tables into the same {meta, ch} that parseLD() returns, with the names the app uses, so
 // buildSession() and every analysis work unchanged. duckBuild is plain computation: tools/test_analysis.js tests it.
 
 const DUCK_VER='1.32.0';
-// window.DUCK_CDN: another place for the same files (the tests serve them locally)
-function duckCdn(){return (typeof window!=='undefined'&&window.DUCK_CDN)||`https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@${DUCK_VER}/`;}
+const DUCK_CDN=`https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@${DUCK_VER}/`;
+async function duckLocal(){const base=location.origin+`/duckdb/${DUCK_VER}/`,m=await import(base+'duckdb.mjs');
+  // the two big files first: if the program does not have them and cannot get them, the CDN is tried
+  for(const f of ['duckdb-browser-eh.worker.js','duckdb-eh.wasm']){const r=await fetch(base+f);if(!r.ok)throw new Error(await r.text());await r.arrayBuffer();}
+  const db=new m.AsyncDuckDB(new m.VoidLogger(),new Worker(base+'duckdb-browser-eh.worker.js'));await db.instantiate(base+'duckdb-eh.wasm');return db;}
 let DUCK_DB=null;
 function duckDb(){
   if(DUCK_DB)return DUCK_DB;
   DUCK_DB=(async()=>{
-    const base=duckCdn(),m=await import(base+'+esm');
+    if(typeof isBridgeHost==='function'&&isBridgeHost())try{return await duckLocal();}catch(e){console.warn('lettore DuckDB del programma',e);}
+    const base=DUCK_CDN,m=await import(base+'+esm');
     const b=await m.selectBundle({mvp:{mainModule:base+'dist/duckdb-mvp.wasm',mainWorker:base+'dist/duckdb-browser-mvp.worker.js'},
       eh:{mainModule:base+'dist/duckdb-eh.wasm',mainWorker:base+'dist/duckdb-browser-eh.worker.js'}});
     // a worker from another site cannot start directly: a tiny local worker loads it
@@ -40,7 +45,7 @@ function parseDuck(buf){
 }
 async function duckRead(buf){
   let db;try{db=await duckDb();}
-  catch(e){throw new Error('Per aprire i file .duckdb serve internet la prima volta: l\'app scarica il lettore DuckDB, che poi resta nel browser');}
+  catch(e){throw new Error('Per aprire i file .duckdb serve internet la prima volta: l\'app scarica il lettore DuckDB, che poi resta sul PC');}
   const fn='de'+Date.now()+Math.random().toString(36).slice(2,6)+'.duckdb';
   await db.registerFileBuffer(fn,new Uint8Array(buf.slice(0)));  // a copy: the worker takes the buffer it gets
   let c,attached=false;

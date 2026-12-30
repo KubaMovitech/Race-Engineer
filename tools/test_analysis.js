@@ -456,6 +456,10 @@ console.log('30. Fonti: segnali, totale del giro, abbinamento MoTeC + DuckDB');
   // no complete lap at all in either file (an out-lap and a few corners): the speed decides
   const nolap=(nm,x)=>nm==='Lap Number'?1:x,sh=(n,o)=>remake(base,{name:n,warp:nolap,...o}),S0=sh('corta.ld',{meta:{date:'13/12/2026',time:'23:16:15'}}),S1=sh('corta.duckdb',{fmt:'duckdb',shift:.10,meta:{date:'13/12/2026',time:'22:16:13'}});
   const r0=C.srcMatch(...C.srcMain(S0,S1));ok(S0.laps.every(l=>!l.complete)&&r0.st==='ok'&&!r0.pairs.length&&near(r0.off,-0.10,0.011),'nessun giro completo: abbinate lo stesso');
+  // the game gives no time to a lap that does not count: −1 in the MoTeC, 0 in the DuckDB (158 real runs with their results: 253 laps, no exception)
+  {const L=flying(base),bad=L.reduce((a,b)=>a.time<b.time?a:b),mk=(name,no,fmt)=>remake(base,{name,fmt,extra:N=>[{name:'Last Laptime',unit:'s',f:50,v:Array.from({length:N},(_,i)=>{const l=L.filter(l=>l.t1<=i/50).at(-1);return !l?0:l===bad?no:Math.fround(l.time);})}]});
+    for(const [S,w] of [[mk('nv.ld',-1),'MoTeC'],[mk('nv.duckdb',0,'duckdb'),'DuckDB']])ok(S.laps[bad.i].invalid===true&&S.laps.filter(l=>l.invalid).length===1&&S.best&&S.best.i!==bad.i,w+': giro senza tempo del gioco = non valido, mai miglior giro');
+    ok(!mk('zero.ld',0).laps.some(l=>l.invalid),'uno zero nel MoTeC non dice niente');}
   // same start, but the driver did something else: never joined
   const else_=remake(circuit(k=>({late:20,slow:k})),{name:'altra.duckdb',fmt:'duckdb',meta:{date:'13/12/2026',time:'22:16:15'}});ok(C.srcMatch(...C.srcMain(Mo,else_)).st!=='ok','stesso orario ma guida diversa: non si uniscono');
   // each channel from the file that records it better, and back as it was when the two are split
