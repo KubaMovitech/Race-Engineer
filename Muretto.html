@@ -2717,6 +2717,8 @@ const deLogoURL=(kind,ink)=>'data:image/svg+xml,'+encodeURIComponent(deLogo(kind
 function deMarks(){const r=document.documentElement.style;for(const [k,n] of [['mono','--de-mark'],['bar','--de-bar'],['full','--de-full']])r.setProperty(n,`url("${deLogoURL(k)}")`);}
 deMarks();
 </script>
+<!--DE_STORE-->
+<script>/* the archive of this PC, written here by the program (depot.js); none without it */try{var e=document.getElementById('deStore');if(e){window.DE_STORE=JSON.parse(e.textContent);e.remove();}}catch(x){}</script>
 <!-- START SCREEN: covers the page while the script builds the interface and reopens the saved sessions (ui2.js boot),
      so the half-built page never shows. Same place and track as the daily opening (intro.js); the line fills as the
      sessions open (bootStep, wait.js) and the screen fades when the app is ready (bootEnd). Styles in wait.css. -->
@@ -2728,7 +2730,7 @@ deMarks();
 <script>/* the track of the last session (kept by intro.js), else a made-up circuit; none in the OBS overlays. If the app
   script never ran (a broken file), the screen goes 3 s after the page has loaded, so the page is never stuck on it. */
 (function(){var b=document.getElementById('boot');if(document.documentElement.classList.contains('ovmode')){b.remove();return;}
-  var P=null;try{var s=JSON.parse(localStorage.getItem('pitwall:intro:trk')||'null');if(s&&s.p&&s.p.length>20)P=s.p;}catch(e){}
+  var P=null;try{var s=JSON.parse((window.DE_STORE?DE_STORE.data['pitwall:intro:trk']:localStorage.getItem('pitwall:intro:trk'))||'null');if(s&&s.p&&s.p.length>20)P=s.p;}catch(e){}
   if(!P){P=[];for(var i=0;i<=240;i++){var t=i/240*Math.PI*2;P.push([300+230*Math.cos(t)+40*Math.cos(3*t)-18*Math.sin(2*t),130+92*Math.sin(t)-26*Math.sin(2*t)+10*Math.cos(5*t)]);}}
   var d='M'+P.map(function(p){return (+p[0]).toFixed(1)+' '+(+p[1]).toFixed(1);}).join('L')+'Z';window.BOOT_TRK=d;
   b.querySelectorAll('.bt-trk path').forEach(function(p){p.setAttribute('d',d);});
@@ -2915,7 +2917,7 @@ deMarks();
 <section class="view" id="v-bop" hidden><div id="bopBody"></div></section>
 <section class="view" id="v-prog" hidden>
   <div class="panel pgsel"><div class="panel-h"><h2>Progressi</h2><label class="f" style="min-width:280px">Pista e auto<select id="pgKey"></select></label></div>
-    <p class="muted small" style="margin:0">Tutte le sessioni caricate e quelle viste in passato su questa pista: il miglior giro e il passo restano salvati in questo browser anche quando togli i file.</p></div>
+    <p class="muted small" style="margin:0">Tutte le sessioni caricate e quelle viste in passato su questa pista: il miglior giro e il passo restano salvati su questo PC anche quando togli i file.</p></div>
   <div id="pgBody"></div>
 </section>
 
@@ -2927,7 +2929,7 @@ deMarks();
   <section class="setrow"><div><h3>Densità</h3><p>Quanto spazio prendono righe e testi</p></div>
     <div class="setctl"><span class="seg" id="segDensity"><button type="button" data-d="compact">Compatta</button><button type="button" data-d="normal">Normale</button><button type="button" data-d="large">Grande</button></span></div></section>
   <section class="setrow"><div><h3>Muretto</h3><p>La gara in diretta con la squadra</p></div><div class="setctl lookrow"></div></section>
-  <section class="setrow"><div><h3>Logo della squadra</h3><p>Compare in fondo al menu. Resta salvato in questo browser</p></div><div class="setctl" id="setTeam"></div></section>
+  <section class="setrow"><div><h3>Logo della squadra</h3><p>Compare in fondo al menu. Resta salvato su questo PC</p></div><div class="setctl" id="setTeam"></div></section>
   <section class="setrow"><div><h3>Copia di sicurezza</h3><p>Impostazioni, note, setup abbinati e piani, senza i file di telemetria</p></div>
     <div class="setctl"><button class="btn" type="button" id="bkExport">Esporta</button><button class="btn" type="button" id="bkImport">Importa</button><button class="btn" type="button" id="uiReset">Ripristina i colori</button></div></section>
 </div></div>
@@ -4124,6 +4126,72 @@ function lineChart(cv,{x,series,yfmt=v=>String(v).replace('.',',').replace('-','
     s.data.forEach((v,i)=>{if(!Number.isFinite(v))return;c.beginPath();c.arc(X(x[i]),Y(v),s.dot?.(i)?4.5:(s.nolines?3.5:2.4),0,7);c.fillStyle=s.dot?.(i)?tok('best'):s.color;c.fill();});});
   c.shadowBlur=0;
 }
+// ================= THE ARCHIVE =================
+// With the program, what the app remembers lives in a folder of this PC (bridge/store.go) and not in the browser. The page
+// arrives with everything written inside (window.DE_STORE, body.html), so LS.get and LS.set answer at once as they always
+// did; a change is sent as it is made, one request at a time. Without the program — the file opened by hand, the
+// engineer's page, a simulation — nothing changes: the browser keeps the data.
+//  · other windows: told by /live (depotLive); a window that gets the focus asks if something changed (depotPull);
+//  · the program is closed: the changes wait in this browser ('depot:wait:<page>') and leave when it answers again;
+//  · the pages for OBS read and never write;
+//  · the first time, what is in this browser is added (depotMove), read again and compared. It is not deleted.
+const DEPOT={on:false,ro:false,id:'',rev:0,page:Math.random().toString(36).slice(2,8),m:new Map(),q:new Map(),out:new Map(),own:new Map(),busy:false,fail:0,kept:[],moved:null};
+// what describes the files kept in this very browser stays with them
+const DEPOT_HERE=new Set(['pitwall:files:meta','pitwall:lib:auto','pitwall:bk:id']);
+// when both have the entry the archive wins; these are collections, and are joined one by one
+const DEPOT_JOIN=new Set(['hist','suhist','sesSetup','src:pairs','ld:seen','eng:tests','real'].map(k=>'pitwall:'+k));
+const depotHas=k=>DEPOT.on&&!DEPOT_HERE.has(k);
+function rawGet(k){return depotHas(k)?DEPOT.m.get(k)??null:localStorage.getItem(k);}
+function rawSet(k,v){if(!depotHas(k))return localStorage.setItem(k,v);DEPOT.m.set(k,v);if(DEPOT.ro)return;DEPOT.q.set(k,{v,at:Date.now()});depotSend();}
+function rawKeys(){const o=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('pitwall:')&&!depotHas(k))o.push(k);}return DEPOT.on?[...DEPOT.m.keys(),...o]:o;}
+
+const DEPOT_SHUT='Data Engineer è chiuso: le ultime modifiche aspettano in questa finestra e si salvano appena lo riapri.';
+// what has not arrived yet, written down in the browser: it survives the page. kept = the entries to remove when it has arrived
+function depotKeep(){const set={};for(const [k,x] of [...DEPOT.out,...DEPOT.q])set[k]=[x.at,x.v];if(!Object.keys(set).length)return;const w='depot:wait:'+DEPOT.page;try{localStorage.setItem(w,JSON.stringify({id:DEPOT.id,set}));if(!DEPOT.kept.includes(w))DEPOT.kept.push(w);}catch(e){}}
+const depotUnkeep=()=>{for(const w of DEPOT.kept.splice(0))localStorage.removeItem(w);};
+async function depotSend(){if(DEPOT.busy||!DEPOT.on||!DEPOT.q.size)return;DEPOT.busy=true;DEPOT.out=DEPOT.q;DEPOT.q=new Map();let again=0;
+  try{const body=JSON.stringify({set:Object.fromEntries([...DEPOT.out].map(([k,x])=>[k,x.v]))});
+    const a=await fetch('/store?page='+DEPOT.page,{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:body.length<20000}),r=await a.json();if(!a.ok||r.error)throw new Error(r.error||a.status);
+    const bad=r.bad||{},sent=DEPOT.out;DEPOT.out=new Map();for(const k of sent.keys())if(!bad[k])DEPOT.own.set(k,r.rev);
+    for(const k in bad){if(bad[k]!=='voce non valida'){if(!DEPOT.q.has(k)&&sent.has(k))DEPOT.q.set(k,sent.get(k));again=15000;}saveFail(tr('Una modifica non è salvata')+': '+bad[k]);}
+    if(DEPOT.fail>1)depotSaid();DEPOT.fail=0;if(again)depotKeep();
+    else if(!DEPOT.q.size)depotUnkeep();
+    if(r.rev===DEPOT.rev+1)DEPOT.rev=r.rev;else if(r.rev!==DEPOT.rev)depotPull();}
+  catch(e){for(const [k,x] of DEPOT.out)if(!DEPOT.q.has(k))DEPOT.q.set(k,x);DEPOT.out=new Map();DEPOT.fail++;depotKeep();if(DEPOT.fail===2)stickyToast(tr(DEPOT_SHUT));again=DEPOT.fail<4?1000:4000;}
+  DEPOT.busy=false;if(DEPOT.q.size)again?setTimeout(depotSend,again):depotSend();}
+function depotSaid(){document.querySelectorAll('#toastStack .sticky').forEach(t=>{if(t.dataset.sticky===tr(DEPOT_SHUT))t.remove();});toast(tr('Modifiche salvate'));}
+// everything sent, or false after ms
+async function depotFlush(ms=8000){const end=Date.now()+ms;while(DEPOT.on&&(DEPOT.q.size||DEPOT.busy)){if(Date.now()>end)return false;depotSend();await new Promise(r=>setTimeout(r,25));}return true;}
+
+// what another window wrote, as it was at rev; a change of this page is newer if it is still leaving or was saved after that
+const depotTake=(k,v,rev)=>{if(!DEPOT.q.has(k)&&!DEPOT.out.has(k)&&!(DEPOT.own.get(k)>rev))DEPOT.m.set(k,v);};
+async function depotPull(){if(!DEPOT.on)return;try{const r=await fetch('/store?rev='+DEPOT.rev,{cache:'no-store'});if(r.status!==200)return;const j=await r.json();if(!j.data)return;for(const k in j.data)depotTake(k,j.data[k],j.rev);if(j.rev>DEPOT.rev)DEPOT.rev=j.rev;}catch(e){}}
+function depotLive(d){if(!DEPOT.on||!d||!(d.rev>DEPOT.rev))return;if(d.rev!==DEPOT.rev+1||(!d.set&&d.page!==DEPOT.page))return void depotPull();if(d.page!==DEPOT.page)for(const k in d.set)depotTake(k,d.set[k],d.rev);DEPOT.rev=d.rev;}
+
+// two values of a collection: what only the browser has is added to the archive's
+function depotJoin(a,b){try{const A=JSON.parse(a),B=JSON.parse(b);if(Array.isArray(A)&&Array.isArray(B)){const has=new Set(A.map(x=>x?.id??JSON.stringify(x))),add=B.filter(x=>!has.has(x?.id??JSON.stringify(x)));return add.length?JSON.stringify([...add,...A]):a;}
+    if(A&&B&&typeof A==='object'&&typeof B==='object'&&!Array.isArray(A)&&!Array.isArray(B)&&Object.keys(B).some(k=>!(k in A)))return JSON.stringify({...B,...A});}catch(e){}return a;}
+function depotMove(){const moved=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k.startsWith('pitwall:')||DEPOT_HERE.has(k))continue;const v=localStorage.getItem(k),cur=DEPOT.m.get(k);
+    try{JSON.parse(v);}catch(e){continue;}   // it could not be read before either
+    const n=cur==null?v:DEPOT_JOIN.has(k)?depotJoin(cur,v):cur;if(n!==cur){moved.push(k);DEPOT.m.set(k,n);DEPOT.q.set(k,{v:n,at:Date.now()});}}
+  DEPOT.moved=moved;return moved.length;}
+// the archive is read again from the disk of the PC and compared; only then this browser is no longer the one that counts
+async function depotCheck(){if(DEPOT.moved){depotSend();if(!await depotFlush(60000))return;
+    try{const j=await (await fetch('/store',{cache:'no-store'})).json(),miss=DEPOT.moved.filter(k=>j.data[k]!==DEPOT.m.get(k)&&!DEPOT.q.has(k)&&!DEPOT.out.has(k));if(j.id!==DEPOT.id||miss.length)throw new Error(miss.length+' '+tr('voci diverse'));
+      localStorage.setItem('depot:done',DEPOT.id);if(DEPOT.moved.length>20)toast(tr('Storico, note e impostazioni ora stanno in una cartella di questo PC'));DEPOT.moved=null;}
+    catch(e){depotOff(e.message);}}}
+// back to the browser, with what changed in the meantime
+function depotOff(why){const M=new Map(DEPOT.m);DEPOT.on=false;for(const [k,v] of M)try{localStorage.setItem(k,v);}catch(e){}console.warn('archivio',why);saveFail(tr('I dati restano nel browser: lo spostamento sul PC non è riuscito')+' ('+why+')');}
+
+(function(){const D=window.DE_STORE;if(!D||!D.data||!D.id||window.MURETTO_PAGE)return;
+  DEPOT.on=true;DEPOT.id=D.id;DEPOT.rev=D.rev;DEPOT.ro=/^#(ov|tv)/.test(location.hash);for(const k in D.data)DEPOT.m.set(k,D.data[k]);window.DE_STORE=null;
+  addEventListener('focus',depotPull);if(DEPOT.ro)return;
+  // changes that were waiting for the program: newer than what it has
+  for(let i=0;i<localStorage.length;i++){const w=localStorage.key(i);if(!w.startsWith('depot:wait:'))continue;
+    try{const x=JSON.parse(localStorage.getItem(w));if(x.id!==D.id)continue;DEPOT.kept.push(w);for(const k in x.set){const [at,v]=x.set[k];if(!(D.t?.[k]>at)&&!(DEPOT.q.get(k)?.at>at)){DEPOT.m.set(k,v);DEPOT.q.set(k,{v,at});}}}catch(e){}}
+  if(!DEPOT.q.size)depotUnkeep();
+  if(localStorage.getItem('depot:done')!==D.id)depotMove();
+  addEventListener('pagehide',depotKeep);addEventListener('load',()=>{DEPOT.moved?depotCheck():depotSend();});})();
 // ================= APP: base =================
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -4137,8 +4205,8 @@ let toastLast='',toastAt=0;
 function toast(m){const now=Date.now();if(m===toastLast&&now-toastAt<1500)return;toastLast=m;toastAt=now;
   let s=$('#toastStack');if(!s){s=document.createElement('div');s.id='toastStack';s.setAttribute('role','status');s.setAttribute('aria-live','polite');document.body.appendChild(s);}
   const t=document.createElement('div');t.className='toast';t.textContent=m;s.appendChild(t);while(s.children.length>3)s.firstChild.remove();setTimeout(()=>t.remove(),3400);}
-const LS={get(k,d){try{const v=localStorage.getItem('pitwall:'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},// n counts the changes: backup.js copies them to the PC
-  n:0,set(k,v){try{const j=JSON.stringify(v);if(localStorage.getItem('pitwall:'+k)!==j){localStorage.setItem('pitwall:'+k,j);this.n++;}return true;}catch(e){saveFail(tr('Lo spazio del browser è pieno: l\'ultima modifica non è salvata. Togli qualche telemetria dai file.'));return false;}}};
+const LS={get(k,d){try{const v=rawGet('pitwall:'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},// n counts the changes: backup.js copies them to the PC
+  n:0,set(k,v){try{const j=JSON.stringify(v);if(rawGet('pitwall:'+k)!==j){rawSet('pitwall:'+k,j);this.n++;}return true;}catch(e){saveFail(tr('Lo spazio del browser è pieno: l\'ultima modifica non è salvata. Togli qualche telemetria dai file.'));return false;}}};
 // a message that stays until it is closed: something was not saved, or needs a choice. The same text is shown once.
 function stickyToast(text,label,go){let s=$('#toastStack');if(!s){toast(text);s=$('#toastStack');s.lastChild.remove();}
   if([...s.children].some(x=>x.dataset.sticky===text))return;const t=document.createElement('div');t.className='toast sticky';t.dataset.sticky=text;t.innerHTML=`<span>${esc(text)}</span>${label?`<button type="button" class="btn" data-go>${esc(label)}</button>`:''}<button type="button" class="btn" data-x>${tr('Chiudi')}</button>`;
@@ -4202,9 +4270,11 @@ async function addFile(name,buf,{persist=false,sample=false}={}){
   else if(ext==='svm'){item=parseSVM(svmText(buf),name);item.label=name.replace(/\.svm$/i,'');}
   else throw new Error('Formato non supportato: usa .ld, .duckdb, .xml o .svm');
   item.sample=sample;item.file=name;item.size=orig.byteLength;
+  // a saved file that the user opened in the meantime (the app was starting) stays as it is, with its sums done
+  const old=store.items.findIndex(x=>x.id===item.id);if(old>=0&&!persist&&!sample&&!store.items[old].sample)return store.items[old];
   // A re-import may reuse the filename. Never reuse a match referencing an earlier recording.
   if(typeof SRC!=='undefined')for(const [k,r] of SRC.m)if(r.P.id===item.id||r.D.id===item.id)SRC.m.delete(k);
-  const old=store.items.findIndex(x=>x.id===item.id);if(old>=0)store.items.splice(old,1,item);else store.items.push(item);
+  if(old>=0)store.items.splice(old,1,item);else store.items.push(item);
   if(persist){item.addedAt=Date.now();SAVED.names.add(name);IDB.put({name,buf:orig,added:item.addedAt});}
   return item;
 }
@@ -4742,9 +4812,8 @@ function initSettings(){
     $$('#segDensity button').forEach(b=>b.onclick=()=>{LS.set('ui',{...u(),density:b.dataset.d});applyUI();render();redrawAll();});};
   const setAB=()=>{LS.set('colors',{A:$('#cA2').value,B:$('#cB2').value});applyColors();redrawAll();};$('#cA2').oninput=setAB;$('#cB2').oninput=setAB;
   $('#uiReset').onclick=()=>{LS.set('ui',{});LS.set('colors',{});document.documentElement.removeAttribute('style');deMarks();applyUI();applyColors();render();redrawAll();};
-  $('#bkExport').onclick=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('pitwall:'))o[k]=localStorage.getItem(k);}}catch(e){}
-    openCode({title:'Backup',help:'Copia questo codice o salvalo come file: contiene impostazioni, note, abbinamenti setup, progressi e piani di squadra (non i file di telemetria).',text:JSON.stringify({app:'data-engineer',v:1,data:o}),file:'data-engineer-backup.json'});};
-  $('#bkImport').onclick=()=>openCode({title:'Importa backup',help:'Incolla qui il codice del backup (oppure apri il file .json) e premi OK.',text:'',onOk:t=>{bkPut(JSON.parse(t));toast('Backup importato');setTimeout(()=>location.reload(),600);}});
+  $('#bkExport').onclick=()=>{openCode({title:'Backup',help:'Copia questo codice o salvalo come file: contiene impostazioni, note, abbinamenti setup, progressi e piani di squadra (non i file di telemetria).',text:JSON.stringify({app:'data-engineer',v:1,data:bkData()}),file:'data-engineer-backup.json'});};
+  $('#bkImport').onclick=()=>openCode({title:'Importa backup',help:'Incolla qui il codice del backup (oppure apri il file .json) e premi OK.',text:'',onOk:t=>{bkPut(JSON.parse(t));toast('Backup importato');bkReload(600);}});
   $('#btnSettings').onclick=()=>{render();openModal('#mSettings');};
 }
 function redrawAll(){const v=curView();renderHero();if(v==='lap'&&lapCur.g)RENDER.lap();else if(v==='cmp'&&cmpCur.ga)RENDER.cmp();else RENDER[v]&&RENDER[v]();}
@@ -4920,6 +4989,7 @@ const LIVE_GATED=new Set(Object.keys(LIVE_STALE));
 function liveRegate(){Object.values(LIVE.gate||{}).forEach(g=>{g.live=false;g.pend=[];});}
 function liveIn_(id,kind,d,ret){
   if(kind==='id'){LIVE.myId=d;return;}
+  if(kind==='store'){depotLive(d);return;}   // another window of the app changed something (depot.js)
   if(kind==='ovc'){if(d&&typeof d==='object')LIVE.ovc=d;return;}   // the Regia's commands (ui20.js)
   const G=LIVE.gate||(LIVE.gate={});const g=G[id]||(G[id]={live:false,pend:[],lastLive:0});
   if(ret===undefined){ // local bridge (Server-Sent Events): same PC, same clock
@@ -5915,9 +5985,10 @@ const tr=s=>s;
 document.documentElement.lang='it';
 const AI_LANG=()=>'';
 // ================= VERSIONE, NOVITÀ E AGGIORNAMENTI =================
-const APP_VERSION='3.8.3';
+const APP_VERSION='3.9.0';
 const DEFAULT_UPD='https://raw.githubusercontent.com/KubaMovitech/Race-Engineer/main/';   // update channel (folder with version.json), set when the team repository exists
 const CHANGELOG=[
+{v:'3.9.0',d:'31/12/2026',items:['I tuoi dati stanno sul PC: storico, note, prove e impostazioni ora sono in una cartella di Data Engineer e non più nella memoria del browser. Il passaggio è automatico, al primo avvio, e quello che c\'era resta anche nel browser finché non è tutto controllato.','Se Data Engineer si chiude mentre lavori, le ultime modifiche aspettano e si salvano appena lo riapri. Un avviso te lo dice.','Due finestre aperte insieme mostrano sempre gli stessi dati.','Copie di sicurezza: le fa il programma da solo, anche quando si chiude. Le copie di prima si ripristinano ancora da Personalizza.','Un file aperto mentre l\'app si avvia ora si carica fino in fondo: a volte mancavano i dati per il distacco dal vivo.']},
 {v:'3.8.3',d:'31/12/2026',items:['Muretto: la barra in alto mostra per intero pista, auto, giro e tempo su ogni schermo. I comandi dei file lì non servivano e non ci sono più.','Mappe: se giri un tracciato, l\'orientamento entra nella copia di sicurezza.']},
 {v:'3.8.2',d:'30/12/2026',items:['Tempi veri: se il file ufficiale non dice la pista, l\'app te la chiede. Prima ne proponeva una a caso.','Il confronto con le gare vere è stato controllato su una 6 ore del WEC: 35 macchine e 5.660 giri, tutti i passi giusti.']},
 {v:'3.8.1',d:'30/12/2026',items:['Server della squadra tutto tuo: si pubblica gratis su Cloudflare e si sceglie in «Crea squadra», nelle impostazioni avanzate. L\'app controlla l\'indirizzo prima di creare il codice. I dati si cancellano dopo 48 ore.','Corretto: con le gomme fredde Race Engineer consigliava di alzare la pressione. Ora consiglia di abbassarla, come dice anche la guida, e non lo propone se sei già al minimo.','Corretto: nel Muretto le decisioni lunghe, come «Risparmia … per evitare una sosta», non vengono più tagliate.','Muretto riordinato all\'interno: le schede sono uguali a prima, ma se un riquadro ha un problema gli altri continuano a funzionare.']},
@@ -8999,7 +9070,7 @@ async function boot(){
   await Promise.all(SAMPLES.map(async([u,n])=>{try{const r=await fetch(u);if(!r.ok)throw 0;let buf;if(u.endsWith('.b64.txt')){const s=atob((await r.text()).trim());const a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);buf=a.buffer;}else buf=await r.arrayBuffer();await addFile(n,buf,{sample:true});}catch(e){console.warn('sample',u,e);}}));
   // what is needed now, counted on the start screen (wait.js); the rest after the app is on screen
   const own=plan.first;bootStep(0,own.length);await nextPaint();let drawn=performance.now();
-  for(let k=0;k<own.length;k++){bootStep(k,own.length);if(performance.now()-drawn>50){await nextPaint();drawn=performance.now();}
+  for(let k=0;k<own.length;k++){bootStep(k,own.length);if(byId((isTele(own[k])?'ld:':'xml:')+own[k]))continue;if(performance.now()-drawn>50){await nextPaint();drawn=performance.now();}
     try{await savedOpen(own[k]);}catch(e){console.warn(e);}}
   bootStep(own.length,own.length);
   store.items.sort((a,b)=>(a.sample?1:0)-(b.sample?1:0));

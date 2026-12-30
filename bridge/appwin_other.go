@@ -11,6 +11,9 @@ import (
 func hasConsole() bool { return true }
 func appDataDir() string {
 	d := filepath.Join(os.TempDir(), "DataEngineer")
+	if dataDirF != "" {
+		d = dataDirF
+	}
 	os.MkdirAll(d, 0755)
 	return d
 }

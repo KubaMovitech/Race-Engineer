@@ -542,3 +542,10 @@ migliore corrisponde un tempo migliore a Silverstone (correlazione 0,74 su 99 pa
 
 - Nel Muretto dell'app la barra in alto non ha più scelta della sessione, filtro, File e Importa: pista, auto, giro e tempo si leggono per intero a 1366, 1600 e 1920 px, anche con i nomi più lunghi.
 - L'orientamento delle mappe era salvato fuori dalle voci dell'app e non entrava nelle copie: ora passa da `LS`; la voce vecchia si legge ancora.
+
+## 3.9.0 · archivio nel programma (31/12/2026)
+
+- Storico, note, prove, accoppiamenti e impostazioni passano dalla memoria del browser alla cartella `%LOCALAPPDATA%\DataEngineer\archivio` (`bridge/store.go`), un file per voce. L'app li legge come prima (`app/depot.js`).
+- Primo avvio: le voci del browser si aggiungono all'archivio, si rileggono e si confrontano. Se qualcosa non torna l'app resta sul browser e lo dice. Dal browser non si cancella niente.
+- Provato con la copia vera di chi sviluppa, solo sul suo PC: 230 voci su 230 identiche, e la 3.8.3 riaperta ritrova ancora i suoi dati.
+- Prova nuova `tools/smoke_archivio.js` (34 controlli); con tre guasti messi apposta fallisce.

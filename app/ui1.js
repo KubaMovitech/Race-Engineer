@@ -11,8 +11,8 @@ let toastLast='',toastAt=0;
 function toast(m){const now=Date.now();if(m===toastLast&&now-toastAt<1500)return;toastLast=m;toastAt=now;
   let s=$('#toastStack');if(!s){s=document.createElement('div');s.id='toastStack';s.setAttribute('role','status');s.setAttribute('aria-live','polite');document.body.appendChild(s);}
   const t=document.createElement('div');t.className='toast';t.textContent=m;s.appendChild(t);while(s.children.length>3)s.firstChild.remove();setTimeout(()=>t.remove(),3400);}
-const LS={get(k,d){try{const v=localStorage.getItem('pitwall:'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},// n counts the changes: backup.js copies them to the PC
-  n:0,set(k,v){try{const j=JSON.stringify(v);if(localStorage.getItem('pitwall:'+k)!==j){localStorage.setItem('pitwall:'+k,j);this.n++;}return true;}catch(e){saveFail(tr('Lo spazio del browser è pieno: l\'ultima modifica non è salvata. Togli qualche telemetria dai file.'));return false;}}};
+const LS={get(k,d){try{const v=rawGet('pitwall:'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},// n counts the changes: backup.js copies them to the PC
+  n:0,set(k,v){try{const j=JSON.stringify(v);if(rawGet('pitwall:'+k)!==j){rawSet('pitwall:'+k,j);this.n++;}return true;}catch(e){saveFail(tr('Lo spazio del browser è pieno: l\'ultima modifica non è salvata. Togli qualche telemetria dai file.'));return false;}}};
 // a message that stays until it is closed: something was not saved, or needs a choice. The same text is shown once.
 function stickyToast(text,label,go){let s=$('#toastStack');if(!s){toast(text);s=$('#toastStack');s.lastChild.remove();}
   if([...s.children].some(x=>x.dataset.sticky===text))return;const t=document.createElement('div');t.className='toast sticky';t.dataset.sticky=text;t.innerHTML=`<span>${esc(text)}</span>${label?`<button type="button" class="btn" data-go>${esc(label)}</button>`:''}<button type="button" class="btn" data-x>${tr('Chiudi')}</button>`;
@@ -76,9 +76,11 @@ async function addFile(name,buf,{persist=false,sample=false}={}){
   else if(ext==='svm'){item=parseSVM(svmText(buf),name);item.label=name.replace(/\.svm$/i,'');}
   else throw new Error('Formato non supportato: usa .ld, .duckdb, .xml o .svm');
   item.sample=sample;item.file=name;item.size=orig.byteLength;
+  // a saved file that the user opened in the meantime (the app was starting) stays as it is, with its sums done
+  const old=store.items.findIndex(x=>x.id===item.id);if(old>=0&&!persist&&!sample&&!store.items[old].sample)return store.items[old];
   // A re-import may reuse the filename. Never reuse a match referencing an earlier recording.
   if(typeof SRC!=='undefined')for(const [k,r] of SRC.m)if(r.P.id===item.id||r.D.id===item.id)SRC.m.delete(k);
-  const old=store.items.findIndex(x=>x.id===item.id);if(old>=0)store.items.splice(old,1,item);else store.items.push(item);
+  if(old>=0)store.items.splice(old,1,item);else store.items.push(item);
   if(persist){item.addedAt=Date.now();SAVED.names.add(name);IDB.put({name,buf:orig,added:item.addedAt});}
   return item;
 }
