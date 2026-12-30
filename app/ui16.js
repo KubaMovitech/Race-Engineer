@@ -117,11 +117,11 @@ function debriefData(){const x={sc:LIVE.sc,I:LIVE.sc?.i||{},rows:liveRows(LIVE.s
   // wet vs dry
   const wet=clean.filter(l=>l.rain>0.1),dry=clean.filter(l=>!(l.rain>0.1));if(wet.length>=2&&dry.length>=2)it('info',tr('Pioggia'),`${tr('passo sul bagnato')} ${fmtLap(med_(wet.map(l=>l.t)))} ${tr('contro')} ${fmtLap(med_(dry.map(l=>l.t)))} ${tr('sull\'asciutto')}`);
   out.pace=pace;out.best=best;return out;}
-function openDebrief(){let m=$('#mDeb');if(!m){m=document.createElement('div');m.className='modal';m.id='mDeb';m.hidden=true;m.innerHTML=`<div class="mbox wide"><div class="panel-h"><h2>${tr('Debrief')}</h2><button class="btn primary" type="button" id="debAI">${tr('Chiedi all\'AI')}</button><button class="btn" type="button" data-close>${tr('Chiudi')}</button></div><div id="debB"></div><div id="debAns"></div></div>`;document.body.appendChild(m);}
+function openDebrief(){let m=$('#mDeb');if(!m){m=document.createElement('div');m.className='modal';m.id='mDeb';m.hidden=true;m.innerHTML=`<div class="mbox wide"><div class="panel-h"><h2>${tr('Debrief')}</h2><button class="btn primary" type="button" id="debAI">${tr('Chiedi all\'IA')}</button><button class="btn" type="button" data-close>${tr('Chiudi')}</button></div><div id="debB"></div><div id="debAns"></div></div>`;document.body.appendChild(m);}
   const D=debriefData();const k={good:'good',warn:'warn',bad:'bad',info:'info'};
   $('#debB').innerHTML=D.items.length?`<p class="muted small">${tr('Calcolato dai dati ricevuti in questa sessione')} (${esc(SESN(LIVE.sc?.i?.ses))} · ${esc(LIVE.sc?.i?.trk||'')}).</p>${D.items.map(i=>`<div class="debit ${k[i.k]}"><b>${esc(i.t)}</b><span>${i.v}</span></div>`).join('')}`:`<div class="muted">${tr('Servono dati di una sessione: apri il Muretto durante una sessione o carica una registrazione.')}</div>`;
-  $('#debAns').innerHTML='';const ai=$('#debAI');ai.hidden=!SAMPLE||!D.items.length;
-  ai.onclick=async()=>{ai.disabled=true;$('#debAns').innerHTML='';const txt=D.items.map(i=>`- ${i.t}: ${i.v.replace(/<[^>]+>/g,'')}`).join('\n');
-    const prompt=`Sei l'ingegnere di pista di una squadra di Le Mans Ultimate. Scrivi il debrief della sessione (${SESN(LIVE.sc?.i?.ses)} a ${LIVE.sc?.i?.trk||''}) per il pilota e la squadra. Rispondi in italiano, conciso e pratico.\n\nDati:\n${txt}\n\nFormato: 3 punti su cosa è andato bene, 3 su dove si è perso tempo (con i numeri), e le 3 cose da fare nella prossima sessione (guida, setup o strategia). Niente premesse.`;
+  $('#debAns').innerHTML='';const ai=$('#debAI');ai.hidden=!SAMPLE&&!AIS.can||!D.items.length;
+  ai.onclick=async()=>{if(!SAMPLE)return aiSettings();ai.disabled=true;$('#debAns').innerHTML='';const txt=D.items.map(i=>`- ${i.t}: ${i.v.replace(/<[^>]+>/g,'')}`).join('\n');
+    const prompt=`Scrivi il debrief della sessione (${SESN(LIVE.sc?.i?.ses)} a ${LIVE.sc?.i?.trk||''}) per il pilota e la squadra.\n\nDati:\n${txt}\n\nFormato: 3 punti su cosa è andato bene, 3 su dove si è perso tempo (con i numeri), e le 3 cose da fare nella prossima sessione (guida, setup o strategia).`;
     await runAI([{role:'user',content:prompt}],$('#debAns'),'default');ai.disabled=false;};
   openModal('#mDeb');}

@@ -1,0 +1,85 @@
+// The live gap of the lap in progress, the AI engineer (on the demo bridge: no question leaves the PC) and the comparison with real races.
+// node tools/smoke_vivo.js <bridge URL> <fixture.ld> <muretto-test.html>
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path');
+const [url,fixture,muretto]=process.argv.slice(2),shots=process.env.SHOTS;
+if(!url||!fixture||!muretto)throw new Error('Usage: node tools/smoke_vivo.js <bridge URL> <fixture.ld> <muretto-test.html>');
+const version=/const APP_VERSION='([^']+)'/.exec(fs.readFileSync(path.join(__dirname,'../app/ui17.js'),'utf8'))[1];
+(async()=>{const browser=await chromium.launch();let checks=0;const ok=(c,m)=>{assert(c,m);checks++;},eq=(a,b,m)=>{assert.deepEqual(a,b,m);checks++;};
+try{
+  const open=async at=>{const ctx=await browser.newContext({viewport:{width:1366,height:900}}),p=await ctx.newPage(),errors=[],out=[];p.on('pageerror',e=>errors.push(e.message));
+    await ctx.route('**/*',r=>{if(new URL(r.request().url()).origin===new URL(url).origin)return r.continue();out.push(r.request().url());return r.abort();});
+    if(at)await p.route('**/muretto.html',r=>r.fulfill({status:200,contentType:'text/html; charset=utf-8',body:fs.readFileSync(muretto,'utf8')}));
+    await p.addInitScript(v=>{if(!localStorage.getItem('pitwall:seenVer'))localStorage.setItem('pitwall:seenVer',JSON.stringify(v));},version);
+    await p.goto(url+(at||''));return {ctx,p,errors,out};};
+  const shot=(p,n,q)=>shots?(q?p.locator(q).first():p).screenshot({path:path.join(shots,n+'.png')}):null;
+  const hush=p=>p.evaluate(()=>document.querySelectorAll('.modal').forEach(m=>m.hidden=true));
+
+  // ---------- the gap of the lap in progress ----------
+  const gap=async()=>{const {ctx,p,errors}=await open('muretto.html');await p.waitForFunction(()=>typeof LIVE!=='undefined'&&LIVE.sc&&LIVE.focus,null,{timeout:30000});
+    await p.evaluate(()=>LS.set('dl:pb',{}));await p.click('#v-live .lvtabs [data-sub="car"]');await p.waitForSelector('#lvDl > .muted');
+    eq(await p.locator('#lvDlR button').allInnerTexts(),['Sessione','Record','Ultimo']);
+    await p.waitForFunction(()=>/^[+−±]\d+,\d\d s$/.test(document.querySelector('#lvDl .dln b')?.textContent||''),null,{timeout:90000});checks++;
+    const r=await p.evaluate(()=>{const D=Object.values(DLV.cars)[0],c=document.querySelector('#lvDl canvas');return {best:D.best.time,L:D.L,n:D.best.t.length,chips:document.querySelectorAll('#lvDl .dls span').length,cs:D.best.cs.length,label:c.getAttribute('aria-label'),
+      px:[...c.getContext('2d').getImageData(0,0,c.width,c.height).data].filter((v,i)=>i%4===3&&v>200).length,small:document.querySelector('#lvDl .dln small').textContent,pb:Object.values(LS.get('dl:pb',{})).length};});
+    ok(r.best>50&&r.best<75,'tempo '+r.best);eq(r.n,Math.round(r.L/10)+1);ok(r.chips===r.cs&&r.cs>=2,'curve '+r.cs);ok(/^Distacco lungo il giro: /.test(r.label));ok(r.px>300,'linea disegnata');ok(/miglior giro della sessione/.test(r.small),r.small);eq(r.pb,1);
+    await p.click('#lvDlR [data-r="pb"]');await p.waitForFunction(()=>/record del /.test(document.querySelector('#lvDl .dln small')?.textContent||''));eq(await p.locator('#lvDlR [aria-pressed="true"]').allInnerTexts(),['Record']);
+    await shot(p,'distacco','#v-live .panel:has(> #lvDl)');eq(errors,[]);await ctx.close();};
+
+  // ---------- the AI engineer ----------
+  const ai=async()=>{const {ctx,p,errors,out}=await open();const asked=[];p.on('request',r=>{if(/\/ai\/ask$/.test(r.url()))asked.push(JSON.parse(r.postData()));});
+    await p.waitForFunction(()=>typeof store!=='undefined'&&!document.getElementById('boot')&&document.querySelector('#proNav .pn[data-n="tel"]'));
+    await p.setInputFiles('#fileIn',[fixture]);await p.waitForFunction(()=>lds().length===1,null,{timeout:60000});await p.waitForTimeout(500);await hush(p);
+    await p.evaluate(()=>{const m=lds()[0].meta;m.driver='Mario Nomefinto';proGo('eng');});await p.waitForSelector('#suEng .ehead',{state:'attached'});
+    await p.evaluate(()=>{LS.set('adv:setup:eng',true);RENDER.setup();advApply();});await p.waitForSelector('#suAI .aiset');
+    ok(/^Spenta\./.test(await p.locator('#suAI .aist').innerText()));eq(await p.locator('#suAsk').isVisible(),false);await shot(p,'ia-spenta','#suAI');
+    await p.click('#suAI .aiset');await p.waitForSelector('#mAI:not([hidden])');eq(await p.locator('#aiKey').getAttribute('type'),'password');await shot(p,'ia-chiave');
+    await p.click('#aiSave');ok(/Incolla la chiave/.test(await p.locator('#aiMsg').innerText()));
+    await p.fill('#aiKey','ciao');await p.click('#aiSave');await p.waitForFunction(()=>/sk-ant/.test(document.querySelector('#aiMsg').textContent));checks++;
+    await p.fill('#aiKey','sk-ant-prova-di-schermata-0123456789');await p.press('#aiKey','Enter');await p.waitForSelector('#suAsk',{state:'visible'});await p.waitForSelector('#mAI',{state:'hidden'});checks++;
+    ok(!/prova-di-schermata/.test(await p.evaluate(()=>JSON.stringify(localStorage)+document.documentElement.outerHTML)),'la chiave non resta nella pagina');
+    ok(/Claude Opus 5\.6/.test(await p.locator('#suAI .aist').innerText()));eq(asked.length,0);
+    await p.fill('#suText','Mario Nomefinto dice che in uscita scoda');await p.click('#suAsk');await p.waitForSelector('#suFollowWrap',{state:'visible'});ok(/Risposta di prova/.test(await p.locator('#suAnswer').innerText()));await shot(p,'ia-risposta','#suAI');
+    const q=asked[0].turns[0].content;eq(asked[0].turns.length,1);ok(!/Nomefinto/.test(q),'nessun nome nella domanda');ok(/pilota dice che in uscita scoda/.test(q));ok(/TELEMETRIA \(/.test(q)&&/Bilanciamento per fase/.test(q),q.slice(0,400));
+    await p.fill('#suFollow','E se piove?');await p.press('#suFollow','Enter');await p.waitForFunction(()=>document.querySelectorAll('#suAnswer .answer').length===2);await p.waitForTimeout(300);
+    eq(asked[1].turns.map(t=>t.role),['user','assistant','user']);eq(asked[1].turns[0].content,q);
+    // Telemetria: the two laps on screen
+    await p.evaluate(()=>proGo('tel'));await p.waitForFunction(()=>TW.D?.gB&&document.querySelector('.twdk [data-k="ai"]'),null,{timeout:30000});await p.click('.twdk [data-k="ai"]');await p.waitForSelector('#twAsk',{state:'visible'});
+    await p.click('#twAsk');await p.waitForFunction(()=>/Risposta di prova/.test(document.querySelector('#twAnswer').innerText));await shot(p,'ia-telemetria','.twdeck');
+    const t=asked[2].turns[0].content;ok(/Giro B, quello del pilota: \d/.test(t)&&/T1: [+-]?\d/.test(t)&&!/Nomefinto|NaN|undefined|null/.test(t),t.slice(0,900));
+    // each reason has its words, and half an answer stays on screen
+    for(const [lines,want,keep] of [[[{t:'Mezza '},{error:'net'}],/Collegamento interrotto/,true],[[{error:'credit'}],/credito/,false],[[{t:'Mezza '},{error:'refusal'}],/non ha voluto rispondere/,false],[[{error:'limit'}],/40 domande/,false]]){
+      await p.route('**/ai/ask',r=>r.fulfill({contentType:'application/x-ndjson',body:lines.map(l=>JSON.stringify(l)).join('\n')+'\n'}));await p.click('#twAsk');await p.waitForFunction(()=>document.querySelector('#twAnswer .note'));
+      const x=await p.locator('#twAnswer').innerText();ok(want.test(x)&&/Mezza/.test(x)===keep,x);await p.unroute('**/ai/ask');}
+    await p.route('**/ai/ask',r=>r.fulfill({contentType:'application/x-ndjson',body:'{"t":"Perdi in **T3**"}\n{"done":true,"usd":0.043}\n'}));await p.click('#twAsk');await p.waitForFunction(()=>/Costo: circa 0,04 \$/.test(document.querySelector('#twAnswer').innerText));checks++;await p.unroute('**/ai/ask');
+    // key removed: off again everywhere
+    await p.click('#twAI .aiset');await p.waitForSelector('#aiDrop');await p.click('#aiDrop');await p.waitForFunction(()=>!AIS.ready&&document.querySelector('#twAsk').hidden);checks++;
+    eq(out.filter(u=>/anthropic|claude/.test(u)),[]);eq(errors,[]);await ctx.close();
+    // a bridge of an older version, or a page opened as a file: nothing is shown
+    const o=await open();await o.p.route('**/ai',r=>r.fulfill({status:404,body:''}));await o.p.reload();await o.p.waitForFunction(()=>typeof AIS!=='undefined'&&typeof store!=='undefined'&&!document.getElementById('boot'));await o.p.waitForTimeout(500);
+    eq(await o.p.evaluate(()=>[AIS.can,document.querySelector('#suAI').classList.contains('noai')]),[false,true]);eq(o.errors,[]);await o.ctx.close();};
+
+  // ---------- against the real times ----------
+  const real=async()=>{const {ctx,p,errors}=await open();await p.waitForFunction(()=>typeof store!=='undefined'&&!document.getElementById('boot')&&document.querySelector('#proNav .pn[data-n="prog"]'));
+    await p.evaluate(()=>{const h=(d,best,pace,n)=>({key:'Autodromo Nazionale Monza|Ferrari 499P Custom Team 2026',date:d,label:'01/12/2026',file:'x.ld',driver:'',best,pace,n,track:30,cond:'asciutto',segs:[]});LS.set('hist',{a:h(1,97,97.8,12),b:h(2,96.4,97.2,9),c:h(3,96.9,99,2)});});
+    await p.reload();await p.waitForFunction(()=>typeof store!=='undefined'&&!document.getElementById('boot')&&document.querySelector('#proNav .pn[data-n="prog"]'));await hush(p);await p.evaluate(()=>{proGo('prog');});await p.waitForSelector('#rtBox');
+    ok(/fiawec\.alkamelsystems\.com/.test(await p.locator('#rtBox a').first().getAttribute('href')));await shot(p,'veri-vuoto','#rtBox');
+    const t=s=>`${Math.floor(s/60)}:${(s%60).toFixed(3).padStart(6,'0')}`,rows=['\uFEFFNUMBER; DRIVER_NUMBER; LAP_NUMBER; LAP_TIME; CROSSING_FINISH_LINE_IN_PIT; S1; S2; S3;DRIVER_NAME;PIT_TIME;CLASS;TEAM;MANUFACTURER;FLAG_AT_FL'];
+    [['50',94.5,'HYPERCAR','Squadra Rossa','Ferrari'],['8',94.9,'HYPERCAR','Squadra Bianca','Toyota'],['5',99,'HYPERCAR','Squadra Lenta','Porsche'],['46',105,'LMGT3','Squadra Gialla','BMW']].forEach(([n,b,c,tm,mf])=>{for(let i=1;i<=20;i++){const x=b+(i===1?12:(i%4)*.2);rows.push([n,1,i,t(x),'',t(x*.35),t(x*.33),t(x*.32),'Nome Inventato','',c,tm,mf,i===9?'FCY':'GF'].join(';'));}});
+    const csv={name:'23_Analysis_Race_Monza.csv',mimeType:'text/csv',buffer:Buffer.from(rows.join('\r\n'))};
+    await p.setInputFiles('#fileIn',[{name:'altro.csv',mimeType:'text/csv',buffer:Buffer.from('a;b\n1;2')}]);await p.waitForFunction(()=>/non è la tabella/.test(document.querySelector('#toastStack')?.textContent||''));checks++;
+    await p.setInputFiles('#fileIn',[csv]);await p.waitForSelector('#mReal:not([hidden])');eq(await p.locator('#rtTrk').inputValue(),'Monza');eq(await p.locator('#rtName').inputValue(),'Analysis Race Monza');await shot(p,'veri-importa');
+    await p.fill('#rtName','6 Ore di prova');await p.click('#rtSave');await p.waitForSelector('#rtBox table');
+    ok(/^\+1,900 s sul passo \(2,0%\): il tuo 1:37,200, la mediana Hypercar 1:35,300/.test(await p.locator('.rth').innerText()),await p.locator('.rth').innerText());
+    eq(await p.locator('#rtBox tbody tr td:first-child').allInnerTexts(),['#50','#8','Tu','#5']);eq(await p.locator('#rtBox tr.rtsm').count(),1);
+    ok(/\+1,900 s dal più veloce della gara/.test(await p.locator('#rtBox').innerText()),await p.locator('#rtBox').innerText());ok(!/Inventato/.test(await p.evaluate(()=>JSON.stringify(localStorage)+document.body.innerText)),'nessun nome di pilota');await shot(p,'veri','#rtBox');await shot(p,'veri-pagina');
+    await p.selectOption('#rtCls','GT3');eq(await p.locator('#rtBox tbody tr td:first-child').allInnerTexts(),['Tu','#46']);
+    await p.reload();await p.waitForFunction(()=>typeof store!=='undefined'&&!document.getElementById('boot')&&document.querySelector('#proNav .pn[data-n="prog"]'));await hush(p);await p.evaluate(()=>{proGo('prog');});await p.waitForSelector('#rtBox table');checks++;
+    await p.setViewportSize({width:420,height:900});await p.waitForTimeout(300);await shot(p,'veri-420','#rtBox');await p.setViewportSize({width:1366,height:900});
+    await p.click('#rtDel');await p.waitForSelector('#rtBox .rtw');eq(await p.evaluate(()=>LS.get('real',[])),[]);eq(errors,[]);await ctx.close();};
+
+  const only=process.env.ONLY,T={gap,ai,real};
+  await Promise.all(Object.entries(T).filter(([k])=>!only||only.split(',').includes(k)).map(async([k,f])=>{try{await f();}catch(e){e.message=k+': '+e.message;throw e;}}));
+  console.log(`OK: ${checks} controlli su distacco dal vivo, ingegnere IA e tempi veri`);
+}finally{await browser.close();}})().catch(e=>{console.error(e.message,'\n',String(e.stack).split('\n').filter(l=>/smoke_vivo/.test(l)).slice(0,3).join('\n'));process.exit(1);});

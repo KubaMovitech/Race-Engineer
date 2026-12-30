@@ -452,3 +452,19 @@ pezzo di comportamento che dipende dall'ordine.
   Togliere un'uscita alla volta non bastava: dava per misurato un valore che metà dei dati smentiva. Nell'archivio usato per la prova la benzina non si separa
   mai dalle gomme, quindi vale il tipico `CAL_FUEL` × tempo sul giro; il degrado si misura su 4 coppie auto e pista.
 - **Muretto**: `opsCfg()` prende `fuelK` e `deg` dall'archivio finché non li scrive l'ingegnere (`own` in `st:cfg`). `degSrc` dice da dove arriva: `s` o `a`.
+
+## 3.8.0: distacco dal vivo, ingegnere IA, tempi veri
+
+- **Distacco dal vivo** (`app/dlive.js`, nelle due pagine): `dlAdd` riceve ogni messaggio dell'auto (da `ui12.js`) e tiene il tempo ogni 10 metri. Il riferimento
+  (`DLV.ref`: `ses`, `pb`, `last`) è sempre un giro intero e valido, con il tempo dato dal gioco. I record stanno in `dl:pb` (30, uno per auto e pista) e si
+  aggiornano anche aprendo una telemetria. Un buco nei messaggi si interpola solo se è corto; un giro con un buco lungo non diventa riferimento.
+- **Ingegnere IA**: la pagina (`app/ai.js`) prepara il testo, il bridge (`bridge/ai.go`) tiene la chiave e fa la domanda con l'SDK ufficiale. La pagina non può
+  rileggere la chiave. `GET /ai` dice se è pronta, `POST /ai/key` la prova e la salva cifrata (`ai_windows.go`), `POST /ai/ask` risponde a righe JSON.
+  Le regole del modello stanno in `aiRules`, nel bridge. Una domanda alla volta, 40 all'ora. Con `-demo` risponde un testo fisso: niente rete e niente spesa.
+  - Ogni testo passa da `aiAnon`, che toglie i nomi dei piloti. Un riquadro nuovo usa `runAI` e si aggiunge alla lista in `aiPanels`.
+  - Modello `claude-opus-5-6`: vuole la conservazione dei dati a 30 giorni sull'account. `fallbacks` è acceso: una domanda rifiutata passa a un altro modello.
+  - SDK alla versione 1: la 2 chiede Go 1.25, e qui si compila con Go 1.24.
+- **Tempi veri** (`app/realt.js`): legge la tabella «Analysis» dei siti dei tempi ufficiali. Giri puliti: niente gialle, safety car, soste, uscite dai box e primo
+  giro; poi via i valori isolati (1,5 volte la distanza tra i quartili, da 8 giri). Il passo è la mediana. In `real` restano 12 gare con una riga per macchina,
+  mai i nomi dei piloti. I settori si confrontano solo se prendono la stessa quota di giro, entro un punto percentuale.
+- **Prova**: `node tools/smoke_vivo.js <url-bridge> <fixture.ld> app/muretto-test.html`; con `ONLY=gap`, `ai` o `real` una parte sola.

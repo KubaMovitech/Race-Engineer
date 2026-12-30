@@ -110,6 +110,7 @@ function liveSkeleton(){const v=$('#v-live');if(v.dataset.ok)return;v.dataset.ok
       <span class="seg" id="lvGapMode"><button type="button" data-g="all">Assoluto</button><button type="button" data-g="cls">Classe</button></span></div><div id="lvStand" class="tw lvlb"></div>
       <div class="sxleg"><span><i class="sx sp">S</i> miglior settore della classe</span><span><i class="sx sg">S</i> miglior settore personale</span><span><i class="sx sy">S</i> più lento del personale</span><span><i class="sx sy old">S</i> giro precedente</span><span><i class="sx run">S</i> settore in corso</span></div></div></div>
   <div class="lvsub" data-p="car"${sub!=='car'?' hidden':''}>
+    <div class="panel"><div class="panel-h"><h3>Distacco dal vivo</h3><span class="seg" id="lvDlR" role="group" aria-label="Giro di riferimento"></span></div><div id="lvDl"></div></div>
     <div class="lvgrid3"><div class="panel"><div class="panel-h"><h3>Gomme e freni</h3><span class="muted small" id="lvComp"></span></div><div id="lvTyres"></div></div>
       <div class="panel"><div class="panel-h"><h3>Danni e motore</h3></div><div id="lvDmg"></div></div>
       <div class="panel"><div class="panel-h"><h3>Elettronica</h3></div><div id="lvEl"></div></div></div>
@@ -338,7 +339,7 @@ function lvCar(x){const {c,stt}=x;
       ['Mappa motore',lv(c.map)],['Migrazione freno',c.mig??'—'],['Barre ant / post',`${c.arb?.[0]??'—'} / ${c.arb?.[1]??'—'}`],['Batteria',fx((c.bat||0)*100,0)+' %'],['Limitatore box',c.lim?'<span class="pill warn">ON</span>':'off'],['Fari',c.hl?'accesi':'spenti']]
       .map(([l,v])=>`<div class="lvrow"><span>${l}</span><b>${v}</b></div>`).join('');}
   else{['#lvTyres','#lvDmg','#lvEl'].forEach(s=>$(s).innerHTML=`<div class="muted small">${tr('Nessun dato: l\'auto non è in pista.')}</div>`);}
-  drawLiveInputs(LIVE.buf[LIVE.focus]||[]);
+  lvDelta(x);drawLiveInputs(LIVE.buf[LIVE.focus]||[]);
   // pit menu estimate
   const Dp=(stt.Ds||[]).filter(D=>D.pit).sort((a,b)=>(b.pitAt||0)-(a.pitAt||0))[0];const pit=Dp?.pit||LIVE.rec?.pitRec;const losses=liveLapsLoss(stt);
   if(!pit&&!losses.length)$('#lvPit').innerHTML=`<div class="muted small">Appare quando il pilota è in pista con il bridge acceso: il gioco calcola quanto dura la sosta con quello che è selezionato nel menu box (energia, gomme, riparazioni, cambio pilota).</div>`;

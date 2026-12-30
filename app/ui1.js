@@ -126,8 +126,8 @@ function renderLib(){
 async function handleFiles(files){
   for(const f of files){try{if(/\.duckdb(\.gz)?$/i.test(f.name))toast(`Apro ${f.name}…`);const it=await addFile(f.name,await f.arrayBuffer(),{persist:true});toast('Caricato: '+it.label);if(it.kind==='ld'){$('#gSess').dataset.want=it.id;if(typeof ARCH!=='undefined')ARCH.key='';}if(it.kind==='xml'){relink();if(!lds().some(S=>S.merged?.R===it))$('#gSess').dataset.want=it.id+'|0';}}catch(e){console.error(e);toast(`${f.name}: ${e.message}`);}}
   relink();learnPitLoss();lds().forEach(S=>{try{recordHistory(S);}catch(e){}});refreshAll();
-  // later, one at a time: what these runs say about the normal balance of their car (engine.js)
-  if(typeof enRecord==='function')(async()=>{for(const S of lds()){if(S.cal)continue;S.cal='wait';await savedIdle();try{if(enRecord(S))lds().forEach(o=>o.cache.delete('en:base'));}catch(e){console.error(e);}S.cal='done';}})();
+  // later, one at a time: what these runs say about the normal balance of their car (engine.js) and their record for the live gap (dlive.js)
+  (async()=>{for(const S of lds()){if(S.cal)continue;S.cal='wait';await savedIdle();try{if(typeof enRecord==='function'&&enRecord(S))lds().forEach(o=>o.cache.delete('en:base'));}catch(e){console.error(e);}try{dlFromSession(S);}catch(e){console.error(e);}S.cal='done';}})();
 }
 
 // ---------- tabs + selects

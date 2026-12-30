@@ -12,7 +12,7 @@ const ctx={TextDecoder,TextEncoder,console,Float32Array,Float64Array,Int8Array,I
   LS:{get:(k,d)=>k in mem?JSON.parse(mem[k]):d,set:(k,v)=>{mem[k]=JSON.stringify(v);}}};
 ctx.window=ctx;vm.createContext(ctx);
 vm.runInContext("var tr=s=>s;var fx=(v,d=1,u='')=>Number.isFinite(v)?numIt(v,d)+(u?' '+u:''):'—';var esc=s=>String(s);var $=()=>null;var $$=()=>[];var cfg=()=>({rh:3});var store={items:[]};var byId=id=>store.items.find(x=>x.id===id);var lds=()=>store.items.filter(x=>x.kind==='ld'&&!x.dupOf);",ctx);
-for(const f of ['core.js','chq.js','duck.js','srcmatch.js','vdyn.js','engine.js','events.js','cause.js','sections.js','line.js','strat.js','calib.js','ui51.js'])vm.runInContext(fs.readFileSync(path.join(A,f),'utf8'),ctx,{filename:f});
+for(const f of ['core.js','chq.js','duck.js','srcmatch.js','vdyn.js','engine.js','events.js','cause.js','sections.js','line.js','strat.js','calib.js','dlive.js','realt.js','ui51.js'])vm.runInContext(fs.readFileSync(path.join(A,f),'utf8'),ctx,{filename:f});
 vm.runInContext('this.ANA=ANA;this.VD_EV=VD_EV;this.EN_FIX=EN_FIX;this.EN_PROF_DEF=EN_PROF_DEF;this.EN_PH=EN_PH;this.EN_GRP=EN_GRP;try{this.EN_BAL=EN_BAL}catch(e){};this.ST_DEF=ST_DEF;',ctx);
 const C=ctx;let fails=0,n=0;
 const ok=(c,msg)=>{n++;if(!c){fails++;console.log('  ✗ '+msg);}else console.log('  ✓ '+msg);};
@@ -732,4 +732,42 @@ let CALP;console.log('39. Benzina e gomme misurate sui giri dell’archivio (cal
   // who asks while the files are still being read gets the same answer, not an empty one
   run("var isBridgeHost=()=>true;var fetch=async()=>({ok:true,json:async()=>({ok:true,runs:R1})});CAL.runs=null;CAL.at=0;var P1=calLoad(),P2=calLoad();");CALP=Promise.all([ctx.P1,ctx.P2]).then(([x,y])=>{ok(x===ctx.R1&&y===ctx.R1,'due richieste insieme: tutte e due ricevono i giri');run('CAL.runs=null;');
   const T=run("calOf('Prova','Nessuna',220)");ok(near(T.fuel.v,.066,1e-6)&&!T.fuel.ok,'senza archivio: valore tipico proporzionato al giro (0,066 s/L a Le Mans)');});}
+console.log('40. Distacco dal vivo contro un giro nostro (dlive.js)');
+{const run=x=>vm.runInContext(x,ctx);const L=5000,I={trk:'Pista Finta',ses:10,lapDist:L};
+  // a lap with three corners; slow: seconds more in the second one. Messages four times a second, distance and time of the same instant
+  const V=(d,k)=>{let v=75;[[1000,30],[2600,20],[4200,35]].forEach(([c,m],i)=>{const x=Math.abs(d-c);if(x<250)v=Math.min(v,(i===1?m*k:m)+(75-m)*(x/250));});return v;};
+  const mk=k=>{const P=[[0,0]];let d=0,t=0;while(d<L){const v=V(d,k);d+=v*.01;t+=.01;P.push([d,t]);}return {P,T:t-(d-L)/V(L,k)};};
+  const car='Prova Custom Team 2026 #7';let et=100,last=-1;const send=(lap,o={})=>{for(let t=.07;t<lap.T;t+=.25){if(o.hole&&t>20&&t<32)continue;const p=lap.P[Math.round(t*100)];if(p[0]<L)run(`dlAdd('${car}',${JSON.stringify({car,et:et+t,til:t,ld:p[0],last:t>.6?last:o.prev??last,pit:o.pit?1:0,inv:o.inv?1:0})},${JSON.stringify(I)})`);}et+=lap.T;last=o.inv?-1:lap.T;};
+  const A=mk(1),B=mk(.85),D=()=>run(`DLV.cars['${car}']`),W=()=>run(`dlView(DLV.cars['${car}'],'ses')`);run("LS.set('dl:pb',{});DLV.ref='ses';DLV.cars={};");
+  send(B);ok(D().best===null&&W().ref===null,'primo giro in corso: nessun riferimento, nessun numero inventato');
+  send(A);ok(near(D().best.time,B.T,1e-6),'giro completo: diventa il riferimento con il tempo del gioco');ok(D().best.cs.length===3,`curve trovate dalla velocità (${D().best.cs.map(c=>c[0]).join(' ')})`);
+  ok(near(W().now,A.T-B.T,.02),`fine giro: distacco ${W().now.toFixed(3)} s, vero ${(A.T-B.T).toFixed(3)}`);
+  const sg=W().seg;ok(near(sg[1].d,A.T-B.T,.03)&&Math.abs(sg[0].d)<.02,'il tempo guadagnato è tutto nella curva 2');ok(near(W().pred,A.T,.02),'tempo previsto a fine giro');
+  send(B);ok(near(D().best.time,A.T,1e-6)&&near(W().now,B.T-A.T,.02),'il riferimento passa al giro più veloce e il distacco cambia segno');
+  send(mk(1.2),{inv:true});send(B);ok(near(D().best.time,A.T,1e-6),'un giro annullato più veloce non diventa riferimento');
+  send(mk(1.2),{pit:true});send(B);ok(near(D().best.time,A.T,1e-6),'un giro passato dai box nemmeno');
+  send(mk(1.2),{hole:true});send(B);ok(near(D().best.time,A.T,1e-6),'un giro con 12 s di collegamento perso nemmeno');
+  ok(D().hist.length>0&&run(`dlView(DLV.cars['${car}'],'ses')`).avg[1].d>.1,'ultimi giri: si perde nella curva 2');
+  ok(run("Object.keys(LS.get('dl:pb',{})).length")===1&&near(run(`dlRef(DLV.cars['${car}'],'pb')`).time,A.T,1e-6),'record personale salvato per auto e pista, il numero di gara non conta');
+  run(`dlAdd('${car}',${JSON.stringify({car,et:5,til:1,ld:60,last:-1})},${JSON.stringify({...I,ses:5})})`);ok(D().best===null&&run(`dlRef(DLV.cars['${car}'],'pb')`)!==null,'nuova sessione: si riparte, il record resta');
+  const S=circuit(()=>({}));S.meta.venue='Giro Tondo';S.meta.carTwin=car;ok(run('dlFromSession')(S)===true&&run("LS.get('dl:pb',{})['provacustomteam2026|girotondo']").cs.length===C.detectCorners(C.lapGrid(S,S.laps.filter(l=>l.complete&&l.type==='lanciato'&&!l.invalid).sort((a,b)=>a.time-b.time)[0],2)).length,'telemetria aperta: il suo miglior giro diventa il record, con le stesse curve delle altre pagine');}
+console.log('41. Contro i tempi veri (realt.js)');
+{const run=x=>vm.runInContext(x,ctx);const T=s=>`${Math.floor(s/60)}:${(s%60).toFixed(3).padStart(6,'0')}`;
+  const H='NUMBER; DRIVER_NUMBER; LAP_NUMBER; LAP_TIME; LAP_IMPROVEMENT; CROSSING_FINISH_LINE_IN_PIT; S1; S1_IMPROVEMENT; S2; S2_IMPROVEMENT; S3; S3_IMPROVEMENT; KPH; ELAPSED; HOUR;S1_LARGE;S2_LARGE;S3_LARGE;TOP_SPEED;DRIVER_NAME;PIT_TIME;CLASS;GROUP;TEAM;MANUFACTURER;FLAG_AT_FL';
+  const L=(n,lap,t,o={})=>[n,1,lap,T(t),0,o.box?'B':'',(t*.3).toFixed(3),0,(t*.45).toFixed(3),0,(t*.25).toFixed(3),0,'200.0','1:00.0','13:00','','','','300.1','Nome PILOTA',o.pit||'',o.cls||'HYPERCAR','','Squadra '+n,o.mf||'Marca','flag' in o?o.flag:'GF'].join(';');
+  const rows=[H];const car=(n,base,o)=>{rows.push(L(n,1,base+9,o));for(let i=2;i<=12;i++)rows.push(L(n,i,base+(i%3)*.1,o));
+    rows.push(L(n,13,base+40,{...o,flag:'FCY'}),L(n,14,base-20,{...o,flag:'SF'}),L(n,15,base+5,{...o,box:1}),L(n,16,base+60,{...o,pit:'0:01:02.1'}),L(n,17,base+8,o),L(n,18,base+.05,{...o,flag:'FF'}));};
+  car('7',90);car('8',91);car('46',101,{cls:'LMGT3',mf:'Altra'});rows.push(L('99',1,99),L('99',2,92),L('99',3,92));
+  ctx.__csv='\uFEFF'+rows.join('\r\n')+'\r\n';const R=run('rtParse(__csv)'),A=R.cars[0];
+  ok(R.cars.map(c=>c.n).join()==='7,8,46'&&R.all===4,'una riga per macchina, dalla più veloce; chi ha meno di 5 giri puliti resta fuori');
+  ok(A.laps===12&&near(A.med,90.1,1e-6)&&near(A.best,90,1e-6),`giri puliti ${A.laps}, passo ${A.med}, migliore ${A.best}: fuori primo giro, gialle, safety car, soste e il giro lento isolato`);
+  ok(A.cls==='HY'&&R.cars[2].cls==='GT3'&&A.team==='Squadra 7','classe e squadra');ok(!/PILOTA/.test(JSON.stringify(R)),'nessun nome di pilota tenuto');
+  ok(near(A.s[0],90.1*.3,2e-3)&&near(A.s[1],90.1*.45,2e-3),'mediane dei settori');
+  ctx.__c=R.cars;const F=run("rtField(__c,'HY')");ok(F.n===2&&near(F.med,90.6,1e-6)&&near(F.best,90,1e-6),'classe: mediana delle mediane e giro più veloce');
+  ok(run("rtField(__c,'LMP3')")===null,'classe assente: niente numeri');
+  ok(run('rtSectors([28,42,23.4],[27.18,40.77,22.65])').map(x=>x.toFixed(2)).join()==='0.82,1.23,0.75','settori con le stesse linee: differenza per settore');
+  ok(run('rtSectors([33,37,23.4],[27.18,40.77,22.65])')===null&&run('rtSectors(null,[1,2,3])')===null,'linee diverse o settori mancanti: nessun confronto');
+  ctx.__x='a;b;c\n1;2;3';ok(run('rtParse(__x)')===null&&run("rtParse('')")===null,'un altro CSV viene rifiutato');
+  ok([['1:36.123',96.123],['59.5',59.5],['1:02:03.5',3723.5]].every(([a,b])=>near(run(`rtSec('${a}')`),b,1e-9))&&Number.isNaN(run("rtSec('')")),'tempi in tutti i formati');
+  const m=run('rtMine([{date:1,n:9,pace:95,best:93},{date:3,n:2,pace:91,best:90.5},{date:2,n:7,pace:94,best:93.5}])');ok(m.pace===94&&m.best===90.5,'il tuo passo: ultima sessione con almeno 5 giri; il record: il migliore di tutte');}
 CALP.then(()=>{console.log(`\n${n-fails}/${n} controlli superati`);process.exit(fails?1:0);}).catch(e=>{console.error(e);process.exit(1);});

@@ -516,3 +516,10 @@ migliore corrisponde un tempo migliore a Silverstone (correlazione 0,74 su 99 pa
   (il canale era letto al contrario), auto e classe dal MoTeC, benzina proporzionata al giro, degrado gomme misurato sull'archivio.
 - Non misurabile con i file di oggi: l'effetto della benzina, in nessuna coppia auto e pista. Servono soste con sola benzina, senza cambiare gomme.
 - Pochi file di GTE e LMP2 (6 uscite): per loro i valori tipici sono incerti finché non ci sono 8 uscite della stessa auto.
+
+## 3.8.0 · distacco dal vivo, ingegnere IA, tempi veri (30/12/2026)
+
+- Fatto: distacco metro per metro nel Muretto, ingegnere IA in tre pagine con la chiave nel bridge, confronto con le gare WEC ed ELMS nella pagina Progressi.
+- Escluso per scelta: ingegnere vocale e finestra sopra il gioco.
+- Non provato: una risposta vera dell'IA (serve una chiave; provato con un servizio finto), il distacco dal vivo con il gioco acceso (provato con i dati simulati),
+  un CSV scaricato dal sito dei tempi (provato con un file inventato nello stesso formato).

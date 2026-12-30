@@ -2541,6 +2541,20 @@ html[data-look="pro"][data-pal="grafite"] #twLoss .deeb{letter-spacing:0;text-tr
 #toastStack .toast.sticky span{flex:1}
 .panel.noai{display:none!important}
 .bklist{max-height:46vh;overflow:auto;margin:8px 0}.bklist .lvrow{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center}
+/* live gap (dlive.js): the number, its line along the lap, one chip per corner */
+.dlg{display:grid;grid-template-columns:minmax(170px,auto) minmax(0,1fr);gap:20px;align-items:center}.dlg canvas{width:100%;height:150px;display:block}
+.dln{display:grid;gap:4px}.dln b{font:600 var(--t7)/1 var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}.dln span{color:var(--ink2)}.dln small{color:var(--muted);font-size:var(--t2)}
+.dls{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px}.dls span{display:grid;justify-items:center;min-width:62px;padding:5px 8px;border:1px solid var(--line);border-radius:var(--r2);background:var(--panel2)}
+.dls small{color:var(--muted);font-size:var(--t1)}.dls b{font:600 var(--t3) var(--f-mono);font-variant-numeric:tabular-nums}
+@media(max-width:760px){.dlg{grid-template-columns:minmax(0,1fr)}}
+/* AI engineer (ai.js) */
+.aist{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 12px}.aist span{flex:1 1 320px;max-width:95ch}.panel.aioff :is(textarea,#suFollowWrap){display:none}
+.aiwhat{list-style:none;margin:12px 0;padding:0;display:grid;gap:8px}.aiwhat li{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px}.aiwhat b{color:var(--ink)}#mAI .f input{width:100%}
+@media(max-width:640px){.aiwhat li{grid-template-columns:minmax(0,1fr);gap:0}}
+/* against the real times (realt.js) */
+.rth{font-size:var(--fs-lg,18px);margin:4px 0}.rth b{font-variant-numeric:tabular-nums;margin-right:4px}.rtw{margin:0;padding-left:20px;display:grid;gap:6px}.rtf{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;margin:16px 0}.rtf :is(select,input){width:100%}
+.rtt{max-height:460px;overflow:auto;margin:12px 0}.rtme td{background:rgba(246,215,154,.1);color:var(--gold)}.rtsm td{color:var(--ink)}.rtsm td:first-child{box-shadow:inset 2px 0 0 var(--gold)}#rtBox .panel-h .row{align-items:center}
+@media(max-width:640px){.rtf{grid-template-columns:minmax(0,1fr)}}
 
 /* ================= THE HEAD OF EVERY PAGE (3.6): title and session on the left, pages on the right, one answer under them ================= */
 :root[data-look="pro"][data-pal="grafite"] .phd:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 28px;align-items:end;margin:0 0 16px}
@@ -2723,7 +2737,7 @@ deMarks();
       <button class="btn primary" id="btnLoad" type="button">Carica</button>
       <button class="btn dark icon" id="btnSettings" type="button" title="Personalizza" aria-label="Personalizza"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
-    <input type="file" id="fileIn" multiple accept=".ld,.duckdb,.xml,.svm,.gz,.json" hidden>
+    <input type="file" id="fileIn" multiple accept=".ld,.duckdb,.xml,.svm,.gz,.json,.csv" hidden>
   </div>
   <nav class="tabs" role="tablist" aria-label="Sezioni">
     <button class="tab" role="tab" id="t-stint" data-view="stint" aria-selected="true">Sessione</button>
@@ -2815,8 +2829,8 @@ deMarks();
     </div>
   </div>
   <div class="panel"><div class="panel-h"><h3>Curva per curva</h3><span class="hint">Δ = tempo di B meno tempo di A nel tratto · clic per zoomare</span></div><div class="tw" id="cmpCorners"></div></div>
-  <div class="panel ai" id="cmpAI">
-    <div class="panel-h"><h3>Coach AI</h3><button class="btn primary" id="cmpAsk" type="button">Analizza il confronto</button></div>
+  <div class="panel ai noai" id="cmpAI">
+    <div class="panel-h"><h3>Ingegnere IA</h3><button class="btn" id="cmpAsk" type="button">Analizza il confronto</button></div>
     <div id="cmpAnswer"></div>
   </div>
 </section>
@@ -2851,10 +2865,10 @@ deMarks();
     <div class="chips" id="suChips"></div>
     <div id="docOut" style="margin-top:14px"></div>
   </div>
-  <div class="panel ai" id="suAI">
-    <div class="panel-h"><h3>Ingegnere AI</h3><span class="muted small">facoltativo · usa i problemi scelti sopra e consuma l'uso del tuo piano Claude</span></div>
+  <div class="panel ai noai" id="suAI">
+    <div class="panel-h"><h3>Ingegnere IA</h3><span class="muted small">facoltativo · parte dai problemi scelti e dalla diagnosi dell'app</span></div>
     <textarea id="suText" placeholder="Aggiungi dettagli: in quali curve, in quale fase (ingresso, centro, uscita), da quando succede…"></textarea>
-    <div class="row"><button class="btn primary" id="suAsk" type="button">Chiedi all'ingegnere AI</button></div>
+    <div class="row"><button class="btn" id="suAsk" type="button">Chiedi all'ingegnere IA</button></div>
     <div id="suAnswer"></div>
     <div class="row" id="suFollowWrap" hidden><input type="text" id="suFollow" placeholder="Domanda di approfondimento…" style="flex:1;min-width:200px"><button class="btn" id="suFollowBtn" type="button">Invia</button></div>
   </div>
@@ -3814,6 +3828,82 @@ const calFuelTxt=c=>c.fuel.ok?`${tr('misurato su')} ${c.fuel.n} ${tr('tuoi giri 
 const calCarOf=S=>S.merged?.d?.car||S.meta?.car||S.meta?.carTwin||'';
 // seconds per litre for a session: what the user wrote, else what the archive says, else the typical value
 function calFuelOf(S,t){const own=LS.get('su:fuelEff',null),c=calOf(calCarOf(S),S.meta?.venue,t),u=own===null||own===''?NaN:+own;return Number.isFinite(u)?{v:u,own:true,c}:{v:c.fuel.v,own:false,c};}
+// ================= LIVE GAP: the lap in progress against a lap of ours, metre by metre =================
+// The bridge sends distance and time into the lap several times a second. Kept as [metres, seconds] for the lap in progress, then turned into
+// a table every 10 m when the lap is complete and the game counts it. The gap at a point is the difference of the two times at that distance.
+// References: best lap of this session, own record on the track with the same car (also from the telemetry opened in the app), last lap.
+const DL_STEP=10,DL_KEEP=5;
+const DLV={cars:{},_r:null,get ref(){return this._r||(this._r=LS.get('dl:ref','ses'));},set ref(v){this._r=v;}};
+const dlKey=(car,trk)=>calKey(car)+'|'+calKey(trk);
+// time at distance d (m) of a table, whatever the length its lap was measured with
+const dlAt=(R,d,L)=>{const x=Math.max(0,Math.min(1,d/L))*(R.t.length-1),i=Math.min(R.t.length-2,Math.floor(x));return R.t[i]+(R.t[i+1]-R.t[i])*(x-i);};
+const dlPt=(P,d)=>{let a=0,b=P.length-1;if(b<0||d<P[0][0]||d>P[b][0])return NaN;while(b-a>1){const m=(a+b)>>1;P[m][0]<=d?a=m:b=m;}if(a===b)return P[a][1];const [x0,y0]=P[a],[x1,y1]=P[b];return x1>x0?y0+(y1-y0)*(d-x0)/(x1-x0):y0;};
+// a complete lap → {L, time, t: seconds every L/n metres, cs: corners}
+function dlTable(P,L,time){const n=Math.round(L/DL_STEP),Q=[[0,0],...P.filter(p=>p[0]>1&&p[0]<L-1),[L,time]],t=[];for(let i=0;i<=n;i++)t.push(dlPt(Q,i*L/n));const R={L,time,t};R.cs=dlCorners(R);return R;}
+// corners from the speed of the table, with the same finder of the telemetry pages: [name, start, end] tile the lap; a stretch is the corner with
+// the straight that leads to it
+function dlCorners(R){const n=R.t.length,h=R.L/(n-1),v=new Float32Array(n),d=new Float32Array(n);for(let i=0;i<n;i++){const a=Math.max(0,i-1),b=Math.min(n-1,i+1);v[i]=(b-a)*h/Math.max(.02,R.t[b]-R.t[a])*3.6;d[i]=i*h;}
+  let C=[];try{C=detectCorners({d,t:R.t,n,get:k=>k==='Ground Speed'?v:null},true);}catch(e){}return dlSpans(C.map(c=>[c.dApex,c.k]),R.L);}
+function dlSpans(A,L){if(!A.length)return [];const o=[];let s=0;A.forEach(([d,k],i)=>{const e=i<A.length-1?(d+(A[i+1][0]-d)*.35):L;o.push(['T'+k,Math.round(s),Math.round(e)]);s=e;});return o;}
+// one message of a car: k = car, d = live state, I = session (track, length, number)
+function dlAdd(k,d,I){const L=I?.lapDist;if(!(L>500)||!(d.til>=0)||!(d.ld>=0))return;const ses=(I.trk||'')+'|'+I.ses;let D=DLV.cars[k];
+  if(!D||D.ses!==ses||d.et<D.et-5)D=DLV.cars[k]={ses,trk:I.trk||'',car:d.car||k,L,cur:null,wait:null,best:null,last:null,hist:[],et:d.et};
+  D.et=d.et;D.L=L;const c=D.cur;
+  if(!c||d.til<c.til-2||d.ld<c.ld-L/2){   // over the line
+    if(c&&c.ok&&!c.pit&&!c.inv&&c.ld>L-200)D.wait={P:c.P,til:c.til,ld:c.ld,v:c.v,at:d.et};else D.wait=null;
+    D.cur={P:[],til:d.til,ld:d.ld,v:0,ok:d.ld<250&&d.til<8,pit:false,inv:false};}
+  const q=D.cur;if(d.pit)q.pit=true;if(d.inv)q.inv=true;if(d.ld>q.ld){if(d.til>q.til)q.v=(d.ld-q.ld)/(d.til-q.til);if(q.P.length&&d.ld-q.ld>500)q.ok=false;}
+  if(!q.P.length||d.ld>q.ld+.5&&d.til>q.til)q.P.push([d.ld,d.til]);if(d.ld>q.ld)q.ld=d.ld;if(d.til>q.til)q.til=d.til;
+  // the game gives the time of the lap a moment after the line: it must be the lap just seen (none = the lap does not count)
+  const w=D.wait;if(w){const est=w.til+(L-w.ld)/Math.max(20,w.v||50);if(d.last>0&&Math.abs(d.last-est)<.6){D.wait=null;dlDone(D,dlTable(w.P,L,d.last));}else if(d.et-w.at>4)D.wait=null;}}
+function dlDone(D,R){const ref=dlRef(D);if(ref)D.hist=[...D.hist,dlSplit(D,ref,R)].slice(-DL_KEEP);D.last=R;if(!D.best||R.time<D.best.time)D.best=R;dlRecord(D.car,D.trk,R,'live');}
+// own record on a track with a car, kept between sessions (30 of them)
+function dlRecord(car,trk,R,src,when){const k=dlKey(car,trk);if(k[0]==='|'||k.endsWith('|'))return false;const A=LS.get('dl:pb',{})||{},o=A[k];if(o&&o.time<=R.time)return false;
+  delete A[k];A[k]={time:R.time,L:Math.round(R.L*10)/10,t:R.t.map(x=>Math.round(x*1000)/1000),cs:R.cs,src,at:when||Date.now()};const ks=Object.keys(A);ks.slice(0,Math.max(0,ks.length-30)).forEach(x=>delete A[x]);LS.set('dl:pb',A);return true;}
+// the best valid lap of a telemetry opened in the app becomes the record when it is faster; the laps of somebody else do not count
+function dlFromSession(S){if(typeof isRef==='function'&&isRef(S))return false;const b=S.laps.filter(l=>l.complete&&l.type==='lanciato'&&!l.invalid&&l.time>0).sort((x,y)=>x.time-y.time)[0];if(!b)return false;const g=lapGrid(S,b,2),t=[],n=Math.round(g.len/DL_STEP);
+  for(let i=0;i<=n;i++)t.push(g.t[Math.min(g.n-1,Math.round(i*(g.n-1)/n))]*b.time/Math.max(1,g.t[g.n-1]));
+  return dlRecord(calCarOf(S),S.meta.venue,{time:b.time,L:g.len,t,cs:dlSpans(detectCorners(g).map(c=>[c.dApex,c.k]),g.len)},'file',srcAbsOf(S));}
+const srcAbsOf=S=>{const m=/(\d+)\/(\d+)\/(\d{4})/.exec(S.meta?.date||'');return m?+new Date(+m[3],m[2]-1,+m[1]):Date.now();};
+function dlRef(D,kind){const k=kind||DLV.ref,pb=()=>LS.get('dl:pb',{})?.[dlKey(D.car,D.trk)]||null;return k==='pb'?pb():k==='last'?D.last:D.best;}
+// gap of a lap in each stretch of the reference: [name, seconds lost (+) or gained (−)]
+function dlSplit(D,ref,R){const L=D.L;return ref.cs.map(([k,a,b])=>{const f=x=>x/ref.L*L;return [k,(dlAt(R,f(b),L)-dlAt(ref,b,ref.L))-(dlAt(R,f(a),L)-dlAt(ref,a,ref.L))];});}
+// what the page shows: gap now, lap time it leads to, the line of the gap, each stretch of this lap, where time goes in the last laps
+function dlView(D,kind){if(!D?.cur)return null;const ref=dlRef(D,kind),q=D.cur,L=D.L;if(!ref)return {ref:null,cur:q,L};
+  const line=q.P.map(([d,t])=>[d,t-dlAt(ref,d,L)]),now=line.length?line[line.length-1][1]:NaN;const f=x=>x/ref.L*L;
+  const seg=ref.cs.map(([k,a,b])=>{const A=a<=0?0:dlPt(q.P,f(a)),B=dlPt(q.P,f(b));return {k,a:f(a),b:f(b),d:Number.isFinite(A)&&Number.isFinite(B)?(B-dlAt(ref,b,ref.L))-(A-dlAt(ref,a,ref.L)):NaN};});
+  const avg=ref.cs.map(([k],i)=>{const v=D.hist.map(h=>h[i]?.[0]===k?h[i][1]:NaN).filter(Number.isFinite);return {k,n:v.length,d:v.length?v.reduce((x,y)=>x+y,0)/v.length:NaN};});
+  return {ref,cur:q,L,line,now,pred:ref.time+now,seg,avg,bad:q.pit?'box':q.inv?'inv':!q.ok?'part':''};}
+
+// ---------- the panel in Muretto › Auto ----------
+const DL_REF=[['ses','Miglior giro della sessione','Sessione'],['pb','Record su questa pista','Record'],['last','Ultimo giro','Ultimo']];
+const dlSg=(v,d=2)=>Number.isFinite(v)?(v>=5*10**-(d+1)?'+':v<=-5*10**-(d+1)?'−':'±')+numIt(Math.abs(v),d):'—';
+const dlCol=v=>!Number.isFinite(v)||Math.abs(v)<.005?'':v>0?'neg':'pos';
+function lvDelta(x){const el=$('#lvDl');if(!el)return;const D=LIVE.rec?null:DLV.cars[x.c?.car];
+  const seg=$('#lvDlR');if(seg&&!seg.children.length){seg.innerHTML=DL_REF.map(([k,l,s])=>`<button type="button" data-r="${k}" title="${esc(tr(l))}">${tr(s)}</button>`).join('');
+    seg.querySelectorAll('button').forEach(b=>b.onclick=()=>{DLV.ref=b.dataset.r;LS.set('dl:ref',DLV.ref);if(D)D.hist=[];renderLive(true);});}
+  seg?.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===DLV.ref));
+  const say=t=>{el.innerHTML=`<div class="muted small">${t}</div>`;};
+  if(LIVE.rec)return say(tr('Solo in diretta: nelle sessioni registrate la posizione metro per metro non c\'è.'));const V=dlView(D);
+  if(!V)return say(tr('Appare quando il pilota è in pista con il bridge acceso.'));
+  if(!V.ref)return say(DLV.ref==='pb'?tr('Nessun giro salvato con questa auto su questa pista: si salva da solo al primo giro valido, o quando apri una telemetria.'):tr('Serve un giro completo e valido di questa sessione. Nel frattempo prova «Record».'));
+  if(!el.querySelector('canvas'))el.innerHTML='<div class="dlg"><div class="dln"><b></b><span></span><small></small></div><canvas role="img"></canvas></div><div class="dls"></div><p class="muted small dlt"></p>';
+  const src=DLV.ref==='pb'?`${tr('record')}${V.ref.at?' '+tr('del')+' '+new Date(V.ref.at).toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'}):''}`:tr(DL_REF.find(r=>r[0]===DLV.ref)[1]).toLowerCase();
+  const b=el.querySelector('.dln b');b.textContent=`${dlSg(V.now)} s`;b.className=V.bad?'':dlCol(V.now);
+  el.querySelector('.dln span').textContent=V.bad?tr({box:'giro dai box: non fa testo',inv:'giro annullato: non conta',part:'giro preso a metà: il prossimo è completo'}[V.bad]):`${tr('giro previsto')} ${fmtLap(V.pred)}`;
+  el.querySelector('.dln small').textContent=`${tr('contro')} ${fmtLap(V.ref.time)} · ${src}`;
+  el.querySelector('.dls').innerHTML=V.seg.map(s=>`<span class="${dlCol(s.d)}"><small>${esc(s.k)}</small><b>${Number.isFinite(s.d)?dlSg(s.d):'·'}</b></span>`).join('');
+  const w=V.avg.filter(a=>a.n>1&&a.d>.03).sort((p,q)=>q.d-p.d).slice(0,3),n=Math.max(0,...V.avg.map(a=>a.n));
+  el.querySelector('.dlt').textContent=n<2?tr('Da due giri validi in poi qui leggi dove perdi di solito.'):w.length?`${tr('Negli ultimi')} ${n} ${tr('giri validi perdi soprattutto in')} ${w.map(a=>`${a.k} (${dlSg(a.d)} s)`).join(', ')}.`:`${tr('Negli ultimi')} ${n} ${tr('giri validi non perdi tempo in un punto preciso.')}`;
+  dlDraw(el.querySelector('canvas'),V);}
+function dlDraw(cv,V){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(!r.width)return;cv.width=r.width*dpr;cv.height=r.height*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);const cs=getComputedStyle(document.documentElement),C=k=>cs.getPropertyValue(k).trim();
+  const W0=r.width,H=r.height,l=44,b=20,t=8,X=d=>l+(W0-l-8)*d/V.L,m=Math.max(.2,...V.line.map(p=>Math.abs(p[1])))*1.15,Y=v=>t+(H-t-b)*(1-(v+m)/(2*m));
+  cv.setAttribute('aria-label',`${tr('Distacco lungo il giro')}: ${dlSg(V.now)} s`);g.font=`12px ${C('--f-mono')}`;g.fillStyle=C('--muted');g.strokeStyle=C('--grid');g.lineWidth=1;
+  g.textAlign='right';g.textBaseline='middle';[m/1.15,0,-m/1.15].forEach(v=>g.fillText(dlSg(v,1),l-6,Y(v)));
+  g.textAlign='center';g.textBaseline='alphabetic';let last=-99;V.seg.forEach(s=>{g.beginPath();g.moveTo(X(s.b)+.5,t);g.lineTo(X(s.b)+.5,H-b);g.stroke();const x=X((s.a+s.b)/2);if(x-last>26){g.fillText(s.k,x,H-5);last=x;}});
+  g.strokeStyle=C('--line2');g.beginPath();g.moveTo(l,Y(0));g.lineTo(W0-8,Y(0));g.stroke();
+  g.lineWidth=2;g.lineJoin='round';for(const up of [true,false]){g.save();g.beginPath();g.rect(l,up?0:Y(0),W0,up?Y(0):H);g.clip();g.strokeStyle=V.bad?C('--faint'):C(up?'--bad':'--good');g.beginPath();V.line.forEach(([d,v],i)=>i?g.lineTo(X(d),Y(v)):g.moveTo(X(d),Y(v)));g.stroke();g.restore();}
+  if(V.line.length){const [d,v]=V.line[V.line.length-1];g.fillStyle=C('--ink');g.beginPath();g.arc(X(d),Y(v),4,0,7);g.fill();}}
 // ================= CHARTS =================
 // the workstation skin draws clean lines, the Muretto keeps the glow
 // no glow on the lines in Workspace and in Grafite
@@ -4153,8 +4243,8 @@ function renderLib(){
 async function handleFiles(files){
   for(const f of files){try{if(/\.duckdb(\.gz)?$/i.test(f.name))toast(`Apro ${f.name}…`);const it=await addFile(f.name,await f.arrayBuffer(),{persist:true});toast('Caricato: '+it.label);if(it.kind==='ld'){$('#gSess').dataset.want=it.id;if(typeof ARCH!=='undefined')ARCH.key='';}if(it.kind==='xml'){relink();if(!lds().some(S=>S.merged?.R===it))$('#gSess').dataset.want=it.id+'|0';}}catch(e){console.error(e);toast(`${f.name}: ${e.message}`);}}
   relink();learnPitLoss();lds().forEach(S=>{try{recordHistory(S);}catch(e){}});refreshAll();
-  // later, one at a time: what these runs say about the normal balance of their car (engine.js)
-  if(typeof enRecord==='function')(async()=>{for(const S of lds()){if(S.cal)continue;S.cal='wait';await savedIdle();try{if(enRecord(S))lds().forEach(o=>o.cache.delete('en:base'));}catch(e){console.error(e);}S.cal='done';}})();
+  // later, one at a time: what these runs say about the normal balance of their car (engine.js) and their record for the live gap (dlive.js)
+  (async()=>{for(const S of lds()){if(S.cal)continue;S.cal='wait';await savedIdle();try{if(typeof enRecord==='function'&&enRecord(S))lds().forEach(o=>o.cache.delete('en:base'));}catch(e){console.error(e);}try{dlFromSession(S);}catch(e){console.error(e);}S.cal='done';}})();
 }
 
 // ---------- tabs + selects
@@ -4844,7 +4934,7 @@ function liveIn_(id,kind,d,ret){
   const D=LIVE.drivers[id]||(LIVE.drivers[id]={id,hi:null,car:null,carAt:0,laps:null,ev:null,seen:0});D.seen=Date.now();
   if(kind==='hi')D.hi=d;
   else if(kind==='car'){D.car=d;D.carAt=Date.now();const k=d.car||id;const B=LIVE.buf[k]||(LIVE.buf[k]=[]);(d.smp||[]).forEach(s=>{if(!B.length||s[0]>B[B.length-1][0])B.push(s);else if(s[0]<B[B.length-1][0]-5)B.length=0,B.push(s);});
-    while(B.length&&B[B.length-1][0]-B[0][0]>90)B.shift();
+    while(B.length&&B[B.length-1][0]-B[0][0]>90)B.shift();dlAdd(k,d,LIVE.L.sc?.i);
     if(LIVE.trailKey&&(d.x||d.z)&&!d.pit){const x=Math.round(d.x/4)*4,z=Math.round(d.z/4)*4,k=x+','+z;if(!LIVE.trail.has(k)&&LIVE.trail.size<6000)LIVE.trail.set(k,[x,z]);}}
   // standings from one bridge at a time: every PC sees them a little differently, mixing them made the board jump.
   // Another bridge takes over only when this one has been silent for 4 s.
@@ -5182,6 +5272,7 @@ function liveSkeleton(){const v=$('#v-live');if(v.dataset.ok)return;v.dataset.ok
       <span class="seg" id="lvGapMode"><button type="button" data-g="all">Assoluto</button><button type="button" data-g="cls">Classe</button></span></div><div id="lvStand" class="tw lvlb"></div>
       <div class="sxleg"><span><i class="sx sp">S</i> miglior settore della classe</span><span><i class="sx sg">S</i> miglior settore personale</span><span><i class="sx sy">S</i> più lento del personale</span><span><i class="sx sy old">S</i> giro precedente</span><span><i class="sx run">S</i> settore in corso</span></div></div></div>
   <div class="lvsub" data-p="car"${sub!=='car'?' hidden':''}>
+    <div class="panel"><div class="panel-h"><h3>Distacco dal vivo</h3><span class="seg" id="lvDlR" role="group" aria-label="Giro di riferimento"></span></div><div id="lvDl"></div></div>
     <div class="lvgrid3"><div class="panel"><div class="panel-h"><h3>Gomme e freni</h3><span class="muted small" id="lvComp"></span></div><div id="lvTyres"></div></div>
       <div class="panel"><div class="panel-h"><h3>Danni e motore</h3></div><div id="lvDmg"></div></div>
       <div class="panel"><div class="panel-h"><h3>Elettronica</h3></div><div id="lvEl"></div></div></div>
@@ -5410,7 +5501,7 @@ function lvCar(x){const {c,stt}=x;
       ['Mappa motore',lv(c.map)],['Migrazione freno',c.mig??'—'],['Barre ant / post',`${c.arb?.[0]??'—'} / ${c.arb?.[1]??'—'}`],['Batteria',fx((c.bat||0)*100,0)+' %'],['Limitatore box',c.lim?'<span class="pill warn">ON</span>':'off'],['Fari',c.hl?'accesi':'spenti']]
       .map(([l,v])=>`<div class="lvrow"><span>${l}</span><b>${v}</b></div>`).join('');}
   else{['#lvTyres','#lvDmg','#lvEl'].forEach(s=>$(s).innerHTML=`<div class="muted small">${tr('Nessun dato: l\'auto non è in pista.')}</div>`);}
-  drawLiveInputs(LIVE.buf[LIVE.focus]||[]);
+  lvDelta(x);drawLiveInputs(LIVE.buf[LIVE.focus]||[]);
   // pit menu estimate
   const Dp=(stt.Ds||[]).filter(D=>D.pit).sort((a,b)=>(b.pitAt||0)-(a.pitAt||0))[0];const pit=Dp?.pit||LIVE.rec?.pitRec;const losses=liveLapsLoss(stt);
   if(!pit&&!losses.length)$('#lvPit').innerHTML=`<div class="muted small">Appare quando il pilota è in pista con il bridge acceso: il gioco calcola quanto dura la sosta con quello che è selezionato nel menu box (energia, gomme, riparazioni, cambio pilota).</div>`;
@@ -5786,12 +5877,12 @@ function debriefData(){const x={sc:LIVE.sc,I:LIVE.sc?.i||{},rows:liveRows(LIVE.s
   // wet vs dry
   const wet=clean.filter(l=>l.rain>0.1),dry=clean.filter(l=>!(l.rain>0.1));if(wet.length>=2&&dry.length>=2)it('info',tr('Pioggia'),`${tr('passo sul bagnato')} ${fmtLap(med_(wet.map(l=>l.t)))} ${tr('contro')} ${fmtLap(med_(dry.map(l=>l.t)))} ${tr('sull\'asciutto')}`);
   out.pace=pace;out.best=best;return out;}
-function openDebrief(){let m=$('#mDeb');if(!m){m=document.createElement('div');m.className='modal';m.id='mDeb';m.hidden=true;m.innerHTML=`<div class="mbox wide"><div class="panel-h"><h2>${tr('Debrief')}</h2><button class="btn primary" type="button" id="debAI">${tr('Chiedi all\'AI')}</button><button class="btn" type="button" data-close>${tr('Chiudi')}</button></div><div id="debB"></div><div id="debAns"></div></div>`;document.body.appendChild(m);}
+function openDebrief(){let m=$('#mDeb');if(!m){m=document.createElement('div');m.className='modal';m.id='mDeb';m.hidden=true;m.innerHTML=`<div class="mbox wide"><div class="panel-h"><h2>${tr('Debrief')}</h2><button class="btn primary" type="button" id="debAI">${tr('Chiedi all\'IA')}</button><button class="btn" type="button" data-close>${tr('Chiudi')}</button></div><div id="debB"></div><div id="debAns"></div></div>`;document.body.appendChild(m);}
   const D=debriefData();const k={good:'good',warn:'warn',bad:'bad',info:'info'};
   $('#debB').innerHTML=D.items.length?`<p class="muted small">${tr('Calcolato dai dati ricevuti in questa sessione')} (${esc(SESN(LIVE.sc?.i?.ses))} · ${esc(LIVE.sc?.i?.trk||'')}).</p>${D.items.map(i=>`<div class="debit ${k[i.k]}"><b>${esc(i.t)}</b><span>${i.v}</span></div>`).join('')}`:`<div class="muted">${tr('Servono dati di una sessione: apri il Muretto durante una sessione o carica una registrazione.')}</div>`;
-  $('#debAns').innerHTML='';const ai=$('#debAI');ai.hidden=!SAMPLE||!D.items.length;
-  ai.onclick=async()=>{ai.disabled=true;$('#debAns').innerHTML='';const txt=D.items.map(i=>`- ${i.t}: ${i.v.replace(/<[^>]+>/g,'')}`).join('\n');
-    const prompt=`Sei l'ingegnere di pista di una squadra di Le Mans Ultimate. Scrivi il debrief della sessione (${SESN(LIVE.sc?.i?.ses)} a ${LIVE.sc?.i?.trk||''}) per il pilota e la squadra. Rispondi in italiano, conciso e pratico.\n\nDati:\n${txt}\n\nFormato: 3 punti su cosa è andato bene, 3 su dove si è perso tempo (con i numeri), e le 3 cose da fare nella prossima sessione (guida, setup o strategia). Niente premesse.`;
+  $('#debAns').innerHTML='';const ai=$('#debAI');ai.hidden=!SAMPLE&&!AIS.can||!D.items.length;
+  ai.onclick=async()=>{if(!SAMPLE)return aiSettings();ai.disabled=true;$('#debAns').innerHTML='';const txt=D.items.map(i=>`- ${i.t}: ${i.v.replace(/<[^>]+>/g,'')}`).join('\n');
+    const prompt=`Scrivi il debrief della sessione (${SESN(LIVE.sc?.i?.ses)} a ${LIVE.sc?.i?.trk||''}) per il pilota e la squadra.\n\nDati:\n${txt}\n\nFormato: 3 punti su cosa è andato bene, 3 su dove si è perso tempo (con i numeri), e le 3 cose da fare nella prossima sessione (guida, setup o strategia).`;
     await runAI([{role:'user',content:prompt}],$('#debAns'),'default');ai.disabled=false;};
   openModal('#mDeb');}
 // ================= LINGUA: solo italiano =================
@@ -5801,9 +5892,10 @@ const tr=s=>s;
 document.documentElement.lang='it';
 const AI_LANG=()=>'';
 // ================= VERSIONE, NOVITÀ E AGGIORNAMENTI =================
-const APP_VERSION='3.7.0';
+const APP_VERSION='3.8.0';
 const DEFAULT_UPD='https://raw.githubusercontent.com/KubaMovitech/Race-Engineer/main/';   // update channel (folder with version.json), set when the team repository exists
 const CHANGELOG=[
+{v:'3.8.0',d:'30/12/2026',items:['Muretto, scheda Auto: distacco dal vivo metro per metro mentre la macchina gira, contro il miglior giro della sessione, il tuo record o l\'ultimo giro. Vedi il tempo previsto a fine giro e in quale curva stai perdendo.','Ingegnere IA, facoltativo: un modello di Anthropic legge i numeri già calcolati e scrive cosa provare. Lo trovi in Race Engineer, nella Telemetria e nel Debrief. È spento finché non inserisci una tua chiave Anthropic. Si paga a consumo sul tuo account, e sotto ogni risposta leggi quanto è costata.','Dell\'IA partono solo tempi, curve, setup e diagnosi: mai i file, mai i nomi dei piloti. La chiave resta sul tuo PC, cifrata da Windows. Se il modello non risponde a una domanda, può rispondere al suo posto un altro modello di Anthropic.','Progressi: confronta il tuo passo con una gara vera del WEC o dell\'ELMS. Scarichi il CSV dal sito dei tempi ufficiali, lo importi e vedi il distacco dalla tua classe e da ogni macchina.','Il programma pesa 6 MB in più per l\'ingegnere IA. L\'aggiornamento ora aspetta fino a 5 minuti, così arriva anche con una linea lenta.']},
 {v:'3.7.0',d:'30/12/2026',items:['Sottosterzo e sovrasterzo ora si leggono da quanto scivolano davvero le ruote davanti e dietro, e si confrontano con il normale della tua auto. I valori di partenza vengono da 365 uscite vere; dopo 8 uscite con la stessa auto valgono i tuoi.','Corretto un errore importante: l\'app diceva quasi sempre «sottosterzo nelle curve veloci» e consigliava di togliere ala. Era un difetto della formula, non dell\'auto. Su 148 uscite vere scattava 123 volte, adesso 3.','Corretta l\'aderenza delle gomme: il gioco scrive quella che resta e l\'app la mostrava come quella usata.','I file MoTeC dicono finalmente quale auto e quale classe sono: la Libreria lo scrive e i Progressi non mescolano più auto diverse sulla stessa pista.','Degrado delle gomme misurato sul tuo archivio, per auto e pista, quando i giri bastano. Lo trovi nella Panoramica e nella strategia del Muretto, con scritto su quanti giri.','Effetto della benzina proporzionato alla lunghezza del giro, invece di 0,03 s per litro su tutte le piste. Se non si può misurare sui tuoi giri, l\'app lo dice.']},
 {v:'3.6.0',d:'30/12/2026',items:['Nuova grafica, uguale in tutte le pagine: in alto c\'è sempre il titolo, la sessione che stai guardando e una risposta in una riga, con il pulsante per la cosa da fare. Il resto della pagina la spiega.','Un solo pulsante oro per pagina: è l\'azione principale. Gli altri sono contornati.','Telemetria lunga meno della metà: distacco, eventi, linea ideale, tratti e confronto sono schede sotto i grafici, non più una pagina infinita. Anche sugli schermi piccoli la mappa resta leggibile.','Panoramica con tre numeri soli: passo, distanza dal riferimento, miglior giro.','Senza una sessione aperta ogni pagina dice a cosa serve e porta alla Libreria. Prima c\'erano riquadri vuoti.','Muretto: tolti i dati ripetuti due o tre volte, testi non più tagliati, auto ai box e settori vecchi più leggibili.','Una sola scala per caratteri, colori e angoli in tutta l\'app. Un controllo automatico guarda 58 schermate, su monitor grande e piccolo: testi tagliati, contrasto e misure.']},
 {v:'3.5.0',d:'30/12/2026',items:['MoTeC e DuckDB della stessa uscita si uniscono sempre, anche se non hai finito nemmeno un giro. L\'app confronta la velocità di tutta l\'uscita: provato su 77 coppie vere, tutte unite, e su 154 coppie sbagliate, nessuna unita.','Di ogni dato si usa il file che lo registra meglio: pedali, gomme e sospensioni dal MoTeC; posizione in pista, vento, carburante e usura dal DuckDB. In «Fonti» la colonna «In uso» dice quale.','Posizione in pista molto più precisa: la linea passa da mezzo metro a 2 cm di errore, e con il solo MoTeC non è più in ritardo di un decimo.','Giri non validi riconosciuti anche senza i risultati XML: il gioco non dà il tempo a un giro tagliato. Prima un giro non valido poteva diventare il tuo miglior giro.','I tempi sul giro sono quelli del gioco, al millesimo.','Avvio veloce: si apre subito la sessione in uso, le altre dopo, senza bloccare. Aprire un file MoTeC richiede un quarto del tempo. Oltre le ultime 10, le telemetrie restano salvate e chiuse in Libreria: si aprono con un clic.','I file DuckDB si aprono anche senza internet: il programma tiene sul PC il lettore.']},
@@ -8618,6 +8710,69 @@ function opsEndWarn(x,D){const out=[];if(x.kind!=='race'||!x.me||!D.enough)retur
 #opDur,#opGir{container-type:inline-size}@container (max-width:470px){.opgir td:nth-child(6),.opgir th:nth-child(6){display:none}#opDur table.optab{font-size:var(--t1)}#opDur table.optab :is(td,th){padding-left:3px;padding-right:3px}}
 table.optab.opgir tr.opst td{background:var(--panel2);color:var(--ink);border-top:1px solid var(--line)}table.optab.opgir td small{font-family:var(--f-body)}table.optab tr.best td:nth-child(2){color:#c9a2ff}
 `;document.head.append(st);})();
+// ================= AI ENGINEER: questions on numbers the app has already worked out =================
+// The bridge holds the key and does the asking (bridge/ai.go). From here goes text only: lap times, corners, setup values,
+// the findings of the app. Never a file, never a driver's name (aiAnon). Every question is one click: nothing starts by itself.
+const AIS={can:false,ready:false,src:'',model:'',tw:{k:'',html:''}};
+const AI_SAY={nokey:'Manca la chiave: premi «Attiva» e incollala.',key:'La chiave non è più valida. Creane una nuova e incollala nelle impostazioni dell\'IA.',credit:'Il credito del tuo account Anthropic è finito: ricaricalo dalla Console, poi riprova.',
+  denied:'Questa chiave non ha il permesso di usare il modello.',model:'Il tuo account non vede questo modello.',retention:'Il tuo account ha la conservazione dei dati a zero: questo modello richiede 30 giorni.',rate:'Troppe domande ravvicinate per il tuo account: aspetta un minuto e riprova.',
+  down:'Il servizio non risponde in questo momento. Riprova tra poco.',net:'Collegamento interrotto. Controlla internet e riprova.',refusal:'Il modello non ha voluto rispondere a questa domanda. Prova a scriverla in un altro modo.',
+  busy:'Sta già rispondendo a un\'altra domanda: aspetta che finisca.',limit:'Hai fatto 40 domande in un\'ora, il massimo per non spendere senza accorgertene. Riprova più tardi.',form:'La domanda è troppo lunga o vuota.',bad:'Il servizio ha rifiutato la richiesta.',disk:'Non riesco a salvare la chiave su questo PC.'};
+const aiErr=(code,text)=>Object.assign(new Error(tr(AI_SAY[code]||AI_SAY.bad)),{code,say:tr(AI_SAY[code]||AI_SAY.bad),text});
+const aiCost=u=>!(u>0)?'':u<.01?tr('Costo: meno di un centesimo di dollaro.'):`${tr('Costo: circa')} ${numIt(u,2)} $.`;
+const aiPost=(p,b)=>fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+async function aiState(){let d=null;if(isBridgeHost())try{const r=await fetch('/ai',{cache:'no-store'});if(r.ok)d=await r.json();}catch(e){}
+  Object.assign(AIS,{can:!!d&&'ready' in d,ready:!!d?.ready,src:d?.src||'',model:d?.model||''});SAMPLE=AIS.ready?aiAsk:null;aiPanels();}
+// names of drivers seen in the files or in the live session: out of the text before it leaves
+function aiAnon(t){const N=new Set(),add=(n,w)=>{n=String(n||'').replace(/#\d+$/,'').trim();if(n.length>2)N.add(n+'\u0000'+w);};
+  try{store.items.forEach(x=>{add(x.meta?.driver,'pilota');(x.merged?.drivers||[]).forEach(d=>add(d?.name||d,'pilota'));add(x.merged?.d?.name,'pilota');});}catch(e){}
+  try{liveRows(LIVE.sc).forEach(r=>add(r.drv,r.veh===LIVE.focus?'pilota':'un avversario'));Object.values(LIVE.drivers).forEach(d=>add(d.hi?.name,'pilota'));}catch(e){}
+  [...N].map(x=>x.split('\u0000')).sort((a,b)=>b[0].length-a[0].length).forEach(([n,w])=>{t=t.replace(new RegExp(`(?<![\\p{L}\\p{N}])${n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}(?![\\p{L}\\p{N}])`,'gu'),w);});return t;}
+// the answer arrives in pieces, one JSON a line
+async function aiAsk(turns,{onText}={}){let r;try{r=await aiPost('/ai/ask',{turns:turns.map(t=>({role:t.role,content:t.role==='user'?aiAnon(t.content):t.content}))});}catch(e){throw aiErr('net');}
+  if(!r.ok||!r.body)throw aiErr('net');const rd=r.body.getReader(),td=new TextDecoder();let buf='',text='',end=null;
+  const line=l=>{if(!l.trim())return;const m=JSON.parse(l);if(m.t){text+=m.t;onText?.({text});}else end=m;};
+  try{for(;;){const {done,value}=await rd.read();if(done)break;buf+=td.decode(value,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){line(buf.slice(0,i));buf=buf.slice(i+1);}}line(buf);}catch(e){throw aiErr('net',text);}
+  if(!end?.done){if(end?.error==='key'||end?.error==='nokey')aiState();throw aiErr(end?.error||'net',end?.error==='refusal'?'':text);}
+  return {text:end.cut?text+'\n\n'+tr('(Risposta tagliata: era troppo lunga.)'):text,usd:end.usd||0};}
+// what every AI panel says about itself: on or off, whose account, what leaves the PC
+function aiPanels(){[['#suAI','#suAsk'],['#cmpAI','#cmpAsk'],['#twAI','#twAsk']].forEach(([p,b])=>{const e=$(p);if(!e)return;e.classList.toggle('noai',!AIS.can&&!SAMPLE);if(!AIS.can)return;
+    let n=e.querySelector('.aist');if(!n){n=document.createElement('p');n.className='aist muted small';e.querySelector('.panel-h').after(n);}
+    e.classList.toggle('aioff',!AIS.ready);$(b).hidden=!AIS.ready;
+    n.innerHTML=`<span>${esc(AIS.ready?`${tr('Risponde')} ${AIS.model}, ${tr('di solito per pochi centesimi di dollaro a domanda, sul tuo account Anthropic. Partono solo numeri già calcolati: mai i file, mai i nomi. Può sbagliare: valgono le tabelle.')}`:tr('Spenta. Un modello IA legge i numeri già calcolati e ti scrive cosa provare. Serve una tua chiave Anthropic e si paga a consumo.'))}</span><button type="button" class="btn aiset">${tr(AIS.ready?'Impostazioni':'Attiva')}</button>`;
+    n.querySelector('.aiset').onclick=aiSettings;});if(typeof twDeck==='function'&&$('#twBody .twdeck'))try{twDeck();}catch(e){}}
+function aiSettings(){let m=$('#mAI');if(!m){m=document.createElement('div');m.className='modal';m.id='mAI';m.hidden=true;document.body.appendChild(m);}
+  m.innerHTML=`<div class="mbox"><div class="panel-h"><h2>${tr('Ingegnere IA')}</h2><button class="btn" type="button" data-close>${tr('Chiudi')}</button></div>
+    <p>${tr('L\'analisi la scrive un modello di Anthropic. Le domande le paghi tu, a consumo, sul tuo account: di solito pochi centesimi di dollaro l\'una, al massimo 40 all\'ora. Sotto ogni risposta leggi quanto è costata.')}</p>
+    <ul class="aiwhat"><li><b>${tr('Cosa parte')}</b> ${tr('tempi, curve, valori del setup, diagnosi dell\'app e quello che scrivi tu')}</li><li><b>${tr('Cosa non parte')}</b> ${tr('i file di telemetria e i nomi dei piloti')}</li><li><b>${tr('Dove resta la chiave')}</b> ${tr('su questo PC, cifrata da Windows per il tuo utente. La pagina non la può rileggere')}</li></ul>
+    ${AIS.src==='pc'?`<p>${tr('È già attiva: usa l\'accesso Anthropic di questo PC. Con una chiave qui sotto usa quella.')}</p>`:''}
+    <label class="f">${tr('Chiave Anthropic')}<input id="aiKey" type="password" autocomplete="off" spellcheck="false" placeholder="${AIS.src==='key'?tr('salvata: incollane un\'altra per cambiarla'):'sk-ant-…'}"></label>
+    <p class="muted small">${tr('Si crea nella Console di Anthropic, alla voce API keys.')} <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">${tr('Apri la Console')}</a></p>
+    <div class="row"><button class="btn primary" type="button" id="aiSave">${tr('Salva e prova')}</button>${AIS.src==='key'?`<button class="btn" type="button" id="aiDrop">${tr('Togli la chiave')}</button>`:''}<span class="small" id="aiMsg" role="status"></span></div></div>`;
+  const msg=(t,bad)=>{const e=$('#aiMsg');e.textContent=t;e.className='small '+(bad?'neg':'pos');},b=$('#aiSave');
+  const send=async key=>{b.disabled=true;msg(tr('Un momento…'));let r=null;try{r=await (await aiPost('/ai/key',{key})).json();}catch(e){}b.disabled=false;
+    if(r?.ok){await aiState();closeModal(m);toast(tr(key?'Ingegnere IA attivo':'Chiave tolta'));}else msg(tr({form:'Non sembra una chiave Anthropic: comincia con sk-ant-.',key:'Anthropic non riconosce questa chiave.',net:'Non riesco a provarla: controlla internet.'}[r?.error]||AI_SAY[r?.error]||'Non riesco a salvarla.'),true);};
+  b.onclick=()=>{const k=$('#aiKey').value.trim();k?send(k):msg(tr('Incolla la chiave qui sopra.'),true);};$('#aiKey').onkeydown=e=>{if(e.key==='Enter')b.click();};if($('#aiDrop'))$('#aiDrop').onclick=()=>send('');
+  openModal('#mAI');$('#aiKey').focus();}
+
+// ---------- the numbers for the setup question: the findings of the engineer page, in its own words ----------
+function aiFindings(S,su){try{const F=engFindings(DIAG,S,su,engLaps(S)).filter(f=>f.s>0).sort((a,b)=>b.s-a.s).slice(0,8);
+    return F.map(f=>`- ${f.s>1?'IMPORTANTE':'da controllare'}: ${f.t}${f.ev.length?` (${f.ev.join('; ')})`:''}${f.fx.length?`. L'app propone: ${f.fx.filter(x=>!x.conflict).slice(0,2).map(x=>`${x.label} ${x.dir}${x.now?` (ora ${x.now})`:''}`).join('; ')}`:''}`).join('\n');}catch(e){return '';}}
+// ---------- Telemetria: the two laps on screen (B = yours, A = the reference) ----------
+function aiTwPrompt(){const D=TW.D,lB=TW.SA?.laps.find(l=>l.i===TW.a),lA=TW.SB?.laps.find(l=>l.i===TW.b);if(!D||!lA||!lB)return '';const n=(v,d=0)=>Number.isFinite(v)?v.toFixed(d):'n.d.',c=S=>`${S.cond?.label||''}, pista ${n(S.cond?.track?.avg,0)} °C`;
+  const R=D.corners.filter(x=>x.B&&Number.isFinite(x.dt)).map(x=>{const p=x.dt>.005?twLossPick(x):null;return `T${x.k}: ${x.dt>0?'+':''}${n(x.dt,3)} s; frenata B ${n(x.brake)} m / A ${n(x.B.brake)} m; velocità minima B ${n(x.vMin)} / A ${n(x.B.vMin)} km/h; marcia B ${n(x.gear)} / A ${n(x.B.gear)}; gas pieno B ${n(x.fullThr)} m / A ${n(x.B.fullThr)} m; velocità in uscita B ${n(x.vExit)} / A ${n(x.B.vExit)} km/h${p?`; l'app indica: ${p.t}`:''}`;});
+  return `Confronta due giri sulla stessa pista e spiega al pilota dove e come guadagnare tempo.
+
+Pista: ${TW.SA.meta.venue}. Auto: ${TW.SA.meta.car||TW.SA.meta.carTwin||'n.d.'}${TW.SB.id!==TW.SA.id?` (B), ${TW.SB.meta.car||TW.SB.meta.carTwin||'n.d.'} (A)`:''}.
+Giro B, quello del pilota: ${fmtLap(lB.time)} (${c(TW.SA)}). Giro A, il riferimento: ${fmtLap(lA.time)} (${c(TW.SB)}).
+Curva per curva: tempo B meno A nel tratto (+ = il pilota perde), metri dal traguardo.
+${R.join('\n')}
+
+Formato: una riga con quanto si può recuperare; le 3 curve più importanti, ognuna con cosa fa di diverso il giro A (numeri) e cosa provare; un'abitudine generale solo se si ripete in più curve. Se le condizioni o le auto sono diverse, dillo.`;}
+function aiTwPanel(w){if(!AIS.can||!TW.D?.gB)return $('#twAI')?.remove();const k=[TW.SA?.id,TW.a,TW.SB?.id,TW.b].join('|');let e=$('#twAI');if(AIS.tw.k!==k)AIS.tw={k,html:''};
+  if(!e){e=document.createElement('div');e.id='twAI';e.className='panel ai';e.innerHTML=`<div class="panel-h"><h3>${tr('Ingegnere IA')}</h3><button class="btn" id="twAsk" type="button">${tr('Analizza i due giri')}</button></div><div id="twAnswer"></div>`;w.append(e);
+    $('#twAsk').onclick=async()=>{const q=aiTwPrompt(),b=$('#twAsk'),key=AIS.tw.k;if(!q)return;$('#twAnswer').innerHTML='';b.disabled=true;const t=await runAI([{role:'user',content:q}],$('#twAnswer'));b.disabled=false;if(t&&AIS.tw.k===key)AIS.tw.html=$('#twAnswer').innerHTML;};aiPanels();}
+  if(e.dataset.k!==k){e.dataset.k=k;$('#twAnswer').innerHTML=AIS.tw.html;}}
 // ================= SETUP =================
 let DIAG=null;
 RENDER.setup=()=>{
@@ -8728,7 +8883,7 @@ function diagnose(S,laps,su){
 let SAMPLE=null;
 async function initAI(){
   try{if(window.claude?.use)SAMPLE=await window.claude.use('sample');}catch(e){SAMPLE=null;}
-  if(!SAMPLE)['#suAI','#cmpAI'].forEach(id=>{const p=$(id);if(p)p.classList.add('noai');});   // no answer possible here: the panels are not shown
+  if(!SAMPLE)await aiState();   // through the bridge (ai.js); without it no answer is possible and the panels are not shown
 }
 function md(s){
   const lines=esc(s).split('\n');let html='',inList=null,inTable=false;
@@ -8747,24 +8902,24 @@ function md(s){
 async function runAI(turns,outEl,tier='complex'){
   if(!SAMPLE)return null;
   const box=document.createElement('div');box.className='answer';box.innerHTML='<span class="spin"></span> <span class="muted small">L’ingegnere sta analizzando i dati…</span>';outEl.appendChild(box);
-  try{const r=await SAMPLE(turns.map((t,i)=>i===0&&t.role==="user"?{...t,content:t.content+AI_LANG()}:t),{modelTier:tier,cache:false,onText:({text})=>{box.innerHTML=md(text);}});box.innerHTML=md(r.text);return r.text;}
-  catch(e){if(e?.code==='not_granted')box.innerHTML='<div class="note">Serve il tuo consenso per usare l’assistente: riprova e accetta la richiesta.</div>';else if(e?.code==='rate_limited')box.innerHTML='<div class="note">Troppe richieste ravvicinate: aspetta un minuto e riprova</div>';else{box.innerHTML=`<div class="note">Nessuna risposta (${esc(e?.message||e?.code||'errore')}). Riprova tra poco.</div>`;if(e?.text)box.innerHTML+=md(e.text);}return null;}
+  try{const r=await SAMPLE(turns.map((t,i)=>i===0&&t.role==="user"?{...t,content:t.content+AI_LANG()}:t),{modelTier:tier,cache:false,onText:({text})=>{box.innerHTML=md(text);}});box.innerHTML=md(r.text)+(r.usd>0?`<p class="muted small">${esc(aiCost(r.usd))}</p>`:'');return r.text;}
+  catch(e){if(e?.say){box.innerHTML=(e.text?md(e.text):'')+`<div class="note">${esc(e.say)}</div>`;}else if(e?.code==='not_granted')box.innerHTML='<div class="note">Serve il tuo consenso per usare l’assistente: riprova e accetta la richiesta.</div>';else if(e?.code==='rate_limited')box.innerHTML='<div class="note">Troppe richieste ravvicinate: aspetta un minuto e riprova</div>';else{box.innerHTML=`<div class="note">Nessuna risposta (${esc(e?.message||e?.code||'errore')}). Riprova tra poco.</div>`;if(e?.text)box.innerHTML+=md(e.text);}return null;}
 }
 let suTurns=[];
 function setupPrompt(){
   const S=active()?.S,su=analysisSetup(S);
   const probs=$$('#suChips .pchip[aria-pressed="true"]').map(b=>b.dataset.label||b.textContent),txt=$('#suText').value.trim();
-  const tele=DIAG&&S?`TELEMETRIA (${S.label}, pilota ${S.meta.driver}, auto ${S.meta.car||S.merged?.d.car||'n.d.'}):\n- `+DIAG.summary.join('\n- '):'Nessuna telemetria.';
-  return `Sei un ingegnere di pista esperto di Le Mans Ultimate (simulatore, fisica rFactor 2). Aiuti un pilota sim racing a risolvere problemi di guida modificando il setup. Rispondi in italiano, concreto.
+  const tele=DIAG&&S?`TELEMETRIA (${S.label}, auto ${S.meta.car||S.merged?.d.car||S.meta.carTwin||'n.d.'}):\n- `+DIAG.summary.join('\n- '):'Nessuna telemetria.',found=DIAG&&S?aiFindings(S,su):'';
+  return `Il pilota vuole risolvere un problema di guida modificando il setup.
 
 PROBLEMI RIFERITI: ${probs.length?probs.join(', '):'nessuno: individua tu i problemi principali dai dati'}
 DESCRIZIONE: ${txt||'(nessuna)'}
 
-SETUP ATTUALE (${su?su.name:'non caricato'}; dopo = il valore mostrato nel gioco, l'indice è il click):
-${su?setupText(su):'Setup non disponibile: ragiona in termini generici.'}
+SETUP ATTUALE (${su?'caricato':'non caricato'}; dopo = il valore mostrato nel gioco, l'indice è il click):
+${su?setupText(su).replace(/^Note: .*(\n(?![\[]|Auto:).*)*\n?/m,''):'Setup non disponibile: ragiona in termini generici.'}
 
 ${tele}
-
+${found?`\nDIAGNOSI DELL'APP (regole fisse sugli stessi dati: confermala o spiega perché no):\n${found}\n`:''}
 ISTRUZIONI:
 1. Diagnosi breve (3-5 righe) che collega problemi e dati; di' se i dati confermano o no il problema, e se le condizioni pista (temperatura, bagnato) possono spiegarlo.
 2. Tabella Markdown delle modifiche in ordine di priorità: Priorità | Parametro (nome del menu setup) | Da | A | Perché. Passi piccoli (1-2 click), massimo 5 modifiche, partendo dai valori del setup.
@@ -8773,9 +8928,9 @@ ISTRUZIONI:
 }
 function cmpPrompt(){
   const {SA,SB,la,lb,rows,ga,gb}=cmpCur;const tot=gb.t[gb.n-1]-ga.t[ga.n-1];
-  return `Sei un coach di guida per Le Mans Ultimate. Confronta due giri sulla stessa pista e spiega dove e come guadagnare tempo. Italiano, consigli pratici (punti di frenata, velocità minima, gas, marce). Niente premesse.
+  return `Confronta due giri sulla stessa pista e spiega dove e come guadagnare tempo: punti di frenata, velocità minima, gas, marce.
 
-Pista: ${SA.meta.venue}. Giro A ${fmtLap(la.time)} (${SA.meta.driver||'A'}, pista ${fx(SA.cond.track?.avg,1)} °C, ${SA.cond.label}). Giro B ${fmtLap(lb.time)} (${SB.meta.driver||'B'}, pista ${fx(SB.cond.track?.avg,1)} °C, ${SB.cond.label}). Distacco B−A ${tot.toFixed(3)} s. Chi chiede aiuto guida il giro più lento (${tot>0?'B':'A'}).
+Pista: ${SA.meta.venue}. Giro A ${fmtLap(la.time)} (pista ${fx(SA.cond.track?.avg,1)} °C, ${SA.cond.label}). Giro B ${fmtLap(lb.time)} (pista ${fx(SB.cond.track?.avg,1)} °C, ${SB.cond.label}). Distacco B−A ${tot.toFixed(3)} s. Chi chiede aiuto guida il giro più lento (${tot>0?'B':'A'}).
 
 Curva per curva (metri dal traguardo; lift = nessuna frenata; Δ = tempo B − A nel tratto):
 ${rows.map(r=>`T${r.k} [${r.dS.toFixed(0)}-${r.dE.toFixed(0)}m]: frenata A ${r.brake!=null?r.brake.toFixed(0):'lift'} / B ${r.brakeB!=null?r.brakeB.toFixed(0):'lift'}; vel.min A ${r.vMin.toFixed(0)} / B ${r.vMinB.toFixed(0)}; marcia A ${r.gear}; gas pieno A ${r.fullThr!=null?r.fullThr.toFixed(0):'-'} / B ${r.fullB!=null?r.fullB.toFixed(0):'-'}; tempo A ${r.tA.toFixed(2)} / B ${r.tB.toFixed(2)}; Δ ${r.dt>0?'+':''}${r.dt.toFixed(3)}`).join('\n')}

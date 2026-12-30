@@ -1,21 +1,20 @@
 {
  "app": {
   "file": "Data_Engineer.html",
-  "sha256": "fe03c4442b0cb64681933cf6ee2934f139d63b86f98db1d32f7fb3f2ba07472a"
+  "sha256": "fcf7d5ac4484178a7b62476686310d0db65a23e54a883ca636fbba0f65a9aed8"
  },
  "bridge": {
   "file": "DataEngineerBridge.exe",
-  "sha256": "e2f7f81b6f5cae87fc048c03bbf97680f7d8ae3f2b5b94de7c0d4da06881009f"
+  "sha256": "34b40fa2b1ab51baa6bd90a18150b7d1d50cddec00e558977ce78b007465898a"
  },
  "date": "2026-12-30",
  "notes": [
-  "Sottosterzo e sovrasterzo ora si leggono da quanto scivolano davvero le ruote davanti e dietro, e si confrontano con il normale della tua auto. I valori di partenza vengono da 365 uscite vere; dopo 8 uscite con la stessa auto valgono i tuoi.\r",
-  "Corretto un errore importante: l'app diceva quasi sempre «sottosterzo nelle curve veloci» e consigliava di togliere ala. Era un difetto della formula, non dell'auto. Su 148 uscite vere scattava 123 volte, adesso 3.\r",
-  "Corretta l'aderenza delle gomme: il gioco scrive quella che resta e l'app la mostrava come quella usata.\r",
-  "I file MoTeC dicono finalmente quale auto e quale classe sono: la Libreria lo scrive e i Progressi non mescolano più auto diverse sulla stessa pista.\r",
-  "Degrado delle gomme misurato sul tuo archivio, per auto e pista, quando i giri bastano. Lo trovi nella Panoramica e nella strategia del Muretto, con scritto su quanti giri.\r",
-  "Effetto della benzina proporzionato alla lunghezza del giro, invece di 0,03 s per litro su tutte le piste. Se non si può misurare sui tuoi giri, l'app lo dice.\r"
+  "Muretto, scheda Auto: distacco dal vivo metro per metro mentre la macchina gira, contro il miglior giro della sessione, il tuo record o l'ultimo giro. Vedi il tempo previsto a fine giro e in quale curva stai perdendo.\r",
+  "Ingegnere IA, facoltativo: un modello di Anthropic legge i numeri già calcolati e scrive cosa provare. Lo trovi in Race Engineer, nella Telemetria e nel Debrief. È spento finché non inserisci una tua chiave Anthropic. Si paga a consumo sul tuo account, e sotto ogni risposta leggi quanto è costata.\r",
+  "Dell'IA partono solo tempi, curve, setup e diagnosi: mai i file, mai i nomi dei piloti. La chiave resta sul tuo PC, cifrata da Windows. Se il modello non risponde a una domanda, può rispondere al suo posto un altro modello di Anthropic.\r",
+  "Progressi: confronta il tuo passo con una gara vera del WEC o dell'ELMS. Scarichi il CSV dal sito dei tempi ufficiali, lo importi e vedi il distacco dalla tua classe e da ogni macchina.\r",
+  "Il programma pesa 6 MB in più per l'ingegnere IA. L'aggiornamento ora aspetta fino a 5 minuti, così arriva anche con una linea lenta.\r"
  ],
- "sig": "TWmQGbgy0+vlUpd+ZS1QmWBGujv86vnPCJ/ShCmykEuHGgtNAhuUj05H3xPVUxJVqEllza7ix+oQ9ao4nKPNBw==",
- "version": "3.7.0"
+ "sig": "+kEaHKFvPLSIRahSRqM/nVBkZ9jkzu1lUgvhpa4cF1XhefddxoSeuoLfpYx6i0K/37cWH6dpwqeCsnJ+4czPCA==",
+ "version": "3.8.0"
 }

@@ -108,7 +108,7 @@ function diagnose(S,laps,su){
 let SAMPLE=null;
 async function initAI(){
   try{if(window.claude?.use)SAMPLE=await window.claude.use('sample');}catch(e){SAMPLE=null;}
-  if(!SAMPLE)['#suAI','#cmpAI'].forEach(id=>{const p=$(id);if(p)p.classList.add('noai');});   // no answer possible here: the panels are not shown
+  if(!SAMPLE)await aiState();   // through the bridge (ai.js); without it no answer is possible and the panels are not shown
 }
 function md(s){
   const lines=esc(s).split('\n');let html='',inList=null,inTable=false;
@@ -127,24 +127,24 @@ function md(s){
 async function runAI(turns,outEl,tier='complex'){
   if(!SAMPLE)return null;
   const box=document.createElement('div');box.className='answer';box.innerHTML='<span class="spin"></span> <span class="muted small">L’ingegnere sta analizzando i dati…</span>';outEl.appendChild(box);
-  try{const r=await SAMPLE(turns.map((t,i)=>i===0&&t.role==="user"?{...t,content:t.content+AI_LANG()}:t),{modelTier:tier,cache:false,onText:({text})=>{box.innerHTML=md(text);}});box.innerHTML=md(r.text);return r.text;}
-  catch(e){if(e?.code==='not_granted')box.innerHTML='<div class="note">Serve il tuo consenso per usare l’assistente: riprova e accetta la richiesta.</div>';else if(e?.code==='rate_limited')box.innerHTML='<div class="note">Troppe richieste ravvicinate: aspetta un minuto e riprova</div>';else{box.innerHTML=`<div class="note">Nessuna risposta (${esc(e?.message||e?.code||'errore')}). Riprova tra poco.</div>`;if(e?.text)box.innerHTML+=md(e.text);}return null;}
+  try{const r=await SAMPLE(turns.map((t,i)=>i===0&&t.role==="user"?{...t,content:t.content+AI_LANG()}:t),{modelTier:tier,cache:false,onText:({text})=>{box.innerHTML=md(text);}});box.innerHTML=md(r.text)+(r.usd>0?`<p class="muted small">${esc(aiCost(r.usd))}</p>`:'');return r.text;}
+  catch(e){if(e?.say){box.innerHTML=(e.text?md(e.text):'')+`<div class="note">${esc(e.say)}</div>`;}else if(e?.code==='not_granted')box.innerHTML='<div class="note">Serve il tuo consenso per usare l’assistente: riprova e accetta la richiesta.</div>';else if(e?.code==='rate_limited')box.innerHTML='<div class="note">Troppe richieste ravvicinate: aspetta un minuto e riprova</div>';else{box.innerHTML=`<div class="note">Nessuna risposta (${esc(e?.message||e?.code||'errore')}). Riprova tra poco.</div>`;if(e?.text)box.innerHTML+=md(e.text);}return null;}
 }
 let suTurns=[];
 function setupPrompt(){
   const S=active()?.S,su=analysisSetup(S);
   const probs=$$('#suChips .pchip[aria-pressed="true"]').map(b=>b.dataset.label||b.textContent),txt=$('#suText').value.trim();
-  const tele=DIAG&&S?`TELEMETRIA (${S.label}, pilota ${S.meta.driver}, auto ${S.meta.car||S.merged?.d.car||'n.d.'}):\n- `+DIAG.summary.join('\n- '):'Nessuna telemetria.';
-  return `Sei un ingegnere di pista esperto di Le Mans Ultimate (simulatore, fisica rFactor 2). Aiuti un pilota sim racing a risolvere problemi di guida modificando il setup. Rispondi in italiano, concreto.
+  const tele=DIAG&&S?`TELEMETRIA (${S.label}, auto ${S.meta.car||S.merged?.d.car||S.meta.carTwin||'n.d.'}):\n- `+DIAG.summary.join('\n- '):'Nessuna telemetria.',found=DIAG&&S?aiFindings(S,su):'';
+  return `Il pilota vuole risolvere un problema di guida modificando il setup.
 
 PROBLEMI RIFERITI: ${probs.length?probs.join(', '):'nessuno: individua tu i problemi principali dai dati'}
 DESCRIZIONE: ${txt||'(nessuna)'}
 
-SETUP ATTUALE (${su?su.name:'non caricato'}; dopo = il valore mostrato nel gioco, l'indice è il click):
-${su?setupText(su):'Setup non disponibile: ragiona in termini generici.'}
+SETUP ATTUALE (${su?'caricato':'non caricato'}; dopo = il valore mostrato nel gioco, l'indice è il click):
+${su?setupText(su).replace(/^Note: .*(\n(?![\[]|Auto:).*)*\n?/m,''):'Setup non disponibile: ragiona in termini generici.'}
 
 ${tele}
-
+${found?`\nDIAGNOSI DELL'APP (regole fisse sugli stessi dati: confermala o spiega perché no):\n${found}\n`:''}
 ISTRUZIONI:
 1. Diagnosi breve (3-5 righe) che collega problemi e dati; di' se i dati confermano o no il problema, e se le condizioni pista (temperatura, bagnato) possono spiegarlo.
 2. Tabella Markdown delle modifiche in ordine di priorità: Priorità | Parametro (nome del menu setup) | Da | A | Perché. Passi piccoli (1-2 click), massimo 5 modifiche, partendo dai valori del setup.
@@ -153,9 +153,9 @@ ISTRUZIONI:
 }
 function cmpPrompt(){
   const {SA,SB,la,lb,rows,ga,gb}=cmpCur;const tot=gb.t[gb.n-1]-ga.t[ga.n-1];
-  return `Sei un coach di guida per Le Mans Ultimate. Confronta due giri sulla stessa pista e spiega dove e come guadagnare tempo. Italiano, consigli pratici (punti di frenata, velocità minima, gas, marce). Niente premesse.
+  return `Confronta due giri sulla stessa pista e spiega dove e come guadagnare tempo: punti di frenata, velocità minima, gas, marce.
 
-Pista: ${SA.meta.venue}. Giro A ${fmtLap(la.time)} (${SA.meta.driver||'A'}, pista ${fx(SA.cond.track?.avg,1)} °C, ${SA.cond.label}). Giro B ${fmtLap(lb.time)} (${SB.meta.driver||'B'}, pista ${fx(SB.cond.track?.avg,1)} °C, ${SB.cond.label}). Distacco B−A ${tot.toFixed(3)} s. Chi chiede aiuto guida il giro più lento (${tot>0?'B':'A'}).
+Pista: ${SA.meta.venue}. Giro A ${fmtLap(la.time)} (pista ${fx(SA.cond.track?.avg,1)} °C, ${SA.cond.label}). Giro B ${fmtLap(lb.time)} (pista ${fx(SB.cond.track?.avg,1)} °C, ${SB.cond.label}). Distacco B−A ${tot.toFixed(3)} s. Chi chiede aiuto guida il giro più lento (${tot>0?'B':'A'}).
 
 Curva per curva (metri dal traguardo; lift = nessuna frenata; Δ = tempo B − A nel tratto):
 ${rows.map(r=>`T${r.k} [${r.dS.toFixed(0)}-${r.dE.toFixed(0)}m]: frenata A ${r.brake!=null?r.brake.toFixed(0):'lift'} / B ${r.brakeB!=null?r.brakeB.toFixed(0):'lift'}; vel.min A ${r.vMin.toFixed(0)} / B ${r.vMinB.toFixed(0)}; marcia A ${r.gear}; gas pieno A ${r.fullThr!=null?r.fullThr.toFixed(0):'-'} / B ${r.fullB!=null?r.fullB.toFixed(0):'-'}; tempo A ${r.tA.toFixed(2)} / B ${r.tB.toFixed(2)}; Δ ${r.dt>0?'+':''}${r.dt.toFixed(3)}`).join('\n')}

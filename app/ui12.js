@@ -118,7 +118,7 @@ function liveIn_(id,kind,d,ret){
   const D=LIVE.drivers[id]||(LIVE.drivers[id]={id,hi:null,car:null,carAt:0,laps:null,ev:null,seen:0});D.seen=Date.now();
   if(kind==='hi')D.hi=d;
   else if(kind==='car'){D.car=d;D.carAt=Date.now();const k=d.car||id;const B=LIVE.buf[k]||(LIVE.buf[k]=[]);(d.smp||[]).forEach(s=>{if(!B.length||s[0]>B[B.length-1][0])B.push(s);else if(s[0]<B[B.length-1][0]-5)B.length=0,B.push(s);});
-    while(B.length&&B[B.length-1][0]-B[0][0]>90)B.shift();
+    while(B.length&&B[B.length-1][0]-B[0][0]>90)B.shift();dlAdd(k,d,LIVE.L.sc?.i);
     if(LIVE.trailKey&&(d.x||d.z)&&!d.pit){const x=Math.round(d.x/4)*4,z=Math.round(d.z/4)*4,k=x+','+z;if(!LIVE.trail.has(k)&&LIVE.trail.size<6000)LIVE.trail.set(k,[x,z]);}}
   // standings from one bridge at a time: every PC sees them a little differently, mixing them made the board jump.
   // Another bridge takes over only when this one has been silent for 4 s.
