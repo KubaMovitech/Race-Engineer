@@ -22,10 +22,10 @@ try{for(const lang of ['it'])for(const [width,height] of [[1366,768],[1920,1080]
   await p.evaluate(()=>document.querySelectorAll('.modal').forEach(m=>m.hidden=true));
   await p.evaluate(n=>proGo(n),'tech');await p.waitForSelector('#techSetup');
   await p.selectOption('#techSetup','svm:Desktop-A.svm');await p.locator('[data-ses="ok"]').click();
-  await p.waitForFunction(()=>sesSetupGet(active().S)?.st==='confermato');
+  await p.waitForFunction(()=>sesSetupGet(active().S)?.st==='confermato'&&!document.querySelector('[data-ses="ok"]'));
   await p.selectOption('#techSetup','svm:Desktop-B.svm');
   await p.waitForFunction(()=>DIAG?.su?.snapshot&&setupVal(DIAG.su,'PressureSetting','FRONTLEFT')==='150 kPa');checks++;
-  await p.locator('[data-ses="selected"]').click();
+  await p.locator('[data-ses="selected"]').click({timeout:15000}).catch(async e=>{console.log('stato',JSON.stringify(await p.evaluate(()=>({scelto:document.querySelector('#suFile').value,pagina:document.querySelector('#techSetup')?.value,sessione:sesSetupGet(active().S)?.name,pulsanti:[...document.querySelectorAll('[data-ses]')].map(b=>b.dataset.ses),vista:curView(),scheda:LS.get('su:tab','')}))),errors);throw e;});
   await p.waitForFunction(()=>setupVal(DIAG.su,'PressureSetting','FRONTLEFT')==='180 kPa');checks++;
   await p.locator('[data-ses="saved"]').click();
   await p.waitForFunction(()=>setupVal(DIAG.su,'PressureSetting','FRONTLEFT')==='150 kPa');checks++;

@@ -606,6 +606,13 @@ console.log('35. Tratti del giro: curve e rettilinei, tempi, giro mobile, accele
   const M=C.sxExt(h,'acc',[100,140,150]);ok(near(M.min['140|150'].t,t[1350]-t[1300],0.03)&&near(M.max['140|150'].t,t[350]-t[280],0.03),'da → a: il più rapido e il più lento tra le accelerazioni');
   const q=C.sxStats(h,v,0,700);ok(near(q.min,100,0.01)&&near(q.max,200,0.01)&&q.avg<150&&near(q.avg,700*3.6/(t[700]),0.5),'media pesata sul tempo, non sui metri');
   ok(C.sxVs(h,R[0],h).dt===0,'stesso tratto contro sé stesso: differenza zero');}
+console.log('35b. Curve uguali per tutta la sessione');
+{// on one lap the driver lifts on a straight: that lap alone shows a fifth slow point, the corners stay four and keep their numbers
+  const S=circuit(()=>({})),L=S.laps.filter(l=>l.complete&&l.time>0),X=L[3],c=S.ch['Ground Speed'],g0=C.lapGrid(S,X,1),t0=g0.t[500],t1=g0.t[640],T0=X.t0??0;
+  for(let i=Math.floor((T0+t0)*c.f);i<=Math.ceil((T0+t1)*c.f);i++){const u=(i/c.f-T0-t0)/(t1-t0);if(u>0&&u<1)c.v[i]*=1-.35*Math.sin(Math.PI*u)**2;}
+  S.cache.clear();const raw=C.detectCorners(C.lapGrid(S,X,1),true).length,per=L.map(l=>C.enSegs(C.lapGrid(S,l,1)).corners),base=per[0].map(q=>q.dApex);
+  ok(raw===5&&base.length===4,`il giro con l'alzata mostra ${raw} punti lenti, la pista ha ${base.length} curve`);
+  ok(per.every(P=>P.length===4&&P.every((q,k)=>q.k===per[0][k].k&&Math.abs(q.dApex-base[k])<40)),'stesse curve e stessi numeri in tutti i giri');}
 console.log('36. Linea ideale: posizione, bordi, tempo minimo, confronto con il giro');
 {// a rectangle with four left corners of 45 m, 12 m wide, driven near the middle; the longitude is written in steps of 1.3 m
   const R0=45,A=560,B=300,LL=2*(A+B)-8*R0+2*Math.PI*R0,f=50,lat0=39.8,lon0=-86.2,kx=Math.cos(lat0*Math.PI/180)*111320;

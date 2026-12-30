@@ -42,6 +42,9 @@ pezzo di comportamento che dipende dall'ordine.
 - `python3 tools/check_release.py --allow-unreleased` (controllo automatico) segnala come avviso, non come errore, i sorgenti
   cambiati dopo l'ultima versione pubblicata; senza l'opzione (prima di pubblicare) resta un errore.
 
+- `node tools/smoke_telemetria.js <url-bridge> <fixture.ld> [cartella-schermate]` (dalla 3.4) prova a quattro larghezze eventi, tratti,
+  minimo/massimo/media, linea ideale con le viste 3D, pedali nel Driver Coach e cause nel Race Engineer.
+
 ### Verifica desktop e setup storico
 - `node tools/smoke_desktop.js <url-bridge> <fixture.ld> [cartella-schermate]` verifica a
   1366×768 e 1920×1080: copia confermata del setup, esplorazione esplicita di un altro setup, aggiornamento
@@ -365,3 +368,22 @@ pezzo di comportamento che dipende dall'ordine.
 - **Usura gomme nel MoTeC**: è già in percentuale (0 → 8,8) e può essere consumo o vita residua: decide il verso nei giri, non il valore.
 - **Cartella del gioco**: si legge solo con `udDir()` (`bridge/svmsave.go`). Il gioco la scrive con la barra finale, e senza `filepath.Clean` la LOG
   dei MoTeC veniva cercata in `UserData\LOG` (`userdata_test.go`). Dopo una pubblicazione guardare anche il bridge vero, non solo quello di prova.
+
+## Eventi, cause, tratti, linea ideale, Muretto (dalla 3.4)
+- **Eventi** (`app/events.js`, solo calcoli; disegno in `app/evview.js`): bloccaggi, pattinamenti, sbandate, TC, ABS, senza pedali, lift-and-coast.
+  È l'unica definizione di tutta l'app: Coach, Race Engineer e grafici leggono da lì. Il segnale del gioco vince; senza, si usa lo slittamento della ruota.
+- **Numeri di curva**: `trackApexes` (`core.js`) trova i punti lenti presenti in almeno metà dei giri buoni. `detectCorners(g)` usa sempre quelli;
+  `detectCorners(g,true)` guarda solo il giro dato.
+- **Cause** (`app/cause.js`, `app/engdiag.js`): problema per fase (ingresso, centro, uscita) e velocità della curva, cause ordinate con il dato che le conferma
+  o le esclude. La regola del differenziale sta solo qui.
+- **Tratti** (`app/sections.js`, `app/secview.js`): curva = dalla frenata al gas pieno. La somma dei tratti è il tempo sul giro.
+- **Posizione** (`geoFuse` in `srcmatch.js`): la longitudine del `.ld` va a scatti di circa 1,3 m. Il GPS si unisce alla curvatura presa da G laterale e velocità;
+  se le due non vanno d'accordo (scarto oltre 1,6 m) resta il solo GPS.
+- **Linea ideale** (`app/line.js`, disegno in `app/lineview.js`): pista dai canali `Path Lateral` e `Track Edge`, nodi ogni 4 m, limiti = bordi oppure il punto più
+  largo mai usato (con sei giri il più largo non conta). Il grip, il motore e i freni si misurano dai giri della sessione (`lnGrip`), poi `lnTune` sposta la
+  linea finché il tempo scende. Il confronto è sempre modello contro modello; l'errore contro il giro vero è scritto sul riquadro e sopra il 3% l'app avvisa.
+  Il file non ha la quota: la pista è piana.
+- **Muretto** (`app/muend.js`, conti in `strat.js`): `stFlag` (margine in secondi verso un giro in più o in meno), `stFlagNeeds`, `stStopsLeft`, `stTyreLife`, `stStints`.
+  I pannelli sono `fin`, `dur` e `gir`. Chi ha una disposizione propria li trova tra i pannelli nascosti.
+- **Freni**: nei DuckDB veri il disco perde circa 0,002 mm a giro, quindi nessuna previsione di durata. Il valore che il gioco dà per la sosta ha un'unità
+  non verificata.

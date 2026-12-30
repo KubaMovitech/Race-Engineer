@@ -30,7 +30,7 @@ function sxTimesHTML(box,D){const S=TW.SA;let laps=enLaps(S);if(!laps.includes(D
       <tr class="ptot"><td class="l">${tr('Giro')}</td>${show.map(r=>`<td>${twTm(r.l.time).replace(/(,\d\d)\d$/,'$1')}</td>`).join('')}<td class="bst">${twTm(T.eclectic)}</td><td class="l">${many?`${sxF(gl.reduce((a,b)=>a+b,0),2)} s`:'—'}</td></tr></tbody></table></div>
     <p class="muted small">${tr('Curva = dalla frenata fino al gas pieno in uscita. Viola: il migliore di quel tratto. Verde: entro lo 0,4%. «Di solito perdi» è la distanza tra il tuo tempo mediano e il migliore.')}</p>`;
   box.querySelector('.sxall')?.addEventListener('click',()=>{LS.set('sx:all',!all);sxPanel(D);});
-  const f=T.rows[0]&&lapGrid(S,ref,1,undefined).n?(D.n-1)/(lapGrid(S,ref,1).n-1):1;
+  const f=(D.n-1)/(lapGrid(S,ref,1).n-1);
   box.querySelectorAll('tr[data-k]').forEach(r=>{const go=()=>{const s=T.sec[+r.dataset.k];sxZoom(D,Math.round(s.i0*f),Math.round(s.i1*f));};r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter')go();};});}
 
 // ---------- 2. accelerations and brakings ----------
