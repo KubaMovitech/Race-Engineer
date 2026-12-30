@@ -106,7 +106,7 @@ const GUIDE_P={
     much:'Se l\'auto gira solo togliendo tanto precarico e poi è nervosa a ogni rilascio, stai curando un sintomo.',chk:'Una curva lenta a gas zero e una con gas progressivo: imbardata, sterzo e velocità ruote.'},
   diffpower:{t:'Differenziale in trazione (power)',g:'Trasmissione',w:'Quanto si blocca il differenziale con il gas.',
     up:'Più chiuso: spinge anche con una ruota scarica, ma l\'auto tende ad andare dritta in uscita.',dn:'Più aperto: ruota con il gas, ma la ruota interna può pattinare.',
-    much:'"Più chiuso = più trazione" non è sempre vero: con tanto grip porta sottosterzo e fa scivolare entrambe le ruote.',chk:'Separa gas pieno, primo gas e rilascio: verifica che l\'effetto sia lì.',tele:'spin'},
+    much:'"Più chiuso = più trazione" non è sempre vero: con tanto grip porta sottosterzo e fa scivolare entrambe le ruote. Regola: pattina solo l\'interna, più chiuso; pattinano tutte e due, più aperto.',chk:'Separa gas pieno, primo gas e rilascio: verifica che l\'effetto sia lì.',tele:'spin'},
   diffcoast:{t:'Differenziale in rilascio (coast)',g:'Trasmissione',w:'Quanto si blocca il differenziale in rilascio e in frenata.',
     up:'Più chiuso: retro più stabile in ingresso, ma frena la rotazione.',dn:'Più aperto: ingresso più libero, con rischio di rotazione eccessiva.',
     much:'Auto che non vuole girare in ingresso pur con il freno ben ripartito.',chk:'Ingresso curva con freno simile: imbardata e sterzo.'},
@@ -144,7 +144,7 @@ const GUIDE_SYM=[
   {s:'Lenta sul dritto',f:['Controlla l\'uscita dalla curva prima e la scia','rapporti/limitatore, ala e radiatori','misura la velocità a parità di distanza'],p:'Togliere ala per 3 km/h può farti perdere di più nelle curve veloci e in frenata.',k:['wing','gears','radiator']},
   {s:'Gomme fredde (pioggia, notte, pista fredda)',f:['Pressione un po\' più bassa','prese freni più chiuse','un po\' più di convergenza','meno TC/ABS se ti frena l\'uscita'],p:'Controlla la temperatura ideale della mescola nel menu box.',k:['pressure','ducts','toe','tc']},
   {s:'Gomme surriscaldate',f:['Pressione un po\' più alta','meno convergenza e meno campanatura','guida più pulita: meno correzioni e pattinamento'],p:'Se scalda solo il posteriore in uscita, guarda prima TC e differenziale.',k:['pressure','toe','camber','tc']},
-  {s:'Le gomme calano nello stint',f:['Guarda pressioni a caldo e profilo','meno campanatura se l\'interno è troppo caldo','più TC o differenziale più aperto se il posteriore pattina'],p:'Il giro secco che migliora mentre il quinto peggiora = più calore e usura.',k:['pressure','camber','tc','diffpower']}];
+  {s:'Le gomme calano nello stint',f:['Guarda pressioni a caldo e profilo','meno campanatura se l\'interno è troppo caldo','se il posteriore pattina: più TC, poi il differenziale (più chiuso se pattina solo la ruota interna, più aperto se pattinano tutte e due)'],p:'Il giro secco che migliora mentre il quinto peggiora = più calore e usura.',k:['pressure','camber','tc','diffpower']}];
 
 // ---------- 3. tracks: what they ask of the setup ----------
 const GUIDE_TRK={bahrain:['Stop-and-go con staccate forti a T1, T4 e T10, trazione, asfalto abrasivo e caldo','Freni e stabilità nelle lente; occhio al degrado del posteriore.'],

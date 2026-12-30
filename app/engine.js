@@ -47,7 +47,7 @@ function enSegs(g){if(g._c['en:segs'])return g._c['en:segs'];const step=g.d[1]-g
   // the straight after each corner runs to the next corner's approach (the last one to the end of the lap)
   out.forEach((c,k)=>{const nx=out[k+1];const i1=nx?nx.B[0]:n-1;c.ph.str=[c.B[8],Math.max(c.B[8],i1)];});
   const straights=[];const first=out[0]?out[0].B[0]:n-1;if(first*step>=150)straights.push({k:0,name:'Rettilineo del traguardo',i0:0,i1:first});
-  out.forEach(c=>{const [i0,i1]=c.ph.str;if((i1-i0)*step>=150)straights.push({k:c.k,name:'Rettilineo dopo C'+c.k,i0,i1});});
+  out.forEach(c=>{const [i0,i1]=c.ph.str;if((i1-i0)*step>=150)straights.push({k:c.k,name:'Rettilineo dopo T'+c.k,i0,i1});});
   const r={corners:out,straights};g._c['en:segs']=r;return r;}
 
 // ---------- driving metrics of one corner on one lap ----------
@@ -74,9 +74,11 @@ function enCorner(g,c){const S=g.S||{};const sp=g.get('Ground Speed'),br=enCh(g,
   else ['steerMax','steerRate','steerCorr','counter'].forEach(k=>nd(k,''));
   if(gear){let gmin=99,down=0,up=0;for(let i=P.brk[0];i<=P.exi[1];i++){gmin=Math.min(gmin,gear[i]);if(i>P.brk[0]&&gear[i]<gear[i-1]&&i<=c.apex)down++;if(i>c.apex&&gear[i]>gear[i-1])up++;}mis('gearMin',gmin,'');der('down',down,'');der('up',up,'');}else['gearMin','down','up'].forEach(k=>nd(k,''));
   if(rpm)mis('rpmMin',Math.min(...rpm.subarray(P.brk[0],P.exi[1]+1)),'rpm');else nd('rpmMin','rpm');
-  // lock-ups (front wheel slower than the car while braking) and wheelspin (rear faster on throttle)
-  const R={};let wh=true;for(const w of ['FL','FR','RL','RR']){R[w]=typeof wheelRadius==='function'?wheelRadius(g,w):NaN;if(!Number.isFinite(R[w]))wh=false;}
-  if(wh&&br&&th){const slip=(w,i)=>{const ws=g.get('Wheel Rot Speed '+w);const vv=sp[i]/3.6;return vv>5?(Math.abs(ws[i])*R[w]-vv)/vv:0;};
+  // lock-ups of the front and wheelspin of the rear inside this corner: the events of the lap (events.js); a lap without
+  // its own times (an average) reads the wheels point by point
+  const ev=typeof evOnGrid==='function'?evOnGrid(g):null;const R={};let wh=true;for(const w of ['FL','FR','RL','RR']){R[w]=typeof wheelRadius==='function'?wheelRadius(g,w):NaN;if(!Number.isFinite(R[w]))wh=false;}
+  if(ev?.has.lock||ev?.has.spin){const sum=(k,a,b,f)=>ev.L.filter(x=>x.k===k&&x.i0>=a&&x.i0<=b&&(!f||f(x))).reduce((s,x)=>s+x.dur,0);der('lock',sum('lock',i0,c.apex,x=>x.ax==='F'),'s');der('spin',sum('spin',c.apex,i1),'s');}
+  else if(wh&&br&&th){const slip=(w,i)=>{const ws=g.get('Wheel Rot Speed '+w);const vv=sp[i]/3.6;return vv>5?(Math.abs(ws[i])*R[w]-vv)/vv:0;};
     der('lock',enTime(g,i0,c.apex+1,i=>br[i]>10&&Math.min(slip('FL',i),slip('FR',i))<-0.12),'s');der('spin',enTime(g,c.apex,i1,i=>th[i]>20&&Math.max(slip('RL',i),slip('RR',i))>0.10),'s');}
   else{nd('lock','s');nd('spin','s');}
   if(lat&&lon){const gs=enGsum(g);let p=[];for(let i=P.ent[0];i<P.exi[1];i++)p.push(gs.v[i]);der('grip',gs.p95>0?vdMedSafe(p)/gs.p95*100:NaN,'%');}else nd('grip','%');
@@ -239,16 +241,16 @@ function enHandling(S,laps,ref){const key='en:hand:'+ref.i+':'+laps.map(l=>l.i).
       const ph=c.ph?.[gk];out.push({k:c.k,dApex:c.dApex,cls:c.cls,vMin:c.vMin,grp:gk,kind,freq,hit,n:vals.length,size,vals,corr,icv,lim,kerb:(ph?.kerb||0)>0.2,dir:c.dir,
         sub:gk==='ing'?(c.ph?.ing?'frenata e rilascio':''):gk==='cen'?'percorrenza':'trazione'});}}});
   out.forEach(it=>{const v=enVerdict(it,out,C);it.verdict=v.verdict;it.why=v.why;});
-  out.sort((a,b)=>b.freq*Math.abs(b.size)-a.freq*Math.abs(a.size));const r={ok:true,yaw:base.yaw,steer:base.steer,items:out,C};S.cache.set(key,r);return r;}
+  out.sort((a,b)=>b.freq*Math.abs(b.size)-a.freq*Math.abs(a.size));const r={ok:true,yaw:base.yaw,steer:base.steer,items:out,C,classes:base.corners.map(c=>c.cls)};if(typeof hdAttach==='function')hdAttach(S,laps,ref,r);S.cache.set(key,r);return r;}
 // ---------- test program: a planned change and its measured check on a later session (same car and track) ----------
 // t.before keeps the lap-by-lap values of the symptom; the check measures the same corner (±60 m), kind and phase again.
 function enTestNew(it,S,fix,now){return {id:Date.now()+'-'+it.k+it.kind+it.grp,at:Date.now(),car:S.meta?.car||'',trk:S.meta?.venue||'',sid:S.id,k:it.k,d:Math.round(it.dApex),
-  kind:it.kind,grp:it.grp,cls:it.cls,verdict:it.verdict,fix:fix?{key:fix.key,label:fix.label,dir:fix.dir,cost:fix.cost,now:now??null}:null,
+  kind:it.kind,grp:it.grp,cls:it.cls,verdict:it.verdict,fix:fix?{key:fix.key,sec:fix.sec||null,label:fix.label,dir:fix.dir,cost:fix.cost,now:now??null}:null,
   before:{size:it.size,freq:it.freq,n:it.n,vals:(it.vals||[]).slice()},status:'da provare',res:null};}
 function enTestFor(t,S){return t.sid!==S.id&&(!t.car||!S.meta?.car||t.car===S.meta.car)&&(!t.trk||!S.meta?.venue||t.trk===S.meta.venue);}
 // null = this session cannot check it (same session, other car or track)
 function enTestCheck(t,S,H,laps,su){if(!enTestFor(t,S)||!H||!H.ok)return null;const n=laps.length;
-  const val=t.fix&&su&&typeof setupVal==='function'?setupVal(su,t.fix.key):null;const applied=val!=null&&t.fix.now!=null?String(val)!==String(t.fix.now):null;
+  const val=t.fix&&su&&typeof setupVal==='function'?setupVal(su,t.fix.key,t.fix.sec):null;const applied=val!=null&&t.fix.now!=null?String(val)!==String(t.fix.now):null;
   const base={sid:S.id,value:val,applied};if(n<3)return {...base,status:'inconcludente',why:`servono almeno 3 giri confrontabili (${n})`};
   const m=(H.items||[]).find(i=>i.kind===t.kind&&i.grp===t.grp&&Math.abs(i.dApex-t.d)<60);
   if(!m)return {...base,status:'migliorata',why:'il sintomo non supera più la soglia in nessun giro',after:{size:0,freq:0,n}};
@@ -268,17 +270,32 @@ function enVerdict(it,all,C){const n=it.n,lim=it.lim||EN_US,tied=Number.isFinite
   if(it.freq<0.6)return {verdict:'dati',why:'compare solo in alcuni giri senza un legame chiaro con i comandi'};
   return {verdict:'dati',why:n<EN_SETUP_N?`si ripete, ma con ${n} giri non si esclude la guida: ne servono almeno ${EN_SETUP_N}`
     :!(steady||free)?'i comandi del pilota cambiano tra i giri: non si esclude la guida':it.freq<0.8?'non compare in abbastanza giri':'compare in una sola curva e di poco: può essere traiettoria o cordolo'};}
-// setup parameters that act on a symptom (keys of the .svm); the direction is written, never a value or a number of clicks
+// setup parameters that act on a symptom (keys of the .svm); the direction is written, never a value or a number of clicks.
+// {c} where it works: 'lm' slow and medium corners (mechanical), 'mv' medium and fast, 'v' fast (aero); {s} the section of
+// the .svm for the settings of one wheel. Directions as in cause.js (HD_SRC). The power side of the differential is not
+// here: it depends on which wheel spins (EN_DIFF).
 const EN_FIX={
-  'us:ing':[['FrontAntiSwaySetting','barra antirollio anteriore','più morbida','più rotazione in inserimento','meno precisione nei cambi di direzione'],['DiffCoastSetting','differenziale in rilascio','meno bloccato','l\'auto gira di più in rilascio','posteriore meno stabile in frenata'],['RearBrakeSetting','ripartizione di frenata','un passo verso il posteriore','più rotazione in frenata','rischio di bloccaggio al posteriore']],
-  'us:cen':[['FrontAntiSwaySetting','barra antirollio anteriore','più morbida','più appoggio all\'anteriore in percorrenza','più rollio'],['RWSetting','ala posteriore','meno incidenza','bilanciamento aerodinamico più avanti nel veloce','posteriore meno stabile e più usura'],['RearAntiSwaySetting','barra antirollio posteriore','più rigida','più rotazione in percorrenza','trazione più delicata']],
-  'us:usc':[['DiffPowerSetting','differenziale in trazione','meno bloccato','l\'auto chiude di più la traiettoria in uscita','più pattinamento della ruota interna'],['RearAntiSwaySetting','barra antirollio posteriore','più rigida','più rotazione in uscita','trazione più delicata']],
-  'os:ing':[['DiffCoastSetting','differenziale in rilascio','più bloccato','posteriore più stabile in rilascio','meno rotazione in inserimento'],['RearBrakeSetting','ripartizione di frenata','un passo verso l\'anteriore','posteriore più stabile in frenata','più sottosterzo in ingresso'],['RearAntiSwaySetting','barra antirollio posteriore','più morbida','posteriore più stabile','meno rotazione']],
-  'os:cen':[['RearAntiSwaySetting','barra antirollio posteriore','più morbida','posteriore più stabile in percorrenza','più sottosterzo'],['RWSetting','ala posteriore','più incidenza','più carico al posteriore nel veloce','meno velocità sul rettilineo']],
-  'os:usc':[['DiffPowerSetting','differenziale in trazione','più bloccato','trazione più stabile in uscita','più sottosterzo in uscita'],['TractionControlMapSetting','controllo di trazione','un livello più alto','meno pattinamento','meno spinta in uscita'],['RearAntiSwaySetting','barra antirollio posteriore','più morbida','più trazione','meno rotazione']]};
+  'us:ing':[['FrontAntiSwaySetting','barra antirollio anteriore','più morbida','più rotazione in inserimento','meno precisione nei cambi di direzione'],['RearBrakeSetting','ripartizione di frenata','un passo verso il posteriore','più rotazione in frenata','rischio di bloccaggio al posteriore',{c:'lm'}],['DiffCoastSetting','differenziale in rilascio','meno bloccato','l\'auto gira di più in rilascio','posteriore meno stabile in frenata'],['RWSetting','ala posteriore','meno incidenza','bilanciamento aerodinamico più avanti nel veloce','posteriore meno stabile e più usura',{c:'v'}],
+    ['SlowBumpSetting','compressione lenta anteriore','più morbida','il peso arriva prima sulle ruote davanti','il muso affonda di più in frenata',{c:'lm',s:'FRONTLEFT'}],['RideHeightSetting','altezza posteriore','un filo più alta','più peso e più carico sulle ruote davanti','posteriore meno stabile in frenata',{s:'REARLEFT'}],['FrontToeInSetting','convergenza anteriore','un filo più aperta','risposta più pronta quando inizi a sterzare','gomme davanti che scaldano di più sul dritto']],
+  'us:cen':[['FrontAntiSwaySetting','barra antirollio anteriore','più morbida','più appoggio all\'anteriore in percorrenza','più rollio'],['RWSetting','ala posteriore','meno incidenza','bilanciamento aerodinamico più avanti nel veloce','posteriore meno stabile e più usura',{c:'mv'}],['RearAntiSwaySetting','barra antirollio posteriore','più rigida','più rotazione in percorrenza','trazione più delicata'],['DiffPreloadSetting','precarico del differenziale','più basso','l\'auto gira di più tra il freno e il gas','posteriore meno stabile in rilascio',{c:'lm'}],
+    ['SpringSetting','molle anteriori','più morbide','più grip davanti a bassa velocità','più movimento del muso',{c:'lm',s:'FRONTLEFT'}],['SlowReboundSetting','estensione lenta anteriore','più rigida','il muso resta giù quando lasci il freno','ruote davanti meno appoggiate sui dossi',{c:'lm',s:'FRONTLEFT'}],['RideHeightSetting','altezza posteriore','un filo più alta','più carico sulle ruote davanti','posteriore meno stabile in frenata',{s:'REARLEFT'}]],
+  'us:usc':[['RearAntiSwaySetting','barra antirollio posteriore','più rigida','più rotazione in uscita','trazione più delicata'],['SlowReboundSetting','estensione lenta anteriore','più rigida','il muso resta giù quando apri il gas','ruote davanti meno appoggiate sui dossi',{s:'FRONTLEFT'}],['SpringSetting','molle posteriori','più rigide','il posteriore si siede meno','trazione più delicata',{c:'lm',s:'REARLEFT'}],['RWSetting','ala posteriore','meno incidenza','bilanciamento aerodinamico più avanti nel veloce','posteriore meno stabile e più usura',{c:'v'}]],
+  'os:ing':[['RearBrakeSetting','ripartizione di frenata','un passo verso l\'anteriore','posteriore più stabile in frenata','più sottosterzo in ingresso',{c:'lm'}],['DiffCoastSetting','differenziale in rilascio','più bloccato','posteriore più stabile in rilascio','meno rotazione in inserimento'],['RWSetting','ala posteriore','più incidenza','più carico al posteriore nel veloce','meno velocità sul rettilineo',{c:'v'}],['RearAntiSwaySetting','barra antirollio posteriore','più morbida','posteriore più stabile','meno rotazione'],
+    ['RearToeInSetting','convergenza posteriore','un filo in più','posteriore più stabile in inserimento','gomme dietro che scaldano di più'],['SlowReboundSetting','estensione lenta posteriore','più rigida','il posteriore si alza più piano in frenata','ruote dietro meno appoggiate sui dossi',{c:'lm',s:'REARLEFT'}],['RideHeightSetting','altezza posteriore','un filo più bassa','più peso sulle ruote dietro','più sottosterzo nel veloce',{s:'REARLEFT'}]],
+  'os:cen':[['RearAntiSwaySetting','barra antirollio posteriore','più morbida','posteriore più stabile in percorrenza','più sottosterzo'],['RWSetting','ala posteriore','più incidenza','più carico al posteriore nel veloce','meno velocità sul rettilineo',{c:'mv'}],['SpringSetting','molle posteriori','più morbide','più grip dietro a bassa velocità','più movimento del posteriore',{c:'lm',s:'REARLEFT'}],['FrontAntiSwaySetting','barra antirollio anteriore','più rigida','l\'auto ruota meno in percorrenza','più sottosterzo'],['RideHeightSetting','altezza posteriore','un filo più bassa','più carico sulle ruote dietro','più sottosterzo nel veloce',{s:'REARLEFT'}]],
+  'os:usc':[['TractionControlMapSetting','controllo di trazione','un livello più alto','meno pattinamento','meno spinta in uscita'],['RearAntiSwaySetting','barra antirollio posteriore','più morbida','più trazione','meno rotazione'],['SpringSetting','molle posteriori','più morbide','il peso arriva prima sulle ruote dietro','più movimento del posteriore',{c:'lm',s:'REARLEFT'}],['RWSetting','ala posteriore','più incidenza','più carico al posteriore nel veloce','meno velocità sul rettilineo',{c:'v'}],['RearToeInSetting','convergenza posteriore','un filo in più','posteriore più stabile con il gas','gomme dietro che scaldano di più',{c:'mv'}]]};
+// the differential under power, only when the wheelspin of that corner is measured (item.spin, hdAttach in cause.js)
+const EN_DIFF={'us:usc:inner':['DiffPowerSetting','differenziale in trazione','più bloccato','spinge anche la ruota esterna e l\'auto chiude di più la curva','se poi pattinano tutte e due, la coda parte di colpo'],
+  'os:usc:inner':['DiffPowerSetting','differenziale in trazione','più bloccato','spinge anche la ruota esterna: meno pattinamento','se poi pattinano tutte e due, la coda parte di colpo'],
+  'os:usc:both':['DiffPowerSetting','differenziale in trazione','meno bloccato','le due ruote non partono insieme: la coda scappa meno di colpo','più pattinamento della ruota interna'],
+  'us:usc:tc':['TractionControlMapSetting','controllo di trazione','un livello più basso','l\'auto continua a ruotare con il gas','più pattinamento']};
 // the driver's preferences (saved): they reorder the proposals, they never hide a measured problem
 const EN_PROF_DEF={front:'preciso',rot:'buona',rear:'stabile',trac:'sicura',kerb:'assorbe',vmax:'alta',long:'costante'};
 const EN_PROF_L={front:['Anteriore','preciso e reattivo'],rot:['Rotazione','buona nelle curve lente e veloci'],rear:['Posteriore','stabile in frenata e percorrenza'],trac:['Trazione','sicura'],kerb:['Cordoli e dossi','buon assorbimento'],vmax:['Rettilineo','elevata velocità'],long:['Stint lunghi','stabilità e costanza']};
-function enFixes(item,prof=EN_PROF_DEF){const L=(EN_FIX[item.kind+':'+item.grp]||[]).map(([key,label,dir,gain,cost])=>{let w=0;const c=cost.toLowerCase();
+function enFixes(item,prof=EN_PROF_DEF){const k0=item.kind+':'+item.grp,cl=item.cls?item.cls[0]:'';const B=(EN_FIX[k0]||[]).filter(x=>!cl||!x[5]?.c||x[5].c.includes(cl));
+  // in a fast corner the aero comes first; then what the wheels of that corner ask for
+  if(cl==='v')B.sort((a,b)=>(b[5]?.c?1:0)-(a[5]?.c?1:0));
+  const d=EN_DIFF[k0+':'+item.spin],t=item.tcOn?EN_DIFF[k0+':tc']:null;if(d)B.splice(item.spin==='inner'?0:1,0,d);if(t)B.splice(d?1:0,0,t);
+  const L=B.map(([key,label,dir,gain,cost,o])=>{let w=0;const c=cost.toLowerCase();
     if(prof.rear==='stabile'&&/posteriore meno stabile|posteriore più delicat/.test(c))w-=2;if(prof.vmax==='alta'&&/velocità sul rettilineo/.test(c))w-=2;if(prof.trac==='sicura'&&/trazione|pattinamento/.test(c))w-=1;if(prof.front==='preciso'&&/precisione/.test(c))w-=1;if(prof.rot==='buona'&&/meno rotazione/.test(c))w-=1;if(prof.long==='costante'&&/usura/.test(c))w-=1;
-    return {key,label,dir,gain,cost,w,clash:w<0};});return L.sort((a,b)=>b.w-a.w);}
+    return {key,label,dir,gain,cost,sec:o?.s||null,w,clash:w<0};});return L.sort((a,b)=>b.w-a.w);}

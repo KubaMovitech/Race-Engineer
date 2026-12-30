@@ -470,9 +470,7 @@ coincidono entro 1,3 ms su 8 giri. Test: `test_analysis.js` (209), `test_archive
 - In 134 file di LMGT3 il gioco lascia a zero carico, grip e forze delle gomme, coppia motore e batteria: ora risultano mancanti.
 - Solo nei DuckDB, mai nel MoTeC: TC e ABS (intervento e livello), brake migration, recupero, energia virtuale.
 
-**Prossime parti concordate**: 2 eventi sui grafici e sulla mappa con i consigli per curva · 3 diagnosi per fase e velocità della curva (correggere il
-differenziale: `EN_FIX['os:usc']` in `engine.js` e `ui38.js` dicono il contrario; unità di `Regen Rate`, `Brake Force`, `Brake Migration`,
-`Brake Thickness`) · 4 funzioni da MoTeC · 5 traiettoria, anche in 3D · 6 idee per il Muretto da TinyPedal (solo idee: è GPL v3, niente codice).
+**Parti concordate dopo la 3.3**: fatte nella 3.4.0, vedi sotto.
 
 **Verifiche** (Windows, 30/12/2026): `test_analysis.js` (215), `test_archive.js`, `test_channels.js`, `test_coachwork.js`, `check_overrides.py`, `go vet` e `go test`,
 `smoke.js` a 1366, 1920, 2560 e 3440 px, `smoke_desktop.js` (89), `smoke_muretto.js` (132), `smoke_vettura.js` (57), più tutti i 796 file MoTeC del PC aperti con il codice dell'app.
@@ -480,3 +478,20 @@ differenziale: `EN_FIX['os:usc']` in `engine.js` e `ui38.js` dicono il contrario
 **3.3.1** (30/12/2026): la Libreria non vedeva nessun MoTeC quando il percorso arrivava dal gioco con la barra finale. Trovato guardando l'app sul PC
 dopo la 3.3.0; prova nuova `bridge/userdata_test.go`. Inoltre i tagli pista del giro lasciato a metà annullavano l'ultimo giro buono (`lapOfEvent` in
 `app/core.js`): il gioco scrive i giri annullati senza tempo, quindi un giro con tempo ufficiale è valido.
+
+## 3.4.0 — Guida, cause, traiettoria, Muretto (30/12/2026)
+
+- Eventi sui grafici e sulla mappa, picco di frenata, tratti senza pedali, consigli per curva su ripartizione, TC e ABS.
+- Cause di sotto e sovrasterzo per fase e velocità della curva; una sola regola per il differenziale.
+- Da MoTeC i2 (solo le funzioni): tempi per tratto, giro composto dai tratti migliori, accelerazioni e frenate, minimo/massimo/media, barra curve e rettilinei.
+- Linea ideale contro quella del pilota: tabella per curva, pianta, mappa e tre viste 3D.
+- Muretto: Arrivo, Durata gomme, Giri e stint. Idee viste anche in TinyPedal (GPL v3): nessun codice copiato.
+
+**Provata sui file veri del PC**: il modello rifà il giro vero con questo errore: Indianapolis 0,4%, Imola 1,0%, Silverstone 0,0%, Monza 0,1%. Sui passaggi veri, a linea
+migliore corrisponde un tempo migliore a Silverstone (correlazione 0,74 su 99 passaggi) e a Indianapolis (0,47 su 70); a Imola poco (0,23 su 142).
+
+**Da verificare**
+- ABS: in tutti i circa 35 DuckDB del PC non interviene mai (livello 0). Il consiglio è provato solo su dati simulati.
+- Linea ideale dove nessun giro è mai passato («da provare»): il file non dice se il cordolo è alto.
+- Diario dei setup in una guida vera (dalla 3.2.0).
+- Durata gomme e Arrivo in una gara vera: provati con il bridge in demo.

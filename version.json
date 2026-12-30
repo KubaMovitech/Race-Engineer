@@ -1,16 +1,24 @@
 {
- "version": "3.3.1",
+ "version": "3.4.0",
  "date": "2026-12-30",
  "notes": [
-  "Corretto: in Libreria potevano mancare tutte le telemetrie MoTeC. La cartella LOG del gioco veniva cercata dentro UserData invece che accanto. Ora le uscite mostrano di nuovo MoTeC, DuckDB e risultati insieme.",
-  "Corretto: un taglio di pista in un giro mai finito annullava il giro buono prima, a volte proprio il migliore. Un giro a cui il gioco ha dato il tempo ora resta valido."
+  "Telemetria, eventi: bloccaggi, pattinamenti, sbandate, TC, ABS, tratti senza pedali e lift-and-coast segnati sui grafici e sulla mappa, con durata e curva. Cliccando un evento si va in quel punto.",
+  "Driver Coach, curva per curva: quanto ci metti ad arrivare al picco di frenata e quanto ti costa, i secondi senza pedali, e i consigli su ripartizione dei freni, TC e ABS.",
+  "Race Engineer, cause: sottosterzo e sovrasterzo divisi per ingresso, centro e uscita e per curve lente, medie e veloci. Per ogni problema le cause possibili, il dato che le conferma o le esclude, e cosa cambiare per primo.",
+  "Corretto: i consigli sul differenziale si contraddicevano tra due pagine. Ora la regola è una sola.",
+  "Telemetria, linea ideale: la linea più veloce possibile sulla tua pista, con la tua auto e il tuo grip, contro la tua. Per ogni curva dice i metri in ingresso, alla corda e in uscita e quanto vale. Si vede in pianta, sulla mappa e in 3D da dietro, dal volante e dall'alto. È una stima: l'app mostra quanto sbaglia il modello e quali punti non hai mai provato.",
+  "Telemetria, tratti: tempi curva per curva e rettilineo per rettilineo con il giro migliore possibile, accelerazioni e frenate da una velocità all'altra, minimo, massimo e media di ogni canale. Sotto i grafici, la barra con curve e rettilinei.",
+  "Muretto, tre pannelli nuovi nella Postazione. Arrivo: dove cade la bandiera e quanti secondi mancano a un giro in più. Durata gomme: se reggono un altro stint o altri due. Giri e stint: ogni giro contro la media dello stint.",
+  "Le curve hanno lo stesso numero in tutti i giri della sessione, anche se in un giro alzi il piede sul dritto.",
+  "Mappa più precisa: la posizione del file MoTeC va a scatti di oltre un metro, ora è corretta con la forza laterale.",
+  "Corrette le unità di recupero, forza e spessore dei freni e ripartizione automatica nei file DuckDB."
  ],
  "bridge": {
   "file": "DataEngineerBridge.exe",
-  "sha256": "448894f806f7bb5a5a41841a3bce8e868e0b3d4a5704d87602ed54e1a5c0031a"
+  "sha256": "7fd2fbb36ba08e14be1cd1580098e090ae544d28464d52195d93614bbe503656"
  },
  "app": {
   "file": "Data_Engineer.html",
-  "sha256": "17d5d0e331ddbb9fcfce12eca789a67c7dd4213b1ea9704f831000e475b352ec"
+  "sha256": "12f3213e8d3203d9d60ac8895b212bb80d4294a45b332a5f72a4b30c5d07a6a3"
  }
 }

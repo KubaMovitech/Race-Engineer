@@ -106,8 +106,8 @@ vec2 w=fwidth(t)*0.9+0.004;
 vec2 w=vec2(0.02);
 #endif
 vec2 l=1.0-smoothstep(vec2(0.0),w,d);float fade=1.0-smoothstep(1.6,5.2,length(g*vec2(1.35,0.85)));
-float line=max(l.x,l.y)*0.17*fade;
-float spread=0.30+uL*2.2;vec2 e=max(abs(g)-uF.xy+0.30,0.0);float sh=(1.0-smoothstep(0.0,0.42+spread,length(e)))*(0.86-min(uL*1.4,0.4));
+float on=step(0.0,uL),up=abs(uL);fade*=on;float line=max(l.x,l.y)*0.17*fade;   // on the track (uL < 0): only the shadow
+float spread=0.30+up*2.2;vec2 e=max(abs(g)-uF.xy+0.30,0.0);float sh=(1.0-smoothstep(0.0,0.42+spread,length(e)))*(0.86-min(up*1.4,0.4));
 vec2 c=abs(g);c.y=abs(c.y-uF.w);sh=max(sh,0.92*(1.0-smoothstep(0.02,0.26,length(max(vec2(abs(c.x-uF.z),c.y)-vec2(0.13,0.05),0.0)))));
 vec3 base=vec3(0.060,0.068,0.080)*fade*0.55;float a=max(fade*0.55,sh);
 gl_FragColor=vec4((base+vec3(0.62,0.68,0.76)*line)*(1.0-sh),clamp(max(a,line),0.0,1.0));}`;
@@ -142,7 +142,7 @@ function cwDraw(o,scene,model,A,M,eye){
   for(const k in o.a)gl.disableVertexAttribArray(o.a[k]);
   st.M.set(M);
   const lift=Math.max(0,(pl.FL+pl.FR+pl.RL+pl.RR)/4*e-y0);
-  let g=st.gnd;gl.useProgram(g.p);gl.uniformMatrix4fv(g.u.m,false,st.M);gl.uniform4f(g.u.uF,.98,h.len/2,(h.trackF+h.trackR)/4,h.wb/2);gl.uniform1f(g.u.uL,lift);
+  let g=st.gnd;gl.useProgram(g.p);gl.uniformMatrix4fv(g.u.m,false,st.M);gl.uniform4f(g.u.uF,.98,h.len/2,(h.trackF+h.trackR)/4,h.wb/2);gl.uniform1f(g.u.uL,scene.road?-lift-1e-4:lift);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
   gl.bindBuffer(gl.ARRAY_BUFFER,st.quad);gl.enableVertexAttribArray(g.a.aP);gl.vertexAttribPointer(g.a.aP,2,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   gl.disableVertexAttribArray(g.a.aP);gl.disable(gl.BLEND);gl.depthMask(true);

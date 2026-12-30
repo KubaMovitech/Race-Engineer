@@ -49,7 +49,10 @@ function lvOps(x){const host=$('#lvOps');if(!host)return;
     <section class="opb op-aut" data-pid="aut">${hd('aut','Autonomia','<span class="sp"></span><span id="opBox"></span>')}<div id="opCar"></div><header class="opsub"><h3>${tr('Gomme')}</h3><span class="sp"></span><span class="muted small" id="opTyT"></span></header><div id="opTy" class="opty"></div>${grip}</section>
     <section class="opb op-str" data-pid="str">${hd('str','Piani di sosta','<span class="sp"></span><span class="muted small" id="opLoss"></span><button type="button" class="btn sm" id="opSetB">'+tr('Impostazioni')+'</button>')}<div class="opsc" id="opStr"></div>${grip}</section>
     <section class="opb op-stp" data-pid="stp">${hd('stp','Confronto soste','<span class="muted small" id="opStpN"></span><span class="sp"></span>')}<div class="opsc" id="opStp"></div>${grip}</section>
-    <section class="opb op-res" data-pid="res">${hd('res','Risorse','<span class="muted small" id="opResN"></span><span class="sp"></span>')}<div class="opsc" id="opRes"></div>${grip}</section>`;
+    <section class="opb op-res" data-pid="res">${hd('res','Risorse','<span class="muted small" id="opResN"></span><span class="sp"></span>')}<div class="opsc" id="opRes"></div>${grip}</section>
+    <section class="opb op-fin" data-pid="fin">${hd('fin','Arrivo','<span class="muted small" id="opFinN"></span><span class="sp"></span>')}<div class="opsc" id="opFin"></div>${grip}</section>
+    <section class="opb op-dur" data-pid="dur">${hd('dur','Durata gomme','<span class="muted small" id="opDurN"></span><span class="sp"></span>')}<div class="opsc" id="opDur"></div>${grip}</section>
+    <section class="opb op-gir" data-pid="gir">${hd('gir','Giri e stint','<span class="muted small" id="opGirN"></span><span class="sp"></span>')}<div class="opsc" id="opGir"></div>${grip}</section>`;
     opsToolbar();
     $('#opScope').onclick=()=>{LS.set('ops:scope',LS.get('ops:scope','cls')==='cls'?'all':'cls');OPS.h={};renderLive(true);};
     $('#opSetB').onclick=opsSettings;
@@ -75,6 +78,7 @@ function lvOps(x){const host=$('#lvOps');if(!host)return;
   try{opsTrafficList(x,D);}catch(e){console.error(e);}
   try{opsStops(x,D);}catch(e){console.error(e);}
   try{opsRes(x,D);}catch(e){console.error(e);}
+  for(const f of [opsEnd,opsLife,opsLaps])try{f(x,D);}catch(e){console.error(e);}
   try{opsWeather(x);}catch(e){console.error(e);}
   try{opsSet('opEv',lvEventList(x,'cls').slice(0,8).join('')||`<div class="muted small">${tr('Nessun evento per ora')}</div>`);}catch(e){console.error(e);}}
 // race mode: the numbers of the desk, very big, read from what the desk has already drawn (null: the desk has no data)
@@ -112,7 +116,7 @@ function opsDecision(x,D){const {c,S2,me,kind,stt,I}=x;const out={conn:D.conn,ag
       if(rs.ok&&rs.conf!=='bassa'&&Number.isFinite(ourIn)&&rs.in>=0&&rs.in<ourIn)out.undercut=`${bh.drv} ${tr('dietro di')} ${(bh.g-D.meC.g).toFixed(1)} s, ${tr('sosta prevista tra')} ${rs.in} ${tr('giri')} (${tr('affidabilità')} ${tr(rs.conf)})`;}
     const ap=D.meC?stApproach(D.cars,D.meC,D.paceOf,3,D.L)[0]:null;if(ap)out.approach={txt:tr('Auto più veloce in arrivo'),why:`${ap.r.cls} · ${ap.r.drv} ${tr('ti raggiunge tra')} ${tr(stLapsTxt(ap.laps))} (${fx(ap.gap,1)} s ${tr('dietro in pista')})`};
     // SC/FCY: box now only if a stop is needed anyway and stopping now does not add one (the lane costs less under neutralisation)
-    const scb=opsScBox(x,D);if(scb)out.extra.push(scb);}
+    const scb=opsScBox(x,D);if(scb)out.extra.push(scb);out.extra.push(...opsEndWarn(x,D));}
   const dIn=opsDriverIn(x);if(Number.isFinite(dIn.min)){out.driverIn=dIn.min;out.driverWhy=dIn.why;}
   if(c){(c.w||[]).forEach((w,i)=>{if(w.flat)out.extra.push({k:'dmg',txt:tr('Foratura')+' '+tr(WN[i]).toLowerCase(),why:tr('rientra ai box'),lvl:'bad'});});
     if(c.pen>0)out.extra.push({k:'pen',txt:tr('Penalità da scontare'),why:`${c.pen} ${tr('in sospeso')}`,lvl:'warn'});
@@ -337,6 +341,7 @@ function opsSettings(){let m=$('#mOpsSet');if(!m){m=document.createElement('div'
   m.innerHTML=`<div class="mbox"><div class="panel-h"><h2>${tr('Impostazioni della strategia')}</h2><button class="btn" type="button" data-close>${tr('Chiudi')}</button></div>
     <div class="opset">${Object.keys(ST_SET_L).map(k=>num(k,c[k],k==='deg'?0.01:k==='saveCost'||k==='marginLaps'?0.05:1)).join('')}
       <label class="chk"><input type="checkbox" data-k="simult"${c.simult?' checked':''}> ${tr('Rifornimento e gomme in contemporanea')}</label>
+      <label class="f">${tr('Usura massima delle gomme (%)')}<input type="number" data-w="1" min="5" max="95" step="1" value="${opsWearMax()}"></label>
       <label class="f">${tr('Guida massima per pilota (min, 0 = nessuna)')}<input type="number" data-d="max" value="${d.max}"></label>
       <label class="f">${tr('Guida minima per pilota (min)')}<input type="number" data-d="min" value="${d.min}"></label>
       <label class="f">${tr('Stint massimo (min, 0 = nessuno)')}<input type="number" data-d="stint" value="${d.stint}"></label>
@@ -345,6 +350,7 @@ function opsSettings(){let m=$('#mOpsSet');if(!m){m=document.createElement('div'
   openModal('#mOpsSet');
   m.querySelector('#opSetOk').onclick=()=>{const o={};m.querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k;if(i.type==='checkbox')o[k]=i.checked;else{const v=parseFloat(i.value);if(Number.isFinite(v))o[k]=k==='saveMax'?v/100:v;}});
     const dd={};m.querySelectorAll('[data-d]').forEach(i=>{const v=parseFloat(i.value);dd[i.dataset.d]=Number.isFinite(v)&&v>0?v:0;});
+    const wm=parseFloat(m.querySelector('[data-w]').value);if(wm>=5&&wm<=95)LS.set('strategy',{...LS.get('strategy',{}),wearMax:wm});
     LS.set('st:cfg',o);LS.set('st:drv',dd);LS.set('st:order',m.querySelector('[data-o]').value.split(',').map(s=>s.trim()).filter(Boolean));OPS.altK='';OPS.h={};m.hidden=true;renderLive(true);toast(tr('Impostazioni salvate'));};
   m.querySelector('#opSetRe').onclick=()=>{LS.set('st:cfg',{});LS.set('st:drv',{});OPS.altK='';m.hidden=true;opsSettings();};}
 
@@ -384,15 +390,15 @@ function opsWeather(x){const {I}=x;const t=$('#opWxT');if(t)t.textContent=[I.trk
   opsSet('opWx',`<div class="opwx">${C.map(([l,v])=>`<span>${tr(l)} <b>${v}</b></span>`).join('')}</div>`);}
 
 // ---------- 9. the dock (2.33): profiles, cells with tabs, move, resize, expand, hide, lock, restore ----------
-const OPS_PANELS={lb:'Classifica',trf:'Traffico',riv:'Rivali',ev:'Eventi',drv:'Piloti',map:'Posizioni in pista',aut:'Autonomia',str:'Piani di sosta',stp:'Confronto soste',res:'Risorse'};
+const OPS_PANELS={lb:'Classifica',trf:'Traffico',riv:'Rivali',ev:'Eventi',drv:'Piloti',map:'Posizioni in pista',aut:'Autonomia',str:'Piani di sosta',stp:'Confronto soste',res:'Risorse',fin:'Arrivo',dur:'Durata gomme',gir:'Giri e stint'};
 const OPS_PROFS=[['re','Race Engineer'],['pe','Performance Engineer'],['dc','Driver Coach'],['se','Setup Engineer']];
 // each profile tiles 12 columns × 6 rows exactly (n = up to 1600 px, w = wider); cell = {p: panels (tabs), a: open tab, w, h}
-const OPS_DEF={re:{n:[{p:['lb','trf','riv'],w:4,h:6},{p:['map'],w:4,h:4},{p:['aut'],w:4,h:4},{p:['str','stp','res','drv','ev'],w:8,h:2}],
-    w:[{p:['lb'],w:3,h:6},{p:['map'],w:3,h:4},{p:['aut'],w:3,h:4},{p:['trf','riv'],w:3,h:2},{p:['ev'],w:3,h:2},{p:['str','stp','res'],w:6,h:2},{p:['drv'],w:3,h:2}]},
-  pe:{n:[{p:['res','aut'],w:4,h:6},{p:['drv'],w:4,h:3},{p:['riv'],w:4,h:3},{p:['map','trf'],w:4,h:3},{p:['lb','ev'],w:4,h:3}],
-    w:[{p:['res'],w:3,h:6},{p:['aut'],w:3,h:6},{p:['drv'],w:3,h:3},{p:['riv'],w:3,h:3},{p:['map','trf'],w:3,h:3},{p:['lb','ev'],w:3,h:3}]},
-  dc:{n:[{p:['trf'],w:4,h:6},{p:['map'],w:5,h:4},{p:['drv','riv'],w:3,h:6},{p:['ev','lb'],w:5,h:2}]},
-  se:{n:[{p:['aut'],w:5,h:6},{p:['drv'],w:7,h:3},{p:['riv','res'],w:4,h:3},{p:['ev','map'],w:3,h:3}]}};
+const OPS_DEF={re:{n:[{p:['lb','trf','riv'],w:4,h:6},{p:['map'],w:4,h:4},{p:['aut'],w:4,h:4},{p:['str','stp','res','fin','dur','gir','drv','ev'],w:8,h:2}],
+    w:[{p:['lb'],w:3,h:6},{p:['map'],w:3,h:4},{p:['aut'],w:3,h:4},{p:['trf','riv'],w:3,h:2},{p:['ev'],w:3,h:2},{p:['str','stp','res','fin','dur','gir'],w:6,h:2},{p:['drv'],w:3,h:2}]},
+  pe:{n:[{p:['res','aut'],w:4,h:6},{p:['gir','drv','dur'],w:4,h:3},{p:['riv'],w:4,h:3},{p:['map','trf'],w:4,h:3},{p:['lb','ev'],w:4,h:3}],
+    w:[{p:['res'],w:3,h:6},{p:['aut'],w:3,h:6},{p:['gir','drv'],w:3,h:3},{p:['dur','riv'],w:3,h:3},{p:['map','trf'],w:3,h:3},{p:['lb','ev'],w:3,h:3}]},
+  dc:{n:[{p:['trf'],w:4,h:6},{p:['map'],w:5,h:4},{p:['gir','drv','riv'],w:3,h:6},{p:['ev','lb'],w:5,h:2}]},
+  se:{n:[{p:['aut'],w:5,h:6},{p:['dur','gir','drv'],w:7,h:3},{p:['riv','res'],w:4,h:3},{p:['ev','map'],w:3,h:3}]}};
 const opsProf=()=>{const p=LS.get('ops:prof','re');return OPS_DEF[p]?p:'re';};
 function opsLay(){const pr=opsProf(),own=LS.get('ops:lay:'+pr,null),w=$('#lvOps')?.dataset.w||'n',d=OPS_DEF[pr];
   const C=JSON.parse(JSON.stringify(Array.isArray(own)&&own.length?own:(d[w]||d.n)));

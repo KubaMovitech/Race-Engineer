@@ -44,6 +44,7 @@ jobs:
           sleep 3
           node tools/smoke.js http://localhost:8790/ /tmp/fixture.ld
           node tools/smoke_desktop.js http://localhost:8790/ /tmp/fixture.ld
+          node tools/smoke_telemetria.js http://localhost:8790/ /tmp/fixture.ld
           node tools/smoke_vettura.js http://localhost:8790/ /tmp/499p.ld
           # the engineer's page (Muretto.html): only the Muretto, on the same demo data
           node tools/smoke_muretto.js http://localhost:8790/ app/muretto-test.html

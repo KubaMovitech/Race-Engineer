@@ -201,7 +201,7 @@ function stDriveCheck(plan,driven,cfg={},pace={}){const T={...driven};(plan?.sti
 // x: {age (s since the last data), conn ('on'|'off'), lap, left (laps of range), need (fuel-laps to the flag: laps still
 // to run minus the part of this lap already done), margin (safety laps), lim ('fuel'|'ve'), save (L or % per lap to save
 // one stop, with its unit), rejoin, undercut, driverIn (min), stale, plan}
-const ST_PRI={stale:0,conn:0,box:1,fuel:1,dmg:1,pen:2,save:3,under:3,traffic:4,approach:4,driver:4,plan:5};
+const ST_PRI={stale:0,conn:0,box:1,fuel:1,dmg:1,pen:2,flag:2,tyre:3,save:3,under:3,traffic:4,approach:4,driver:4,plan:5};
 function stDecide(x){const out=[];const add=(k,txt,why,lvl='warn')=>{if(!out.some(o=>o.k===k))out.push({k,txt,why,lvl,pri:ST_PRI[k]??9});};
   if(x.conn==='off'){add('conn','Connessione interrotta','nessun dato dal bridge o dal server: le previsioni sono ferme','bad');}
   else if(x.age>8){add('stale','Dati non aggiornati',`ultimo dato ${Math.round(x.age)} s fa: le previsioni non sono attendibili`,'bad');}
@@ -278,3 +278,40 @@ function stResources({fuel,fpl,ve,vpl,bat,bpl,need,margin=ST_DEF.marginLaps,save
 function stLiftCoast(Z,save,per,q,o={}){if(!(save>0)||!Array.isArray(Z)||!Z.length)return null;const N=Math.min(o.max||3,Z.length);const pts=[...Z].sort((a,b)=>b.v-a.v).slice(0,N);
   const amt=save*per,tl=q>0?amt/q:NaN,cost=save*10*(o.saveCost??ST_DEF.saveCost),w=pts.reduce((a,z)=>a+z.v,0);
   return {amt,tl,cost,pts:pts.map(z=>({...z,lift:Number.isFinite(tl)?tl*z.v/w:NaN,cost:cost*z.v/w}))};}
+
+// ---------- the flag, tyre life, stints (3.4.0) ----------
+// where the flag of a timed race falls and how close it is to one lap more or one less. The leader finishes on the first
+// crossing after zero, everyone else on their next crossing. leadLost / myLost: seconds still to lose in the pits.
+// over: seconds after zero when the leader crosses; spare: seconds left on the clock when they start the last lap;
+// after: seconds between the leader's flag and ours; before: how long before the leader's flag we start our last lap.
+function stFlag({rem,leadPace,leadTil=0,myPace,myTil=0,leadLost=0,myLost=0,leader=false}){
+  if(!(rem>=0))return {ok:false,why:'tempo rimasto non noto'};if(!(leadPace>0)||!(leader||myPace>0))return {ok:false,why:'passo del leader o nostro non noto'};
+  const lF=Math.max(0,leadPace-leadTil)+leadLost,mF=leader?lF:Math.max(0,myPace-myTil)+myLost,mp=leader?leadPace:myPace;
+  const k=rem<=lF?0:Math.ceil((rem-lF)/leadPace-1e-9),tFin=lF+k*leadPace,mine=t=>t<=mF?0:Math.ceil((t-mF)/mp-1e-9),j=mine(tFin),laps=j+1;
+  const over=tFin-rem,spare=k>0?leadPace-over:NaN,after=mF+j*mp-tFin,before=!leader&&j>0?mp-after:NaN;
+  // one lap more: the leader gains «over» seconds and starts another lap from just before zero, or we gain «after» on the
+  // leader; one less: the leader loses «spare» and finishes just after zero, or we lose «before»
+  const up=Math.min(leader||mine(rem+leadPace)+1>laps?over:Infinity,leader?Infinity:after),dn=Math.min(k>0&&(leader||mine(rem)+1<laps)?spare:Infinity,before>=0?before:Infinity);
+  // the pace is never known better than about 0.3 s in 100: over the time left, that is the band where both are possible
+  const tol=Math.max(5,rem*.003),near=Math.min(up,dn)>tol?'':up<=dn?'up':'dn';
+  return {ok:true,laps,lead:k+1,tFin,over,spare,after,before,up,dn,tol,near};}
+// stops a car still has to make, from its own stints (rs = stRivalStop) and the laps to the flag
+function stStopsLeft(rs,toGo){if(!rs?.ok||!(rs.len>0)||!Number.isFinite(toGo))return NaN;const i=Math.max(0,rs.in);return i>=toGo?0:Math.ceil((toGo-i)/rs.len);}
+// what one lap less, the laps expected and one more ask of fuel and energy; d: left over (negative: missing)
+function stFlagNeeds({laps,lapDone=0,fuel,fpl,ve,vpl}){if(!Number.isFinite(laps))return [];const one=(have,per,n)=>have>=0&&per>0?{need:n*per,d:have-n*per}:null;
+  return [-1,0,1].filter(z=>laps+z>=1).map(z=>{const n=Math.max(0,laps+z-lapDone);return {z,laps:laps+z,F:one(fuel,fpl,n),V:one(ve,vpl,n)};});}
+// tyres: now = tread left per wheel (0–1), laps = [{wear:[4] %}] run on these tyres without pit laps; the wear per lap is
+// the median of the last five. sets: how worn the worst wheel is at the end of this stint and after one and two more on the same set
+function stTyreLife({now,laps=[],limit=35,toStop,toFlag,stint}){if(!Array.isArray(now)||now.length!==4||!now.every(v=>v>0&&v<=1))return {ok:false,why:'usura non ricevuta'};
+  const L=laps.filter(l=>Array.isArray(l.wear)&&l.wear.length===4&&l.wear.every(v=>v>=0&&v<15)&&l.wear.some(v=>v>0)).slice(-5),used=now.map(v=>(1-v)*100);
+  if(L.length<2)return {ok:false,why:`servono 2 giri con queste gomme (${L.length})`,used};const med=a=>{const s=a.slice().sort((x,y)=>x-y);return s[s.length>>1];};
+  const w=used.map((u,i)=>{const per=med(L.map(l=>l.wear[i])),f=n=>Number.isFinite(n)?u+per*n:NaN;return {used:u,per,left:per>0?Math.max(0,(limit-u)/per):Infinity,atStop:f(toStop),atFlag:f(toFlag),f};});
+  let worst=0;w.forEach((x,i)=>{if(x.left<w[worst].left)worst=i;});
+  const sets=Number.isFinite(toStop)&&stint>0&&Number.isFinite(stint)?[0,1,2].map(k=>{const n=Number.isFinite(toFlag)?Math.min(toFlag,toStop+k*stint):toStop+k*stint,v=Math.max(...w.map(x=>x.f(n)));return {k,laps:n,used:v,ok:v<=limit};}).filter((s,i,a)=>!i||s.laps>a[i-1].laps+.5):[];
+  return {ok:true,n:L.length,limit,w,worst,left:w[worst].left,sets};}
+// our stints: a lap that ends in the box closes one. The average leaves out the first lap, box laps, cancelled and slow ones
+function stStints(laps){const out=[];let c=null;(laps||[]).forEach(l=>{if(!c){c={i:out.length+1,laps:[]};out.push(c);}c.laps.push(l);if(l.pit)c=null;});
+  const sum=(a,k)=>{const v=a.map(l=>l[k]).filter(x=>x>0);return v.length?v.reduce((x,y)=>x+y,0):NaN;};
+  return out.map(s=>{const L=s.laps,cl=L.filter((l,i)=>i>0&&!l.pit&&!l.inv&&l.t>0),b=cl.length?Math.min(...cl.map(l=>l.t)):NaN,g=cl.filter(l=>l.t<=b*1.05),avg=g.length?g.reduce((x,l)=>x+l.t,0)/g.length:NaN;
+    const W=L.filter(l=>Array.isArray(l.wear)&&l.wear.length===4);return {i:s.i,laps:L,drv:[...new Set(L.map(l=>l.drv).filter(Boolean))],from:L[0].n,to:L[L.length-1].n,time:sum(L,'t'),best:b,avg,n:g.length,
+      sd:g.length>2?Math.sqrt(g.reduce((x,l)=>x+(l.t-avg)**2,0)/(g.length-1)):NaN,fuel:sum(L,'fuel'),ve:sum(L,'ve'),wear:W.length?Math.max(...[0,1,2,3].map(i=>W.reduce((x,l)=>x+Math.max(0,l.wear[i]),0))):NaN,open:!L[L.length-1].pit};});}

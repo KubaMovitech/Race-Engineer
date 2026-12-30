@@ -16,7 +16,7 @@ function teCornersHTML(D){const R=D.gB,M=D.gA;const C=enSegs(R).corners;if(!C.le
   const rows=C.map(c=>{const ph=TE_PH.map(p=>{const r=c.ph[p];return r&&r[1]>r[0]?enSegDelta(R,M,r[0],Math.min(r[1],M.n-1)):NaN;});const tot=enSegDelta(R,M,c.B[0],Math.min(c.B[8],M.n-1));return {c,ph,tot};});
   const max=Math.max(0.05,...rows.flatMap(r=>r.ph.filter(Number.isFinite).map(Math.abs)));
   return `<table class="tet"><thead><tr><th class="l">${tr('Curva')}</th>${EN_PH.map(([,n])=>`<th title="${esc(tr(n))}">${esc(tr(n)).replace(' ','<br>')}</th>`).join('')}<th>${tr('Totale')}</th></tr></thead><tbody>
-    ${rows.map(({c,ph,tot})=>`<tr data-i0="${c.B[0]}" data-i1="${c.ph.str?c.ph.str[1]:c.B[8]}"><td class="l"><b>C${c.k}</b><small class="muted"> ${Math.round(c.dApex)} m · ${esc(tr(c.cls))}</small></td>${ph.map(v=>teCell(v,max)).join('')}<td class="tot ${tot>0.005?'up':tot<-0.005?'dn':''}">${Number.isFinite(tot)?fsign(tot,3):'—'}</td></tr>`).join('')}</tbody></table>`;}
+    ${rows.map(({c,ph,tot})=>`<tr data-i0="${c.B[0]}" data-i1="${c.ph.str?c.ph.str[1]:c.B[8]}"><td class="l"><b>T${c.k}</b><small class="muted"> ${Math.round(c.dApex)} m · ${esc(tr(c.cls))}</small></td>${ph.map(v=>teCell(v,max)).join('')}<td class="tot ${tot>0.005?'up':tot<-0.005?'dn':''}">${Number.isFinite(tot)?fsign(tot,3):'—'}</td></tr>`).join('')}</tbody></table>`;}
 function teStraightsHTML(D){const R=D.gB,M=D.gA;const S=enSegs(R).straights;const L=S.map(st=>({st,r:enStraight(R,M,st)})).filter(x=>x.r&&x.r.B);
   if(!L.length)return `<p class="muted small">${tr('Nessun rettilineo di almeno 150 m sul riferimento')}</p>`;
   const z=(v)=>Number.isFinite(v)?`<td class="${v>0.005?'up':v<-0.005?'dn':''}">${Math.abs(v)<0.0005?'0.000':fsign(v,3)}</td>`:'<td class="na">—</td>';
@@ -60,8 +60,9 @@ function twLoss(D){const el=$('#twLoss');if(!el)return;
   if(!top.length){el.innerHTML=`<p class="muted small twlp">${tr('B non perde tempo in nessuna curva rispetto ad A.')}</p>`;return;}
   const sel=Math.min(TW.lossSel||0,top.length-1);const P=top.map(twLossPick);const p=P[sel];
   const zones=lA&&typeof labZones==='function'?labZones(TW.SB,lA):[];
-  const label=c=>zones.find(z=>c.dApex>=z.s&&c.dApex<=z.h)?.n;
-  el.innerHTML=`<div class="twlx">${top.map((c,i)=>`<button type="button" class="twli${i===sel?' on':''}" data-k="${c.k}" data-i="${i}"><span><b>T${c.k} · ${esc(label(c)||'Curva')}</b><small>${tr(P[i].ph)} · ${Math.round(D.gA.d[c.s])}–${Math.round(D.gA.d[c.e])} m</small></span><em>+${labF(c.dt,3)} s</em></button>`).join('')}
+  // the name of the corner when it has one (known tracks, or written by you); «Curva 4» next to «T7» would be another count
+  const label=c=>{const n=zones.find(z=>c.dApex>=z.s&&c.dApex<=z.h)?.n;return n&&!/^Curva \d+$/.test(n)?n:'';};
+  el.innerHTML=`<div class="twlx">${top.map((c,i)=>`<button type="button" class="twli${i===sel?' on':''}" data-k="${c.k}" data-i="${i}"><span><b>T${c.k}${label(c)?' · '+esc(label(c)):''}</b><small>${tr(P[i].ph)} · ${Math.round(D.gA.d[c.s])}–${Math.round(D.gA.d[c.e])} m</small></span><em>+${labF(c.dt,3)} s</em></button>`).join('')}
     ${Number.isFinite(rest)?`<div class="twlr"><span>${tr('Resto del giro')}</span><em>${labSg(rest,3)} s</em></div>`:''}</div>
     <div class="twlc"><span class="deeb">${tr(p.ph)} · ${tr('giro')} ${lB?.num??''}</span><b>${esc(p.t)}</b><p>${esc(p.w)}</p>
       <button type="button" class="btn primary twlgo">${tr('Apri diagnosi')}</button></div>`;

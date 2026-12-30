@@ -217,7 +217,7 @@ function chqReliability(S,laps,id,opts={}){const a=ANA.find(x=>x.id===id);const 
 //   decided from the trend inside the laps (a tyre change between laps does not matter), then turned into the share used
 //   and the original kept as «Tyre Life #».
 // · a channel whose scale or sign is not credible keeps its values but gets `doubt`: the calculations that would use it
-//   leave it out and say why (Regen Rate in kW with values far above any hybrid).
+//   leave it out and say why.
 function chqSemantics(S){const ch=S.ch;S.sem=[];
   CHQ_W.forEach(w=>{const c=ch['Tyre Wear '+w];if(!c||c.sem)return;let mx=-Infinity,dn=0,up=0;for(const x of c.v)if(x>mx)mx=x;
     for(const l of S.laps){if(l.time<30)continue;const a=sampleAt(c,l.t0+0.5),b=sampleAt(c,l.t1-0.5);if(!Number.isFinite(a)||!Number.isFinite(b)||Math.abs(b-a)<1e-6)continue;if(b<a)dn++;else up++;}
@@ -231,8 +231,16 @@ function chqSemantics(S){const ch=S.ch;S.sem=[];
       if(w==='FL')S.sem.push({ch:'Tyre Wear',t:`Usura gomme: il file scrive la vita residua (${dn+up?`scende in ${dn} giri su ${dn+up}`:'resta vicina al valore di una gomma nuova'}); usura = 100 − residuo`});}
     else if(k===100){const v=Float32Array.from(c.v,x=>x*100);c._v=v;c._k=1;c._nil=null;if(c.v!==v)c.v=v;c.sem='usura consumata';c.conv=[...(c.conv||[]),{from:'0–1',to:'%',k:100,cert:'certa',why:'frazione portata in %'}];}
     else c.sem='usura consumata';});
-  const rr=ch['Regen Rate'];if(rr&&!rr.doubt){let lo=Infinity,hi=-Infinity;for(const x of rr.v)if(Number.isFinite(x)){if(x<lo)lo=x;if(x>hi)hi=x;}
-    if(Math.max(Math.abs(lo),Math.abs(hi))>2000){rr.doubt=`valori da ${Math.round(lo).toLocaleString('it-IT')} a ${Math.round(hi).toLocaleString('it-IT')} ${rr.u||''}: scala e segno da verificare, escluso dal bilancio energia`;S.sem.push({ch:'Regen Rate',t:'Regen Rate: '+rr.doubt});}}
+  // LMU writes these four with a unit that is not the one of the numbers (checked on 36 real files of 6 cars):
+  // Regen Rate says kW and holds W (+ = energy recovered, it runs against the motor's power); Brake Force is the share of
+  // the pressure of that wheel, the same signal the MoTeC calls Brake Pressure in %; Brake Migration is a fraction
+  // (−0.025 = 2.5 % towards the front, and the front/rear pressures move by exactly that); Brake Thickness is in cm.
+  const amax=c=>{let m=0;for(const x of c.v)if(Number.isFinite(x)&&Math.abs(x)>m)m=Math.abs(x);return m;};
+  const scale=(name,k,u,why,sem)=>{const c=ch[name];if(!c||c.uFix)return;const v=Float32Array.from(c.v,x=>x*k);c.conv=[...(c.conv||[]),{from:c.u||'—',to:u,k,cert:'convenzione',why}];c._v=v;c._k=1;c._nil=null;if(c.v!==v)c.v=v;c.u=u;c.uFix=true;if(sem)c.sem=sem;};
+  const rr=ch['Regen Rate'];if(rr&&!rr.uFix&&amax(rr)>2000){scale('Regen Rate',0.001,'kW','il file dice kW ma i numeri sono watt','+ energia recuperata, − energia usata');S.sem.push({ch:'Regen Rate',t:'Regen Rate: il file dice kW ma i numeri sono watt; + recupero, − spinta'});}
+  if(ch['Brake Migration']&&amax(ch['Brake Migration'])<=0.5)scale('Brake Migration',100,'%','frazione portata in %','− verso l’anteriore, a fondo pedale');
+  if(CHQ_W.every(w=>!ch['Brake Force '+w]||amax(ch['Brake Force '+w])<=1.0001))CHQ_W.forEach(w=>scale('Brake Force '+w,100,'%','quota della pressione, portata in %'));
+  if(CHQ_W.every(w=>!ch['Brake Thickness '+w]||amax(ch['Brake Thickness '+w])<=8))CHQ_W.forEach(w=>scale('Brake Thickness '+w,10,'mm','il file dice % ma i numeri sono centimetri'));
   for(const [p,g] of [['Throttle Pos','Throttle Pos Game'],['Brake Pos','Brake Pos Game']])if(ch[g]&&ch[p]&&ch[p]!==ch[g])S.sem.push({ch:p,t:`${p==='Throttle Pos'?'Gas':'Freno'}: pedale del pilota e valore del gioco sono due canali distinti`});
   if(ch['TC Active'])S.sem.push({ch:'TC Active',t:'TC: lo stato attivo (sì/no) è separato da livello e impostazioni Cut e Slip, che non misurano il taglio'});
   return S.sem;}

@@ -11,7 +11,7 @@ function sessDebrief(S){const su=analysisSetup(S);const all=S.laps.filter(l=>l.c
   if(D)order.forEach(id=>{const k=KB.find(x=>x.id===id);if(!k)return;let e=null;try{e=k.ev(D);}catch(_){}if(!e?.hit)return;
     // balance by speed already says mechanical or aero: skip the generic one for the same symptom
     if((id==='us_mid'&&out.setup.some(x=>/^us_(slow|fast)$/.test(x.id)))||(id==='os_out'&&out.setup.some(x=>/^os_(slow|fast)$/.test(x.id))))return;
-    const f=k.fixes.filter(x=>!D.su||setupVal(D.su,x.key,x.sec)!=null).slice(0,2).map(x=>({label:x.label,dir:x.dir,now:setupVal(D.su,x.key,x.sec),why:x.why}));
+    const f=kbFixes(k,D.raw?.SL).filter(x=>!D.su||setupVal(D.su,x.key,x.sec)!=null).slice(0,2).map(x=>({label:x.label,dir:x.dir,now:setupVal(D.su,x.key,x.sec),why:x.why}));
     out.setup.push({id,t:k.label,ev:e.txt,f});});
   try{const R=susAnalyse(S,use);susHints(R,D?.su,D).filter(h=>h.k!=='good').forEach(h=>out.setup.push({id:'sus',t:tr('Ammortizzatori')+' · '+h.t,ev:h.d,f:h.f.map(x=>({label:x.label,dir:x.dir,now:x.now}))}));}catch(e){}
   if(D)D.cards.filter(c=>c.sec==='Gomme'&&(c.st==='bad'||c.st==='warn')&&c.fix).forEach(c=>{const t=document.createElement('div');t.innerHTML=c.fix;out.setup.push({id:'tyre',t:c.title,ev:c.tag||'',f:[{label:'',dir:t.textContent.replace(/\s+/g,' ').trim()}]});});
@@ -19,9 +19,9 @@ function sessDebrief(S){const su=analysisSetup(S);const all=S.laps.filter(l=>l.c
   // laps, repeated, not explained by the inputs). The rest is listed as «da confermare», never as a setup change.
   out.setupWeak=[];let RE=[];const nCmp=use.length;
   try{const laps=engLaps(S);if(laps.length){const H=enHandling(S,laps,laps[0]);const prof=engProf();
-    H.items.forEach(i=>{const t=`${tr(ENGD_K[i.kind])} ${tr('in')} ${tr(ENGD_PH[i.grp][0]).toLowerCase()} · ${tr('curva')} ${i.k}`;
-      if(i.verdict==='setup'||i.verdict==='misto'){const F=enFixes(i,prof).filter(f=>!D?.su||setupVal(D.su,f.key)!=null).slice(0,2);
-        RE.push({id:'re',t,ev:`${i.n} ${tr('giri')}, ${Math.round(i.freq*100)}% ${tr('dei giri')}${i.verdict==='misto'?' · '+tr('in parte dalla guida'):''}${i.why?' · '+tr(i.why):''}`,f:F.map(f=>({label:f.label,dir:f.dir,now:D?.su?setupVal(D.su,f.key):null}))});}
+    H.items.forEach(i=>{const t=`${tr(ENGD_K[i.kind])} ${engIn(i.grp)} · ${tr('curva')} ${i.k}`;
+      if(i.verdict==='setup'||i.verdict==='misto'){const F=enFixes(i,prof).filter(f=>!D?.su||setupVal(D.su,f.key,f.sec)!=null).slice(0,2);
+        RE.push({id:'re',t,ev:`${i.n} ${tr('giri')}, ${Math.round(i.freq*100)}% ${tr('dei giri')}${i.verdict==='misto'?' · '+tr('in parte dalla guida'):''}${i.why?' · '+tr(i.why):''}`,f:F.map(f=>({label:f.label,dir:f.dir,now:D?.su?setupVal(D.su,f.key,f.sec):null}))});}
       else if(i.verdict==='dati')out.setupWeak.push(`${t}: ${tr(i.why||'')}`);});}}catch(e){console.error(e);}
   if(nCmp<EN_SETUP_N){out.setup.forEach(x=>out.setupWeak.push(`${x.t}: ${tr('segnalato su')} ${nCmp} ${tr('giri confrontabili, ne servono almeno')} ${EN_SETUP_N}`));out.setup=[];}
   out.setup=RE.concat(out.setup).slice(0,3);out.setupWeak=[...new Set(out.setupWeak)].slice(0,4);

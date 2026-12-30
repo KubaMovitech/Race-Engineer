@@ -308,7 +308,6 @@ html[data-look="pro"] .twlaps .tag{font-weight:600}
 /* the last labels under 12 px */
 html[data-look="pro"] :is(.ebadge,.ecount span,.enow,.enow .mono,.tag,.q4 span,.twbest span,.sxc .sx,.bars i,.gwv i,.tt span,td.u,.dmiss){font-size:12px}
 html[data-look="pro"] :is(.pg text,text.pc){font-size:12px}
-html[data-look="pro"] .pevs .pbl{font-size:11px}
 /* phone: nothing wider than the screen */
 
 

@@ -15,6 +15,14 @@ function dashFit(xy,w,h,pad){const xs=xy.map(p=>p[0]),ys=xy.map(p=>p[1]);let x0=
   return P.map(([x,y])=>[ox+(x-x0)*k,oy+(y-y0)*k]);}
 const dPath=(P,a=0,b=P.length-1)=>'M'+P.slice(a,b+1).map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L');
 const dTc=t=>!Number.isFinite(t)?'#333':t<70?'#5B8DEF':t<78?'#4FB3C8':t<92?'#4CC38A':t<102?'#F2C230':'#E5484D';
+// where a label of w × h goes near a point: outside the circuit first, never on the track nor on another label.
+// placed = boxes already there [x0,y0,x1,y1]; returns the centre of the label (the least bad one when nothing is free)
+function dashSpot(P,placed,p,dir,w,h,rs,W,H){const a0=Math.atan2(dir[1],dir[0]);let best=null;
+  for(const r of rs)for(const da of [0,.4,-.4,.8,-.8,1.2,-1.2,1.6,-1.6,2.2,-2.2,Math.PI]){const a=a0+da,x=p[0]+Math.cos(a)*(r+w/2*Math.abs(Math.cos(a))),y=p[1]+Math.sin(a)*(r+h/2*Math.abs(Math.sin(a)));const b=[x-w/2,y-h/2,x+w/2,y+h/2];
+    if(b[0]<4||b[1]<4||b[2]>W-4||b[3]>H-4)continue;let bad=0;for(const q of P)if(q[0]>b[0]-8&&q[0]<b[2]+8&&q[1]>b[1]-8&&q[1]<b[3]+8)bad++;for(const q of placed)if(b[0]<q[2]+4&&b[2]>q[0]-4&&b[1]<q[3]+3&&b[3]>q[1]-3)bad+=50;
+    if(!bad){placed.push(b);return [x,y];}if(!best||bad<best.bad)best={bad,x,y,b};}
+  if(best){placed.push(best.b);return [best.x,best.y];}return p;}
+const dashFree=(P,x,y,[w,h],W,H)=>x-w/2>4&&y-h/2>4&&x+w/2<W-4&&y+h/2<H-4&&!P.some(q=>q[0]>x-w/2-8&&q[0]<x+w/2+8&&q[1]>y-h/2-8&&q[1]<y+h/2+8);
 function dashMap(d,W,H){if(!d.xy)return `<text x="20" y="40" fill="#958f88">${tr('Questa telemetria non ha la posizione GPS: la mappa non è disponibile')}</text>`;
   const P=dashFit(d.xy,W,H,Math.min(110,W*0.12));let m=`<defs><pattern id="dgr" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="rgba(255,255,255,.05)"/></pattern>
     <pattern id="dck" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="2" height="2" fill="#fff"/><rect x="2" y="2" width="2" height="2" fill="#fff"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#dgr)"/>
@@ -22,13 +30,13 @@ function dashMap(d,W,H){if(!d.xy)return `<text x="20" y="40" fill="#958f88">${tr
   // racing line by inputs, grouped in runs of the same colour
   const cs=P.map((_,i)=>d.brk[i]>5?'#E5484D':d.thr[i]>95?'#f8f3ee':'#958f88');let i=0;while(i<P.length-1){let j=i+1;while(j<P.length-1&&cs[j]===cs[i])j++;m+=`<path d="${dPath(P,i,j)}" stroke="${cs[i]}" stroke-width="3" fill="none"/>`;i=j;}
   const cx=P.reduce((s,q)=>s+q[0],0)/P.length,cy=P.reduce((s,q)=>s+q[1],0)/P.length;const placed=[];const bw=150,bh=52;
-  const hit=(x,y)=>placed.some(([u,v])=>Math.abs(u-x)<bw+8&&Math.abs(v-y)<bh+6);
-  if(W<600){d.cor.forEach(c=>{const p=P[c.apex];if(!p)return;let dx=p[0]-cx,dy=p[1]-cy;const L=Math.hypot(dx,dy)||1;const x=p[0]+dx/L*26,y=p[1]+dy/L*20;
-      m+=`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#E5484D"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="600" fill="#EDC37C">T${c.k}<tspan fill="#fff" font-weight="600"> ${Math.round(c.vMin)}</tspan></text>`;});}
-  else d.cor.forEach(c=>{const p=P[c.apex];if(!p)return;let dx=p[0]-cx,dy=p[1]-cy;const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;
-    let bx=Math.max(10,Math.min(W-bw-10,p[0]+dx*110-bw/2)),by=Math.max(36,Math.min(H-bh-40,p[1]+dy*80-bh/2));
-    if(hit(bx,by)){const b0=[bx,by];out:for(const ox of [0,-170,170,-340,340])for(const oy of [0,-62,62,-124,124]){const x=Math.max(10,Math.min(W-bw-10,b0[0]+ox)),y=Math.max(36,Math.min(H-bh-40,b0[1]+oy));if(!hit(x,y)){bx=x;by=y;break out;}}}
-    placed.push([bx,by]);
+  const out=p=>{const dx=p[0]-cx,dy=p[1]-cy,L=Math.hypot(dx,dy)||1;return [dx/L,dy/L];};
+  // the corners with the least free room choose first
+  const sz=W<600?[56,14]:[bw,bh],rs=W<600?[14,20,28,38,50]:[34,55,80,110,150,190,240,300],room=c=>{const p=P[c.apex];if(!p)return 99;let n=0;for(const r of rs.slice(0,5))for(let a=0;a<6.2;a+=.4)if(dashFree(P,p[0]+Math.cos(a)*(r+sz[0]/2*Math.abs(Math.cos(a))),p[1]+Math.sin(a)*(r+sz[1]/2*Math.abs(Math.sin(a))),sz,W,H-26))n++;return n;};
+  const order=d.cor.map(c=>[c,room(c)]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+  if(W<600)order.forEach(c=>{const p=P[c.apex];if(!p)return;const t=`T${c.k} ${Math.round(c.vMin)}`,[x,y]=dashSpot(P,placed,p,out(p),t.length*7.4+4,14,rs,W,H-26);
+      m+=`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#E5484D"/><text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="600" fill="#EDC37C">T${c.k}<tspan fill="#fff" font-weight="600"> ${Math.round(c.vMin)}</tspan></text>`;});
+  else order.forEach(c=>{const p=P[c.apex];if(!p)return;const [x,y]=dashSpot(P,placed,p,out(p),bw,bh,rs,W,H-32);const bx=x-bw/2,by=y-bh/2;
     m+=`<line x1="${p[0]}" y1="${p[1]}" x2="${bx+bw/2}" y2="${by+bh/2}" stroke="rgba(255,255,255,.45)"/><circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#E5484D"/>
      <polygon points="${bx+8},${by} ${bx+bw},${by} ${bx+bw},${by+bh-8} ${bx+bw-8},${by+bh} ${bx},${by+bh} ${bx},${by+8}" fill="rgba(14,12,9,.92)" stroke="rgba(255,255,255,.35)"/>
      <text x="${bx+10}" y="${by+20}" fill="#EDC37C" font-weight="600" font-size="14">T${c.k}</text><text x="${bx+42}" y="${by+20}" fill="#fff" font-weight="600" font-size="15">${Math.round(c.vMin)} km/h</text>

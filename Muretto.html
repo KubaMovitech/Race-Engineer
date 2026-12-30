@@ -1428,7 +1428,6 @@ html[data-look="pro"] .twlaps .tag{font-weight:600}
 /* the last labels under 12 px */
 html[data-look="pro"] :is(.ebadge,.ecount span,.enow,.enow .mono,.tag,.q4 span,.twbest span,.sxc .sx,.bars i,.gwv i,.tt span,td.u,.dmiss){font-size:12px}
 html[data-look="pro"] :is(.pg text,text.pc){font-size:12px}
-html[data-look="pro"] .pevs .pbl{font-size:11px}
 /* phone: nothing wider than the screen */
 
 
@@ -2996,6 +2995,7 @@ deMarks();
   </div>
   <div class="panel"><div class="panel-h"><h3>Giro ideale</h3><span class="hint">i tuoi tratti migliori della sessione messi insieme</span></div><div id="coIdeal"></div></div>
   <div class="panel"><div class="panel-h"><h3>Consigli di guida</h3><span class="hint">il tuo giro contro il riferimento, curva per curva</span></div><div id="coTips"></div><div class="tw" id="coStyle" style="margin-top:12px"></div></div>
+  <div class="panel"><div class="panel-h"><h3>Freni, TC e pedali curva per curva</h3><span class="hint">bloccaggi, ripartizione, aiuti, pedali: tutti i giri buoni della sessione</span></div><div id="coPed"></div></div>
   <div class="grid2">
     <div class="panel"><div class="panel-h"><h3>Costanza</h3><span class="hint">quanto cambi da un giro all'altro</span></div><div class="tw" id="coCons"></div></div>
     <div class="panel"><div class="panel-h"><h3>Cerchio di aderenza</h3><span class="hint">G laterale e longitudinale</span></div><canvas id="coGG" class="mapc" style="max-width:460px;margin:0 auto"></canvas><div id="coGGtxt"></div></div>
@@ -3165,10 +3165,18 @@ function lapGrid(S,lap,step=2,refLen){
 function smooth(a,w){const n=a.length,o=new Float32Array(n);let s=0,c=0;const h=w>>1;for(let i=0;i<n+h;i++){if(i<n){s+=a[i];c++;}if(i-w>=0){s-=a[i-w];c--;}const j=i-h;if(j>=0&&j<n)o[j]=s/c;}return o;}
 
 // ---- corners
-function detectCorners(g){
+// The corners of a session are the same on every lap: the slow points found on at least half of its good laps (a small lift
+// or a slide on one lap does not add a corner and shift the numbers of the others). Distances of the apexes, or null.
+function trackApexes(S){if(!S?.laps||!S.cache)return null;if(S.cache.has('apx'))return S.cache.get('apx');S.cache.set('apx',null);
+  const all=S.laps.filter(l=>l.complete&&l.time>0),bt=Math.min(...all.map(l=>l.time)),L=all.filter(l=>l.time<=bt*1.07).slice(0,12);if(L.length<3)return null;
+  const C=[];try{L.forEach((l,j)=>detectCorners(lapGrid(S,l,2),true).forEach(c=>{let b=null;for(const q of C){const m=median(q.d);if(Math.abs(m-c.dApex)<60&&(!b||Math.abs(m-c.dApex)<Math.abs(median(b.d)-c.dApex)))b=q;}if(b){b.d.push(c.dApex);b.l.add(j);}else C.push({d:[c.dApex],l:new Set([j])});}));}catch(e){return null;}
+  const r=C.filter(q=>q.l.size>=L.length/2).map(q=>median(q.d)).sort((x,y)=>x-y);const o=r.length?r:null;S.cache.set('apx',o);return o;}
+function detectCorners(g,raw){
   const step=g.d[1]-g.d[0],v=smooth(g.get('Ground Speed'),Math.max(3,Math.round(24/step))),br=g.get('Brake Pos'),th=g.get('Throttle Pos'),gear=g.get('Gear'),n=g.n;
   const win=Math.round(70/step),look=Math.round(300/step);const apex=[];
-  for(let i=win;i<n-win;i++){
+  const fix=raw?null:trackApexes(g.S);
+  if(fix){const a=fix.map(d=>Math.round((d-g.d[0])/step));a.forEach((c,k)=>{const h=Math.round(60/step),lo=Math.max(1,c-h,k?Math.ceil((a[k-1]+c)/2):0),hi=Math.min(n-2,c+h,k<a.length-1?Math.floor((a[k+1]+c)/2):n);if(hi<=lo)return;let m=lo;for(let q=lo;q<=hi;q++)if(v[q]<v[m])m=q;apex.push(m);});}
+  else for(let i=win;i<n-win;i++){
     let isMin=true;for(let j=i-win;j<=i+win;j++){if(v[j]<v[i]){isMin=false;break;}}
     if(!isMin)continue;
     let mx=0;for(let j=Math.max(0,i-look);j<i;j++)mx=Math.max(mx,v[j]);
@@ -3456,7 +3464,8 @@ function norm(s){return String(s||'').toLowerCase().replace(/#\d+$/,'').replace(
 // ---- automatic setup checks from telemetry (+ setup values when available)
 function wheelRadius(g,w){const sp=g.get('Ground Speed'),ws=g.get('Wheel Rot Speed '+w),th=g.get('Throttle Pos'),br=g.get('Brake Pos');if(!ws)return NaN;const r=[];for(let i=0;i<g.n;i++){if(sp[i]>110&&(th?th[i]<5:true)&&(br?br[i]<2:true)&&Math.abs(ws[i])>1)r.push(sp[i]/3.6/Math.abs(ws[i]));}
   if(r.length<20){for(let i=0;i<g.n;i++){if(sp[i]>80&&th&&th[i]>99&&Math.abs(ws[i])>1)r.push(sp[i]/3.6/Math.abs(ws[i]));}}return median(r);}
-function slipEvents(S,laps){
+// seconds per lap of locked and spinning wheels; the events themselves are in events.js (one definition in the whole app)
+function slipEvents(S,laps){if(typeof evSlipSum==='function')return evSlipSum(S,laps);
   const out={lockF:0,lockR:0,spin:0,time:0,where:{},radius:{}};
   for(const lap of laps){
     const g=lapGrid(S,lap,2),sp=g.get('Ground Speed'),th=g.get('Throttle Pos'),br=g.get('Brake Pos');if(!g.get('Wheel Rot Speed FL')||!br)return null;
@@ -3739,7 +3748,7 @@ function stDriveCheck(plan,driven,cfg={},pace={}){const T={...driven};(plan?.sti
 // x: {age (s since the last data), conn ('on'|'off'), lap, left (laps of range), need (fuel-laps to the flag: laps still
 // to run minus the part of this lap already done), margin (safety laps), lim ('fuel'|'ve'), save (L or % per lap to save
 // one stop, with its unit), rejoin, undercut, driverIn (min), stale, plan}
-const ST_PRI={stale:0,conn:0,box:1,fuel:1,dmg:1,pen:2,save:3,under:3,traffic:4,approach:4,driver:4,plan:5};
+const ST_PRI={stale:0,conn:0,box:1,fuel:1,dmg:1,pen:2,flag:2,tyre:3,save:3,under:3,traffic:4,approach:4,driver:4,plan:5};
 function stDecide(x){const out=[];const add=(k,txt,why,lvl='warn')=>{if(!out.some(o=>o.k===k))out.push({k,txt,why,lvl,pri:ST_PRI[k]??9});};
   if(x.conn==='off'){add('conn','Connessione interrotta','nessun dato dal bridge o dal server: le previsioni sono ferme','bad');}
   else if(x.age>8){add('stale','Dati non aggiornati',`ultimo dato ${Math.round(x.age)} s fa: le previsioni non sono attendibili`,'bad');}
@@ -3816,6 +3825,43 @@ function stResources({fuel,fpl,ve,vpl,bat,bpl,need,margin=ST_DEF.marginLaps,save
 function stLiftCoast(Z,save,per,q,o={}){if(!(save>0)||!Array.isArray(Z)||!Z.length)return null;const N=Math.min(o.max||3,Z.length);const pts=[...Z].sort((a,b)=>b.v-a.v).slice(0,N);
   const amt=save*per,tl=q>0?amt/q:NaN,cost=save*10*(o.saveCost??ST_DEF.saveCost),w=pts.reduce((a,z)=>a+z.v,0);
   return {amt,tl,cost,pts:pts.map(z=>({...z,lift:Number.isFinite(tl)?tl*z.v/w:NaN,cost:cost*z.v/w}))};}
+
+// ---------- the flag, tyre life, stints (3.4.0) ----------
+// where the flag of a timed race falls and how close it is to one lap more or one less. The leader finishes on the first
+// crossing after zero, everyone else on their next crossing. leadLost / myLost: seconds still to lose in the pits.
+// over: seconds after zero when the leader crosses; spare: seconds left on the clock when they start the last lap;
+// after: seconds between the leader's flag and ours; before: how long before the leader's flag we start our last lap.
+function stFlag({rem,leadPace,leadTil=0,myPace,myTil=0,leadLost=0,myLost=0,leader=false}){
+  if(!(rem>=0))return {ok:false,why:'tempo rimasto non noto'};if(!(leadPace>0)||!(leader||myPace>0))return {ok:false,why:'passo del leader o nostro non noto'};
+  const lF=Math.max(0,leadPace-leadTil)+leadLost,mF=leader?lF:Math.max(0,myPace-myTil)+myLost,mp=leader?leadPace:myPace;
+  const k=rem<=lF?0:Math.ceil((rem-lF)/leadPace-1e-9),tFin=lF+k*leadPace,mine=t=>t<=mF?0:Math.ceil((t-mF)/mp-1e-9),j=mine(tFin),laps=j+1;
+  const over=tFin-rem,spare=k>0?leadPace-over:NaN,after=mF+j*mp-tFin,before=!leader&&j>0?mp-after:NaN;
+  // one lap more: the leader gains «over» seconds and starts another lap from just before zero, or we gain «after» on the
+  // leader; one less: the leader loses «spare» and finishes just after zero, or we lose «before»
+  const up=Math.min(leader||mine(rem+leadPace)+1>laps?over:Infinity,leader?Infinity:after),dn=Math.min(k>0&&(leader||mine(rem)+1<laps)?spare:Infinity,before>=0?before:Infinity);
+  // the pace is never known better than about 0.3 s in 100: over the time left, that is the band where both are possible
+  const tol=Math.max(5,rem*.003),near=Math.min(up,dn)>tol?'':up<=dn?'up':'dn';
+  return {ok:true,laps,lead:k+1,tFin,over,spare,after,before,up,dn,tol,near};}
+// stops a car still has to make, from its own stints (rs = stRivalStop) and the laps to the flag
+function stStopsLeft(rs,toGo){if(!rs?.ok||!(rs.len>0)||!Number.isFinite(toGo))return NaN;const i=Math.max(0,rs.in);return i>=toGo?0:Math.ceil((toGo-i)/rs.len);}
+// what one lap less, the laps expected and one more ask of fuel and energy; d: left over (negative: missing)
+function stFlagNeeds({laps,lapDone=0,fuel,fpl,ve,vpl}){if(!Number.isFinite(laps))return [];const one=(have,per,n)=>have>=0&&per>0?{need:n*per,d:have-n*per}:null;
+  return [-1,0,1].filter(z=>laps+z>=1).map(z=>{const n=Math.max(0,laps+z-lapDone);return {z,laps:laps+z,F:one(fuel,fpl,n),V:one(ve,vpl,n)};});}
+// tyres: now = tread left per wheel (0–1), laps = [{wear:[4] %}] run on these tyres without pit laps; the wear per lap is
+// the median of the last five. sets: how worn the worst wheel is at the end of this stint and after one and two more on the same set
+function stTyreLife({now,laps=[],limit=35,toStop,toFlag,stint}){if(!Array.isArray(now)||now.length!==4||!now.every(v=>v>0&&v<=1))return {ok:false,why:'usura non ricevuta'};
+  const L=laps.filter(l=>Array.isArray(l.wear)&&l.wear.length===4&&l.wear.every(v=>v>=0&&v<15)&&l.wear.some(v=>v>0)).slice(-5),used=now.map(v=>(1-v)*100);
+  if(L.length<2)return {ok:false,why:`servono 2 giri con queste gomme (${L.length})`,used};const med=a=>{const s=a.slice().sort((x,y)=>x-y);return s[s.length>>1];};
+  const w=used.map((u,i)=>{const per=med(L.map(l=>l.wear[i])),f=n=>Number.isFinite(n)?u+per*n:NaN;return {used:u,per,left:per>0?Math.max(0,(limit-u)/per):Infinity,atStop:f(toStop),atFlag:f(toFlag),f};});
+  let worst=0;w.forEach((x,i)=>{if(x.left<w[worst].left)worst=i;});
+  const sets=Number.isFinite(toStop)&&stint>0&&Number.isFinite(stint)?[0,1,2].map(k=>{const n=Number.isFinite(toFlag)?Math.min(toFlag,toStop+k*stint):toStop+k*stint,v=Math.max(...w.map(x=>x.f(n)));return {k,laps:n,used:v,ok:v<=limit};}).filter((s,i,a)=>!i||s.laps>a[i-1].laps+.5):[];
+  return {ok:true,n:L.length,limit,w,worst,left:w[worst].left,sets};}
+// our stints: a lap that ends in the box closes one. The average leaves out the first lap, box laps, cancelled and slow ones
+function stStints(laps){const out=[];let c=null;(laps||[]).forEach(l=>{if(!c){c={i:out.length+1,laps:[]};out.push(c);}c.laps.push(l);if(l.pit)c=null;});
+  const sum=(a,k)=>{const v=a.map(l=>l[k]).filter(x=>x>0);return v.length?v.reduce((x,y)=>x+y,0):NaN;};
+  return out.map(s=>{const L=s.laps,cl=L.filter((l,i)=>i>0&&!l.pit&&!l.inv&&l.t>0),b=cl.length?Math.min(...cl.map(l=>l.t)):NaN,g=cl.filter(l=>l.t<=b*1.05),avg=g.length?g.reduce((x,l)=>x+l.t,0)/g.length:NaN;
+    const W=L.filter(l=>Array.isArray(l.wear)&&l.wear.length===4);return {i:s.i,laps:L,drv:[...new Set(L.map(l=>l.drv).filter(Boolean))],from:L[0].n,to:L[L.length-1].n,time:sum(L,'t'),best:b,avg,n:g.length,
+      sd:g.length>2?Math.sqrt(g.reduce((x,l)=>x+(l.t-avg)**2,0)/(g.length-1)):NaN,fuel:sum(L,'fuel'),ve:sum(L,'ve'),wear:W.length?Math.max(...[0,1,2,3].map(i=>W.reduce((x,l)=>x+Math.max(0,l.wear[i]),0))):NaN,open:!L[L.length-1].pit};});}
 // ================= CHARTS =================
 // the workstation skin draws clean lines, the Muretto keeps the glow
 // no glow on the lines in Workspace and in Grafite
@@ -4437,32 +4483,32 @@ const KB=[
   ev:D=>{const p=D.raw.B?.phases.entrata;if(!p)return null;const g=D.raw.B.hasGrip&&Number.isFinite(p.front)?p.front-p.rear:null;return {hit:p.steerIdx>1.08&&(g==null||g>0),txt:`ingresso: sterzo relativo ${fx(p.steerIdx,2)}${g!=null?`, scivolamento ant. ${fx(p.front,0)}% / post. ${fx(p.rear,0)}%`:''}`};}},
  {id:'us_mid',label:'Sottosterzo a centro curva',fixes:[F('FrontAntiSwaySetting',null,'barra anteriore più morbida','più grip all’anteriore in appoggio'),F('RearAntiSwaySetting',null,'barra posteriore più rigida','il posteriore scivola un po’ di più e l’auto chiude la curva'),F('RideHeightSetting','REARLEFT','posteriore più alto di 1–2 mm (più rake)','sposta carico aerodinamico in avanti'),F('RWSetting',null,'un click in meno di ala posteriore','meno carico dietro, bilanciamento più avanti'),F('CamberSetting','FRONTLEFT','campanatura anteriore più negativa se l’interno non è più caldo dell’esterno','più impronta a terra in appoggio')],
   ev:D=>{const p=D.raw.B?.phases.centro;if(!p)return null;const g=D.raw.B.hasGrip&&Number.isFinite(p.front)?p.front-p.rear:null;return {hit:p.steerIdx>1.08&&(g==null||g>0),txt:`centro curva: sterzo relativo ${fx(p.steerIdx,2)}${g!=null?`, scivolamento ant. ${fx(p.front,0)}% / post. ${fx(p.rear,0)}%`:''}`};}},
- {id:'us_out',label:'Sottosterzo in uscita',fixes:[F('DiffPowerSetting',null,'differenziale in trazione meno bloccato','un differenziale chiuso spinge dritto in uscita'),F('RearAntiSwaySetting',null,'barra posteriore più rigida','aiuta l’auto a ruotare quando apri il gas'),F('FrontAntiSwaySetting',null,'barra anteriore più morbida','più grip davanti in uscita'),F('SlowReboundSetting','FRONTLEFT','rebound lento anteriore più rigido','tiene giù il muso quando il carico va al posteriore')],
+ {id:'us_out',label:'Sottosterzo in uscita',fixes:[F('DiffPowerSetting',null,'',''),F('RearAntiSwaySetting',null,'barra posteriore più rigida','aiuta l’auto a ruotare quando apri il gas'),F('FrontAntiSwaySetting',null,'barra anteriore più morbida','più grip davanti in uscita'),F('SlowReboundSetting','FRONTLEFT','rebound lento anteriore più rigido','tiene giù il muso quando il carico va al posteriore')],
   ev:D=>{const p=D.raw.B?.phases.uscita;if(!p)return null;const g=D.raw.B.hasGrip&&Number.isFinite(p.front)?p.front-p.rear:null;return {hit:p.steerIdx>1.08&&(g==null||g>0),txt:`uscita: sterzo relativo ${fx(p.steerIdx,2)}${g!=null?`, scivolamento ant. ${fx(p.front,0)}% / post. ${fx(p.rear,0)}%`:''}`};}},
  // mechanical or aero: the same balance measure split by corner speed (below 120 km/h / above 180 km/h)
- {id:'us_slow',label:'Sottosterzo nelle curve lente (meccanico)',fixes:[F('FrontAntiSwaySetting',null,'barra anteriore più morbida','più grip meccanico davanti nelle curve lente'),F('RearAntiSwaySetting',null,'barra posteriore più rigida','il posteriore ruota di più'),F('SpringSetting','FRONTLEFT','molle anteriori un po’ più morbide','più appoggio e grip davanti a bassa velocità'),F('DiffPowerSetting',null,'differenziale in trazione meno bloccato','meno spinta dritta in uscita dai tornanti')],
+ {id:'us_slow',label:'Sottosterzo nelle curve lente (meccanico)',fixes:[F('FrontAntiSwaySetting',null,'barra anteriore più morbida','più grip meccanico davanti nelle curve lente'),F('RearAntiSwaySetting',null,'barra posteriore più rigida','il posteriore ruota di più'),F('SpringSetting','FRONTLEFT','molle anteriori un po’ più morbide','più appoggio e grip davanti a bassa velocità'),F('DiffPowerSetting',null,'','')],
   ev:D=>{const x=balSpeed(D);if(!x)return null;return {hit:x.lente>1.08&&x.lente-x.veloci>0.08,txt:x.txt};}},
  {id:'us_fast',label:'Sottosterzo nelle curve veloci (aerodinamico)',fixes:[F('RWSetting',null,'un click in meno di ala posteriore','sposta il bilanciamento aerodinamico in avanti'),F('FWSetting',null,'un click in più di ala anteriore','più carico davanti in velocità'),F('RideHeightSetting','REARLEFT','posteriore più alto di 1–2 mm (più rake)','più carico all’anteriore in velocità'),F('RideHeightSetting','FRONTLEFT','oppure anteriore più basso di 1 mm','stesso effetto, se non tocca il fondo')],
   ev:D=>{const x=balSpeed(D);if(!x)return null;return {hit:x.veloci>1.08&&x.veloci-x.lente>0.08,txt:x.txt};}},
- {id:'os_slow',label:'Sovrasterzo nelle curve lente (meccanico)',fixes:[F('RearAntiSwaySetting',null,'barra posteriore più morbida','più trazione e grip dietro a bassa velocità'),F('DiffPowerSetting',null,'differenziale in trazione meno bloccato','il posteriore scappa meno quando apri il gas'),F('SpringSetting','REARLEFT','molle posteriori un po’ più morbide','più appoggio dietro'),F('TractionControlMapSetting',null,'TC un gradino più alto','se scappa in uscita')],
+ {id:'os_slow',label:'Sovrasterzo nelle curve lente (meccanico)',fixes:[F('RearAntiSwaySetting',null,'barra posteriore più morbida','più trazione e grip dietro a bassa velocità'),F('DiffPowerSetting',null,'',''),F('SpringSetting','REARLEFT','molle posteriori un po’ più morbide','più appoggio dietro'),F('TractionControlMapSetting',null,'TC un gradino più alto','se scappa in uscita')],
   ev:D=>{const x=balSpeed(D);if(!x)return null;return {hit:x.lente<0.93&&x.veloci-x.lente>0.08,txt:x.txt};}},
  {id:'os_fast',label:'Sovrasterzo nelle curve veloci (aerodinamico)',fixes:[F('RWSetting',null,'un click in più di ala posteriore','più carico dietro in velocità'),F('RideHeightSetting','REARLEFT','posteriore più basso di 1–2 mm (meno rake)','sposta il carico verso il posteriore'),F('FWSetting',null,'oppure un click in meno di ala anteriore','meno carico davanti')],
   ev:D=>{const x=balSpeed(D);if(!x)return null;return {hit:x.veloci<0.93&&x.lente-x.veloci>0.08,txt:x.txt};}},
  {id:'os_in',label:'Sovrasterzo in ingresso',fixes:[F('RearBrakeSetting',null,'ripartizione più verso l’anteriore (0,5–1%)','il posteriore frena meno e resta stabile'),F('DiffCoastSetting',null,'differenziale in rilascio più bloccato','stabilizza il posteriore in rilascio'),F('RegenerationMapSetting',null,'rigenerazione più bassa','meno freno sull’asse posteriore dall’ibrido'),F('RearAntiSwaySetting',null,'barra posteriore più morbida','più grip meccanico dietro'),F('RearToeInSetting',null,'più convergenza posteriore','posteriore più stabile in inserimento')],
   ev:D=>{const B=D.raw.B;if(!B)return null;const p=B.phases.entrata,n=B.counter.filter(c=>c.phase==='entrata').length,g=B.hasGrip&&Number.isFinite(p.front)?p.rear-p.front:null;return {hit:n>=2||(p.steerIdx<0.95&&(g==null||g>8)),txt:`ingresso: sterzo relativo ${fx(p.steerIdx,2)}, ${n} controsterzi in frenata`};}},
- {id:'os_out',label:'Sovrasterzo in uscita',fixes:[F('TractionControlMapSetting',null,'TC un gradino più alto','taglia il pattinamento prima che il posteriore parta'),F('TCPowerCutMapSetting',null,'taglio potenza TC più alto','interviene in modo più deciso'),F('RearAntiSwaySetting',null,'barra posteriore più morbida','più trazione in appoggio'),F('SpringSetting','REARLEFT','molle posteriori più morbide','il posteriore copia meglio l’asfalto'),F('RWSetting',null,'un click in più di ala posteriore','più carico dietro, a scapito della velocità di punta'),F('DiffPowerSetting',null,'se il posteriore parte di colpo, differenziale in trazione meno bloccato','distribuisce meglio la coppia tra le ruote')],
+ {id:'os_out',label:'Sovrasterzo in uscita',fixes:[F('TractionControlMapSetting',null,'TC un gradino più alto','taglia il pattinamento prima che il posteriore parta'),F('TCPowerCutMapSetting',null,'taglio potenza TC più alto','interviene in modo più deciso'),F('RearAntiSwaySetting',null,'barra posteriore più morbida','più trazione in appoggio'),F('SpringSetting','REARLEFT','molle posteriori più morbide','il posteriore copia meglio l’asfalto'),F('RWSetting',null,'un click in più di ala posteriore','più carico dietro, a scapito della velocità di punta'),F('DiffPowerSetting',null,'','')],
   ev:D=>{const B=D.raw.B,SL=D.raw.SL;if(!B)return null;const n=B.counter.filter(c=>c.phase==='uscita').length;return {hit:n>=2||(SL&&SL.spin>0.5),txt:`${n} controsterzi in uscita${SL?`, pattinamento ${fx(SL.spin,2)} s/giro`:''}`};}},
- {id:'brk_unst',label:'Instabile in frenata',fixes:[F('RearBrakeSetting',null,'ripartizione più verso l’anteriore','il posteriore non si alleggerisce e non blocca'),F('DiffCoastSetting',null,'differenziale in rilascio più bloccato','tiene dritto il posteriore'),F('RearToeInSetting',null,'più convergenza posteriore','più stabilità in rettilineo e in frenata'),F('SlowReboundSetting','REARLEFT','rebound lento posteriore più morbido','il posteriore si alza meno quando il muso affonda')],
+ {id:'brk_unst',label:'Instabile in frenata',fixes:[F('RearBrakeSetting',null,'ripartizione più verso l’anteriore','il posteriore non si alleggerisce e non blocca'),F('DiffCoastSetting',null,'differenziale in rilascio più bloccato','tiene dritto il posteriore'),F('RearToeInSetting',null,'più convergenza posteriore','più stabilità in rettilineo e in frenata'),F('SlowReboundSetting','REARLEFT','rebound lento posteriore un po’ più rigido','il posteriore si alza meno quando il muso affonda')],
   ev:D=>{const SL=D.raw.SL;if(!SL)return null;return {hit:SL.lockR>0.15,txt:`bloccaggi posteriori ${fx(SL.lockR,2)} s/giro`};}},
  {id:'lock',label:'Bloccaggio ruote',fixes:[F('BrakePressureSetting',null,'pressione freni più bassa (2–3%)','più margine prima del bloccaggio'),F('RearBrakeSetting',null,'se bloccano le anteriori, ripartizione più al posteriore; se bloccano le posteriori, più all’anteriore','equilibra il lavoro tra gli assi'),F('BrakeMigrationSetting',null,'più migrazione verso il posteriore a fine frenata','riduce il bloccaggio anteriore in inserimento')],
   ev:D=>{const SL=D.raw.SL;if(!SL)return null;return {hit:SL.lockF>0.2||SL.lockR>0.15,txt:`bloccaggi: anteriori ${fx(SL.lockF,2)} s, posteriori ${fx(SL.lockR,2)} s per giro`};}},
- {id:'spin',label:'Pattina in uscita',fixes:[F('TractionControlMapSetting',null,'TC un gradino più alto','meno pattinamento'),F('TCPowerCutMapSetting',null,'taglio potenza più alto','riprende aderenza prima'),F('DiffPowerSetting',null,'differenziale in trazione meno bloccato','la ruota interna scarica meno coppia a vuoto'),F('RearAntiSwaySetting',null,'barra posteriore più morbida','più carico sulla ruota interna posteriore'),F('PressureSetting','REARLEFT','pressione posteriore un click più bassa (se il centro è caldo)','impronta più grande')],
+ {id:'spin',label:'Pattina in uscita',fixes:[F('TractionControlMapSetting',null,'TC un gradino più alto','meno pattinamento'),F('TCPowerCutMapSetting',null,'taglio potenza più alto','riprende aderenza prima'),F('DiffPowerSetting',null,'',''),F('RearAntiSwaySetting',null,'barra posteriore più morbida','più carico sulla ruota interna posteriore'),F('PressureSetting','REARLEFT','pressione posteriore un click più bassa (se il centro è caldo)','impronta più grande')],
   ev:D=>{const SL=D.raw.SL;if(!SL)return null;return {hit:SL.spin>0.5,txt:`pattinamento posteriore ${fx(SL.spin,2)} s/giro`};}},
  {id:'vmax',label:'Poca velocità di punta',fixes:[F('RWSetting',null,'un click in meno di ala posteriore','meno resistenza (e meno carico)'),F('WaterRadiatorSetting',null,'più nastro sul radiatore se le temperature motore lo permettono','meno resistenza aerodinamica'),F('BrakeDuctSetting',null,'prese freni più chiuse se i freni sono freddi','meno resistenza'),F('FinalDriveSetting',null,'finale più lungo solo se tocchi il limitatore prima della frenata','più velocità massima')],
   ev:D=>{const gc=D.raw.gc;if(!gc)return null;return {hit:gc.limPerLap>0.4,txt:`a limitatore ${fx(gc.limPerLap,2)} s/giro`};}},
  {id:'bottom',label:'Tocca il fondo / saltella',fixes:[F('RideHeightSetting','FRONTLEFT','altezza da terra +1–2 mm sull’asse che tocca','più margine sotto il fondo'),F('Front3rdPackerSetting',null,'packer del 3° elemento più alto','ferma la corsa prima che il fondo tocchi'),F('Front3rdSpringSetting',null,'molla del 3° elemento più rigida','regge meglio il carico aerodinamico'),F('FastBumpSetting','FRONTLEFT','bump veloce più rigido','limita i picchi sui dossi')],
   ev:D=>{const T=D.raw.T;if(!T)return null;const mx=Math.max(...W.map(w=>T[w].rhLow));return {hit:mx>0.002,txt:`altezza minima ${W.map(w=>w+' '+fx(T[w].rhMin,1)).join(', ')} mm`};}},
- {id:'hot_r',label:'Posteriori si surriscaldano',fixes:[F('TractionControlMapSetting',null,'TC un gradino più alto','meno slittamento, meno calore'),F('DiffPowerSetting',null,'differenziale in trazione meno bloccato','meno strisciamento in uscita'),F('RearToeInSetting',null,'meno convergenza posteriore','meno strisciamento sul dritto'),F('CamberSetting','REARLEFT','campanatura posteriore secondo le temperature int/est','distribuisce il calore sull’impronta')],
+ {id:'hot_r',label:'Posteriori si surriscaldano',fixes:[F('TractionControlMapSetting',null,'TC un gradino più alto','meno slittamento, meno calore'),F('DiffPowerSetting',null,'',''),F('RearToeInSetting',null,'meno convergenza posteriore','meno strisciamento sul dritto'),F('CamberSetting','REARLEFT','campanatura posteriore secondo le temperature int/est','distribuisce il calore sull’impronta')],
   ev:D=>{const T=D.raw.T;if(!T)return null;const a=w=>(T[w].I+T[w].C+T[w].O)/3,f=(a('FL')+a('FR'))/2,r=(a('RL')+a('RR'))/2;return {hit:r-f>8,txt:`posteriori ${fx(r,0)} °C, anteriori ${fx(f,0)} °C`};}},
  {id:'hot_f',label:'Anteriori si surriscaldano',fixes:[F('FrontAntiSwaySetting',null,'barra anteriore più morbida','meno sottosterzo, meno strisciamento davanti'),F('FrontToeInSetting',null,'convergenza anteriore più vicina a zero','meno strisciamento sul dritto'),F('BrakeDuctSetting',null,'prese freni più aperte','il calore dei freni scalda meno i cerchi'),F('CamberSetting','FRONTLEFT','campanatura anteriore secondo le temperature int/est','distribuisce il calore')],
   ev:D=>{const T=D.raw.T;if(!T)return null;const a=w=>(T[w].I+T[w].C+T[w].O)/3,f=(a('FL')+a('FR'))/2,r=(a('RL')+a('RR'))/2;return {hit:f-r>8,txt:`anteriori ${fx(f,0)} °C, posteriori ${fx(r,0)} °C`};}},
@@ -4477,6 +4523,8 @@ const KB=[
 function balSpeed(D){const x=D.raw.B?.speedIdx;if(!x)return null;const l=x.lente?.idx,v=x.veloci?.idx;if(!Number.isFinite(l)||!Number.isFinite(v))return null;
   return {lente:l,medie:x.medie?.idx,veloci:v,txt:`sterzo relativo: curve lente ${fx(l,2)}${Number.isFinite(x.medie?.idx)?`, medie ${fx(x.medie.idx,2)}`:''}, veloci ${fx(v,2)} (oltre 1 = sottosterzo)`};}
 KB.forEach(k=>k.fixes.forEach(f=>f.label=SETUP_LABELS[f.key]||f.key));
+// the power side of the differential follows the wheel that really spins (evDiff, cause.js); without a measure it is left out
+const kbFixes=(k,SL)=>k.fixes.flatMap(f=>{if(f.key!=='DiffPowerSetting')return [f];const d=typeof evDiff==='function'?evDiff(SL):null;return d&&!(k.id.startsWith('us_')&&d.k==='both')?[{...f,dir:d.dir,why:d.why}]:[];});
 function renderDoctor(){
   const out=$('#docOut');if(!out)return;
   const S=active()?.S,D=DIAG&&DIAG.S===S?DIAG:null,su=D?D.su:analysisSetup();
@@ -4486,7 +4534,7 @@ function renderDoctor(){
   const detected=D?KB.filter(k=>{try{return k.ev(D)?.hit;}catch(_){return false;}}):[];
   if(!sel.length){out.innerHTML=detected.length?`<div class="note">La telemetria segnala: <b>${detected.map(k=>esc(k.label)).join(', ')}</b> (pallino rosso). Tocca un problema per vedere le modifiche.</div>`:`<div class="note">Tocca uno o più problemi per vedere le modifiche consigliate.${D?' Nessun problema evidente rilevato dalla telemetria.':''}</div>`;return;}
   out.innerHTML=`<div class="diag">${sel.map(k=>{let e=null;try{e=D&&k.ev(D);}catch(_){}
-    const fixes=k.fixes.filter(f=>!su||setupVal(su,f.key,f.sec)!=null);
+    const fixes=kbFixes(k,D?.raw?.SL).filter(f=>!su||setupVal(su,f.key,f.sec)!=null);
     const st=e?(e.hit?'bad':'good'):'';
     return `<div class="card ${e&&e.hit?'warn':''}"><span class="st"><span class="dot ${st}"></span>${esc(k.label)}</span>
       <p class="small">${e?(e.hit?'<b style="color:var(--bad)">Confermato dai dati</b> · ':'<b style="color:var(--good)">Non visto nei dati</b> · ')+esc(e.txt):'<span class="muted">Nessun dato di telemetria per verificarlo</span>'}</p>
@@ -5753,9 +5801,10 @@ const tr=s=>s;
 document.documentElement.lang='it';
 const AI_LANG=()=>'';
 // ================= VERSIONE, NOVITÀ E AGGIORNAMENTI =================
-const APP_VERSION='3.3.1';
+const APP_VERSION='3.4.0';
 const DEFAULT_UPD='https://raw.githubusercontent.com/KubaMovitech/Race-Engineer/main/';   // update channel (folder with version.json), set when the team repository exists
 const CHANGELOG=[
+{v:'3.4.0',d:'30/12/2026',items:['Telemetria, eventi: bloccaggi, pattinamenti, sbandate, TC, ABS, tratti senza pedali e lift-and-coast segnati sui grafici e sulla mappa, con durata e curva. Cliccando un evento si va in quel punto.','Driver Coach, curva per curva: quanto ci metti ad arrivare al picco di frenata e quanto ti costa, i secondi senza pedali, e i consigli su ripartizione dei freni, TC e ABS.','Race Engineer, cause: sottosterzo e sovrasterzo divisi per ingresso, centro e uscita e per curve lente, medie e veloci. Per ogni problema le cause possibili, il dato che le conferma o le esclude, e cosa cambiare per primo.','Corretto: i consigli sul differenziale si contraddicevano tra due pagine. Ora la regola è una sola.','Telemetria, linea ideale: la linea più veloce possibile sulla tua pista, con la tua auto e il tuo grip, contro la tua. Per ogni curva dice i metri in ingresso, alla corda e in uscita e quanto vale. Si vede in pianta, sulla mappa e in 3D da dietro, dal volante e dall\'alto. È una stima: l\'app mostra quanto sbaglia il modello e quali punti non hai mai provato.','Telemetria, tratti: tempi curva per curva e rettilineo per rettilineo con il giro migliore possibile, accelerazioni e frenate da una velocità all\'altra, minimo, massimo e media di ogni canale. Sotto i grafici, la barra con curve e rettilinei.','Muretto, tre pannelli nuovi nella Postazione. Arrivo: dove cade la bandiera e quanti secondi mancano a un giro in più. Durata gomme: se reggono un altro stint o altri due. Giri e stint: ogni giro contro la media dello stint.','Le curve hanno lo stesso numero in tutti i giri della sessione, anche se in un giro alzi il piede sul dritto.','Mappa più precisa: la posizione del file MoTeC va a scatti di oltre un metro, ora è corretta con la forza laterale.','Corrette le unità di recupero, forza e spessore dei freni e ripartizione automatica nei file DuckDB.']},
 {v:'3.3.1',d:'30/12/2026',items:['Corretto: in Libreria potevano mancare tutte le telemetrie MoTeC. La cartella LOG del gioco veniva cercata dentro UserData invece che accanto. Ora le uscite mostrano di nuovo MoTeC, DuckDB e risultati insieme.','Corretto: un taglio di pista in un giro mai finito annullava il giro buono prima, a volte proprio il migliore. Un giro a cui il gioco ha dato il tempo ora resta valido.']},
 {v:'3.3.0',d:'30/12/2026',items:['Nuova grafica, solo nero e oro. Le altre tinte non ci sono più. Restano con il loro significato: argento per il giro di riferimento, viola e verde per tempi e settori, giallo e rosso per gli avvisi.','Nuovo logo DE ovunque: menu, avvio, apertura, finestre, Muretto, scheda del browser e icona del programma in Windows.','Menu rifatto: icone nuove, voci divise in Sessioni, Analisi, Vettura e Squadra, e in alto la sessione aperta con il disegno della pista, l\'auto e il miglior giro. Ridotto, resta una colonna di icone.','Finestre rifatte: stessa testata, si chiudono con la ✕, con Esc o cliccando fuori. Personalizza è diviso per argomento. Le animazioni sono brevi e si spengono se Windows chiede di ridurre i movimenti.','Muretto, Modalità gara: dalla Postazione si apriva vuota. Ora mostra a tutto schermo la decisione, i distacchi, l\'autonomia, le gomme e gli ultimi eventi, leggibili da lontano.','Corretto: molte uscite brevi e di auto LMGT3 non si aprivano. Con i 796 file MoTeC provati ora si aprono tutti (prima 100 no).','Corretto: nelle LMGT3 carico e grip delle gomme, forze laterali, coppia motore e batteria, che il gioco lascia sempre a zero, ora risultano mancanti e non zero.','Corretto: l\'usura gomme sotto l\'1% viene letta giusta, non più moltiplicata per cento.']},
 {v:'3.2.0',d:'29/12/2026',items:['Libreria: quando finisci una sessione non si apre più niente da solo. Le uscite nuove compaiono in elenco con pista, auto, giri e miglior tempo; clicchi e vedi l\'anteprima, poi scegli cosa aprire tra MoTeC, DuckDB, risultati XML e setup. Le uscite senza giri stanno dietro un filtro.','Confronto delle fonti: tempi e settori dei tre file affiancati giro per giro, con le differenze segnate. Ogni dato dice da quale file arriva.','Telemetrie di GO, HYMO, BeAlien e degli altri negozi riconosciute dal nome: sono sempre riferimenti (A) e non entrano mai nei tuoi progressi e nel tuo storico.','Telemetria: gruppi pronti (pilota, gomme, freni, sospensioni, aerodinamica, motore ed energia), «+ Canali» per disegnare quello che vuoi e «Tutti i dati» con ogni segnale dei file, al cursore o in media sul giro.','Setup Builder: il bridge annota i valori che il gioco ha in garage mentre guidi e li mette accanto al file .svm. Vale dalle prossime uscite. Per ogni ruota vedi anche cosa ha fatto in pista; sotto, tutti i valori con ricerca.','Nuova auto vista dall\'alto per le gomme, presa dai modelli 3D: Hypercar o LMGT3. Le LMGT3 senza modello proprio ora hanno la sagoma giusta anche nella Vettura 3D.','Correzioni: carico delle gomme al cursore sempre a 0, unità di sterzo e pressione freni. Le temperature gomme dei DuckDB sono dello strato di gomma, non della superficie: ora sono chiamate così e non si mescolano con quelle MoTeC.']},
@@ -7583,7 +7632,7 @@ html[data-look="pro"] input[type=search]{background:#09090A!important;border:1px
 // ---------- 1. each busy page shows the main things; the rest opens with «Mostra dettagli» ----------
 // [view, setup tab or '', selectors of the panels that are details]
 const ADV=[['stint','',['#stBody>:not(.dash)']],
-  ['tele','',['#twBody .pevp','#twBody .twlow']],
+  ['tele','',['#twBody .twlow']],
   ['setup','eng',['#suEng .egrid','#suAI']],
   ['setup','set',['#suHistP','#suCmpP:has(#suCmp .empty)']]];
 const advKey=(v,t)=>'adv:'+v+(t?':'+t:'');
@@ -7840,7 +7889,10 @@ function lvOps(x){const host=$('#lvOps');if(!host)return;
     <section class="opb op-aut" data-pid="aut">${hd('aut','Autonomia','<span class="sp"></span><span id="opBox"></span>')}<div id="opCar"></div><header class="opsub"><h3>${tr('Gomme')}</h3><span class="sp"></span><span class="muted small" id="opTyT"></span></header><div id="opTy" class="opty"></div>${grip}</section>
     <section class="opb op-str" data-pid="str">${hd('str','Piani di sosta','<span class="sp"></span><span class="muted small" id="opLoss"></span><button type="button" class="btn sm" id="opSetB">'+tr('Impostazioni')+'</button>')}<div class="opsc" id="opStr"></div>${grip}</section>
     <section class="opb op-stp" data-pid="stp">${hd('stp','Confronto soste','<span class="muted small" id="opStpN"></span><span class="sp"></span>')}<div class="opsc" id="opStp"></div>${grip}</section>
-    <section class="opb op-res" data-pid="res">${hd('res','Risorse','<span class="muted small" id="opResN"></span><span class="sp"></span>')}<div class="opsc" id="opRes"></div>${grip}</section>`;
+    <section class="opb op-res" data-pid="res">${hd('res','Risorse','<span class="muted small" id="opResN"></span><span class="sp"></span>')}<div class="opsc" id="opRes"></div>${grip}</section>
+    <section class="opb op-fin" data-pid="fin">${hd('fin','Arrivo','<span class="muted small" id="opFinN"></span><span class="sp"></span>')}<div class="opsc" id="opFin"></div>${grip}</section>
+    <section class="opb op-dur" data-pid="dur">${hd('dur','Durata gomme','<span class="muted small" id="opDurN"></span><span class="sp"></span>')}<div class="opsc" id="opDur"></div>${grip}</section>
+    <section class="opb op-gir" data-pid="gir">${hd('gir','Giri e stint','<span class="muted small" id="opGirN"></span><span class="sp"></span>')}<div class="opsc" id="opGir"></div>${grip}</section>`;
     opsToolbar();
     $('#opScope').onclick=()=>{LS.set('ops:scope',LS.get('ops:scope','cls')==='cls'?'all':'cls');OPS.h={};renderLive(true);};
     $('#opSetB').onclick=opsSettings;
@@ -7866,6 +7918,7 @@ function lvOps(x){const host=$('#lvOps');if(!host)return;
   try{opsTrafficList(x,D);}catch(e){console.error(e);}
   try{opsStops(x,D);}catch(e){console.error(e);}
   try{opsRes(x,D);}catch(e){console.error(e);}
+  for(const f of [opsEnd,opsLife,opsLaps])try{f(x,D);}catch(e){console.error(e);}
   try{opsWeather(x);}catch(e){console.error(e);}
   try{opsSet('opEv',lvEventList(x,'cls').slice(0,8).join('')||`<div class="muted small">${tr('Nessun evento per ora')}</div>`);}catch(e){console.error(e);}}
 // race mode: the numbers of the desk, very big, read from what the desk has already drawn (null: the desk has no data)
@@ -7903,7 +7956,7 @@ function opsDecision(x,D){const {c,S2,me,kind,stt,I}=x;const out={conn:D.conn,ag
       if(rs.ok&&rs.conf!=='bassa'&&Number.isFinite(ourIn)&&rs.in>=0&&rs.in<ourIn)out.undercut=`${bh.drv} ${tr('dietro di')} ${(bh.g-D.meC.g).toFixed(1)} s, ${tr('sosta prevista tra')} ${rs.in} ${tr('giri')} (${tr('affidabilità')} ${tr(rs.conf)})`;}
     const ap=D.meC?stApproach(D.cars,D.meC,D.paceOf,3,D.L)[0]:null;if(ap)out.approach={txt:tr('Auto più veloce in arrivo'),why:`${ap.r.cls} · ${ap.r.drv} ${tr('ti raggiunge tra')} ${tr(stLapsTxt(ap.laps))} (${fx(ap.gap,1)} s ${tr('dietro in pista')})`};
     // SC/FCY: box now only if a stop is needed anyway and stopping now does not add one (the lane costs less under neutralisation)
-    const scb=opsScBox(x,D);if(scb)out.extra.push(scb);}
+    const scb=opsScBox(x,D);if(scb)out.extra.push(scb);out.extra.push(...opsEndWarn(x,D));}
   const dIn=opsDriverIn(x);if(Number.isFinite(dIn.min)){out.driverIn=dIn.min;out.driverWhy=dIn.why;}
   if(c){(c.w||[]).forEach((w,i)=>{if(w.flat)out.extra.push({k:'dmg',txt:tr('Foratura')+' '+tr(WN[i]).toLowerCase(),why:tr('rientra ai box'),lvl:'bad'});});
     if(c.pen>0)out.extra.push({k:'pen',txt:tr('Penalità da scontare'),why:`${c.pen} ${tr('in sospeso')}`,lvl:'warn'});
@@ -8128,6 +8181,7 @@ function opsSettings(){let m=$('#mOpsSet');if(!m){m=document.createElement('div'
   m.innerHTML=`<div class="mbox"><div class="panel-h"><h2>${tr('Impostazioni della strategia')}</h2><button class="btn" type="button" data-close>${tr('Chiudi')}</button></div>
     <div class="opset">${Object.keys(ST_SET_L).map(k=>num(k,c[k],k==='deg'?0.01:k==='saveCost'||k==='marginLaps'?0.05:1)).join('')}
       <label class="chk"><input type="checkbox" data-k="simult"${c.simult?' checked':''}> ${tr('Rifornimento e gomme in contemporanea')}</label>
+      <label class="f">${tr('Usura massima delle gomme (%)')}<input type="number" data-w="1" min="5" max="95" step="1" value="${opsWearMax()}"></label>
       <label class="f">${tr('Guida massima per pilota (min, 0 = nessuna)')}<input type="number" data-d="max" value="${d.max}"></label>
       <label class="f">${tr('Guida minima per pilota (min)')}<input type="number" data-d="min" value="${d.min}"></label>
       <label class="f">${tr('Stint massimo (min, 0 = nessuno)')}<input type="number" data-d="stint" value="${d.stint}"></label>
@@ -8136,6 +8190,7 @@ function opsSettings(){let m=$('#mOpsSet');if(!m){m=document.createElement('div'
   openModal('#mOpsSet');
   m.querySelector('#opSetOk').onclick=()=>{const o={};m.querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k;if(i.type==='checkbox')o[k]=i.checked;else{const v=parseFloat(i.value);if(Number.isFinite(v))o[k]=k==='saveMax'?v/100:v;}});
     const dd={};m.querySelectorAll('[data-d]').forEach(i=>{const v=parseFloat(i.value);dd[i.dataset.d]=Number.isFinite(v)&&v>0?v:0;});
+    const wm=parseFloat(m.querySelector('[data-w]').value);if(wm>=5&&wm<=95)LS.set('strategy',{...LS.get('strategy',{}),wearMax:wm});
     LS.set('st:cfg',o);LS.set('st:drv',dd);LS.set('st:order',m.querySelector('[data-o]').value.split(',').map(s=>s.trim()).filter(Boolean));OPS.altK='';OPS.h={};m.hidden=true;renderLive(true);toast(tr('Impostazioni salvate'));};
   m.querySelector('#opSetRe').onclick=()=>{LS.set('st:cfg',{});LS.set('st:drv',{});OPS.altK='';m.hidden=true;opsSettings();};}
 
@@ -8175,15 +8230,15 @@ function opsWeather(x){const {I}=x;const t=$('#opWxT');if(t)t.textContent=[I.trk
   opsSet('opWx',`<div class="opwx">${C.map(([l,v])=>`<span>${tr(l)} <b>${v}</b></span>`).join('')}</div>`);}
 
 // ---------- 9. the dock (2.33): profiles, cells with tabs, move, resize, expand, hide, lock, restore ----------
-const OPS_PANELS={lb:'Classifica',trf:'Traffico',riv:'Rivali',ev:'Eventi',drv:'Piloti',map:'Posizioni in pista',aut:'Autonomia',str:'Piani di sosta',stp:'Confronto soste',res:'Risorse'};
+const OPS_PANELS={lb:'Classifica',trf:'Traffico',riv:'Rivali',ev:'Eventi',drv:'Piloti',map:'Posizioni in pista',aut:'Autonomia',str:'Piani di sosta',stp:'Confronto soste',res:'Risorse',fin:'Arrivo',dur:'Durata gomme',gir:'Giri e stint'};
 const OPS_PROFS=[['re','Race Engineer'],['pe','Performance Engineer'],['dc','Driver Coach'],['se','Setup Engineer']];
 // each profile tiles 12 columns × 6 rows exactly (n = up to 1600 px, w = wider); cell = {p: panels (tabs), a: open tab, w, h}
-const OPS_DEF={re:{n:[{p:['lb','trf','riv'],w:4,h:6},{p:['map'],w:4,h:4},{p:['aut'],w:4,h:4},{p:['str','stp','res','drv','ev'],w:8,h:2}],
-    w:[{p:['lb'],w:3,h:6},{p:['map'],w:3,h:4},{p:['aut'],w:3,h:4},{p:['trf','riv'],w:3,h:2},{p:['ev'],w:3,h:2},{p:['str','stp','res'],w:6,h:2},{p:['drv'],w:3,h:2}]},
-  pe:{n:[{p:['res','aut'],w:4,h:6},{p:['drv'],w:4,h:3},{p:['riv'],w:4,h:3},{p:['map','trf'],w:4,h:3},{p:['lb','ev'],w:4,h:3}],
-    w:[{p:['res'],w:3,h:6},{p:['aut'],w:3,h:6},{p:['drv'],w:3,h:3},{p:['riv'],w:3,h:3},{p:['map','trf'],w:3,h:3},{p:['lb','ev'],w:3,h:3}]},
-  dc:{n:[{p:['trf'],w:4,h:6},{p:['map'],w:5,h:4},{p:['drv','riv'],w:3,h:6},{p:['ev','lb'],w:5,h:2}]},
-  se:{n:[{p:['aut'],w:5,h:6},{p:['drv'],w:7,h:3},{p:['riv','res'],w:4,h:3},{p:['ev','map'],w:3,h:3}]}};
+const OPS_DEF={re:{n:[{p:['lb','trf','riv'],w:4,h:6},{p:['map'],w:4,h:4},{p:['aut'],w:4,h:4},{p:['str','stp','res','fin','dur','gir','drv','ev'],w:8,h:2}],
+    w:[{p:['lb'],w:3,h:6},{p:['map'],w:3,h:4},{p:['aut'],w:3,h:4},{p:['trf','riv'],w:3,h:2},{p:['ev'],w:3,h:2},{p:['str','stp','res','fin','dur','gir'],w:6,h:2},{p:['drv'],w:3,h:2}]},
+  pe:{n:[{p:['res','aut'],w:4,h:6},{p:['gir','drv','dur'],w:4,h:3},{p:['riv'],w:4,h:3},{p:['map','trf'],w:4,h:3},{p:['lb','ev'],w:4,h:3}],
+    w:[{p:['res'],w:3,h:6},{p:['aut'],w:3,h:6},{p:['gir','drv'],w:3,h:3},{p:['dur','riv'],w:3,h:3},{p:['map','trf'],w:3,h:3},{p:['lb','ev'],w:3,h:3}]},
+  dc:{n:[{p:['trf'],w:4,h:6},{p:['map'],w:5,h:4},{p:['gir','drv','riv'],w:3,h:6},{p:['ev','lb'],w:5,h:2}]},
+  se:{n:[{p:['aut'],w:5,h:6},{p:['dur','gir','drv'],w:7,h:3},{p:['riv','res'],w:4,h:3},{p:['ev','map'],w:3,h:3}]}};
 const opsProf=()=>{const p=LS.get('ops:prof','re');return OPS_DEF[p]?p:'re';};
 function opsLay(){const pr=opsProf(),own=LS.get('ops:lay:'+pr,null),w=$('#lvOps')?.dataset.w||'n',d=OPS_DEF[pr];
   const C=JSON.parse(JSON.stringify(Array.isArray(own)&&own.length?own:(d[w]||d.n)));
@@ -8479,6 +8534,87 @@ table.optab tr.ours .opn{background:var(--ruby);border-left-color:var(--ruby);co
 .lvtop.lvok .lvbtns .btn,.lvtop.lvok .lvbtns summary.btn{height:32px;padding:0 12px;font-size:.88rem}
 @media (max-width:1500px){#v-live .lvtop.lvok .lvsel{flex-basis:180px!important}#v-live .lvtop.lvok .lvtabs button{padding-left:10px!important;padding-right:10px!important}}
 `;document.head.append(st);})();
+// ================= 3.4.0: Muretto › Postazione: Arrivo, Durata gomme, Giri e stint =================
+// Three panels of the dock (muops.js): where the flag falls and how close it is to one lap more; how far these tyres go
+// (one, two, three stints); our laps against the average of their stint. The ideas come from what a race engineer looks
+// for (some are also in TinyPedal: ideas only, no code). All the numbers come from strat.js; a missing one stays «—» with its reason.
+
+const opsWearMax=()=>+(LS.get('strategy',{}).wearMax)||35;
+const opsC=(v,d=1)=>Number.isFinite(v)?fx(v,d).replace('.',','):'—';
+const opsRowMsg=t=>`<div class="muted small">${t}</div>`;
+// the flag of a timed race; with the stops still to make when «lost» is given
+function opsFlag(x,D,lost={}){const {me,I,kind}=x,ld=D.lead;if(kind!=='race'||!me||!ld)return {ok:false,why:'in gara, con la nostra auto in pista'};if(I.maxLaps>0&&I.maxLaps<99999)return {ok:false,byLaps:true,why:'gara a giri'};
+  return stFlag({rem:I.rem,leadPace:D.paceOf(ld),leadTil:ld.til||0,myPace:D.paceOf(me),myTil:me.til||0,leader:me===ld,...lost});}
+// how fast the clock of the track runs, from what the game sent (needs a minute of data)
+function opsClock(I){if(!Number.isFinite(I.tod)||!Number.isFinite(I.et))return null;const c=OPS.clk;if(!c||I.et<c.et){OPS.clk={tod:I.tod,et:I.et};return {tod:I.tod};}
+  const de=I.et-c.et;if(de<60)return {tod:I.tod};const r=(((I.tod-c.tod)%86400)+86400)%86400/de,k=Math.round(r*2)/2;return {tod:I.tod,k:k>=.5?k:NaN};}
+function opsLifeOf(x,D){const {c,S2,stt}=x;if(!c?.w)return {ok:false,why:'Temperature e pressioni arrivano dal bridge della nostra auto.'};
+  const S=stStints(stt?.laps),cur=S.length&&S[S.length-1].open?S[S.length-1].laps:[];const plan=LS.get(opsPlanKey(),null),nx=plan&&x.me?plan.stops?.find(z=>z.lap>=x.me.laps):null;
+  const toStop=nx?Math.max(0,nx.lap-x.me.laps+1-D.lapDone):D.enough?(Number.isFinite(D.need)?Math.min(D.need,S2.left):S2.left):NaN;
+  // tyres kept at the last stop: the wear per lap still holds, so the stint before helps when this one is short
+  const L=(cur.length>=3||S.length<2?cur:[...S[S.length-2].laps,...cur]).filter(l=>!l.pit);
+  return stTyreLife({now:c.w.map(w=>w.wear),laps:L.length>2?L.slice(1):L,limit:opsWearMax(),toStop,toFlag:D.need,stint:S2?.stint});}
+
+// ---------- Arrivo ----------
+function opsEnd(x,D){const {c,S2,me,kind,I}=x;if(kind!=='race'||!me){opsSet('opFinN','');opsSet('opFin',opsRowMsg(tr('In gara, con la nostra auto in pista: dove cade la bandiera e quanto manca a un giro in più o in meno.')));return;}
+  const F=opsFlag(x,D),fl=D.fl,ck=opsClock(I);const g=n=>`${n} ${tr(n===1?'giro':'giri')}`;
+  opsSet('opFinN',F.byLaps?tr('gara a giri'):F.ok?tr('gara a tempo'):'');
+  if(!Number.isFinite(fl)){opsSet('opFin',opsRowMsg(tr(F.why||'Giri alla bandiera non ancora noti.')));return;}
+  let h='';
+  if(F.ok){const ld=D.lead===me;const s=v=>`<b>${opsC(v,0)} s</b>`;const up=F.over<=F.after||ld?`${tr(ld?'guadagni':'il leader guadagna')} ${s(F.over)}`:`${tr('guadagni')} ${s(F.after)} ${tr('sul leader')}`;const dn=!Number.isFinite(F.dn)?'':F.dn===F.spare?`${tr(ld?'perdi':'il leader perde')} ${s(F.spare)}`:`${tr('perdi')} ${s(F.before)} ${tr('sul leader')}`;
+    h+=`<div class="opfin${F.near?' near':''}"><div class="opfn"><b>${fl}</b><small>${tr(fl===1?'giro alla bandiera':'giri alla bandiera')}</small></div><ul>
+      <li>${tr(ld?'Tagli il traguardo':'Il leader taglia il traguardo')} ${s(F.over)} ${tr('dopo lo zero')}${ld?'':`, ${tr('tu')} ${s(F.after)} ${tr('dopo di lui')}`}</li>
+      <li class="${F.near==='up'?'warnc':''}">${tr('Un giro in più se')} ${up}</li>${dn?`<li class="${F.near==='dn'?'warnc':''}">${tr('Un giro in meno se')} ${dn}</li>`:''}</ul></div>`;}
+  const N=stFlagNeeds({laps:fl,lapDone:D.lapDone,fuel:c?.fuel,fpl:S2?.fpl,ve:c?.ve,vpl:S2?.vpl});
+  const cell=(q,k)=>!q?'<td>—</td><td>—</td>':`<td>${k==='V'?opsC(q.need*100,1)+'%':opsC(q.need,1)+' L'}</td><td class="${q.d<0?'neg':'pos'}">${q.d<0?'−':'+'}${k==='V'?opsC(Math.abs(q.d)*100,1)+'%':opsC(Math.abs(q.d),1)+' L'}</td>`;
+  const hasV=N.some(r=>r.V);
+  h+=D.enough?`<table class="optab opfint"><thead><tr><th class="l">${tr('Se i giri sono')}</th><th>${tr('Benzina')}</th><th title="${esc(tr('Rispetto a quello che hai a bordo'))}">${tr('Avanza / manca')}</th>${hasV?`<th>${tr('Energia')}</th><th>${tr('Avanza / manca')}</th>`:''}</tr></thead><tbody>
+    ${N.map(r=>`<tr class="${r.z===0?'ours':''}"><td class="l">${g(r.laps)}${r.z===0?` <small class="muted">${tr('previsti')}</small>`:''}</td>${cell(r.F,'F')}${hasV?cell(r.V,'V'):''}</tr>`).join('')}</tbody></table>`:opsRowMsg(`${tr('Consumi: servono 3 giri senza soste')} (${S2?.n||0})`);
+  // the stops still to come, ours and the leader's, move the flag: a lap less each time they cost about a lap
+  if(F.ok&&D.loss>0){const ld=D.lead===me,mine=Number.isFinite(D.stops)?D.stops:0,rs=stRivalStop(fCar(D.lead.veh)?.pits||[],D.lead.laps),ls=ld?mine:stStopsLeft(rs,F.lead);
+    const K=[0,1,2,3].map(k=>opsFlag(x,D,{leadLost:k*D.loss,myLost:ld?k*D.loss:mine*D.loss}));const m=Number.isFinite(ls)?Math.min(3,ls):-1;
+    h+=`<div class="opstf"><span>${tr(ld?'Soste ancora da fare':'Soste che il leader deve ancora fare')}</span>${K.map((f,k)=>`<span class="${k===m?'on':''}" title="${k===m?esc(tr(ld?'le nostre, dai consumi':'dai suoi stint')+(rs.conf&&!ld?` (${tr('affidabilità')} ${tr(rs.conf)})`:'')):''}"><small>${k}${k===3&&ls>3?'+':''}</small><b>${f.ok?f.laps:'—'}</b></span>`).join('')}</div>`;}
+  h+=`<p class="opnote">${F.ok?tr('Il Muretto conta senza le soste ancora da fare: è il caso con più giri, quello prudente per la benzina.')+' ':''}${ck?`${tr('Ora in pista')} ${hhmm(ck.tod/60)}${ck.k>0&&F.ok?` · ${tr('alla bandiera')} ${hhmm((ck.tod+F.tFin*ck.k)/60)}${ck.k!==1?` (${tr('tempo')} ×${String(ck.k).replace('.',',')})`:''}`:''}`:''}</p>`;
+  opsSet('opFin',h);}
+
+// ---------- Durata gomme ----------
+function opsLife(x,D){const T=opsLifeOf(x,D);const lim=opsWearMax();opsSet('opDurN',T.ok?`${tr('limite')} ${opsC(lim,0)}%`:'');
+  if(!T.ok){opsSet('opDur',opsRowMsg(tr(T.why)));return;}
+  const p=(v,d=0)=>Number.isFinite(v)?opsC(v,d)+'%':'—',cl=v=>v>lim?'neg':'';const N=['Alla sosta','Con un altro stint','Con altri due stint'];
+  const W=T.w[T.worst];
+  opsSet('opDur',`<table class="optab"><thead><tr><th class="l">${tr('Gomma')}</th><th>${tr('Consumata')}</th><th>${tr('Per giro')}</th><th>${tr('Alla sosta')}</th><th>${tr('Alla bandiera')}</th><th>${tr('Giri al')} ${opsC(lim,0)}%</th></tr></thead><tbody>
+    ${T.w.map((w,i)=>`<tr class="${i===T.worst?'oplim':''}"><td class="l">${tr(WN[i])}${i===T.worst?` <b class="warnc">${tr('limita')}</b>`:''}</td><td>${p(w.used,1)}</td><td>${p(w.per,2)}</td><td class="${cl(w.atStop)}">${p(w.atStop)}</td><td class="${cl(w.atFlag)}">${p(w.atFlag)}</td><td>${Number.isFinite(w.left)?Math.floor(w.left):'—'}</td></tr>`).join('')}</tbody></table>
+    ${T.sets.length?`<div class="opdur">${T.sets.map(s=>`<div class="${s.ok?'ok':'no'}"><span>${tr(N[s.k])}</span><b>${p(s.used)}</b><i class="opbar${s.ok?'':' lim'}"><i style="width:${Math.min(100,s.used).toFixed(1)}%"></i><u style="left:${Math.min(100,lim)}%"></u></i><small>${s.ok?tr('ci arrivi'):tr('oltre il limite')} · ${opsC(s.laps,0)} ${tr('giri')}</small></div>`).join('')}</div>`:''}
+    <p class="opnote">${tr('Consumo per giro: valore centrale degli ultimi')} ${T.n} ${tr('giri con queste gomme.')} ${tr('Il limite si cambia in Impostazioni.')}</p>`);}
+
+// ---------- Giri e stint ----------
+function opsLaps(x,D){const S=stStints(x.stt?.laps);if(!S.length){opsSet('opGirN','');opsSet('opGir',opsRowMsg(tr('Nessun giro della nostra auto ancora.')));return;}
+  const last=S[S.length-1];opsSet('opGirN',`${tr('Stint')} ${last.i} · ${last.laps.length} ${tr(last.laps.length===1?'giro':'giri')}`);let left=30;
+  const w=l=>Array.isArray(l.wear)&&l.wear.length===4?Math.max(...l.wear):NaN;const best=Math.min(...S.map(s=>s.best).filter(Number.isFinite));
+  opsSet('opGir',`<table class="optab opgir"><thead><tr><th class="l">${tr('Giro')}</th><th>${tr('Tempo')}</th><th title="${esc(tr('Rispetto alla media dello stint'))}">${tr('Sulla media')}</th><th>${tr('Benzina')}</th><th>VE</th><th title="${esc(tr('La gomma che si è consumata di più'))}">${tr('Gomma')}</th></tr></thead>
+    ${S.slice().reverse().map(s=>{const rows=left>0?s.laps.slice(-left).reverse():[];left-=rows.length;return `<tbody><tr class="opst"><td class="l">${tr('Stint')} ${s.i} <small class="muted">${s.laps.length} ${tr(s.laps.length===1?'giro':'giri')}${s.drv.length?' · '+esc(s.drv.join(', ')):''}</small></td><td>${fmtLap(s.avg)}</td><td>${Number.isFinite(s.sd)?'±'+opsC(s.sd,2):'—'}</td><td>${opsC(s.fuel,1)}</td><td>${Number.isFinite(s.ve)?opsC(s.ve*100,0)+'%':'—'}</td><td>${Number.isFinite(s.wear)?opsC(s.wear,1)+'%':'—'}</td></tr>
+      ${rows.map(l=>{const d=l.t-s.avg,ok=!l.pit&&!l.inv&&l!==s.laps[0];return `<tr class="${l.t===best&&ok?'best':''}"><td class="l">${l.n}${l.pit?` <small class="muted">${tr('box')}</small>`:l.inv?` <small class="warnc">${tr('annullato')}</small>`:''}</td><td>${fmtLap(l.t)}</td><td class="${!ok?'muted':d<=-.05?'pos':d>=.05?'neg':''}">${ok&&Number.isFinite(d)?(d<0?'−':'+')+opsC(Math.abs(d),2):'—'}</td><td>${l.fuel>0?opsC(l.fuel,2):'—'}</td><td>${l.ve>0?opsC(l.ve*100,2)+'%':'—'}</td><td>${Number.isFinite(w(l))?opsC(w(l),2)+'%':'—'}</td></tr>`;}).join('')}</tbody>`;}).join('')}</table>
+    <p class="opnote">${tr('Riga dello stint: media, costanza e totali. Fuori dalla media: primo giro, giri ai box, annullati e più lenti del 5%.')}</p>`);}
+
+// what the two panels add to the decision band: a possible extra lap that the tank does not cover, tyres over the limit
+function opsEndWarn(x,D){const out=[];if(x.kind!=='race'||!x.me||!D.enough)return out;const {S2}=x;const F=opsFlag(x,D);
+  if(F.ok&&F.near==='up'&&Number.isFinite(S2.left)&&S2.left>=D.need&&S2.left<D.need+1){const k=S2.lim==='ve',per=k?S2.vpl*100:S2.fpl,m=(D.need+1-S2.left)*per;
+    out.push({k:'flag',txt:tr('Può esserci un giro in più'),why:`${tr('basta che')} ${tr(D.lead===x.me?'guadagni':'il leader guadagni')} ${opsC(F.up,0)} s: ${tr('ti mancherebbero')} ${opsC(m,1)}${k?'% '+tr('di energia'):' L'}`,lvl:'warn'});}
+  const T=opsLifeOf(x,D);if(T.ok&&T.sets[0]&&!T.sets[0].ok)out.push({k:'tyre',txt:`${tr('Gomme al limite prima della sosta')}`,why:`${tr(WN[T.worst])}: ${opsC(T.limit,0)}% ${tr('tra')} ${Math.floor(T.left)} ${tr('giri')}, ${tr('alla sosta')} ${opsC(T.sets[0].used,0)}%`,lvl:LS.get('strategy',{}).wearMax?'warn':'info'});
+  return out;}
+
+(function(){const st=document.createElement('style');st.textContent=`
+#opFin,#opDur,#opGir{font-size:.8rem}:is(#opFin,#opDur,#opGir)>.muted{padding:8px 12px}
+.opfin{display:flex;gap:18px;align-items:center;padding:8px 14px 6px}.opfin .opfn{flex:none;text-align:center;min-width:84px}.opfin .opfn b{display:block;font:700 2.1rem/1 var(--f-display,'Barlow Condensed');color:var(--ice)}.opfin .opfn small{color:var(--muted);font-size:.74rem}
+.opfin ul{margin:0;padding:0;list-style:none;line-height:1.55;color:var(--muted);min-width:0}.opfin li b{font:600 .8rem var(--f-mono);color:var(--ink)}.opfin li.warnc,.opfin li.warnc b{color:var(--warn)}
+.opstf{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:7px 14px 2px;color:var(--muted)}.opstf>span:first-child{margin-right:4px}.opstf>span:not(:first-child){display:inline-flex;align-items:baseline;gap:7px;padding:2px 9px;border:1px solid var(--line);border-radius:7px;background:#1e1c19}
+.opstf small{font-size:.7rem}.opstf b{font:600 .86rem var(--f-mono);color:var(--ink)}.opstf .on{border-color:var(--ruby)!important}.opstf .on b{color:var(--ice)}
+:is(#opFin,#opDur,#opGir) .opnote{padding:4px 14px 8px;margin:4px 0 0;white-space:normal}
+.opdur{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 16px;padding:9px 14px 2px}.opdur>div{display:grid;grid-template-columns:1fr auto;align-items:baseline}.opdur span{color:var(--muted)}.opdur b{font:600 .95rem var(--f-mono);color:var(--ink)}.opdur .no b,.opdur .no small{color:var(--warn)}.opdur small{grid-column:1/-1;font-size:.72rem;color:var(--muted)}
+.opdur .opbar{position:relative;overflow:visible}.opdur .opbar>u{position:absolute;top:-3px;width:2px;height:10px;background:var(--psil2,#d8d2ca)}
+#opDur,#opGir{container-type:inline-size}@container (max-width:470px){.opgir td:nth-child(6),.opgir th:nth-child(6){display:none}#opDur table.optab{font-size:.72rem}#opDur table.optab :is(td,th){padding-left:3px;padding-right:3px}}
+table.optab.opgir tr.opst td{background:#211f1c;color:var(--ice);border-top:1px solid var(--line)}table.optab.opgir td small{font-family:var(--f-body)}table.optab tr.best td:nth-child(2){color:#c9a2ff}
+`;document.head.append(st);})();
 // ================= SETUP =================
 let DIAG=null;
 RENDER.setup=()=>{
@@ -8548,7 +8684,7 @@ function diagnose(S,laps,su){
     cards.push({sec:'Freni e trazione',title:'Bloccaggi in frenata',st:s,tag:'s per giro',html:`<p>Anteriori <b>${fx(lf,2)} s</b> · posteriori <b>${fx(lr,2)} s</b></p>${top('lf')||top('lr')?`<p class="small">${top('lf')?'Anteriori: '+top('lf'):''}${top('lr')?'<br>Posteriori: '+top('lr'):''}</p>`:''}<p class="muted small">Ruota più lenta del 15% rispetto all'auto con freno oltre il 15%.</p>`,fix});
     const sp=SL.spin;const s2=sp>1.5?'bad':sp>0.5?'warn':'good';
     cards.push({sec:'Freni e trazione',title:'Pattinamento in uscita',st:s2,tag:'s per giro',html:`<p>Ruote posteriori che pattinano: <b>${fx(sp,2)} s</b> per giro</p>${top('sp')?`<p class="small">Dove: ${top('sp')}</p>`:''}<p class="muted small">Posteriori più veloci del 12% rispetto all'auto con gas oltre il 30%.</p>`,
-      fix:s2!=='good'?`TC un gradino più alto${now('TractionControlMapSetting')}${setupVal(su,'TCPowerCutMapSetting')?', taglio potenza'+now('TCPowerCutMapSetting'):''}; differenziale in trazione meno chiuso${now('DiffPowerSetting')}; barra posteriore più morbida${now('RearAntiSwaySetting')}. Nel frattempo apri il gas più progressivo nelle curve indicate.`:null});
+      fix:s2!=='good'?`TC un gradino più alto${now('TractionControlMapSetting')}${setupVal(su,'TCPowerCutMapSetting')?', taglio potenza'+now('TCPowerCutMapSetting'):''}${(d=>d?`; ${d.dir}${now('DiffPowerSetting')} (${d.why})`:'')(typeof evDiff==='function'?evDiff(SL):null)}; barra posteriore più morbida${now('RearAntiSwaySetting')}. Nel frattempo apri il gas più progressivo nelle curve indicate.`:null});
     summary.push(`Bloccaggi in frenata (s/giro): anteriori ${fx(lf,2)}, posteriori ${fx(lr,2)}. Pattinamento posteriore in trazione: ${fx(sp,2)} s/giro. Dove: bloccaggi ant ${top('lf')||'-'}; post ${top('lr')||'-'}; pattinamento ${top('sp')||'-'}`);}
   {const bmax=num(c.bmax),mx=Math.max(...W.map(w=>T[w].bMax));const bf=mean([T.FL.bMax,T.FR.bMax]),br=mean([T.RL.bMax,T.RR.bMax]);const s=Number.isFinite(bmax)&&mx>bmax?'warn':'good';
     cards.push({sec:'Freni e trazione',title:'Temperatura freni',st:s,tag:Number.isFinite(bmax)?`limite ${bmax} °C`:'',html:`<ul>${W.map(w=>`<li><b>${w}</b> picco ${fx(T[w].bMax,0)} °C</li>`).join('')}</ul><p class="muted small">Anteriori ${fsign(bf-br,0)} °C rispetto ai posteriori. Prese freni ant.${now('BrakeDuctSetting')}, post.${now('BrakeDuctRearSetting')}.</p>`,fix:s!=='good'?`Apri le prese freni${now('BrakeDuctSetting')}.`:null});
