@@ -10,7 +10,8 @@
 const {chromium}=require('playwright');const fs=require('fs');const assert=require('assert');
 const [base,file]=process.argv.slice(2);const html=fs.readFileSync(file,'utf8');
 (async()=>{const b=await chromium.launch();const errs=[];let checks=0;
-  for(const [w,h] of [[1366,768],[1920,1080],[2560,1440],[3440,1440]]){
+  // two widths at a time, each in its own window with its own settings
+  const one=async([w,h])=>{
     const p=await (await b.newContext({viewport:{width:w,height:h}})).newPage();const tag=w+'px';
     p.on('pageerror',e=>errs.push(`${tag}: ${e.message}`));
     await p.route(base+'muretto.html',r=>r.fulfill({status:200,contentType:'text/html; charset=utf-8',body:html}));
@@ -56,7 +57,8 @@ const [base,file]=process.argv.slice(2);const html=fs.readFileSync(file,'utf8');
     // the engineer link opens the Muretto page (a browser-only team: nothing is created on a server)
     const url=await p.evaluate(()=>{LS.set('live:team',teamMake({name:'Test',host:'example.invalid',wp:443,tp:8883}));return engineerUrl();});
     assert(/\/Muretto\.html#muretto&t=/.test(url),url);checks++;
-    await p.close();}
+    await p.close();};
+  await Promise.all([[[1366,768],[3440,1440]],[[1920,1080],[2560,1440]]].map(async g=>{for(const x of g)await one(x);}));
   await b.close();
   const real=errs.filter(e=>!/ServiceWorker|Failed to fetch|NetworkError/.test(e));
   real.forEach(e=>console.log('ERRORE',e));

@@ -213,14 +213,14 @@ function p3Render(scene,cv,ov){if(!cv||!ov||!scene.gl||!scene.cur)return;const r
     const t1=Number.isFinite(v)?fx_(v)+' mm':'—',t2=tr('altezza')+' '+n;ctx.font=`400 ${F(12)}px "Titillium Web",sans-serif`;const tw=Math.max(ctx.measureText(t2).width,40);
     // labels stay inside the canvas: flip to the other side of the line when they would run off the edge
     let right=g[0]>=o_[0];if(right&&g[0]+10+tw>w-4)right=false;if(!right&&g[0]-10-tw<4)right=true;const lx=g[0]+(right?16:-16),ly=Math.min(h-F(38),g[1]+13);ctx.textAlign=right?'left':'right';
-    ctx.font=`500 ${F(15)}px "Barlow Condensed",sans-serif`;ctx.fillStyle=css.ink;ctx.fillText(t1,lx,ly+F(16));
+    ctx.font=`500 ${F(15)}px "Titillium Web",sans-serif`;ctx.fillStyle=css.ink;ctx.fillText(t1,lx,ly+F(16));
     ctx.font=`400 ${F(12)}px "Titillium Web",sans-serif`;ctx.fillStyle=css.muted;ctx.fillText(t2,lx,ly+F(30));});
   // the caption stays readable: no line or label behind it
   if(scene.cap){const c=scene.cap.getBoundingClientRect();if(c.width)ctx.clearRect(c.left-r.left-6,c.top-r.top-2,c.width+12,c.height+4);}}
 // theme colours of the overlay, read again only when the theme changes
 let p3InkC=null;
 function p3Ink(){const d=document.documentElement,key=d.className+'|'+(d.getAttribute('style')||'')+'|'+Object.values(d.dataset).join()+'|'+(document.body?.className||'');if(p3InkC?.key===key)return p3InkC;
-  const c=getComputedStyle(d),v=(k,x)=>c.getPropertyValue(k).trim()||x;const seen={};return p3InkC={key,of:k=>seen[k]??=v(k,'#8b6a2f'),line:v('--ruby','#8b6a2f'),ink:v('--ink','#F2F2F0'),muted:v('--muted','#ada7a0')};}
+  const c=getComputedStyle(d),v=(k,x)=>c.getPropertyValue(k).trim()||x;const seen={};return p3InkC={key,of:k=>seen[k]??=v(k,'#8b6a2f'),line:v('--gold','#8b6a2f'),ink:v('--ink','#F2F2F0'),muted:v('--muted','#ada7a0')};}
 const fx_=v=>(Math.round(v*10)/10).toFixed(1).replace('.',',');
 
 // ---------- page ----------
@@ -269,7 +269,7 @@ function p3Mount(S,X){const host=$('#p3s');if(!host)return;let D;try{D=vdPose(S,
   if(window.ResizeObserver){P3.ro?.disconnect();P3.ro=new ResizeObserver(()=>p3Draw());P3.ro.observe(host);}}
 
 (function(){const st=document.createElement('style');st.textContent=`
-.p3{margin:4px 0 20px;border:1px solid var(--line);border-radius:4px;background:var(--panel)}
+.p3{margin:4px 0 20px;border:1px solid var(--line);border-radius:var(--r1);background:var(--panel)}
 .p3h{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}
 .p3h h4{margin:0}.p3h .seg{margin-left:auto}
 .p3g{display:grid;grid-template-columns:minmax(0,1fr) 320px}
@@ -279,14 +279,14 @@ function p3Mount(S,X){const host=$('#p3s');if(!host)return;let D;try{D=vdPose(S,
 .p3v{position:absolute;left:12px;bottom:12px;display:flex;gap:4px;flex-wrap:wrap}.p3v .btn{height:30px;padding:0 10px}
 .p3v .btn[aria-pressed="true"],#p3ex[aria-pressed="true"]{background:var(--panel2);color:var(--ink)}
 .p3side{padding:14px 16px;display:flex;flex-direction:column;gap:16px}
-.p3big{display:flex;gap:28px}.p3big b,.p3row b{display:block;font:500 2.2rem/1 var(--f-timing,var(--f-mono));font-variant-numeric:tabular-nums}
-.p3row{display:flex;gap:24px}.p3row b{font-size:1.5rem;line-height:1.1}.p3rake b{color:var(--pacc)}
-.p3big small,.p3row small{font-size:.5em;color:var(--muted);margin-left:3px}.p3big span,.p3row span{color:var(--muted);font-size:.82rem}
+.p3big{display:flex;gap:28px}.p3big b,.p3row b{display:block;font:500 var(--t7)/1 var(--f-mono);font-variant-numeric:tabular-nums}
+.p3row{display:flex;gap:24px}.p3row b{font-size:var(--t6);line-height:1.1}.p3rake b{color:var(--gold)}
+.p3big small,.p3row small{font-size:var(--t2);color:var(--muted);margin-left:3px}.p3big span,.p3row span{color:var(--muted);font-size:var(--t2)}
 .p3ws4{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.p3w{background:var(--panel2);border-radius:4px;padding:8px 10px}
-.p3wt{display:flex;justify-content:space-between;align-items:baseline}.p3wt span{font-weight:600;font-size:.86rem}
-.p3wt b{font:500 1.15rem var(--f-timing,var(--f-mono));font-variant-numeric:tabular-nums}.p3wt small{font-size:.75em;color:var(--muted);margin-left:2px}
-.p3wb{display:flex;gap:2px;margin-top:6px}.p3wb i{flex:1;height:18px;border-radius:2px;font:400 11px/18px var(--f-mono);font-style:normal;text-align:center;color:#0f0d0a}
-.p3ws{margin-top:4px;font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.p3w{background:var(--panel2);border-radius:var(--r1);padding:8px 10px}
+.p3wt{display:flex;justify-content:space-between;align-items:baseline}.p3wt span{font-weight:600;font-size:var(--t3)}
+.p3wt b{font:500 var(--t5) var(--f-mono);font-variant-numeric:tabular-nums}.p3wt small{font-size:var(--t2);color:var(--muted);margin-left:2px}
+.p3wb{display:flex;gap:2px;margin-top:6px}.p3wb i{flex:1;height:18px;border-radius:var(--r1);font:400 var(--t1)/18px var(--f-mono);font-style:normal;text-align:center;color:#0f0d0a}
+.p3ws{margin-top:4px;font-size:var(--t2);color:var(--muted);font-variant-numeric:tabular-nums}
 .p3note{margin:0;padding:10px 16px;border-top:1px solid var(--line)}
 @media (max-width:900px){.p3h .seg{flex-wrap:wrap}.p3g{grid-template-columns:1fr}.p3s{border-right:0;border-bottom:1px solid var(--line);min-height:300px}.p3h .seg{margin-left:0}}`;document.head.appendChild(st);})();

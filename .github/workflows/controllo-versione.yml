@@ -54,3 +54,5 @@ jobs:
       - {name: Vettura 3D, timeout-minutes: 6, run: 'node tools/smoke_vettura.js http://localhost:8790/ /tmp/499p.ld'}
       # the engineer's page (Muretto.html): only the Muretto, on the same demo data
       - {name: Pagina Muretto, timeout-minutes: 6, run: 'node tools/smoke_muretto.js http://localhost:8790/ app/muretto-test.html'}
+      # misure, testi tagliati, contrasto e un solo pulsante oro, a gara avanzata
+      - {name: Grafica di 58 schermate, timeout-minutes: 5, run: 'node tools/smoke_grafica.js http://localhost:8790/ /tmp/fixture.ld app/muretto-test.html'}

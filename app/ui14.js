@@ -3,7 +3,7 @@ const LV_SUBS=[['ops','Postazione'],['ov','Panoramica'],['lb','Classifica'],['ca
 const sesKind=I=>I&&I.ses>=10?'race':I&&I.ses>=5&&I.ses<=8?'qual':I&&I.ses===9?'warm':'prac';
 const SES_BADGE={race:'Gara',qual:'Qualifica',prac:'Prove',warm:'Warmup'};
 const COMP_COL={S:'#F4F4F4',M:'#F5C518',H:'#FF3B3B',W:'#35B6FF','?':'#68635e'};
-const COMP_INK=k=>k==='H'?'#fff':'#0b0b0b';
+const COMP_INK=()=>'#0b0b0b';
 const COMP_N={S:'Soft',M:'Medium',H:'Hard',W:'Wet'};
 function R(r){return {raw:r,id:r[0],drv:r[1],veh:r[2],cls:r[3],pos:r[4],laps:r[5],ld:r[6],best:r[7],last:r[8],bs1:r[9],bs2:r[10],ls1:r[11],ls2:r[12],pits:r[13],pen:r[14],inPit:r[15],pitSt:r[16],
   gapL:r[17],lapsL:r[18],gapN:r[19],lapsN:r[20],x:r[21],z:r[22],spd:r[23],ctl:r[24],me:r[25],flag:r[26],fin:r[27],til:r[28],estL:r[29],gar:r[30],sec:r[31],
@@ -178,10 +178,10 @@ function renderLive(force){
   const sc=LIVE.sc,I=sc?.i||{};const kind=sesKind(I);const stt=liveCarState(LIVE.focus),c=stt.c;const rows=liveRows(sc);const me=rows.find(r=>r.veh===LIVE.focus);
   $('#lvBadge').innerHTML=sc?`<span class="sb ${kind}">${tr(SES_BADGE[kind])}</span>`:'';
   const ago=sc?Math.round((now-LIVE.scAt)/1000):null;
-  $('#lvSess').innerHTML=sc?[['Pista',esc(I.trk)],['Sessione',SESN(I.ses)+(I.srv?' · '+esc(I.srv):'')],[kind==='race'&&I.maxLaps>0&&I.maxLaps<99999?'Giri':'Tempo rimasto',kind==='race'&&I.maxLaps>0&&I.maxLaps<99999?`${me?me.laps:'—'}/${I.maxLaps}`:hms(I.rem)],['Ora in pista',hms(I.tod)],
-    ['Aria',fx(I.air,1)+' °C'],['Asfalto',fx(I.tt,1)+' °C'],['Pioggia',Math.round((I.rain||0)*100)+'%'],['Pista bagnata',Math.round((I.wavg||0)*100)+'%'],['Grip',['verde','basso','medio','alto','gommata'][I.grip]||'—'],
+  $('#lvSess').innerHTML=sc?[['Pista',esc(I.trk),'d1'],['Sessione',SESN(I.ses)+(I.srv?' · '+esc(I.srv):''),I.srv?'':'d1'],[kind==='race'&&I.maxLaps>0&&I.maxLaps<99999?'Giri':'Tempo rimasto',kind==='race'&&I.maxLaps>0&&I.maxLaps<99999?`${me?me.laps:'—'}/${I.maxLaps}`:hms(I.rem),kind==='race'&&I.maxLaps>0&&I.maxLaps<99999?'':'d1'],['Ora in pista',hms(I.tod)],
+    ['Aria',fx(I.air,1)+' °C','d2'],['Asfalto',fx(I.tt,1)+' °C','d2'],['Pioggia',Math.round((I.rain||0)*100)+'%'],['Pista bagnata',Math.round((I.wavg||0)*100)+'%'],['Grip',['verde','basso','medio','alto','gommata'][I.grip]||'—'],
     ...(I.yel>0?[['Bandiera',`<span class="neg">${FCY[I.yel]||'gialla'}</span>`]]:[]),...(ago>5?[['Dati',`<span class="dold" title="${esc(tr('Dato vecchio: il gioco non manda aggiornamenti da'))} ${ago} s">${ago} s fa</span>`]]:[])]
-    .map(([l,v])=>`<div class="cchip"><span>${l}</span><b>${v}</b></div>`).join(''):(rec?'':`<div class="muted small">${tr('In attesa dei dati…')}</div>`);
+    .map(([l,v,d])=>`<div class="cchip ${d||''}"><span>${l}</span><b>${v}</b></div>`).join(''):(rec?'':`<div class="muted small">${tr('In attesa dei dati…')}</div>`);
   const S2=c&&liveStrat(stt,sc);const ctx={sc,I,kind,stt,c,S2,names,now,rows,me,rec};
   // alerts (always visible)
   const al=[];if(c&&stt.live){if(S2&&Number.isFinite(S2.left)&&S2.left<2.2&&!(S2.left>=S2.needL)&&!c.pit)al.push(['bad',`Rientra ai box: ${S2.lim==='ve'?'energia':'carburante'} per ${fx(S2.left,1)} giri`]);
@@ -211,9 +211,10 @@ function lvOverview(x){const {sc,I,kind,stt,c,S2,names,now,rows,me,rec}=x;
     const cl=rows.filter(r=>r.cls===me?.cls).sort((a,b)=>a.pos-b.pos);const i=me?cl.indexOf(me):-1;const ah=cl[i-1],bh=cl[i+1];
     const T=[];
     if(kind==='race'){const lt=cs?.pace5||me?.estL;const gapTo=o=>o&&me?Math.abs((me.gapL+me.lapsL*lt)-(o.gapL+o.lapsL*lt)):NaN;const lead=cl[0];
-      T.push(liveTile('Posizione',me?`P${me.pic}`:'—',me?`P${me.pos} assoluto${me.qual>0?` · partito P${me.qual}`:''}`:''),
-        liveTile('Dal leader di classe',me&&lead&&lead!==me?(me.lapsL>lead.lapsL?`+${me.lapsL-lead.lapsL} ${tr('giri')}`:'+'+fx(gapTo(lead),1)):'—',lead&&lead!==me?esc(lead.drv):'sei in testa'),
-        liveTile('Davanti',ah?'+'+fx(gapTo(ah),1):'—',ah?esc(ah.drv):''),liveTile('Dietro',bh?'−'+fx(gapTo(bh),1):'—',bh?esc(bh.drv):''),
+      // position and the cars ahead and behind are in the line above (lvRaceBar), which a recorded race does not have
+      if(rec)T.push(liveTile('Posizione',me?`P${me.pic}`:'—',me?`P${me.pos} assoluto${me.qual>0?` · partito P${me.qual}`:''}`:''),
+        liveTile('Davanti',ah?'+'+fx(gapTo(ah),1):'—',ah?esc(ah.drv):''),liveTile('Dietro',bh?'−'+fx(gapTo(bh),1):'—',bh?esc(bh.drv):''));
+      T.push(liveTile('Dal leader di classe',me&&lead&&lead!==me?(me.lapsL>lead.lapsL?`+${me.lapsL-lead.lapsL} ${tr('giri')}`:'+'+fx(gapTo(lead),1)):'—',lead&&lead!==me?esc(lead.drv):'sei in testa'),
         liveTile('Passo (ultimi 5)',fmtLap(cs?.pace5),cs&&Number.isFinite(cs.sd)?'costanza ±'+fx(cs.sd,2)+' s':''),liveTile('Ultimo giro',fmtLap(c?.last??me?.last),cs?.lastInv?'<span class="neg">invalidato</span>':'',cs?.lastInv?'inv':''),
         liveTile('Carburante',c?fx(c.fuel,1)+' L':me&&me.fuel>=0?Math.round(me.fuel*100)+'%':'—',S2&&Number.isFinite(S2.lf)?`${fx(S2.lf,1)} giri`:''),
         liveTile('Energia virtuale',c&&c.ve>0?fx(c.ve*100,1)+' %':me&&me.ve>=0?Math.round(me.ve*100)+'%':'—',S2&&Number.isFinite(S2.lv)?`${fx(S2.lv,1)} giri`:''),
@@ -316,7 +317,7 @@ function lvFlip(host,key){const tb=host?.querySelector('tbody');if(!tb)return;co
     const left=m.until-now;td.insertAdjacentHTML('afterbegin',`<span class="lvmv ${m.d>0?'gain':'lose'}${left<700?' out':''}" title="${esc(tr(m.d>0?'posizioni guadagnate negli ultimi secondi':'posizioni perse negli ultimi secondi'))}">${m.d>0?'▲':'▼'}${Math.abs(m.d)}</span>`);});
   LV_FLIP.set(host,cur);}
 (function(){const st=document.createElement('style');st.textContent=`
-.lvmv{display:inline-block;margin-right:6px;padding:0 5px;border-radius:3px;font:600 .78rem/1.4 var(--f-timing,var(--f-mono));font-variant-numeric:tabular-nums;vertical-align:1px;transition:opacity .3s ease}
+.lvmv{display:inline-block;margin-right:6px;padding:0 5px;border-radius:var(--r1);font:600 var(--t2)/1.4 var(--f-mono);font-variant-numeric:tabular-nums;vertical-align:1px;transition:opacity .3s ease}
 .lvmv.gain{color:var(--good);background:color-mix(in srgb,var(--good) 16%,transparent)}.lvmv.lose{color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,transparent)}
 .lvmv.out{opacity:0}`;document.head.appendChild(st);})();
 

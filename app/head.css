@@ -1,0 +1,114 @@
+
+/* ================= THE HEAD OF EVERY PAGE (3.6): title and session on the left, pages on the right, one answer under them ================= */
+:root[data-look="pro"][data-pal="grafite"] .phd:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 28px;align-items:end;margin:0 0 16px}
+:root[data-look="pro"][data-pal="grafite"] .pht h1{margin:0;font:600 var(--t6)/1.2 var(--f-body);color:var(--ink)}
+:root[data-look="pro"][data-pal="grafite"] .phc{display:flex;flex-wrap:wrap;margin:2px 0 0;font:400 var(--t3)/1.45 var(--f-body);color:var(--muted)}
+:root[data-look="pro"][data-pal="grafite"] .phc>span+span::before{content:"·";margin:0 8px;color:var(--faint)}
+:root[data-look="pro"][data-pal="grafite"] .phc .pq{font-weight:600}
+:root[data-look="pro"][data-pal="grafite"] .phr{display:flex;align-items:flex-end;gap:20px}
+:root[data-look="pro"][data-pal="grafite"] .phb:not([hidden]){display:flex;gap:8px}
+/* the pages of a section, then the views of a page: words with a gold line under the open one */
+:root[data-look="pro"][data-pal="grafite"] .phr>:is(.psectabs,.tabs.subtabs){display:flex;gap:4px;margin:0;padding:0;border:0;background:none;min-height:0}
+:root[data-look="pro"][data-pal="grafite"] .phr>:is(.psectabs,.tabs.subtabs)[hidden]{display:none}
+:root[data-look="pro"][data-pal="grafite"] .phr :is(.pst,.tab):not([hidden]){position:relative;display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:0;border-radius:var(--r2);clip-path:none;background:none;box-shadow:none;color:var(--muted);font:500 var(--t4) var(--f-body);cursor:pointer;transition:color .15s,background-color .15s}
+:root[data-look="pro"][data-pal="grafite"] .phr :is(.pst,.tab):hover{color:var(--ink);background:rgba(246,215,154,.055)}
+:root[data-look="pro"][data-pal="grafite"] .phr :is(.pst,.tab)::after{content:"";position:absolute;left:12px;right:12px;bottom:1px;height:2px;border-radius:2px;background:var(--gold);transform:scaleX(0);transition:transform .2s var(--ease-out)}
+:root[data-look="pro"][data-pal="grafite"] .phr :is(.pst[aria-current="page"],.tab[aria-selected="true"]){color:var(--ink);font-weight:600}
+:root[data-look="pro"][data-pal="grafite"] .phr :is(.pst[aria-current="page"],.tab[aria-selected="true"])::after{transform:none}
+/* the answer */
+:root[data-look="pro"][data-pal="grafite"] .pha:not([hidden]){grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:13px 16px;border:1px solid var(--line);border-radius:var(--r3);background:var(--panel)}
+.pha .phk{flex:none;align-self:flex-start;width:10px;height:10px;margin-top:9px;border-radius:50%;background:var(--faint)}
+.pha .phk.ok{background:var(--good)}.pha .phk.warn{background:var(--warn)}.pha .phk.bad{background:var(--bad)}
+.pha>div{flex:1 1 auto;min-width:0}
+.pha b{display:block;font:600 var(--t5)/1.35 var(--f-body);color:var(--ink)}
+.pha div>span{display:block;font:400 var(--t3)/1.45 var(--f-body);color:var(--ink2)}
+.pha .btn{flex:none}
+/* the three numbers of the overview */
+:root[data-look="pro"][data-pal="grafite"][data-skin] .hero.pstrip{display:block;margin:0 0 16px;padding:0;min-height:0;border:0;border-radius:0;background:none!important;box-shadow:none}
+:root[data-look="pro"][data-pal="grafite"][data-pnav]:not([data-pnav="dash"]) #hero{display:none}
+.pstrip .pmain{display:flex;flex-wrap:wrap;gap:12px 56px;padding:2px 16px}
+.pstrip .pk{display:flex;flex-direction:column;min-width:0}
+.pstrip .pk .pl{order:1;margin-top:6px}
+.pstrip .pk .pv{white-space:nowrap}
+.pstrip .pk>small{order:2;color:var(--muted);font-size:var(--t2)}
+:root[data-look="pro"][data-pal="grafite"] .pstrip .pk .pv{font-size:var(--t7);line-height:1;font-weight:500;color:var(--ink)}
+:root[data-look="pro"][data-pal="grafite"] .pstrip .pv.good{color:var(--good)}
+:root[data-look="pro"][data-pal="grafite"] .pstrip .pv.warn{color:var(--warn)}
+:root[data-look="pro"][data-pal="grafite"] .pstrip .pv.bad{color:var(--bad)}
+/* «Importa» is the gold button only in the Libreria while there is nothing open */
+:root[data-look="pro"][data-pal="grafite"][data-skin][data-open] #btnLoad{background:none!important;border:1px solid var(--gold-edge)!important;color:var(--gold)!important;box-shadow:none}
+:root[data-look="pro"][data-pal="grafite"][data-skin][data-open] #btnLoad svg{stroke:var(--gold)}
+:root[data-look="pro"][data-pal="grafite"][data-skin][data-open] #btnLoad:hover{background:rgba(246,215,154,.08)!important}
+@media(max-width:1100px){:root[data-look="pro"][data-pal="grafite"] .phd:not([hidden]){grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){:root[data-look="pro"][data-pal="grafite"] .phr :is(.pst,.tab)::after{transition:none}}
+/* the session is chosen on the left of the top bar, files and settings are on the right */
+:root[data-look="pro"][data-pal="grafite"]:not([data-app="muretto"]):not([data-pnav="live"]) .top .psel{order:-1}
+/* a page's own choices (lap, reference, setup file): a plain row, the title is already in the head */
+:root[data-look="pro"][data-pal="grafite"][data-skin] .panel.pgsel{padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.pgsel h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:root[data-look="pro"][data-pal="grafite"][data-skin] .pgsel>.panel-h{justify-content:flex-start;align-items:flex-end;gap:12px 16px;min-height:0;margin:0 0 10px;padding:0;border:0;background:none}
+/* four facts in a row, without boxes inside the box */
+:root[data-look="pro"][data-pal="grafite"][data-skin] .panel.pfacts{display:flex;flex-wrap:wrap;gap:12px 48px;padding:14px 18px}
+.pfacts>div{min-width:0}.pfacts>div>span{display:block;font-size:var(--t2);color:var(--muted)}
+.pfacts>div>b{display:block;font:600 var(--t5)/1.3 var(--f-body);color:var(--ink);font-variant-numeric:tabular-nums}
+.pfacts small b{font-weight:400}.pfacts small{white-space:nowrap;font-size:var(--t2);color:var(--muted)}.pfacts>.bad>b{color:var(--bad)}.pfacts>.warn>b{color:var(--warn)}
+/* one gold button per page: when the answer has it, the others are outlined; Debrief and Report are always outlined */
+:root[data-look="pro"][data-pal="grafite"][data-skin] :is(.phb,main:has(.pha:not([hidden]) .btn.primary) .view) .btn.primary{background:none!important;border-color:var(--gold-edge)!important;color:var(--gold)!important;box-shadow:none}
+:root[data-look="pro"][data-pal="grafite"][data-skin] :is(.phb,main:has(.pha:not([hidden]) .btn.primary) .view) .btn.primary:hover{background:rgba(246,215,154,.08)!important;filter:none}
+/* Telemetria: the deck under the charts */
+.twdeck{margin:16px 0}
+.twdeck .dk-off{display:none!important}
+.twdk{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px;border-bottom:1px solid var(--line)}
+.twdk button{position:relative;min-height:38px;padding:0 14px;border:0;background:none;color:var(--muted);font:500 var(--t4) var(--f-body);cursor:pointer;transition:color .15s}
+.twdk button:hover{color:var(--ink)}
+.twdk button::after{content:"";position:absolute;left:14px;right:14px;bottom:-1px;height:2px;background:var(--gold);transform:scaleX(0);transition:transform .2s var(--ease-out)}
+.twdk button[aria-selected="true"]{color:var(--ink);font-weight:600}.twdk button[aria-selected="true"]::after{transform:none}
+.twdeck>.panel>.panel-h>h3:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.twdeck>*{margin-top:0!important}
+@media(prefers-reduced-motion:reduce){.twdk button::after{transition:none}}
+/* nothing open: the head says what the page is for, the empty panels are not shown */
+:root[data-none] main>.view{display:none!important}
+:root[data-nosu] #v-setup>:is(#pSetCar,.panel:has(>#suSheet)){display:none}
+.ptest .ptnone:not(:last-child){display:none}
+/* the same space between the panels of every page */
+#pgBody,#suEng{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+:root[data-look="pro"][data-pal="grafite"] :is(#pgBody,#suEng)>*{margin-top:0;margin-bottom:0}
+:root[data-look="pro"][data-pal="grafite"] .advbar{margin:0}
+:root[data-look="pro"][data-pal="grafite"] .tw2{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+:root[data-look="pro"][data-pal="grafite"] .tw2>*{margin-top:0;margin-bottom:0}
+:root[data-look="pro"][data-pal="grafite"] .twmain{gap:12px}
+:root[data-look="pro"][data-pal="grafite"] .dash .dside{display:flex;flex-direction:column}
+:root[data-look="pro"][data-pal="grafite"] .dash .dside>.dcar{flex:1 1 auto}
+
+/* ---------- Muretto ---------- */
+/* already in the bar at the top: not repeated under it */
+@media (min-width:1281px){:is(#lvSess,#opWx) .d1,:root[data-app="muretto"] :is(#lvSess,#opWx) .d2{display:none!important}
+  :root[data-look="pro"][data-pal="grafite"][data-app="muretto"] .wsctx .wwx{display:block}}
+@media (min-width:1501px){:is(#lvSess,#opWx) .d2{display:none!important}}
+/* words that were cut: two lines, or a wider box */
+:root[data-look="pro"][data-pal="grafite"] :is(.opgx>small,.opgx>em){white-space:normal;line-height:1.25}
+#v-live .lvtop.lvok .lvsel:has(#lvCar){flex-basis:290px!important}
+@media (max-width:1500px){#v-live .lvtop.lvok .lvsel:has(#lvCar){flex-basis:230px!important}html[data-lvsub="ops"] #v-live .lvtop.lvok .lvsel{flex-basis:128px!important}html[data-lvsub="ops"] #opTool select{width:140px}}
+.op-trf .opt1,.op-map .opt1{flex:none;overflow:visible!important}
+#opTrfN{white-space:nowrap;overflow:visible!important}
+/* room for the letters that go under the line */
+:root[data-look="pro"][data-pal="grafite"][data-skin] :is(.dht,.dhk>b){line-height:1.3}
+:root[data-look="pro"][data-pal="grafite"][data-skin] .op-dec .dhk>em{white-space:normal;line-height:1.25}
+/* ---------- other pages ---------- */
+#techP .muted{white-space:normal}
+@media (max-width:1500px){:root[data-look="pro"][data-pal="grafite"][data-skin] #lapHead .kpi .v{font-size:var(--t5);letter-spacing:-.04em!important}}
+#labBody .labtn b,#labBody b[style*="28"],#v-lab :is(.labtt,.labh) b{line-height:1.35}
+#labZ small{opacity:1!important}
+:root[data-look="pro"][data-pal="grafite"][data-skin] #opCar .opflag{white-space:normal!important;overflow:visible!important}#lapHead .kpi .v{overflow:visible!important}.oppen{overflow:visible!important}
+/* big numbers in the fixed-width face stand too far apart: closer, and smaller where there is less room */
+:root[data-look="pro"][data-pal="grafite"][data-skin] body :is(.pstrip .pv,.dsecs .dv,.kpi .v:not(.txt),.lrb b,.p3big):not(#_):not(.a,.b){letter-spacing:-.04em!important}
+:root[data-look="pro"][data-pal="grafite"][data-skin] .dsecs .dv{font-size:var(--t6)}
+@media (max-width:1500px){:root[data-look="pro"][data-pal="grafite"][data-skin] .dsecs{gap:10px}:root[data-look="pro"][data-pal="grafite"][data-skin] .dsecs .dv{font-size:var(--t5)}}
+/* the track is the first thing to read in Telemetria: never a stamp on a small screen */
+:root[data-look="pro"][data-pal="grafite"][data-skin] .twmain:not(.twfs):not(:fullscreen){height:clamp(330px,calc(50vh - 100px),820px)}
+#lapHead .kpi{padding-left:10px;padding-right:8px}
+/* a box inside a box: a lighter ground, no second border */
+:root[data-look="pro"][data-pal="grafite"][data-skin] .panel :is(.pinfo>div,.kpi,.pfr){border-color:transparent;background:rgba(255,255,255,.028);box-shadow:none}
+/* two setups to compare: only when there is at least one */
+.panel:has(#diA:not(:has(option))){display:none}
+:root[data-look="pro"][data-pal="grafite"][data-skin] .lrb small{white-space:normal;overflow:visible;line-height:1.25}

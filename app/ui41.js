@@ -47,7 +47,7 @@ function proSync(){if(!proLook())return;const v=curView(),id=proNavOf(v);const g
   const st=$('#proSecTabs');if(st){const h=sec[3].length>1?sec[3].map(n=>{const g=PRO_NAV.find(x=>x[0]===n);return g?`<button type="button" class="pst" data-go="${n}" aria-current="${n===id?'page':'false'}">${tr(g[1])}</button>`:'';}).join(''):'';if(st._h!==h){st.innerHTML=h;st._h=h;st.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>proGo(b.dataset.go));}st.hidden=!h;}
   const nav=$('.tabs.subtabs');if(nav){$$('.tabs .tab').forEach(t=>t.hidden=!g[3].includes(t.dataset.view));nav.hidden=g[3].length<2;}
   const su=$('#suTabs');if(su){su.hidden=id==='eng'||id==='tech';su.querySelectorAll('button').forEach(b=>b.hidden=b.dataset.t==='eng'||b.dataset.t==='dyn');}
-  document.documentElement.dataset.pnav=id;nvInk();}
+  document.documentElement.dataset.pnav=id;nvInk();if(typeof pgHead==='function')pgHead();}
 // first in the top bar, after the logo when the logo is there (Muretto page)
 function topFirst(el){const b=$('.top-in .brand');if(b)b.after(el);else $('.top-in').prepend(el);}
 // the gold mark of the open section slides to the new one; on the first placement and when the menu changes size it just is there
@@ -114,7 +114,7 @@ function proSyncChip(){const el=$('#proSync');if(!el)return;const br=isBridgeHos
   const sm=`<small${old?' class="dold"':''}>${last?tr('Ultimo controllo')+' '+last.toTimeString().slice(0,5):tr(br?'Telemetria dalla cartella di LMU':'Carica i file a mano')}</small>`;
   if(el.dataset.k===cls+t+sm)return;el.dataset.k=cls+t+sm;el.className=cls;el.innerHTML=`<b>${wait?spinHTML():'<i></i>'}${t}</b>${sm}`;}
 
-// ---------- session strip: pace, distance from the reference, main problem; the rest in one compact line ----------
+// ---------- the three numbers of the overview: pace, distance from the reference, best lap (the answer is in head.js) ----------
 // how much the numbers can be trusted, said in words with the reasons (no made-up percentage)
 function dataQuality(S){const L=S.laps.filter(l=>l.complete&&l.type==='lanciato');const valid=L.filter(l=>!l.invalid).length;const c=S.cond||{};
   let lv=valid>=5?2:valid>=2?1:0;const why=[`${valid} ${valid===1?tr('giro lanciato valido'):tr('giri lanciati validi')}`];
@@ -130,24 +130,17 @@ function proRef(S){const v=S.meta?.venue,car=proCarOf(S);const O=lds().filter(x=
   const R=O.filter(x=>LS.get('ref:'+x.id,false)).sort((a,b)=>a.best.time-b.best.time)[0];if(R)return {t:R.best.time,k:'ref',name:R.label||R.id};
   const M=O.filter(x=>proCarOf(x)===car).sort((a,b)=>a.best.time-b.best.time)[0];if(M&&M.best.time<(S.best?.time??Infinity))return {t:M.best.time,k:'pb',name:M.label||M.id};
   return S.best?{t:S.best.time,k:'best'}:null;}
-function proStrip(){const h=$('#hero'),a=active();if(!proLook()||!h||!a?.S)return;const S=a.S,m=S.meta||{},c=S.cond||{};
-  const B=S.best;const ses=S.src?.twin?'MoTeC + DuckDB':S.merged?.sess?.name||tr(S.meta?.fmt==='duckdb'?'DuckDB':'MoTeC');const live=Date.now()-(S.addedAt||0)<15*60e3;
-  const Q=dataQuality(S);const P=proPace(S),R=proRef(S);const d=P&&R?P.t-R.t:null;
+function proStrip(){const h=$('#hero'),a=active();if(!proLook()||!h||!a?.S)return;const S=a.S,B=S.best;
+  const P=proPace(S),R=proRef(S);const d=P&&R?P.t-R.t:null;
   const refTxt=!R?'':R.k==='ref'?`${tr('dal riferimento')} ${fmtLap(R.t)}`:R.k==='pb'?`${tr('dal tuo record qui')} ${fmtLap(R.t)}`:`${tr('dal tuo miglior giro')} ${fmtLap(R.t)}`;
-  let F=null;try{const X=proFindings(S);F=X?[...X.F].filter(f=>f.s>0).sort((a,b)=>b.s-a.s||ENG_ORDER.indexOf(a.a)-ENG_ORDER.indexOf(b.a))[0]||'ok':null;}catch(e){}
-  const wx=[c.label?tr(c.label):'',c.track?`${tr('pista')} ${fx(c.track.avg,0)}°C`:'',c.air?`${tr('aria')} ${fx(c.air.avg,0)}°C`:''].filter(Boolean).join(' · ');
   const keep=[...h.querySelectorAll('#btnReport,#btnDebrief')];
   h.classList.add('pstrip');
   h.innerHTML=`<div class="pmain">
    <div class="ps pk"><div class="pl">${tr('Passo')}</div><div class="pv">${P?fmtLap(P.t):'<span class="dmiss">'+tr('manca')+'</span>'}</div><small>${P?(P.n===1?tr('1 giro buono'):P.n+' '+tr('giri buoni')+' · '+tr('mediana')):tr('servono giri completi')}</small></div>
    <div class="ps pk"><div class="pl">${tr('Distanza dal riferimento')}</div><div class="pv ${d==null?'':d<=0.05?'good':d<=0.5?'warn':'bad'}">${d==null?'<span class="dmiss">'+tr('manca')+'</span>':(d>0?'+':d<0?'−':'')+numIt(Math.abs(d),3)}</div><small>${esc(refTxt)}</small></div>
-   <div class="ps pk pprob" role="button" tabindex="0" title="${esc(tr('Apri Race Engineer'))}"><div class="pl">${tr('Problema principale')}</div>${F==='ok'?`<div class="pt ok">✓ ${tr('Niente di urgente')}</div>`:F?`<div class="pt s${F.s}">${esc(F.t)}</div><small>${esc((F.ev[0]||'').slice(0,90))}</small>`:`<div class="pt"><span class="dmiss">${tr('manca')}</span></div><small>${tr('servono giri completi')}</small>`}</div></div>
-   <div class="pline"><b>${esc(ses)}</b>${live?`<span class="plive"><i></i>${tr('Appena arrivata')}</span>`:''}<span>${esc(m.date||'')} ${esc((m.time||'').slice(0,5))}</span><span>${esc((m.driver||'').replace(/#\d+$/,''))}</span>
-     <span>${esc(proCarOf(S))}</span><span>${esc(proTrackOf(S))} · ${fx((S.trackLen||0)/1000,3)} km</span><span>${esc(wx)}</span><span>${tr('Miglior giro')} <b class="mono">${B?fmtLap(B.time):'—'}</b></span>
-     <span title="${esc(Q.why.join(' · '))}">${tr('Dati')} <b class="pq q${Q.lv}">${Q.label}</b></span><span class="pbtn"></span></div>`;
-  const pb=h.querySelector('.pbtn');keep.forEach(b=>pb.append(b));
-  const pp=h.querySelector('.pprob');if(pp)pp.onclick=pp.onkeydown=e=>{if(e.type==='keydown'&&e.key!=='Enter')return;$('#proNav .pn[data-n="eng"]')?.click();};}
-(function(){const rh=renderHero;window.renderHero=renderHero=function(){const h=$('#hero');h&&h.classList.remove('pstrip');rh();try{proStrip();wsCtx();}catch(e){console.error(e);}};})();
+   <div class="ps pk"><div class="pl">${tr('Miglior giro')}</div><div class="pv">${B?fmtLap(B.time):'<span class="dmiss">'+tr('manca')+'</span>'}</div><small>${B?tr('giro')+' '+B.num:tr('servono giri completi')}</small></div></div>`;
+  keep.forEach(b=>h.append(b));}
+(function(){const rh=renderHero;window.renderHero=renderHero=function(){const h=$('#hero');h&&h.classList.remove('pstrip');rh();try{proStrip();wsCtx();if(typeof pgHead==='function')pgHead();}catch(e){console.error(e);}};})();
 (function(){const sv=showView;window.showView=showView=function(v){sv(v);const id=proNavOf(v);LS.set('pgrp:'+id,v);proSync();};})();
 (function(){const fs=fillSelects;window.fillSelects=fillSelects=function(){fs();try{proFilter(false);}catch(e){}};})();
 (function(){const sa=window.suTabsApply;if(typeof sa==='function')window.suTabsApply=suTabsApply=function(){sa();proSync();};})();
@@ -162,7 +155,7 @@ function proDens(){const u=LS.get('ui',{});const old=LS.get('dens',null);if(old&
 function proApply(){document.documentElement.dataset.look='pro';document.documentElement.dataset.pal='grafite';proBuild();proSync();proSyncChip();proFilter(false);proDens();
   const n=$('#proNav');if(n)n.hidden=false;
   // 2.28: the pages of the section are a slim row of tabs on top of the page, next to the views of the page
-  const st=$('#proSecTabs');if(st&&st.parentNode!==$('main'))$('main').prepend(st);const sub=$('.tabs.subtabs');if(sub&&!$('main').contains(sub))$('main').prepend(sub);
+  const st=$('#proSecTabs');if(st&&!$('main').contains(st))$('main').prepend(st);const sub=$('.tabs.subtabs');if(sub&&!$('main').contains(sub))$('main').prepend(sub);
   wsChrome();}
 // ---------- workstation frame (2.28): collapsible side menu, fullscreen, context of the open session in the top bar ----------
 function wsMini(on){document.documentElement.classList.toggle('navmini',on);LS.set('nav:mini',on);const b=$('#wsMini');if(b){b.setAttribute('aria-expanded',String(!on));b.title=tr(on?'Apri il menu':'Riduci il menu');b.setAttribute('aria-label',b.title);}}
@@ -191,8 +184,6 @@ function wsCtx(){const el=$('#wsCtx');if(!el)return;let h='';
   if(live&&sc&&sc.i){const I=sc.i;const me=typeof liveRows==='function'?liveRows(sc).find(r=>r.veh===LIVE.focus):null;const car=me?deCar(me.veh):null;
     h=`<span class="w0"><b>${esc(I.trk||tr('Pista'))}</b> <small>${esc(SESN(I.ses))}</small></span>${car?`<span class="wcar"><b>${esc(car.num)}</b> ${esc(car.model)}</span>`:''}
       <span class="wsp"></span><span class="wwx">${WS_SUN}${tr('Aria')} <b>${fx(I.air,0)}°</b> ${tr('Asfalto')} <b>${fx(I.tt,0)}°</b></span>${me?`<span class="wlap">${tr('Giro')} <b>${me.laps+1}</b></span>`:''}<span class="wtime">${WS_CLK}<b>${hms(I.rem)}</b></span>`;}
-  else{const S=typeof active==='function'?active()?.S:null;
-    h=S?[typeof archiveCar==='function'?archiveCar(proCarOf(S)):proCarOf(S),S.src?.twin?'MoTeC + DuckDB':S.merged?.sess?.name||tr(S.meta?.fmt==='duckdb'?'DuckDB':'MoTeC')].map((x,i)=>`<span class="w${i}">${esc(x)}</span>`).join(''):`<span class="dmiss">${tr('Nessuna sessione aperta')}</span>`;}
   if(el.dataset.k!==h){el.dataset.k=h;el.innerHTML=h;}
   const dm=$('#wsDemo');if(dm)dm.hidden=!live;nvCard();}
 // the bridge says whether it runs on simulated data

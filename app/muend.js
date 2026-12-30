@@ -68,14 +68,14 @@ function opsEndWarn(x,D){const out=[];if(x.kind!=='race'||!x.me||!D.enough)retur
   return out;}
 
 (function(){const st=document.createElement('style');st.textContent=`
-#opFin,#opDur,#opGir{font-size:.8rem}:is(#opFin,#opDur,#opGir)>.muted{padding:8px 12px}
-.opfin{display:flex;gap:18px;align-items:center;padding:8px 14px 6px}.opfin .opfn{flex:none;text-align:center;min-width:84px}.opfin .opfn b{display:block;font:700 2.1rem/1 var(--f-display,'Barlow Condensed');color:var(--ice)}.opfin .opfn small{color:var(--muted);font-size:.74rem}
-.opfin ul{margin:0;padding:0;list-style:none;line-height:1.55;color:var(--muted);min-width:0}.opfin li b{font:600 .8rem var(--f-mono);color:var(--ink)}.opfin li.warnc,.opfin li.warnc b{color:var(--warn)}
-.opstf{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:7px 14px 2px;color:var(--muted)}.opstf>span:first-child{margin-right:4px}.opstf>span:not(:first-child){display:inline-flex;align-items:baseline;gap:7px;padding:2px 9px;border:1px solid var(--line);border-radius:7px;background:#1e1c19}
-.opstf small{font-size:.7rem}.opstf b{font:600 .86rem var(--f-mono);color:var(--ink)}.opstf .on{border-color:var(--ruby)!important}.opstf .on b{color:var(--ice)}
+#opFin,#opDur,#opGir{font-size:var(--t2)}:is(#opFin,#opDur,#opGir)>.muted{padding:8px 12px}
+.opfin{display:flex;gap:18px;align-items:center;padding:8px 14px 6px}.opfin .opfn{flex:none;text-align:center;min-width:84px}.opfin .opfn b{display:block;font:700 var(--t6)/1 var(--f-body);color:var(--ink)}.opfin .opfn small{color:var(--muted);font-size:var(--t1)}
+.opfin ul{margin:0;padding:0;list-style:none;line-height:1.55;color:var(--muted);min-width:0}.opfin li b{font:600 var(--t2) var(--f-mono);color:var(--ink)}.opfin li.warnc,.opfin li.warnc b{color:var(--warn)}
+.opstf{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:7px 14px 2px;color:var(--muted)}.opstf>span:first-child{margin-right:4px}.opstf>span:not(:first-child){display:inline-flex;align-items:baseline;gap:7px;padding:2px 9px;border:1px solid var(--line);border-radius:var(--r2);background:var(--panel2)}
+.opstf small{font-size:var(--t1)}.opstf b{font:600 var(--t3) var(--f-mono);color:var(--ink)}.opstf .on{border-color:var(--gold)!important}.opstf .on b{color:var(--ink)}
 :is(#opFin,#opDur,#opGir) .opnote{padding:4px 14px 8px;margin:4px 0 0;white-space:normal}
-.opdur{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 16px;padding:9px 14px 2px}.opdur>div{display:grid;grid-template-columns:1fr auto;align-items:baseline}.opdur span{color:var(--muted)}.opdur b{font:600 .95rem var(--f-mono);color:var(--ink)}.opdur .no b,.opdur .no small{color:var(--warn)}.opdur small{grid-column:1/-1;font-size:.72rem;color:var(--muted)}
-.opdur .opbar{position:relative;overflow:visible}.opdur .opbar>u{position:absolute;top:-3px;width:2px;height:10px;background:var(--psil2,#d8d2ca)}
-#opDur,#opGir{container-type:inline-size}@container (max-width:470px){.opgir td:nth-child(6),.opgir th:nth-child(6){display:none}#opDur table.optab{font-size:.72rem}#opDur table.optab :is(td,th){padding-left:3px;padding-right:3px}}
-table.optab.opgir tr.opst td{background:#211f1c;color:var(--ice);border-top:1px solid var(--line)}table.optab.opgir td small{font-family:var(--f-body)}table.optab tr.best td:nth-child(2){color:#c9a2ff}
+.opdur{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 16px;padding:9px 14px 2px}.opdur>div{display:grid;grid-template-columns:1fr auto;align-items:baseline}.opdur span{color:var(--muted)}.opdur b{font:600 var(--t4) var(--f-mono);color:var(--ink)}.opdur .no b,.opdur .no small{color:var(--warn)}.opdur small{grid-column:1/-1;font-size:var(--t1);color:var(--muted)}
+.opdur .opbar{position:relative;overflow:visible}.opdur .opbar>u{position:absolute;top:-3px;width:2px;height:10px;background:var(--ink)}
+#opDur,#opGir{container-type:inline-size}@container (max-width:470px){.opgir td:nth-child(6),.opgir th:nth-child(6){display:none}#opDur table.optab{font-size:var(--t1)}#opDur table.optab :is(td,th){padding-left:3px;padding-right:3px}}
+table.optab.opgir tr.opst td{background:var(--panel2);color:var(--ink);border-top:1px solid var(--line)}table.optab.opgir td small{font-family:var(--f-body)}table.optab tr.best td:nth-child(2){color:#c9a2ff}
 `;document.head.append(st);})();

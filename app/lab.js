@@ -237,7 +237,7 @@ function labMini(D,z){const [c,w,h]=labCtx('labOv');if(!c)return;if(!D.geo?.A){l
     if(own[q.n]){pos=[px+own[q.n][0]*w,py+own[q.n][1]*h];}
     else for(const [dx,dy] of [[8,-10],[8,10],[-8-tw,-10],[-8-tw,10],[8,-24],[-8-tw,24]]){const b=[px+dx,py+dy-7,tw,14];if(b[0]<2||b[0]+tw>w-2||b[1]<2||b[1]+14>h-2)continue;if(boxes.some(o=>b[0]<o[0]+o[2]&&b[0]+b[2]>o[0]&&b[1]<o[1]+o[3]&&b[1]+b[3]>o[1]))continue;pos=[b[0],b[1]+7];break;}
     if(!pos)return;boxes.push([pos[0],pos[1]-7,tw,14]);LAB.lbl.push({j,n:q.n,x:pos[0],y:pos[1],w:tw,px,py});
-    c.fillStyle=j===LAB.z?tok('metalDim'):'#13110ed0';c.fillRect(pos[0],pos[1]-7,tw,14);labTxt(c,t,pos[0]+4,pos[1],j===LAB.z?tok('ruby'):'#d2cbc4','12px '+LAB_C.sans);});
+    c.fillStyle=j===LAB.z?tok('gold-dim'):'#13110ed0';c.fillRect(pos[0],pos[1]-7,tw,14);labTxt(c,t,pos[0]+4,pos[1],j===LAB.z?tok('gold'):'#d2cbc4','12px '+LAB_C.sans);});
   LAB.ovf=f;}
 function labMapFrame(D,z,w,H){const g=D.geo,X=g.A.x,Y=g.A.y,lo=labIdx(D,z.s),hi=labIdx(D,z.h),C=D.C||{x:X,y:Y};
   const a0=Math.atan2(Y[hi]-Y[lo],X[hi]-X[lo])+LAB.rot*Math.PI/2,co=Math.cos(a0),si=Math.sin(a0),x0=X[lo],y0=Y[lo];

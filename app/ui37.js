@@ -25,7 +25,7 @@ function teamInvite(){inviteFriend();}
 // the Squadra menu: shows the team instead of a generic label; simpler words
 (function(){const sk=liveSkeleton;window.liveSkeleton=liveSkeleton=function(){const fresh=!$('#v-live')?.dataset.ok;sk();if(!fresh)return;
   const t=teamParse(LS.get('live:team',''));const sum=$('#v-live details.menu>summary');if(sum){sum.innerHTML=t?`<span class="tmdot"></span>${esc(t.n||tr('Squadra'))} ▾`:`${tr('Collega squadra')} ▾`;sum.classList.toggle('on',!!t);}
-  const menu=$('#v-live details.menu');if(menu&&!$('#lvInviteLink')){const b=document.createElement('button');b.type='button';b.id='lvInviteLink';b.className='btn primary';b.textContent=tr('Invita con link');b.onclick=inviteFriend;menu.before(b);}
+  const menu=$('#v-live details.menu');if(menu&&!$('#lvInviteLink')){const b=document.createElement('button');b.type='button';b.id='lvInviteLink';b.className='btn';b.textContent=tr('Invita con link');b.onclick=inviteFriend;menu.before(b);}
   const j=$('#lvJoin');if(j)j.textContent=tr('Entra in una squadra');
   const c=$('#lvCode');if(c){c.textContent=tr('Invita un compagno');c.onclick=teamInvite;}
   const n=$('#lvNew');if(n&&t)n.textContent=tr('Crea un\'altra squadra');
@@ -62,8 +62,8 @@ function incidents(){const n={};const rows=liveRows(LIVE.sc);const byDrv=d=>rows
 .lvstrip:empty{display:none}.lvstrip{margin:10px 0 2px;padding:14px 10px 8px}
 .lsbar{position:relative;height:30px;border-top:2px solid rgba(255,255,255,.18);margin:0 10px}
 .lsbar .sf{position:absolute;left:0;top:-8px;width:3px;height:14px;background:repeating-linear-gradient(0deg,#fff 0 3px,#000 3px 6px)}
-.lsc{position:absolute;top:calc(-12px + var(--k,0) * 24px);transform:translateX(-50%);min-width:24px;height:22px;padding:0 4px;border-radius:11px;background:#0e0c09;border:2px solid var(--c);color:#fff;font:600 12px/18px var(--f-mono);text-align:center;opacity:.55}
-.lsc.cl{opacity:1}.lsc.rv{opacity:1;box-shadow:0 0 0 2px #F2C230}.lsc.pit{top:6px;opacity:.35}
+.lsc{position:absolute;top:calc(-12px + var(--k,0) * 24px);transform:translateX(-50%);min-width:24px;height:22px;padding:0 4px;border-radius:var(--r3);background:var(--bg);border:2px solid var(--c);color:var(--ink);font:600 var(--t1)/18px var(--f-mono);text-align:center;opacity:.55}
+.lsc.cl{opacity:1}.lsc.rv{opacity:1;box-shadow:0 0 0 2px #F2C230}.lsc.pit{top:6px;opacity:.7}
 .lsc.us{opacity:1;z-index:2;background:var(--c);color:#0e0c09;transform:translateX(-50%) scale(1.2);box-shadow:0 0 0 2px #0e0c09,0 0 0 3px var(--c)}
-td.l3{white-space:nowrap}.l3v{font:12px var(--f-mono)}.l3v em{font-style:normal;font-size:.68rem;color:var(--muted);margin-right:5px}
-details.menu>summary.on{color:#fff}.tmdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-right:7px;box-shadow:0 0 8px var(--good);vertical-align:1px}`;document.head.appendChild(st);})();
+td.l3{white-space:nowrap}.l3v{font:var(--t1) var(--f-mono)}.l3v em{font-style:normal;font-size:var(--t1);color:var(--muted);margin-right:5px}
+details.menu>summary.on{color:var(--ink)}.tmdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-right:7px;box-shadow:0 0 8px var(--good);vertical-align:1px}`;document.head.appendChild(st);})();

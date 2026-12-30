@@ -503,3 +503,9 @@ migliore corrisponde un tempo migliore a Silverstone (correlazione 0,74 su 99 pa
   una riga sola in Libreria, lettore DuckDB sul PC, avvio con la sola sessione in uso.
 - Provato sui file veri: 72–77 coppie (Hypercar, GTE e un'auto «Innovative», 6 piste), tutte unite; 144–154 coppie sbagliate, nessuna unita.
 - Non provato sui file veri: LMP2 e LMGT3 nei due formati (nell'archivio c'è un solo DuckDB LMGT3 e nessun LMP2). Il metodo non dipende dalla classe.
+
+## 3.6.0 · grafica (30/12/2026)
+
+- Fatto: base unica di misure e colori, testata con una risposta su ogni pagina, un solo pulsante oro, Telemetria a schede (da circa 4.200 a 1.700 pixel),
+  Panoramica con tre numeri, pagine vuote che portano alla Libreria, Muretto senza doppioni. Tolte circa 1.000 regole di stile morte.
+- Controllo nuovo: `tools/smoke_grafica.js`, anche nei controlli online.

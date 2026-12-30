@@ -3,7 +3,6 @@
 // ---------- 1. each busy page shows the main things; the rest opens with «Mostra dettagli» ----------
 // [view, setup tab or '', selectors of the panels that are details]
 const ADV=[['stint','',['#stBody>:not(.dash)']],
-  ['tele','',['#twBody .twlow']],
   ['setup','eng',['#suEng .egrid','#suAI']],
   ['setup','set',['#suHistP','#suCmpP:has(#suCmp .empty)']]];
 const advKey=(v,t)=>'adv:'+v+(t?':'+t:'');
@@ -68,8 +67,8 @@ setTimeout(()=>{const nav=$('#proNav');if(nav&&!$('#proInvite')){const b=documen
 .advbar{display:flex;align-items:center;gap:12px;margin:4px 0 16px;padding:10px 0;border-top:1px dashed var(--line)}
 .advbar .btn{height:34px}
 .pinv{display:none}
-html[data-look="pro"] .pinv{display:flex;align-items:center;gap:10px;margin:10px 4px 0;padding:9px 12px;border:1px dashed var(--line);border-radius:10px;background:transparent;color:var(--psil,#d2ccc4);cursor:pointer;font:600 .86rem var(--f-body);text-align:left}
-html[data-look="pro"] .pinv:hover{border-color:var(--pacc);color:#fff}
+html[data-look="pro"] .pinv{display:flex;align-items:center;gap:10px;margin:10px 4px 0;padding:9px 12px;border:1px dashed var(--line);border-radius:var(--r3);background:transparent;color:var(--ink2);cursor:pointer;font:600 var(--t3) var(--f-body);text-align:left}
+html[data-look="pro"] .pinv:hover{border-color:var(--gold);color:var(--ink)}
 html[data-look="pro"] .pinv svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;flex:none}
 html[data-look="pro"] #proNav .pinv{margin-top:auto}html[data-look="pro"] #proNav .pinv+#proLogo{margin-top:12px}
 @media (max-width:1100px){html[data-look="pro"] .pinv span{display:none}html[data-look="pro"] .pinv{justify-content:center}}

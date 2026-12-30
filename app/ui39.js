@@ -53,5 +53,5 @@ function guideEng(id){try{const S=active()?.S;if(!S||typeof DIAG==='undefined'||
 (function(){const st=document.createElement('style');st.textContent=`
 .gplist{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:6px;margin-bottom:6px}
 .gprow{display:grid;grid-template-columns:150px 1fr 14px;gap:10px;align-items:center;text-align:left;padding:9px 12px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);cursor:pointer;font:inherit}
-.gprow:hover{border-color:var(--accent);background:rgba(170,132,64,.06)}.gprow b{font-weight:600}.gprow span{color:var(--muted);font-size:.82rem;line-height:1.3}.gprow i{font-style:normal;color:var(--accent)}
+.gprow:hover{border-color:var(--gold);background:rgba(170,132,64,.06)}.gprow b{font-weight:600}.gprow span{color:var(--muted);font-size:var(--t2);line-height:1.3}.gprow i{font-style:normal;color:var(--gold)}
 `;document.head.appendChild(st);})();
