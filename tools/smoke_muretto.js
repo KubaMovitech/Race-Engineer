@@ -44,6 +44,13 @@ const [base,file]=process.argv.slice(2);const html=fs.readFileSync(file,'utf8');
     assert(pl.t.length>10,`${tag}: piano sosta per sosta vuoto`);assert(pl.inp,`${tag}: campo delle soste a mano mancante`);
     assert(/ignorati|non possibile|Servono/.test(pl.m)||/Servono|Giri alla bandiera/.test(pl.t),`${tag}: sosta a mano su un giro passato non segnalata (${pl.m})`);checks+=3;
     await p.evaluate(()=>document.querySelector('#v-live .lvtabs [data-sub="ops"]')?.click());await p.waitForTimeout(600);
+    // fuel effect and tyre degradation: from the archive until the engineer writes their own; a form saved as it is changes nothing
+    const cf=await p.evaluate(()=>{const old=LS.get('st:cfg',null),out={};const R=[];for(let r=0;r<30;r++){const l=[];let f=100;for(let i=0;i<14;i++){l.push([i+1,100+(r%5)*.1+.03*(f-1.25)+.08*i+((r*7+i*13)%11-5)*.01,f,f-2.5,i,i+1]);f-=2.5;}R.push({car:LIVE.focus,trk:LIVE.sc.i.trk,l});}
+      CAL.runs=R;CAL.at=Date.now();CAL.memo.clear();LS.set('st:cfg',{fuelK:.03,deg:0,pitLane:27});OPS_CAL.k='';let c=opsCfg();out.auto=[c.degSrc,c.deg,c.pitLane];
+      opsSettings();document.querySelector('#opSetOk').click();c=opsCfg();out.same=[c.degSrc,c.deg];opsSettings();document.querySelector('#mOpsSet [data-k="deg"]').value='0.2';document.querySelector('#opSetOk').click();c=opsCfg();out.own=[c.degSrc,c.deg];
+      LS.set('st:cfg',old||{});CAL.runs=null;CAL.memo.clear();OPS_CAL.k='';return out;});
+    assert(cf.auto[0]==='a'&&Math.abs(cf.auto[1]-.08)<.02&&cf.auto[2]===27,`${tag}: degrado dall'archivio non usato (${JSON.stringify(cf)})`);
+    assert.deepEqual(cf.same,cf.auto.slice(0,2));assert.deepEqual(cf.own,['s',.2]);checks+=3;
     await p.evaluate(()=>raceMode(true));await p.waitForTimeout(600);assert.equal(await p.evaluate(()=>!!document.querySelector('#raceMode')),true);checks++;
     const rm=await p.evaluate(()=>({t:document.querySelector('#rmGrid').innerText,n:document.querySelectorAll('#raceMode .dhk').length}));
     assert(!/Nessun dato in diretta/.test(rm.t)&&rm.n>=3&&/Autonomia/.test(rm.t)&&/Gomme/.test(rm.t),`${tag}: Modalità gara vuota (${rm.t.slice(0,80)})`);checks++;

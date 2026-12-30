@@ -34,7 +34,7 @@ Tyre Pressure #|Pressione|kPa|1
 Tyre Wear #|Usura|%|2
 Tyre Life #|Vita residua|%|2
 Tyre Load #|Carico|kN|2
-Grip Fract #|Aderenza usata|%|0
+Grip Fract #|Aderenza rimasta|%|0
 Lat Force #|Forza lat.|kN|2
 Long Force #|Forza long.|kN|2
 Lat Patch Vel #|Scivolamento lat.|m/s|2

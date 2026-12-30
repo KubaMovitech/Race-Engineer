@@ -25,7 +25,12 @@ const opsCols=()=>{const c=LS.get('ops:cols',null);if(Array.isArray(c)&&c.length
   const w=$('#lvOps')?.clientWidth||innerWidth,lb=$('#lvOps .op-lb')?.clientWidth||w*(w>=1600?.29:.38);
   let k=OPS_COLS_MINW.findIndex(x=>x<=lb-8);if(k<0)k=OPS_COLS_DROP.length;return OPS_COLS_DEF.filter(x=>!OPS_COLS_DROP.slice(0,k).includes(x));};
 const opsNum=v=>{const m=/#\s*\d+/.exec(v||'');return m?m[0].replace(/\s/g,''):v;};
-const opsCfg=()=>Object.assign({},ST_DEF,LS.get('st:cfg',{}));
+// fuel effect and tyre degradation come from the archive (calib.js) until the engineer writes their own
+const OPS_AUTO=['fuelK','deg'],OPS_CAL={k:'',v:null};
+const opsOwn=(u,k)=>Number.isFinite(u[k])&&(u.own?u.own.includes(k):u[k]!==ST_DEF[k]);
+function opsAuto(){const v=LIVE.focus,k=[v,LIVE.sc?.i?.trk,LIVE.scAt&&Math.floor(LIVE.scAt/3e4),CAL.at,!!CAL.runs].join('|');if(OPS_CAL.k===k)return OPS_CAL.v;
+  const r=LIVE.sc?liveRows(LIVE.sc).find(z=>z.veh===v):null,c=calOf(v,LIVE.sc?.i?.trk,r?.best>20?r.best:NaN);OPS_CAL.k=k;return OPS_CAL.v={fuelK:c.fuel.v,deg:c.deg.ok?+c.deg.v.toFixed(3):0,c};}
+const opsCfg=()=>{const u=LS.get('st:cfg',{})||{},o=Object.assign({},ST_DEF,u),a=opsAuto();OPS_AUTO.forEach(k=>{if(!opsOwn(u,k))o[k]=a[k];});o.degSrc=opsOwn(u,'deg')?'s':a.c.deg.ok?'a':'';delete o.own;return o;};
 const opsDrvCfg=()=>Object.assign({min:0,max:0,stint:0},LS.get('st:drv',{}));
 const opsPlanKey=()=>'st:plan:'+(LIVE.sc?.i?.trk||'');
 const opsSet=(id,h)=>{const e=$('#'+id);if(!e)return null;if(OPS.h[id]!==h){e.innerHTML=h;OPS.h[id]=h;}return e;};
@@ -265,6 +270,7 @@ function opsStrategy(x,D){const {kind,me,S2,I}=x;
   const A=opsAlts(cfg,st);const plan=LS.get(opsPlanKey(),null);
   if(!A.ok){opsSet('opStr',`<div class="muted small">${esc((A.why||[]).map(w=>tr(w)).join(' · '))}</div>`);return;}
   const notes=[...auto];if(!(cfg.deg>0))notes.push(tr('degrado gomme non impostato: i doppi stint non costano tempo'));
+  const degT=cfg.degSrc==='a'?` · ${tr('gomme')} ${fxc(cfg.deg,3)} s/${tr('giro')} (${tr('dal tuo archivio')}, ${opsAuto().c.deg.n} ${tr('giri')})`:'';
   const unit=st.vpl>0&&S2.lim==='ve'?'ve':'fuel';const fxc=(v,d)=>fx(v,d).replace('.',',');
   // one card per plan: letter, name, first stop lap; stops and tyre sets, saving, risk; time against the fastest plan
   const card=(a,n)=>{const L=String.fromCharCode(65+n);const lk=plan&&plan.id===a.id;const st0=a.ok&&a.stops?.length?me.laps+a.stops[0].lap:NaN;
@@ -274,7 +280,7 @@ function opsStrategy(x,D){const {kind,me,S2,I}=x;
         <span class="opc2"><small><b>${Number.isFinite(st0)?'G'+st0:tr('nessuna sosta')}</b> · ${a.n} ${a.n===1?tr('sosta'):tr('soste')}</small><b class="opct${a.best?' good':''}">${a.best?tr('Più veloce'):'+'+fxc(a.dt,1)+' s'}</b></span></button>`
       :`<div class="opcard off" title="${esc(tr(a.label))}"><span class="opcl">${L}</span><b class="opcn">${esc(tr(OPS_PLAN_S[a.id]||a.label))}</b><small>${esc((a.why||[]).map(w=>tr(w)).join(' · '))}</small></div>`;};
   const pc=plan?stPlanCheck(plan,{lap:me.laps,nextPit:S2.lastLap,left:S2.left,need:D.need}):null;
-  const note=`${tr('Bandiera')}: ${st.laps} ${tr('giri')} ${tr('(dal passo del leader)')} · ${tr('corsia box')} ${cfg.pitLane} s + ${tr('servizi')} · ${cfg.simult?tr('servizi in contemporanea'):tr('servizi in sequenza')}${notes.length?' · '+notes.join(' · '):''}`;
+  const note=`${tr('Bandiera')}: ${st.laps} ${tr('giri')} ${tr('(dal passo del leader)')} · ${tr('corsia box')} ${cfg.pitLane} s + ${tr('servizi')} · ${cfg.simult?tr('servizi in contemporanea'):tr('servizi in sequenza')}${degT}${notes.length?' · '+notes.join(' · '):''}`;
   opsSet('opLoss',`<span title="${esc(note)}">`+(Number.isFinite(D.loss)?`${tr('Perdita ai box stimata')} <b>${fxc(D.loss,1)} s</b>`:`${tr('Corsia box')} <b>${cfg.pitLane} s</b> + ${tr('servizi')}`)+(notes.length?' <b class="warnc">⚠</b>':'')+'</span>');
   opsSet('opStr',`<div class="opcards">${A.alts.map(card).join('')}</div>
     ${plan?(()=>{const up=plan.stops.filter(s=>s.lap>=me.laps);const all=plan.stops.map(s=>`${tr('giro')} ${s.lap}${s.tyres?' '+tr('gomme'):''}${s.addF>0?' +'+Math.round(s.addF)+' L':''}`).join(' · ');
@@ -337,9 +343,9 @@ function opsLock(id){const a=OPS.alt?.alts?.find(z=>z.id===id&&z.ok);const me=li
   if(LS.get(k,null)?.id===id){LS.set(k,null);}else LS.set(k,{id,label:a.label,n:a.n,s:a.s,k:a.k,at:Date.now(),stops:a.stops.map(s=>({lap:me.laps+s.lap,addF:s.addF,addV:s.addV,tyres:s.tyres,driver:s.driver}))});
   OPS.h.opStr='';renderLive(true);toast(tr(LS.get(k,null)?'Piano bloccato':'Piano sbloccato'));}
 function opsSettings(){let m=$('#mOpsSet');if(!m){m=document.createElement('div');m.className='modal';m.id='mOpsSet';m.hidden=true;document.body.append(m);}
-  const c=opsCfg(),d=opsDrvCfg();const num=(k,v,step)=>`<label class="f">${tr(ST_SET_L[k][0])}<input type="number" data-k="${k}" step="${step}" value="${k==='saveMax'?Math.round(v*100):v}"></label>`;
+  const c=opsCfg(),d=opsDrvCfg(),A=opsAuto();const autoT=k=>k==='fuelK'?`${tr('automatico')} ${numIt(A.fuelK,3)}: ${calFuelTxt(A.c)}`:A.c.deg.ok?`${tr('automatico')} ${numIt(A.deg,3)}: ${tr('misurato su')} ${A.c.deg.n} ${tr('giri del tuo archivio')}`:tr('0 = non impostato: nel tuo archivio non è misurabile per questa auto e pista');const num=(k,v,step)=>`<label class="f">${tr(ST_SET_L[k][0])}<input type="number" data-k="${k}" step="${step}" value="${k==='saveMax'?Math.round(v*100):v}"${OPS_AUTO.includes(k)?` data-auto="${A[k]}"`:''}>${OPS_AUTO.includes(k)?`<small class="muted">${autoT(k)}</small>`:''}</label>`;
   m.innerHTML=`<div class="mbox"><div class="panel-h"><h2>${tr('Impostazioni della strategia')}</h2><button class="btn" type="button" data-close>${tr('Chiudi')}</button></div>
-    <div class="opset">${Object.keys(ST_SET_L).map(k=>num(k,c[k],k==='deg'?0.01:k==='saveCost'||k==='marginLaps'?0.05:1)).join('')}
+    <div class="opset">${Object.keys(ST_SET_L).map(k=>num(k,c[k],k==='deg'||k==='fuelK'?0.001:k==='saveCost'||k==='marginLaps'?0.05:1)).join('')}
       <label class="chk"><input type="checkbox" data-k="simult"${c.simult?' checked':''}> ${tr('Rifornimento e gomme in contemporanea')}</label>
       <label class="f">${tr('Usura massima delle gomme (%)')}<input type="number" data-w="1" min="5" max="95" step="1" value="${opsWearMax()}"></label>
       <label class="f">${tr('Guida massima per pilota (min, 0 = nessuna)')}<input type="number" data-d="max" value="${d.max}"></label>
@@ -349,6 +355,7 @@ function opsSettings(){let m=$('#mOpsSet');if(!m){m=document.createElement('div'
     <div class="row"><button class="btn primary" type="button" id="opSetOk">${tr('Salva')}</button><button class="btn" type="button" id="opSetRe">${tr('Valori predefiniti')}</button></div></div>`;
   openModal('#mOpsSet');
   m.querySelector('#opSetOk').onclick=()=>{const o={};m.querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k;if(i.type==='checkbox')o[k]=i.checked;else{const v=parseFloat(i.value);if(Number.isFinite(v))o[k]=k==='saveMax'?v/100:v;}});
+    o.own=OPS_AUTO.filter(k=>{const i=m.querySelector(`[data-k="${k}"]`),v=parseFloat(i?.value);return Number.isFinite(v)&&v!==+i.dataset.auto;});
     const dd={};m.querySelectorAll('[data-d]').forEach(i=>{const v=parseFloat(i.value);dd[i.dataset.d]=Number.isFinite(v)&&v>0?v:0;});
     const wm=parseFloat(m.querySelector('[data-w]').value);if(wm>=5&&wm<=95)LS.set('strategy',{...LS.get('strategy',{}),wearMax:wm});
     LS.set('st:cfg',o);LS.set('st:drv',dd);LS.set('st:order',m.querySelector('[data-o]').value.split(',').map(s=>s.trim()).filter(Boolean));OPS.altK='';OPS.h={};m.hidden=true;renderLive(true);toast(tr('Impostazioni salvate'));};
@@ -358,7 +365,7 @@ function opsSettings(){let m=$('#mOpsSet');if(!m){m=document.createElement('div'
 function opsDrivers(x,D){const {stt,c}=x;const L=(stt?.laps||[]);if(!L.length){opsSet('opDrv',`<div class="muted small">${tr('Nessun giro della nostra auto ancora.')}</div>`);return;}
   const cfg=opsDrvCfg();const Dr=stDrivers(L.map(l=>({drv:l.drv,t:l.t,clean:!l.pit&&!l.inv,fuel:l.fuel,ve:l.ve})),{min:cfg.min*60,max:cfg.max*60});const cur=c?.drv;
   const mm=s=>Number.isFinite(s)?`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`:'—';const CP=opsCorr(stt);
-  const cpT=CP.ok?`${tr('Passo corretto: a serbatoio vuoto e gomme nuove')} · ${tr('benzina')} ${CP.fk} s/L · ${CP.degOk?`${tr('degrado misurato')} ${fx(CP.deg,3)} s/${tr('giro')}`:tr(CP.why)} · ${CP.n} ${tr('giri puliti')}`:tr(CP.why||'');
+  const cpT=CP.ok?`${tr('Passo corretto: a serbatoio vuoto e gomme nuove')} · ${tr('benzina')} ${numIt(CP.fk,3)} s/L · ${CP.degOk?`${tr('degrado misurato')} ${fx(CP.deg,3)} s/${tr('giro')}`:tr(CP.why)} · ${CP.n} ${tr('giri puliti')}`:tr(CP.why||'');
   opsSet('opDrv',`<table class="optab"><thead><tr><th class="l">${tr('Pilota')}</th><th>${tr('Giri')}</th><th>${tr('Guidato')}</th><th>${tr('Passo')}</th><th title="${esc(cpT)}">${tr('Corretto')}</th><th>${tr('Costanza')}</th><th>L/${tr('g')}</th><th>VE/${tr('g')}</th><th>${tr('Residuo')}</th></tr></thead><tbody>
     ${Dr.map(d=>`<tr class="${d.name===cur?'ours':''}"><td class="l">${esc(d.name)}${d.name===cur?` <small class="muted">${tr('in auto')}</small>`:''}</td><td>${d.laps}</td><td>${mm(d.time)}</td><td>${fmtLap(d.pace)}</td><td title="${esc(cpT)}">${CP.ok&&CP.drivers[d.name]?fmtLap(CP.drivers[d.name].pace):'—'}</td><td>${Number.isFinite(d.sd)?'±'+numIt(d.sd,2):'—'}</td>
       <td>${Number.isFinite(d.fpl)?numIt(d.fpl,2):'—'}</td><td>${Number.isFinite(d.vpl)?numIt(d.vpl*100,2)+'%':'—'}</td>

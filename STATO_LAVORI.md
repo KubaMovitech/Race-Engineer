@@ -509,3 +509,10 @@ migliore corrisponde un tempo migliore a Silverstone (correlazione 0,74 su 99 pa
 - Fatto: base unica di misure e colori, testata con una risposta su ogni pagina, un solo pulsante oro, Telemetria a schede (da circa 4.200 a 1.700 pixel),
   Panoramica con tre numeri, pagine vuote che portano alla Libreria, Muretto senza doppioni. Tolte circa 1.000 regole di stile morte.
 - Controllo nuovo: `tools/smoke_grafica.js`, anche nei controlli online.
+
+## 3.7.0 · taratura sui file veri (30/12/2026)
+
+- Fatto: sotto e sovrasterzo dagli angoli di deriva contro il normale dell'auto, lente contro veloci senza il difetto dell'indice di sterzo, aderenza rimasta
+  (il canale era letto al contrario), auto e classe dal MoTeC, benzina proporzionata al giro, degrado gomme misurato sull'archivio.
+- Non misurabile con i file di oggi: l'effetto della benzina, in nessuna coppia auto e pista. Servono soste con sola benzina, senza cambiare gomme.
+- Pochi file di GTE e LMP2 (6 uscite): per loro i valori tipici sono incerti finché non ci sono 8 uscite della stessa auto.

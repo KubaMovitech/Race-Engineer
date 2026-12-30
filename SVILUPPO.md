@@ -436,3 +436,19 @@ pezzo di comportamento che dipende dall'ordine.
 - **Muretto**: quello che è già nella barra in alto porta la classe `d1` (sempre) o `d2` (solo schermi larghi) e non si ripete sotto.
 - **Prova**: `node tools/smoke_grafica.js <url-bridge> <fixture.ld> app/muretto-test.html` (una ventina di secondi) su 58 schermate a 1920×1080 e 1366×768:
   misure e caratteri della scala, testi tagliati, contrasto ≥ 4,5, un solo pulsante oro. `--misura` stampa i numeri, `--pagina=coach` i dettagli di una pagina.
+## 3.7.0: taratura sui file veri
+
+- **Sotto e sovrasterzo** (`app/engine.js`): `enAxle(g)` dà l'angolo di deriva davanti meno dietro metro per metro, dai canali `Lat/Long Ground Vel <ruota>`.
+  Ogni fase di curva si confronta con il suo normale: `EN_BAL` (valori tipici per classe, fase e velocità, mediane di 365 uscite vere) oppure, da 8 uscite in su,
+  le altre uscite della stessa auto (`cal:bal`, scritto da `enRecord` dopo l'apertura, letto da `enBase`). Soglia: due volte la dispersione, mai meno di 0,5°.
+  Senza quei canali restano gli indici di prima (`unit:'pct'`), con lo sterzo corretto per la velocità (`enSteerFit`).
+- **Non usare lo sterzo per confrontare curve lente e veloci**: la quantità di sterzo che serve cresce con la velocità su ogni auto. Su 148 uscite vere l'indice
+  vecchio diceva «sottosterzo nelle veloci» 123 volte, gli angoli 3. `balSpeed` usa `B.speedDev`, e senza angoli non risponde.
+- **`Grip Fract` è l'aderenza che resta**, non quella usata: circa 97% in rettilineo, 5% oltre 5° di deriva. In `balance()` `front/rear` sono 100 − il canale.
+- **Auto e classe del MoTeC**: LMU le scrive nel blocco del veicolo (evento → pista → veicolo), non nel campo «auto» dell'intestazione. `parseLD` e il bridge
+  (`ldVehicle`) le leggono in `meta.cls`, `meta.veh` e `meta.carTwin`; `meta.car` resta com'è nel file perché fa parte della chiave della sessione.
+- **Benzina e gomme** (`app/calib.js`, nelle due pagine): `/ldlaps` del bridge (`bridge/ldlaps.go`) legge da ogni `.ld` solo giro, tempo, benzina e usura (774 file
+  in un secondo). `calFit` misura con minimi quadrati, un livello per uscita, e accetta un valore solo se resta quello ripescando le uscite a caso (`calBoot`).
+  Togliere un'uscita alla volta non bastava: dava per misurato un valore che metà dei dati smentiva. Nell'archivio usato per la prova la benzina non si separa
+  mai dalle gomme, quindi vale il tipico `CAL_FUEL` × tempo sul giro; il degrado si misura su 4 coppie auto e pista.
+- **Muretto**: `opsCfg()` prende `fuelK` e `deg` dall'archivio finché non li scrive l'ingegnere (`own` in `st:cfg`). `degSrc` dice da dove arriva: `s` o `a`.

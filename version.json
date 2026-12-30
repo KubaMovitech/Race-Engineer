@@ -1,22 +1,21 @@
 {
  "app": {
   "file": "Data_Engineer.html",
-  "sha256": "d426ec5c41859807279c430014b44aac87ed4e413ac1fe28828c909dbb01ca93"
+  "sha256": "fe03c4442b0cb64681933cf6ee2934f139d63b86f98db1d32f7fb3f2ba07472a"
  },
  "bridge": {
   "file": "DataEngineerBridge.exe",
-  "sha256": "5e46af87b01a409d36c556c1a9f56f1d70d1a2ea858d412f44f1246fb74d01e0"
+  "sha256": "e2f7f81b6f5cae87fc048c03bbf97680f7d8ae3f2b5b94de7c0d4da06881009f"
  },
  "date": "2026-12-30",
  "notes": [
-  "Nuova grafica, uguale in tutte le pagine: in alto c'è sempre il titolo, la sessione che stai guardando e una risposta in una riga, con il pulsante per la cosa da fare. Il resto della pagina la spiega.\r",
-  "Un solo pulsante oro per pagina: è l'azione principale. Gli altri sono contornati.\r",
-  "Telemetria lunga meno della metà: distacco, eventi, linea ideale, tratti e confronto sono schede sotto i grafici, non più una pagina infinita. Anche sugli schermi piccoli la mappa resta leggibile.\r",
-  "Panoramica con tre numeri soli: passo, distanza dal riferimento, miglior giro.\r",
-  "Senza una sessione aperta ogni pagina dice a cosa serve e porta alla Libreria. Prima c'erano riquadri vuoti.\r",
-  "Muretto: tolti i dati ripetuti due o tre volte, testi non più tagliati, auto ai box e settori vecchi più leggibili.\r",
-  "Una sola scala per caratteri, colori e angoli in tutta l'app. Un controllo automatico guarda 58 schermate, su monitor grande e piccolo: testi tagliati, contrasto e misure.\r"
+  "Sottosterzo e sovrasterzo ora si leggono da quanto scivolano davvero le ruote davanti e dietro, e si confrontano con il normale della tua auto. I valori di partenza vengono da 365 uscite vere; dopo 8 uscite con la stessa auto valgono i tuoi.\r",
+  "Corretto un errore importante: l'app diceva quasi sempre «sottosterzo nelle curve veloci» e consigliava di togliere ala. Era un difetto della formula, non dell'auto. Su 148 uscite vere scattava 123 volte, adesso 3.\r",
+  "Corretta l'aderenza delle gomme: il gioco scrive quella che resta e l'app la mostrava come quella usata.\r",
+  "I file MoTeC dicono finalmente quale auto e quale classe sono: la Libreria lo scrive e i Progressi non mescolano più auto diverse sulla stessa pista.\r",
+  "Degrado delle gomme misurato sul tuo archivio, per auto e pista, quando i giri bastano. Lo trovi nella Panoramica e nella strategia del Muretto, con scritto su quanti giri.\r",
+  "Effetto della benzina proporzionato alla lunghezza del giro, invece di 0,03 s per litro su tutte le piste. Se non si può misurare sui tuoi giri, l'app lo dice.\r"
  ],
- "sig": "RYT5+24PbPOKHesBvxToTH2YNvOU8yZpEsOO8+MElIILs3hFuVJUr9++iMovnCZbY5ZeCLMJ0ukTtoLdMl0iAw==",
- "version": "3.6.0"
+ "sig": "TWmQGbgy0+vlUpd+ZS1QmWBGujv86vnPCJ/ShCmykEuHGgtNAhuUj05H3xPVUxJVqEllza7ix+oQ9ao4nKPNBw==",
+ "version": "3.7.0"
 }

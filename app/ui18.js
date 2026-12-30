@@ -99,9 +99,9 @@ function lvUndercut(x,loss){const {rows,me,I,kind}=x;const el=$('#lvUnd');if(!el
   const cfg=opsCfg(),CP=opsCorr(x.stt),warm=cfg.warm>=0?cfg.warm:1.5,mp=ms.pace5||lt;
   // degradation: measured on our stints (fuel corrected), else the setting, else from the class stops, else the measured
   // value even if inside the noise between laps (said so); none at all → no simulation
-  const src=CP.ok&&CP.degOk&&CP.deg>0?'m':cfg.deg>0?'s':Number.isFinite(FG.g)&&FG.n?'c':CP.ok&&Number.isFinite(CP.deg)?'u':'';
-  const deg=src==='m'?CP.deg:src==='s'?cfg.deg:src==='c'?FG.g/Math.max(10,ms.stintLaps||0):src==='u'?Math.max(0,CP.deg):NaN;
-  const degSrc={m:tr('misurato sui tuoi stint, corretto per la benzina'),s:tr('dalle impostazioni'),c:`${tr('stima dalle soste della classe')} (${FG.n})`,u:tr('incerto: nel rumore tra i giri'),'':tr('non misurato')}[src];
+  const src=CP.ok&&CP.degOk&&CP.deg>0?'m':cfg.deg>0?(cfg.degSrc==='a'?'a':'s'):Number.isFinite(FG.g)&&FG.n?'c':CP.ok&&Number.isFinite(CP.deg)?'u':'';
+  const deg=src==='m'?CP.deg:src==='s'||src==='a'?cfg.deg:src==='c'?FG.g/Math.max(10,ms.stintLaps||0):src==='u'?Math.max(0,CP.deg):NaN;
+  const degSrc={m:tr('misurato sui tuoi stint, corretto per la benzina'),s:tr('dalle impostazioni'),a:tr('dal tuo archivio con questa auto e pista'),c:`${tr('stima dalle soste della classe')} (${FG.n})`,u:tr('incerto: nel rumore tra i giri'),'':tr('non misurato')}[src];
   const L=near.map(o=>{const s=carStats(o.veh,o);const d=G(o)-G(me);const ahead=d<0;const gap=Math.abs(d);const left=Number.isFinite(s.left)?Math.max(0,Math.floor(s.left)):NaN;
     let v='',k='';
     if(o.inPit){const el2=P[o.veh]?I.et-P[o.veh].et:0;const rem=Math.max(0,carLoss(o.veh,loss)-el2);const after=d+rem;

@@ -37,7 +37,8 @@ function openCode({title,help,text,onOk,file}){$('#mCodeT').textContent=title;$(
   openModal('#mCode');}
 
 // ================= PROGRESS (history kept in this browser) =================
-function histKey(S){const car=S.meta.car&&S.meta.car!=='Hyper'?S.meta.car:(S.merged?.d.car||S.meta.car||'auto');return `${S.meta.venue}|${car}`;}
+// the same car whatever its race number, also when only the vehicle block of the MoTeC says which one it is
+function histKey(S){const car=S.meta.car&&S.meta.car!=='Hyper'?S.meta.car:(S.merged?.d.car||S.meta.carTwin||S.meta.car||'auto');return `${S.meta.venue}|${car.replace(/\s*#\s*\d+\s*$/,'')||car}`;}
 function recordHistory(S){
   if(!S||!S.meta.venue)return;
   // the laps of a reference are not the user's: never in the progress, and out of it if an older version put them there

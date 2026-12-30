@@ -22,6 +22,7 @@ type ldMeta struct {
 	Time   string `json:"time,omitempty"`
 	Driver string `json:"driver,omitempty"`
 	Car    string `json:"car,omitempty"`
+	Class  string `json:"cls,omitempty"`
 	Venue  string `json:"venue,omitempty"`
 }
 
@@ -96,6 +97,14 @@ func readLdMeta(full string, s, t int64) ldMeta {
 		if n, _ := io.ReadFull(r, b); n > 0 {
 			b = b[:n]
 			m = ldMeta{Date: hdrStr(b, 0x5e, 16), Time: hdrStr(b, 0x7e, 16), Driver: hdrStr(b, 0x9e, 64), Car: hdrStr(b, 0xde, 64), Venue: hdrStr(b, 0x15e, 64)}
+			// LMU leaves the car empty there and writes it further on, in the vehicle block
+			if r == io.Reader(f) {
+				cls, car := ldVehicle(f)
+				m.Class = cls
+				if m.Car == "" {
+					m.Car = car
+				}
+			}
 		}
 	}
 	ldMetaCache.Store(k, m)

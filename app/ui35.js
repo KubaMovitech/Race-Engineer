@@ -18,7 +18,7 @@ const TWC={
   'Delta Best':['Delta best (gioco)','s',3],'Lap Distance':['Distanza giro','m',0],'Turbo Boost Pressure':['Turbo','kPa',0],
   '@delta':['Delta B − A','s',3],'@power':['Potenza totale','kW',0],'@gsum':['G combinato','g',2],'@speedD':['Velocità B − A','km/h',1]};
 const TWW={'Tyre Temp # Inner':['Superficie interno','°C',0],'Tyre Temp # Centre':['Superficie centro','°C',0],'Tyre Temp # Outer':['Superficie esterno','°C',0],'Tyre Carcass Temp #':['Carcassa','°C',1],
-  'Tyre Pressure #':['Pressione','kPa',1],'Tyre Load #':['Carico','kN',2,0.001],'Grip Fract #':['Aderenza usata','%',0],'Brake Temp #':['Freno','°C',0],'Brake Pressure #':['Pressione freno','%',1],
+  'Tyre Pressure #':['Pressione','kPa',1],'Tyre Load #':['Carico','kN',2,0.001],'Grip Fract #':['Aderenza rimasta','%',0],'Brake Temp #':['Freno','°C',0],'Brake Pressure #':['Pressione freno','%',1],
   'Ride Height #':['Altezza','mm',1],'Susp Pos #':['Sospensione','mm',1],'Susp Force #':['Forza sosp.','kN',2,0.001],'Tyre Wear #':['Usura','%',2],'Wheel Rot Speed #':['Giri ruota','rad/s',0],
   'Lat Patch Vel #':['Scivolamento lat.','m/s',2],'Long Patch Vel #':['Scivolamento long.','m/s',2],'Camber #':['Camber','°',2,R2D],'Toe #':['Convergenza','°',2,R2D],'Lat Force #':['Forza lat.','kN',2,0.001],
   'Long Force #':['Forza long.','kN',2,0.001],'Vertical Tyre Deflection #':['Schiacciamento','mm',1],'Surface Type #':['Fondo','',0]};
@@ -125,9 +125,9 @@ class TWMap{
       if(kind==='inputs'){const th=g.get('Throttle Pos'),br=g.get('Brake Pos');return Array.from(th,(t,i)=>br[i]>5?(br[i]>60?'#FF2D55':'#FF8A9B'):t>95?'#22E58B':t>30?'#9BE8B9':'#97918a');}
       if(kind==='gear'){const ge=g.get('Gear');return Array.from(ge,x=>TWGEAR[Math.max(0,Math.min(8,Math.round(x)))]);}
       if(kind==='bal'){let H=null,sg=null;try{H=enHandLap(g);sg=enSegs(g).corners;}catch(e){}if(!H?.ok||!sg)return null;const n=H.tr.os.length,out=new Array(n).fill('#4d4944');
-        // each corner phase in one colour, from the same median the Race Engineer uses (thresholds EN_OS, EN_US)
+        // each corner phase in one colour, from the same median and thresholds the Race Engineer uses
         sg.forEach(c=>{const hc=H.corners.find(z=>z.k===c.k);if(!hc)return;for(const [gk,list] of Object.entries(EN_GRP)){const v=hc.ph[gk];if(!v||!v.n)continue;
-          const col=v.os>EN_OS*2?'#FF4D5A':v.os>EN_OS?'#F59AA2':v.us>EN_US*2?'#3D8BFF':v.us>EN_US?'#9CC3FF':'#88837e';
+          const lo=enLim(v,'os',H.unit),lu=enLim(v,'us',H.unit);const col=v.os>lo*2?'#FF4D5A':v.os>lo?'#F59AA2':v.us>lu*2?'#3D8BFF':v.us>lu?'#9CC3FF':'#88837e';
           for(const p of list){const r=c.ph[p];if(r)for(let i=Math.max(0,r[0]);i<Math.min(n,r[1]);i++)out[i]=col;}}});return out;}
       if(kind==='delta'){const d=D.delta;const out=new Array(D.n);const W=12;for(let i=0;i<D.n;i++){const a=d[Math.max(0,i-W)],b=d[Math.min(D.n-1,i+W)];const r=(b-a)/(2*W*D.step)*1000;out[i]=r>0.15?'#FF5A5F':r<-0.15?'#3DD68C':r>0.04?'#E88A9A':r<-0.04?'#8FD9B0':'#74706a';}return out;}return null;};
     if(D.B){const cb=m==='inputs'?cols(D.gB,'inputs'):null;if(cb)this.colored(c,D.B,cb,lw*0.75,[6,4]);else this.line(c,D.B,0,n-1,tB,lw*0.8,typeof bDash==='function'&&bDash()?[6,4]:null);}

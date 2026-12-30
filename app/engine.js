@@ -196,42 +196,81 @@ function enAutoPair(P,R){const top=S=>enLaps(S).sort((a,b)=>a.time-b.time).slice
   return cand.sort((x,y)=>x.sc-y.sc)[0]||null;}
 
 // ---------- handling: understeer and oversteer by corner, phase and speed ----------
-// Oversteer: the car rotates more than its path needs. Path yaw rate = a_lat / v; the yaw channel is aligned to it with the
-// sign that makes them agree; excess rotation (yaw − path)/path > 15% in a phase, or countersteer, is oversteer.
-// Understeer: more steering for the same lateral g than the same lap needs in the steady middle of corners of the same
-// speed class (+20%). Both need a repeatable pattern over several laps before a diagnosis (enHandling).
+// Read from the tyres when the file has the velocity of each wheel over the ground (every LMU MoTeC): slip angle of the front axle minus
+// the rear one, in degrees. Every car has a normal value of its own in each phase and speed of corner (EN_BAL, or the user's own runs with
+// that car): more than that by the threshold is understeer, less is oversteer.
+// Without those channels: rotation beyond what the path needs (yaw rate against a_lat / v) for oversteer, more steering than the lap needs
+// at that speed for the same lateral g for understeer.
+// Both need a repeatable pattern over several laps before a diagnosis (enHandling).
 const EN_GRP={ing:['brk','rel','ent'],cen:['mid','apx'],usc:['acc','exi']};const EN_GRPN={ing:'Ingresso',cen:'Centro curva',usc:'Uscita'};
 function enYawSign(g){if('en:ys' in g._c)return g._c['en:ys'];const r=enCh(g,'Local Rotation Y'),lat=enCh(g,'G Force Lat'),sp=g.get('Ground Speed');let s=0;
   if(r&&lat&&sp){let sxy=0,sxx=0,syy=0,n=0;for(let i=0;i<g.n;i++){const v=sp[i]/3.6;if(v<15||Math.abs(lat[i])<0.3)continue;const x=r[i],y=lat[i]*9.81/v;sxy+=x*y;sxx+=x*x;syy+=y*y;n++;}if(n>50&&sxx>0&&syy>0){const c=sxy/Math.sqrt(sxx*syy);if(c>0.6)s=1;else if(c<-0.6)s=-1;}}
   g._c['en:ys']=s;return s;}
+// slip angle of the axles at every metre: d = front − rear, positive when the front slides more towards the outside of the corner
+function enAxle(g){if('en:ax' in g._c)return g._c['en:ax'];const W4=['FL','FR','RL','RR'],y=W4.map(w=>enCh(g,'Lat Ground Vel '+w)),x=W4.map(w=>enCh(g,'Long Ground Vel '+w)),la=enCh(g,'G Force Lat');let r=null;
+  if(la&&y.every(Boolean)&&x.every(Boolean)){const ax=(a,b)=>{const o=new Float32Array(g.n);for(let i=0;i<g.n;i++)o[i]=Math.atan2((y[a][i]+y[b][i])/2,Math.max(1e-3,(Math.abs(x[a][i])+Math.abs(x[b][i]))/2))*180/Math.PI;return o;};
+    const F=ax(0,1),R=ax(2,3);let k=0,m=0;for(let i=0;i<g.n;i++)if(Math.abs(la[i])>0.8){k+=R[i]*Math.sign(la[i]);m=Math.max(m,Math.abs(R[i]));}
+    if(k&&m>0.3){const s=Math.sign(k),d=new Float32Array(g.n);for(let i=0;i<g.n;i++)d[i]=(F[i]-R[i])*Math.sign(la[i])*s;r={F,R,d};}}
+  g._c['en:ax']=r;return r;}
+// normal front − rear slip angle and its spread (degrees), by class of car, phase and speed of the corner (slow, medium, fast): medians of
+// 365 real runs, 33,000 corner phases (December 2026: 303 Hypercar, 56 GT3, 6 of other classes)
+const EN_BAL={Hyper:{ing:[[.38,.33],[.36,.24],[.64,.45]],cen:[[1.08,1.15],[1.37,.72],[2,.45]],usc:[[-.16,.31],[.13,.29],[.89,.55]]},
+  GT3:{ing:[[.4,.44],[.32,.25],[.37,.4]],cen:[[1.75,1],[1.76,.66],[2.05,.44]],usc:[[.29,.32],[.4,.33],[.97,.6]]},
+  altre:{ing:[[.12,.28],[.36,.31],[.49,.4]],cen:[[1.96,.77],[1.7,.53],[1.66,.47]],usc:[[.25,.4],[.26,.16],[.51,.25]]}};
+const EN_BAL_N=8,EN_BAL_MIN=.5;   // runs with the same car before its own normal is used; smallest threshold, degrees
+const enCarKey=S=>String(S.merged?.d?.car||S.meta?.car||S.meta?.carTwin||'').toLowerCase().replace(/#.*$/,'').replace(/[^a-z0-9]+/g,'');
+const enClass=S=>{const c=String(S.merged?.d?.cls||S.meta?.cls||S.meta?.carClass||'');return /gt3/i.test(c)?'GT3':/hyper|lmh|lmdh/i.test(c)?'Hyper':'altre';};
+// what is normal for the car of this session: its other runs when there are enough, else the typical values of its class
+function enBase(S){if(S.cache.has('en:base'))return S.cache.get('en:base');const cl=enClass(S),T=EN_BAL[cl],key=enCarKey(S);const own=key?Object.entries((LS.get('cal:bal',{})||{})[key]||{}).filter(([id])=>id!==String(S.id)).map(([,v])=>v):[];
+  const lim=s=>Math.max(EN_BAL_MIN,2*s),n=own.length>=EN_BAL_N?own.length:0;
+  const r={n,cls:cl,t:n?`normale della tua auto, da ${n} uscite`:`valori tipici ${cl==='altre'?'per questo tipo di auto':cl==='GT3'?'delle GT3':'delle Hypercar'}`,
+    of(gk,c){const i=['lenta','media','veloce'].indexOf(c),q=n?own.map(o=>o[gk+i]).filter(Boolean):[];
+      if(q.length>=EN_BAL_N){const m=vdMedSafe(q.map(z=>z[0])),b=1.4826*vdMedSafe(q.map(z=>Math.abs(z[0]-m)));return {m,lim:lim(Math.hypot(b,vdMedSafe(q.map(z=>z[1]))))};}
+      const [m,s]=T[gk][Math.max(0,i)];return {m,lim:lim(s)};}};
+  S.cache.set('en:base',r);return r;}
+// keeps what this run says about its car: median and spread of each phase over its fastest valid laps
+function enRecord(S){const key=enCarKey(S);if(!key||(typeof isRef==='function'&&isRef(S)))return false;const L=S.laps.filter(l=>l.complete&&l.type==='lanciato'&&!l.invalid);if(L.length<2)return false;
+  const best=Math.min(...L.map(l=>l.time)),q={};L.filter(l=>l.time<=best*1.03).sort((a,b)=>a.time-b.time).slice(0,4).forEach(l=>{const H=enHandLap(lapGrid(S,l,1));if(H.unit!=='deg')return;
+    H.corners.forEach(c=>{for(const gk of Object.keys(EN_GRP)){const p=c.ph[gk];if(Number.isFinite(p.sl)&&!(p.kerb>0.2))(q[gk+['lenta','media','veloce'].indexOf(c.cls)]??=[]).push(p.sl);}});});
+  const o={};for(const [k,a] of Object.entries(q))if(a.length>=3){const m=vdMedSafe(a);o[k]=[+m.toFixed(2),+(1.4826*vdMedSafe(a.map(x=>Math.abs(x-m)))).toFixed(2)];}
+  if(!Object.keys(o).length)return false;const A=LS.get('cal:bal',{})||{},C=A[key]||{};delete C[S.id];C[S.id]=o;const ids=Object.keys(C);ids.slice(0,Math.max(0,ids.length-40)).forEach(k=>delete C[k]);
+  delete A[key];A[key]=C;const cars=Object.keys(A);cars.slice(0,Math.max(0,cars.length-30)).forEach(k=>delete A[k]);LS.set('cal:bal',A);return true;}
+// steering for the same path at every speed: |steer|·v²/a_lat = A + B·v² over the corners of the lap (twice, the second time without the
+// samples far from the first line)
+function enSteerFit(g,st,lat,sp){let k=[];for(let i=0;i<g.n;i+=2){const v=sp[i]/3.6;if(v>11&&Math.abs(lat[i])>0.6)k.push([v*v,Math.abs(st.v[i])*v*v/(Math.abs(lat[i])*9.81)]);}
+  let f=null;for(let r=0;r<2;r++){if(k.length<40)return f;let mx=0,my=0;k.forEach(([x,y])=>{mx+=x;my+=y;});mx/=k.length;my/=k.length;let xy=0,xx=0;k.forEach(([x,y])=>{xy+=(x-mx)*(y-my);xx+=(x-mx)**2;});const b=xx>0?xy/xx:0,a=my-b*mx;f=x=>a+b*x;const h=f;k=k.filter(([x,y])=>h(x)>0&&Math.abs(y/h(x)-1)<0.35);}return f;}
 function enHandLap(g){if(g._c['en:hl'])return g._c['en:hl'];const sp=g.get('Ground Speed'),lat=enCh(g,'G Force Lat'),yaw=enCh(g,'Local Rotation Y'),st=enSteer(g);const ys=yaw?enYawSign(g):0,ss=st?enSteerSign(g):0;
   const segs=enSegs(g).corners;const surf=['FL','FR','RL','RR'].map(w=>enCh(g,'Surface Type '+w)).filter(Boolean);
   // the same indices sample by sample (map colouring): oversteer and understeer, NaN outside the corner phases
   const TO=new Float32Array(sp.length).fill(NaN),TU=new Float32Array(sp.length).fill(NaN);
-  // steering per g in the steady middle of corners, by speed class (the lap's own reference)
-  const kref={};for(const cl of ['lenta','media','veloce']){const k=[];segs.filter(c=>c.cls===cl).forEach(c=>{for(let i=c.ph.mid[0];i<c.ph.apx[1];i++)if(st&&lat&&Math.abs(lat[i])>0.5)k.push(Math.abs(st.v[i])/Math.abs(lat[i]));});kref[cl]=vdMedSafe(k);}
-  const all=vdMedSafe(Object.values(kref));const out=segs.map(c=>{const ph={};for(const [gk,list] of Object.entries(EN_GRP)){const os=[],us=[];let cnt=0,kerb=0;
+  const AX=enAxle(g),BS=AX?enBase(g.S):null,kf=!AX&&st&&ss&&lat?enSteerFit(g,st,lat,sp):null;const out=segs.map(c=>{const ph={};for(const [gk,list] of Object.entries(EN_GRP)){const os=[],us=[],sl=[];let cnt=0,kerb=0;
       for(const p of list){const [a,b]=c.ph[p];for(let i=a;i<b;i++){if(!lat||Math.abs(lat[i])<0.4||sp[i]<40)continue;cnt++;
-        if(yaw&&ys){const v=sp[i]/3.6,rp=lat[i]*9.81/v,r=ys*yaw[i];if(Math.abs(rp)>0.03){const q=(r-rp)/rp;os.push(q);TO[i]=q;}}
-        if(st&&ss){const kr=Number.isFinite(kref[c.cls])?kref[c.cls]:all;if(kr>0){const q=Math.abs(st.v[i])/Math.abs(lat[i])/kr-1;us.push(q);TU[i]=q;}}
+        if(AX)sl.push(AX.d[i]);
+        else if(yaw&&ys){const v=sp[i]/3.6,rp=lat[i]*9.81/v,r=ys*yaw[i];if(Math.abs(rp)>0.03){const q=(r-rp)/rp;os.push(q);TO[i]=q;}}
+        if(kf){const v2=(sp[i]/3.6)**2,e=kf(v2);if(e>0){const q=Math.abs(st.v[i])*v2/(Math.abs(lat[i])*9.81)/e-1;us.push(q);TU[i]=q;}}
         if(surf.some(s=>s[i]>=2))kerb++;}}
-      ph[gk]={n:cnt,os:os.length>=3?vdMedSafe(os):NaN,us:us.length>=3?vdMedSafe(us):NaN,kerb:cnt?kerb/cnt:0};}
+      if(AX){const b=BS.of(gk,c.cls),m=sl.length>=5?vdMedSafe(sl):NaN;ph[gk]={n:cnt,sl:m,base:b.m,lim:b.lim,os:b.m-m,us:m-b.m,kerb:cnt?kerb/cnt:0};}
+      else ph[gk]={n:cnt,os:os.length>=3?vdMedSafe(os):NaN,us:us.length>=3?vdMedSafe(us)-EN_US0[gk]:NaN,kerb:cnt?kerb/cnt:0};}
     // a change of direction inside the corner (chicane)
     let dir=false;if(lat){let s0=0;for(let i=c.ph.app[0];i<c.ph.exi[1];i++){if(Math.abs(lat[i])<0.5)continue;const s=Math.sign(lat[i]);if(s0&&s!==s0){dir=true;break;}s0=s;}}
     return {k:c.k,dApex:c.dApex,cls:c.cls,vMin:c.vMin,ph,dir};});
-  const r={ok:!!(lat&&((yaw&&ys)||(st&&ss))),yaw:!!(yaw&&ys),steer:!!(st&&ss),corners:out,tr:{os:TO,us:TU}};g._c['en:hl']=r;return r;}
-const EN_OS=0.15,EN_US=0.20;
+  const r={ok:!!(lat&&(AX||(yaw&&ys)||kf)),unit:AX?'deg':'pct',cal:BS,yaw:!!(AX||(yaw&&ys)),steer:!!(AX||kf),corners:out,tr:{os:TO,us:TU}};g._c['en:hl']=r;return r;}
+// without the wheels: share of yaw or steering beyond what is needed. In real files the yaw does not follow the slip of the tyres (r ≈ 0): only
+// a car that really turns round goes past 15 %. The steering does (r 0.6–0.75), once its usual offset in each phase is taken off
+const EN_OS=0.15,EN_US=0.20,EN_US0={ing:.02,cen:.23,usc:-.12};
+const enLim=(p,kind,unit)=>unit==='deg'?p.lim:kind==='os'?EN_OS:EN_US;
+const enSz=(v,unit)=>unit==='deg'?`${Math.abs(v).toFixed(1).replace('.',',')}°`:`${Math.round(Math.abs(v)*100)}%`;
 // over several laps: a symptom per corner and phase with frequency, size, inputs and a verdict
 // kind: 'guida' driving · 'setup' · 'misto' mixed · 'esterno' conditions · 'dati' not enough data
 function enHandling(S,laps,ref){const key='en:hand:'+ref.i+':'+laps.map(l=>l.i).join(',');if(S.cache.has(key))return S.cache.get(key);
   const gR=lapGrid(S,ref,1);const base=enHandLap(gR);const C=typeof chqComparable==='function'?chqComparable(S,laps):{laps,tSpread:NaN,wetMix:false};
   const per=laps.map(l=>{const g=lapGrid(S,l,1,gR.len);return {l,g,H:enHandLap(g),cs:enSegs(g).corners};});const out=[];
   if(!base.ok){const r={ok:false,why:'mancano i canali (G laterale con imbardata o sterzo) o il loro verso non è determinabile',items:[]};S.cache.set(key,r);return r;}
-  base.corners.forEach(c=>{for(const gk of Object.keys(EN_GRP)){for(const kind of ['os','us']){const vals=[],inp=[];
-      per.forEach(p=>{const m=p.H.corners.reduce((b,x)=>!b||Math.abs(x.dApex-c.dApex)<Math.abs(b.dApex-c.dApex)?x:b,null);if(!m||Math.abs(m.dApex-c.dApex)>=60)return;const v=m.ph[gk]?.[kind];if(!Number.isFinite(v))return;vals.push(v);
+  base.corners.forEach(c=>{for(const gk of Object.keys(EN_GRP)){for(const kind of ['os','us']){const vals=[],inp=[],lims=[];
+      per.forEach(p=>{const m=p.H.corners.reduce((b,x)=>!b||Math.abs(x.dApex-c.dApex)<Math.abs(b.dApex-c.dApex)?x:b,null);if(!m||Math.abs(m.dApex-c.dApex)>=60)return;const v=m.ph[gk]?.[kind];if(!Number.isFinite(v)||p.H.unit!==base.unit)return;vals.push(v);lims.push(enLim(m.ph[gk],kind,base.unit));
         // the input that would explain it: entry = how late and fast you brake, exit = how fast you open the throttle
         const cc=p.cs.find(x=>x.k===m.k);const M=cc?enCorner(p.g,cc):null;inp.push(gk==='usc'?M?.to100?.v:M?.brakeV?.v);});
-      if(vals.length<1)continue;const lim=kind==='os'?EN_OS:EN_US;const hit=vals.filter(v=>v>lim).length;if(!hit)continue;
+      if(vals.length<1)continue;const lim=vdMedSafe(lims);const hit=vals.filter(v=>v>lim).length;if(!hit)continue;
       const freq=hit/vals.length;const size=vdMedSafe(vals);let corr=NaN;const pr=vals.map((v,i)=>[v,inp[i]]).filter(([,x])=>Number.isFinite(x));
       if(pr.length>=4){const mx=pr.reduce((s,[,x])=>s+x,0)/pr.length,my=pr.reduce((s,[y])=>s+y,0)/pr.length;let sxy=0,sxx=0,syy=0;pr.forEach(([y,x])=>{sxy+=(x-mx)*(y-my);sxx+=(x-mx)**2;syy+=(y-my)**2;});const sdx=Math.sqrt(sxx/pr.length),sdy=Math.sqrt(syy/pr.length);   // equal commands (spread below 0.5%) have no correlation: rounding noise is not a driver input
         corr=sdx>Math.max(1e-3,0.005*Math.abs(mx))&&sdy>Math.max(1e-4,0.005*Math.abs(my))?sxy/Math.sqrt(sxx*syy):NaN;}
@@ -239,24 +278,25 @@ function enHandling(S,laps,ref){const key='en:hand:'+ref.i+':'+laps.map(l=>l.i).
       // every lap point to the car; inputs that vary and follow the symptom point to the driving
       const iv=inp.filter(Number.isFinite);const im=iv.length?iv.reduce((a,b)=>a+b,0)/iv.length:NaN;
       const icv=iv.length>=3&&Math.abs(im)>1e-9?Math.sqrt(iv.reduce((s2,x)=>s2+(x-im)**2,0)/(iv.length-1))/Math.abs(im):NaN;
-      const ph=c.ph?.[gk];out.push({k:c.k,dApex:c.dApex,cls:c.cls,vMin:c.vMin,grp:gk,kind,freq,hit,n:vals.length,size,vals,corr,icv,lim,kerb:(ph?.kerb||0)>0.2,dir:c.dir,
+      const ph=c.ph?.[gk];out.push({k:c.k,dApex:c.dApex,cls:c.cls,vMin:c.vMin,grp:gk,kind,freq,hit,n:vals.length,size,unit:base.unit,base:c.ph?.[gk]?.base,vals,corr,icv,lim,kerb:(ph?.kerb||0)>0.2,dir:c.dir,
         sub:gk==='ing'?(c.ph?.ing?'frenata e rilascio':''):gk==='cen'?'percorrenza':'trazione'});}}});
   out.forEach(it=>{const v=enVerdict(it,out,C);it.verdict=v.verdict;it.why=v.why;});
-  out.sort((a,b)=>b.freq*Math.abs(b.size)-a.freq*Math.abs(a.size));const r={ok:true,yaw:base.yaw,steer:base.steer,items:out,C,classes:base.corners.map(c=>c.cls)};if(typeof hdAttach==='function')hdAttach(S,laps,ref,r);S.cache.set(key,r);return r;}
+  out.sort((a,b)=>b.freq*Math.abs(b.size)/b.lim-a.freq*Math.abs(a.size)/a.lim);const r={ok:true,unit:base.unit,cal:base.cal,yaw:base.yaw,steer:base.steer,items:out,C,classes:base.corners.map(c=>c.cls)};if(typeof hdAttach==='function')hdAttach(S,laps,ref,r);S.cache.set(key,r);return r;}
 // ---------- test program: a planned change and its measured check on a later session (same car and track) ----------
 // t.before keeps the lap-by-lap values of the symptom; the check measures the same corner (±60 m), kind and phase again.
-function enTestNew(it,S,fix,now){return {id:Date.now()+'-'+it.k+it.kind+it.grp,at:Date.now(),car:S.meta?.car||'',trk:S.meta?.venue||'',sid:S.id,k:it.k,d:Math.round(it.dApex),
+function enTestNew(it,S,fix,now){return {id:Date.now()+'-'+it.k+it.kind+it.grp,at:Date.now(),car:S.meta?.car||S.merged?.d?.car||S.meta?.carTwin||'',trk:S.meta?.venue||'',sid:S.id,k:it.k,d:Math.round(it.dApex),
   kind:it.kind,grp:it.grp,cls:it.cls,verdict:it.verdict,fix:fix?{key:fix.key,sec:fix.sec||null,label:fix.label,dir:fix.dir,cost:fix.cost,now:now??null}:null,
-  before:{size:it.size,freq:it.freq,n:it.n,vals:(it.vals||[]).slice()},status:'da provare',res:null};}
-function enTestFor(t,S){return t.sid!==S.id&&(!t.car||!S.meta?.car||t.car===S.meta.car)&&(!t.trk||!S.meta?.venue||t.trk===S.meta.venue);}
+  unit:it.unit||'pct',lim:it.lim,before:{size:it.size,freq:it.freq,n:it.n,vals:(it.vals||[]).slice()},status:'da provare',res:null};}
+function enTestFor(t,S){return t.sid!==S.id&&(!t.car||!enCarKey(S)||enCarKey({meta:{car:t.car}})===enCarKey(S))&&(!t.trk||!S.meta?.venue||t.trk===S.meta.venue);}
 // null = this session cannot check it (same session, other car or track)
 function enTestCheck(t,S,H,laps,su){if(!enTestFor(t,S)||!H||!H.ok)return null;const n=laps.length;
   const val=t.fix&&su&&typeof setupVal==='function'?setupVal(su,t.fix.key,t.fix.sec):null;const applied=val!=null&&t.fix.now!=null?String(val)!==String(t.fix.now):null;
   const base={sid:S.id,value:val,applied};if(n<3)return {...base,status:'inconcludente',why:`servono almeno 3 giri confrontabili (${n})`};
+  if((t.unit||'pct')!==(H.unit||'pct'))return {...base,status:'inconcludente',why:'misurata con il metodo di prima, che non si confronta con quello di adesso: rifai la prova'};
   const m=(H.items||[]).find(i=>i.kind===t.kind&&i.grp===t.grp&&Math.abs(i.dApex-t.d)<60);
   if(!m)return {...base,status:'migliorata',why:'il sintomo non supera più la soglia in nessun giro',after:{size:0,freq:0,n}};
   const r=vdCompare(t.before.vals,m.vals,{better:-1});const st=r.verdict==='migliorato'?'migliorata':r.verdict==='peggiorato'?'peggiorata':'inconcludente';
-  return {...base,status:st,why:r.why||`${Math.round(t.before.size*100)}% → ${Math.round(m.size*100)}%`,after:{size:m.size,freq:m.freq,n:m.n}};}
+  return {...base,status:st,why:r.why||`${enSz(t.before.size,t.unit)} → ${enSz(m.size,t.unit)}`,after:{size:m.size,freq:m.freq,n:m.n}};}
 // the verdict of one symptom. «setup» needs all of: ≥ EN_SETUP_N laps measured, the symptom in ≥ 80% of them, the driver's
 // input steady (or measured and not following the symptom), and a clear size (≥ 1.5× the threshold) or the same symptom
 // in another corner of the same speed class and phase. On a kerb it is never only setup. Everything short of that is

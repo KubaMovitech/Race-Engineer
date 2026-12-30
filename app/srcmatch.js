@@ -135,7 +135,7 @@ function srcJoin(P,D,r){const adj=(LS.get('src:pairs',{})[srcKey(P,D)]?.adj)||0,
   try{const H=LS.get('hist',{}),k=D.id+'|'+D.meta.date+' '+D.meta.time;if(H[k]){delete H[k];LS.set('hist',H);}}catch(e){}}
 function srcUnjoin(S){const J=S.src;if(J?.filled){for(const n of J.filled)delete S.ch[n];for(const n in J.own)Object.defineProperty(S.ch,n,J.own[n]);Object.assign(S.deadCh||{},J.dead);
     for(const l of S.laps){const w=J.laps.get(l.i);if(w){[l.time,l.rec,l.official]=w;if(l.rec==null)delete l.rec;}}pickBest(S);}
-  if(J?.twin){delete S.meta.carTwin;S.laps.forEach(l=>{delete l.twin;});S.cache.clear();}
+  if(J?.twin){if(!S.meta.car&&S.meta.veh)S.meta.carTwin=S.meta.veh;else delete S.meta.carTwin;S.laps.forEach(l=>{delete l.twin;});S.cache.clear();}
   if(S.dupOf){S.laps.forEach(l=>{delete l.dup;});}delete S.src;delete S.dupOf;}
 // every telemetry file in the app, paired again (called by relink when files are added or removed)
 function srcLink(){const all=store.items.filter(x=>x.kind==='ld'&&!x.sample);all.forEach(srcUnjoin);

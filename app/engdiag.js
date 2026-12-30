@@ -45,7 +45,7 @@ function engDiag(el,S,D,laps){const old=el.querySelector('#engPh');if(old)old.re
     :fw?`${tr(ENGD_K[fw.kind])} ${engIn(fw.grp)} ${tr('da confermare')}: ${esc(tr(fw.why||''))}.`
     :`${tr('In questa curva non c\'è sotto o sovrasterzo oltre le soglie nei giri analizzati')} (${esc(engLapsText(laps))}): ${tr('la causa della perdita')}${focus.ph?' '+tr('in')+' '+esc(tr(focus.ph).toLowerCase()):''} ${tr('resta indeterminata: nessuna prova la attribuisce alla guida o al setup. Confronta frenata, linea e gas in Driver Coach e ripeti tre passaggi comparabili.')}`}</p><button type="button" class="btn sm" data-unfocus>${tr('Chiudi')}</button></div>`:'';
   const tests=engTestsSync(S,H,laps,su);
-  box.innerHTML=`<div class="panel-h"><h3>${tr('Bilanciamento per fase')}</h3><span class="muted small">${tr('sottosterzo da sterzo e G laterale, sovrasterzo da imbardata e G laterale')} · ${esc(engLapsText(laps))} · ${tr('affidabilità')} <span title="${esc(RL.why.join(' · '))}">${tr(RL.label)}</span></span></div>
+  box.innerHTML=`<div class="panel-h"><h3>${tr('Bilanciamento per fase')}</h3><span class="muted small">${H.unit==='deg'?`${tr('angolo di deriva davanti meno dietro, rispetto ai')} ${esc(tr(H.cal.t))}`.replace('rispetto ai normale','rispetto al normale'):tr('sottosterzo da sterzo e G laterale, sovrasterzo da imbardata e G laterale')} · ${esc(engLapsText(laps))} · ${tr('affidabilità')} <span title="${esc(RL.why.join(' · '))}">${tr(RL.label)}</span></span></div>
     <div class="engsum">${Object.keys(ENGD_V).map(k=>`<span class="ev-${k}" title="${esc(tr(ENGD_V[k][1]))}"><b>${cnt[k]||0}</b>${tr(ENGD_V[k][0])}</span>`).join('')}</div>
     ${!H.yaw||!H.steer?`<p class="muted small">${!H.yaw?tr('Imbardata non disponibile o di verso incerto: il sovrasterzo non è misurabile in questa telemetria.'):tr('Sterzo non disponibile o di verso incerto: il sottosterzo non è misurabile in questa telemetria.')}</p>`:''}
     ${mat}
@@ -78,8 +78,8 @@ function engTestsHTML(T,S){if(!T.length)return '';const d=ms=>new Date(ms).toLoc
   return `<div class="engtests"><div class="engpri-h"><b>${tr('Programma prove')}</b><span class="muted small">${tr('si controllano da sole alla prossima sessione con questa auto e pista')}</span></div>
     ${T.slice().reverse().map(t=>{const [sl,sc]=ENGT_ST[t.status]||[t.status,''];const r=t.res;
       return `<div class="engt"><em class="engts ${sc}">${tr(sl)}</em><div><b>${t.lab?esc(t.title||t.k):`${tr(ENGD_K[t.kind])} · ${tr(ENGD_PH[t.grp][0]).toLowerCase()} · ${tr('curva')} ${t.k}`}</b>
-        <small>${t.fix?`${esc(tr(t.fix.label))}: ${esc(tr(t.fix.dir))}${t.fix.now!=null?` (${tr('era')} ${esc(t.fix.now)})`:''}`:tr('prova di guida')} · ${t.lab?`${tr('prima')}: ${tr('mediana')} ${fx(median(t.lab.before||[]),3)} s ${tr('su')} ${(t.lab.before||[]).length} ${tr('giri')}`:`${tr('prima')} ${Math.round(t.before.size*100)}% ${tr('in')} ${Math.round(t.before.freq*100)}% ${tr('dei giri')}`} · ${tr('pianificata il')} ${d(t.at)}</small>
-        ${r?`<small>${tr('Controllata il')} ${d(r.at)}: ${esc(tr(r.why||''))}${r.after?` · ${tr('ora')} ${Math.round(r.after.size*100)}%`:''}${r.applied===false?` · <span class="warnc">${tr('il valore risulta ancora')} ${esc(r.value)}: ${tr('modifica non applicata?')}</span>`:r.applied?` · ${tr('valore')} ${esc(t.fix.now)} → ${esc(r.value)}`:''}</small>`
+        <small>${t.fix?`${esc(tr(t.fix.label))}: ${esc(tr(t.fix.dir))}${t.fix.now!=null?` (${tr('era')} ${esc(t.fix.now)})`:''}`:tr('prova di guida')} · ${t.lab?`${tr('prima')}: ${tr('mediana')} ${fx(median(t.lab.before||[]),3)} s ${tr('su')} ${(t.lab.before||[]).length} ${tr('giri')}`:`${tr('prima')} ${enSz(t.before.size,t.unit)} ${tr('in')} ${Math.round(t.before.freq*100)}% ${tr('dei giri')}`} · ${tr('pianificata il')} ${d(t.at)}</small>
+        ${r?`<small>${tr('Controllata il')} ${d(r.at)}: ${esc(tr(r.why||''))}${r.after?` · ${tr('ora')} ${enSz(r.after.size,t.unit)}`:''}${r.applied===false?` · <span class="warnc">${tr('il valore risulta ancora')} ${esc(r.value)}: ${tr('modifica non applicata?')}</span>`:r.applied?` · ${tr('valore')} ${esc(t.fix.now)} → ${esc(r.value)}`:''}</small>`
           :t.sid===S.id?`<small class="muted">${tr('Applica la modifica, fai 3–5 giri puliti e carica la nuova telemetria con il suo setup.')}</small>`:''}</div>
         <button type="button" class="btn icon sm" data-tdel="${esc(t.id)}" title="${esc(tr('Rimuovi dal programma'))}" aria-label="${esc(tr('Rimuovi dal programma'))}">✕</button></div>`;}).join('')}</div>`;}
 // the driver profile in one sentence (what the priorities are ordered by)
@@ -103,15 +103,16 @@ function engWhyBind(box,items,su,prof){const el=box.querySelector('#engWhy');if(
     el.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{st=[b.dataset.k,g,cl];LS.set(LSK,st.join('|'));draw();el.querySelector(`[data-k="${b.dataset.k}"]`)?.focus();});};
   box.querySelectorAll('.engcell').forEach(b=>b.onclick=()=>{const [g,cl]=b.dataset.why.split('|');const here=items.filter(i=>i.grp===g&&i.cls===cl);const kind=here.length?(here.find(i=>i.verdict!=='dati')||here[0]).kind:st[0];st=[kind,g,cl];LS.set(LSK,st.join('|'));draw();});
   draw();}
-const engSize=i=>`${i.kind==='us'?tr('sterzo'):tr('imbardata')} ${i.size>=0?'+':'−'}${Math.round(Math.abs(i.size)*100)}%`;
-function engCard(i,S,laps,su,prof,H){const ph=ENGD_PH[i.grp];const lim=i.kind==='os'?EN_OS:EN_US;
+const engSize=i=>i.unit==='deg'?`${tr(i.kind==='us'?'davanti':'dietro')} +${enSz(i.size,'deg')}`:`${i.kind==='us'?tr('sterzo'):tr('imbardata')} ${i.size>=0?'+':'−'}${enSz(i.size)}`;
+function engCard(i,S,laps,su,prof,H){const ph=ENGD_PH[i.grp];const deg=i.unit==='deg',lim=enSz(i.lim,i.unit);
   const inp=i.grp==='usc'?tr('il tempo per arrivare a gas pieno'):tr('la velocità in frenata');
-  const RL=i.verdict==='dati'?{label:'bassa',why:[tr('sintomo non ripetuto o troppo pochi giri')]}:chqReliability(S,laps,'bal',{perLap:i.vals.map(v=>v*100),tol:Math.max(8,Math.abs(i.size)*50),dec:0,unit:'%'});
+  const RL=i.verdict==='dati'?{label:'bassa',why:[tr('sintomo non ripetuto o troppo pochi giri')]}:chqReliability(S,laps,'bal',deg?{perLap:i.vals.slice(),tol:Math.max(.4,Math.abs(i.size)/2),dec:1,unit:'°'}:{perLap:i.vals.map(v=>v*100),tol:Math.max(8,Math.abs(i.size)*50),dec:0,unit:'%'});
   // 2. evidence, in the units of the data
-  const ev=[i.kind==='us'?`${tr('sterzo')} +${Math.round(i.size*100)}% ${tr('a parità di G laterale')} (${tr('rispetto alle curve')} ${tr(ENGD_CLP[i.cls]||i.cls)} ${tr('dello stesso giro')}; ${tr('soglia')} ${Math.round(lim*100)}%)`
-      :`${tr('imbardata')} +${Math.round(i.size*100)}% ${tr('oltre quella attesa dalla G laterale')} (${tr('soglia')} ${Math.round(lim*100)}%)`,
-    `${tr('mediana su')} ${i.n} ${tr('giri')}`,Number.isFinite(i.corr)?`${tr('legame con')} ${inp}: r = ${numIt(i.corr,2)}`:''].filter(Boolean);
-  const src=i.kind==='us'?tr('derivato da sterzo e G laterale misurati'):tr('derivato da imbardata e G laterale misurate');
+  const ev=[deg?`${tr('in')} ${i.hit} ${tr('giri su')} ${i.n} ${tr(i.kind==='us'?'le ruote davanti scivolano':'le ruote dietro scivolano')} ${tr('oltre')} ${lim} ${tr('più del normale')} (${tr('di solito')} ${i.size>=0?'+':'−'}${enSz(i.size,'deg')}; ${esc(tr(H.cal.t))})`
+      :i.kind==='us'?`${tr('sterzo')} +${enSz(i.size)} ${tr('a parità di traiettoria')} (${tr('rispetto alle altre curve dello stesso giro')}; ${tr('soglia')} ${lim})`
+      :`${tr('imbardata')} +${enSz(i.size)} ${tr('oltre quella attesa dalla G laterale')} (${tr('soglia')} ${lim})`,
+    deg?'':`${tr('mediana su')} ${i.n} ${tr('giri')}`,Number.isFinite(i.corr)?`${tr('legame con')} ${inp}: r = ${numIt(i.corr,2)}`:''].filter(Boolean);
+  const src=deg?tr('misurato: velocità di ogni ruota sull\'asfalto'):i.kind==='us'?tr('derivato da sterzo e G laterale misurati'):tr('derivato da imbardata e G laterale misurate');
   // 5. probable cause from the verdict, with what the data cannot separate
   const C=H.C||{};const cause={setup:`${tr('si ripete in')} ${i.hit} ${tr('giri su')} ${i.n} ${tr('e non segue')} ${inp}: ${tr('bilanciamento del setup in questa fase')}`,
     misto:`${tr('si ripete in')} ${i.hit} ${tr('giri su')} ${i.n} ${tr('e cresce con')} ${inp}: ${tr('setup e guida insieme')}`,
@@ -126,7 +127,7 @@ function engCard(i,S,laps,su,prof,H){const ph=ENGD_PH[i.grp];const lim=i.kind===
     :i.verdict==='guida'?`<b>${tr('Guida')}: ${esc(tr(ENGD_DRIVE[i.kind+':'+i.grp]))}</b><br><span class="muted">${tr('nessuna modifica al setup')}</span>`
     :`<span class="muted">${tr('Nessuna modifica: prima 3–5 giri puliti nelle stesse condizioni')}</span>`;
   const alt=fx0?withV.slice(1,3).map(f=>`${tr(f.label)}: ${tr(f.dir)}${f.clash?' ⚠':''}`).join(' · '):'';
-  const verify=`${tr('Una modifica alla volta, poi 3–5 giri puliti nelle stesse condizioni e ricarica la telemetria')}: ${tr('in curva')} ${i.k} (${tr(ph[0]).toLowerCase()}) ${tr('il valore deve scendere sotto')} ${Math.round(lim*100)}% ${tr('in almeno 4 giri su 5')}${fx0?`; ${tr('controlla anche')}: ${tr(fx0.cost)}`:''}.`;
+  const verify=`${tr('Una modifica alla volta, poi 3–5 giri puliti nelle stesse condizioni e ricarica la telemetria')}: ${tr('in curva')} ${i.k} (${tr(ph[0]).toLowerCase()}) ${tr('il valore deve scendere sotto')} ${lim} ${tr('in almeno 4 giri su 5')}${fx0?`; ${tr('controlla anche')}: ${tr(fx0.cost)}`:''}.`;
   const row=(n,l,v)=>`<li><span>${n}. ${tr(l)}</span><div>${v}</div></li>`;
   const first={guida:'Prima prova · guida',setup:'Prima prova · setup',misto:'Prima prova · guida, poi setup',esterno:'Da verificare · condizioni esterne'}[i.verdict]||'Da verificare';
   return `<div class="engc ev-${i.verdict}"><div class="engch"><span class="deeb">${tr(first)}</span><b>${tr(ENGD_K[i.kind])} ${engIn(i.grp)} · ${tr('curva')} ${i.k}</b><span class="engv" title="${esc(tr(ENGD_V[i.verdict][1]))}">${tr(ENGD_V[i.verdict][0])}</span><span class="muted small">${i.hit} ${tr('giri su')} ${i.n}</span></div><ol>
