@@ -363,3 +363,5 @@ pezzo di comportamento che dipende dall'ordine.
 - **Canali sempre a zero** (`CHQ_ZERO` in `chq.js`): nelle LMGT3 il gioco scrive zero per tutta la sessione in carico, grip e forze delle gomme, coppia
   motore, batteria e motore elettrico. Diventano mancanti. Carburante fermo e usura a zero restano veri (consumi disattivati).
 - **Usura gomme nel MoTeC**: è già in percentuale (0 → 8,8) e può essere consumo o vita residua: decide il verso nei giri, non il valore.
+- **Cartella del gioco**: si legge solo con `udDir()` (`bridge/svmsave.go`). Il gioco la scrive con la barra finale, e senza `filepath.Clean` la LOG
+  dei MoTeC veniva cercata in `UserData\LOG` (`userdata_test.go`). Dopo una pubblicazione guardare anche il bridge vero, non solo quello di prova.

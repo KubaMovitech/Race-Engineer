@@ -449,7 +449,13 @@ console.log('30. Fonti: segnali, totale del giro, abbinamento MoTeC + DuckDB');
   C.srcSet(Mo,Dk,null);C.srcLink();ok(!!Mo.src,'annullata la scelta: di nuovo abbinati');
   // results: one lap with a similar time is not enough
   const R={venue:'Circuito Test',sessions:[{drivers:[{name:'Pilota Prova',laps:[{et:flying(Mo)[1].et,time:flying(Mo)[1].time,s1:1,s2:1,s3:1,flags:[]}]}]}]};
-  ok(C.mergeResults(Mo,[R])===null,'risultati: un solo giro in comune non basta per unirli');}
+  ok(C.mergeResults(Mo,[R])===null,'risultati: un solo giro in comune non basta per unirli');
+  // track limits: on the lap that was on at that moment, never on the last finished lap when the next one was left unfinished
+  const Lp=[{num:1,et:NaN,time:NaN},{num:2,et:100,time:80},{num:3,et:180,time:NaN},{num:4,et:270,time:75}],on=(et,n)=>C.lapOfEvent(Lp,et,n)?.num??null;
+  ok(on(120,2)===2&&on(200,3)===3,'limiti pista: evento sul giro in corso');
+  ok(on(360,5)===null&&on(360)===null,'limiti pista: evento del giro mai finito non annulla l\'ultimo giro buono');
+  ok(on(200,1)===3,'limiti pista: numero ripartito dopo un rientro, decide l\'orario');
+  ok(on(50,1)===1&&C.lapOfEvent(Lp.slice(1),50,1)===null,'limiti pista: primo giro senza orario di partenza, oppure non in elenco');}
 
 console.log('\n31. Laboratorio: nota del pilota, segni, frequenza effettiva, geometria, verifica della prova, copia setup');
 {vm.runInContext("var RENDER={};var PRO_ICONS={};var PRO_NAV=[['tel']];var PRO_SEC=[['tel','','',['tel']]];var TW={};var addEventListener=()=>0;var curView=()=>'';",ctx);

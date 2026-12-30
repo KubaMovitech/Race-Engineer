@@ -22,7 +22,7 @@ import (
 const refDir = "Riferimenti"
 
 func telemetryDir() (string, error) {
-	ud, _ := userData.Load().(string)
+	ud := udDir()
 	if ud == "" {
 		return "", errString("apri Le Mans Ultimate una volta con il bridge acceso: serve per trovare la cartella del gioco")
 	}
@@ -42,7 +42,7 @@ const (
 
 // <Le Mans Ultimate>\LOG next to UserData, when it is there
 func gameLogDir() string {
-	ud, _ := userData.Load().(string)
+	ud := udDir()
 	if ud == "" {
 		return ""
 	}

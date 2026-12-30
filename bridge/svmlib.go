@@ -25,13 +25,13 @@ func rememberUserData(ud string) {
 
 // at start: the folder seen last time, else the usual Steam places
 func loadUserData() {
-	if ud, _ := userData.Load().(string); ud != "" {
+	if udDir() != "" {
 		return
 	}
 	cand := []string{}
 	saved := ""
 	if b, err := os.ReadFile(udPath()); err == nil {
-		saved = strings.TrimSpace(string(b))
+		saved = cleanUserData(strings.TrimSpace(string(b)))
 		cand = append(cand, saved)
 	}
 	for _, d := range "CDEFGH" {

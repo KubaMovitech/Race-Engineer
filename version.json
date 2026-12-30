@@ -1,22 +1,16 @@
 {
- "version": "3.3.0",
+ "version": "3.3.1",
  "date": "2026-12-30",
  "notes": [
-  "Nuova grafica, solo nero e oro. Le altre tinte non ci sono più. Restano con il loro significato: argento per il giro di riferimento, viola e verde per tempi e settori, giallo e rosso per gli avvisi.",
-  "Nuovo logo DE ovunque: menu, avvio, apertura, finestre, Muretto, scheda del browser e icona del programma in Windows.",
-  "Menu rifatto: icone nuove, voci divise in Sessioni, Analisi, Vettura e Squadra, e in alto la sessione aperta con il disegno della pista, l'auto e il miglior giro. Ridotto, resta una colonna di icone.",
-  "Finestre rifatte: stessa testata, si chiudono con la ✕, con Esc o cliccando fuori. Personalizza è diviso per argomento. Le animazioni sono brevi e si spengono se Windows chiede di ridurre i movimenti.",
-  "Muretto, Modalità gara: dalla Postazione si apriva vuota. Ora mostra a tutto schermo la decisione, i distacchi, l'autonomia, le gomme e gli ultimi eventi, leggibili da lontano.",
-  "Corretto: molte uscite brevi e di auto LMGT3 non si aprivano. Con i 796 file MoTeC provati ora si aprono tutti (prima 100 no).",
-  "Corretto: nelle LMGT3 carico e grip delle gomme, forze laterali, coppia motore e batteria, che il gioco lascia sempre a zero, ora risultano mancanti e non zero.",
-  "Corretto: l'usura gomme sotto l'1% viene letta giusta, non più moltiplicata per cento."
+  "Corretto: in Libreria potevano mancare tutte le telemetrie MoTeC. La cartella LOG del gioco veniva cercata dentro UserData invece che accanto. Ora le uscite mostrano di nuovo MoTeC, DuckDB e risultati insieme.",
+  "Corretto: un taglio di pista in un giro mai finito annullava il giro buono prima, a volte proprio il migliore. Un giro a cui il gioco ha dato il tempo ora resta valido."
  ],
  "bridge": {
   "file": "DataEngineerBridge.exe",
-  "sha256": "addce92bd1682fb68c55114ec5a00dbadabf526b2e1522af71929308a632f28b"
+  "sha256": "448894f806f7bb5a5a41841a3bce8e868e0b3d4a5704d87602ed54e1a5c0031a"
  },
  "app": {
   "file": "Data_Engineer.html",
-  "sha256": "7960832768f70a90959e2cd28712a196af3cecd7d7ed99feaae4791e16cec4f7"
+  "sha256": "17d5d0e331ddbb9fcfce12eca789a67c7dd4213b1ea9704f831000e475b352ec"
  }
 }

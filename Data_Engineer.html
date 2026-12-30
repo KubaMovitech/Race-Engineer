@@ -1800,7 +1800,7 @@ html[data-app="muretto"] #muNew{border-color:var(--pacc);color:var(--pacc2)}
    Desktop only (1024 px and up): a collapsible side menu with the eight sections, a thin top bar with the open
    session (car, track, session) and the link to the bridge, the pages of a section as a slim row of tabs on top
    of the page. Loaded after grafite.css; only looks change here. The Muretto page keeps its own frame. */
-html[data-look="pro"][data-pal="grafite"]{min-width:1024px}
+html[data-look="pro"][data-pal="grafite"]{min-width:1000px} /* a 1024 px window minus its scroll bar */
 html[data-look="pro"][data-pal="grafite"]:not([data-app="muretto"]){--pnw:212px}
 html[data-look="pro"][data-pal="grafite"].navmini:not([data-app="muretto"]){--pnw:56px}
 @media (max-width:1180px){html[data-look="pro"][data-pal="grafite"]:not([data-app="muretto"]){--pnw:56px}}
@@ -3293,18 +3293,18 @@ function parseResultsXML(text,name){
         return {num:+a('num'),pos:+a('p'),et:num(a('et')),s1:num(a('s1')),s2:num(a('s2')),s3:num(a('s3')),top:num(a('topspeed')),fuel:num(a('fuel')),fuelUsed:num(a('fuelUsed')),ve:num(a('ve')),veUsed:num(a('veUsed')),tw:{FL:num(a('twfl')),FR:num(a('twfr')),RL:num(a('twrl')),RR:num(a('twrr'))},fc:(a('fcompound')||'').split(',').pop(),rc:(a('rcompound')||'').split(',').pop(),pit:a('pit')==='1',time:/^\d/.test(t)?+t:NaN,flags:[],ev:[]};});
       if(streamEv){
         const mine=e=>e.drv===dn||e.txt.startsWith(dn+'(')||e.txt.startsWith(dn+' ');
-        const byLap=e=>{if(e.lap!=null){const L=laps.find(l=>l.num===e.lap+1);if(L)return L;}return lapAtEt(laps,e.et);};
         const seen=new Set();
         for(const e of streamEv){
-          if(e.tag==='TrackLimits'&&e.drv===dn){const key=e.et+'|'+e.txt+'|'+e.lap;if(seen.has(key))continue;seen.add(key);const L=byLap(e);if(!L)continue;
+          if(e.tag==='TrackLimits'&&e.drv===dn){const key=e.et+'|'+e.txt+'|'+e.lap;if(seen.has(key))continue;seen.add(key);const L=lapOfEvent(laps,e.et,e.lap==null?null:e.lap+1);if(!L)continue;
             const k=/Invalid/i.test(e.txt)?'inv':/Penalty/i.test(e.txt)?'pen':/Warning/i.test(e.txt)?'warn':'nfa';
+            if(k==='inv'&&Number.isFinite(L.time))continue;   // a lap the game timed counts: a cut one is written without its time
             L.ev.push({k,txt:k==='nfa'?'fuori pista, nessuna conseguenza':e.txt,pts:e.pts,et:e.et});if(k==='inv')L.invalid=true;if(k!=='nfa')L.flags.push(e.txt);continue;}
           if(e.tag==='Penalty'&&(e.drv===dn||e.txt.startsWith(dn))){const L=lapAtEt(laps,e.et);if(L){L.ev.push({k:'pen',txt:e.txt.replace(dn,'').trim()});L.flags.push('penalità');}continue;}
           if(e.tag==='Incident'){
             const m=e.txt.match(/^(.+?)\(\d+\) reported contact \(([\d.]+)\) with (another vehicle (.+?)\(\d+\)|Immovable|Wheel|.+)$/);if(!m)continue;
             const a1=m[1].trim(),other=m[4]?m[4].trim():null,mag=+m[2];let with_=null;
             if(a1===dn)with_=other||(/Immovable/.test(m[3])?'muro':m[3]);else if(other===dn)with_=a1;else continue;
-            const L=lapAtEt(laps,e.et);if(!L)continue;L.incident=true;
+            const L=lapAtEt(laps,e.et);if(!L)continue;if(lapOfEvent(laps,e.et)===L)L.incident=true;
             const ex=L.ev.find(x=>x.k==='hit'&&x.with===with_);if(ex){ex.mag=Math.max(ex.mag,mag);ex.n++;}else L.ev.push({k:'hit',with:with_,mag,n:1,wall:with_==='muro',et:e.et});continue;}
           if(e.tag==='Sector'&&mine(e)){const L=lapAtEt(laps,e.et);if(!L)continue;
             if(/damage/i.test(e.txt)){if(!L.ev.some(x=>x.k==='dmg'))L.ev.push({k:'dmg',txt:'danni alle sospensioni'});L.incident=true;}
@@ -3330,6 +3330,14 @@ function parseResultsXML(text,name){
   }
   if(!R.sessions.length)throw new Error('Nessun pilota trovato nel file risultati');
   return R;
+}
+// the lap that was on at that moment, or null: the events of a lap left unfinished have no lap in the list, and must not fall on
+// the one before. The lap number of the event restarts when the driver leaves and comes back, so the time decides.
+function lapOfEvent(laps,et,num=null){
+  let i=-1;laps.forEach((l,k)=>{if(Number.isFinite(l.et)&&l.et<=et+.05)i=k;});
+  if(i<0)return laps.find(l=>!Number.isFinite(l.et)&&(num==null||l.num===num))||null;
+  const L=laps[i];if(Number.isFinite(L.time)&&et>L.et+L.time+.05)return null;
+  return i===laps.length-1&&num!=null&&num>L.num?null:L;
 }
 function lapAtEt(laps,et){let best=null;for(const l of laps){if(Number.isFinite(l.et)&&l.et<=et)best=l;}return best||laps[0];}
 
@@ -7243,9 +7251,10 @@ const tr=s=>s;
 document.documentElement.lang='it';
 const AI_LANG=()=>'';
 // ================= VERSIONE, NOVITÀ E AGGIORNAMENTI =================
-const APP_VERSION='3.3.0';
+const APP_VERSION='3.3.1';
 const DEFAULT_UPD='https://raw.githubusercontent.com/KubaMovitech/Race-Engineer/main/';   // update channel (folder with version.json), set when the team repository exists
 const CHANGELOG=[
+{v:'3.3.1',d:'30/12/2026',items:['Corretto: in Libreria potevano mancare tutte le telemetrie MoTeC. La cartella LOG del gioco veniva cercata dentro UserData invece che accanto. Ora le uscite mostrano di nuovo MoTeC, DuckDB e risultati insieme.','Corretto: un taglio di pista in un giro mai finito annullava il giro buono prima, a volte proprio il migliore. Un giro a cui il gioco ha dato il tempo ora resta valido.']},
 {v:'3.3.0',d:'30/12/2026',items:['Nuova grafica, solo nero e oro. Le altre tinte non ci sono più. Restano con il loro significato: argento per il giro di riferimento, viola e verde per tempi e settori, giallo e rosso per gli avvisi.','Nuovo logo DE ovunque: menu, avvio, apertura, finestre, Muretto, scheda del browser e icona del programma in Windows.','Menu rifatto: icone nuove, voci divise in Sessioni, Analisi, Vettura e Squadra, e in alto la sessione aperta con il disegno della pista, l\'auto e il miglior giro. Ridotto, resta una colonna di icone.','Finestre rifatte: stessa testata, si chiudono con la ✕, con Esc o cliccando fuori. Personalizza è diviso per argomento. Le animazioni sono brevi e si spengono se Windows chiede di ridurre i movimenti.','Muretto, Modalità gara: dalla Postazione si apriva vuota. Ora mostra a tutto schermo la decisione, i distacchi, l\'autonomia, le gomme e gli ultimi eventi, leggibili da lontano.','Corretto: molte uscite brevi e di auto LMGT3 non si aprivano. Con i 796 file MoTeC provati ora si aprono tutti (prima 100 no).','Corretto: nelle LMGT3 carico e grip delle gomme, forze laterali, coppia motore e batteria, che il gioco lascia sempre a zero, ora risultano mancanti e non zero.','Corretto: l\'usura gomme sotto l\'1% viene letta giusta, non più moltiplicata per cento.']},
 {v:'3.2.0',d:'29/12/2026',items:['Libreria: quando finisci una sessione non si apre più niente da solo. Le uscite nuove compaiono in elenco con pista, auto, giri e miglior tempo; clicchi e vedi l\'anteprima, poi scegli cosa aprire tra MoTeC, DuckDB, risultati XML e setup. Le uscite senza giri stanno dietro un filtro.','Confronto delle fonti: tempi e settori dei tre file affiancati giro per giro, con le differenze segnate. Ogni dato dice da quale file arriva.','Telemetrie di GO, HYMO, BeAlien e degli altri negozi riconosciute dal nome: sono sempre riferimenti (A) e non entrano mai nei tuoi progressi e nel tuo storico.','Telemetria: gruppi pronti (pilota, gomme, freni, sospensioni, aerodinamica, motore ed energia), «+ Canali» per disegnare quello che vuoi e «Tutti i dati» con ogni segnale dei file, al cursore o in media sul giro.','Setup Builder: il bridge annota i valori che il gioco ha in garage mentre guidi e li mette accanto al file .svm. Vale dalle prossime uscite. Per ogni ruota vedi anche cosa ha fatto in pista; sotto, tutti i valori con ricerca.','Nuova auto vista dall\'alto per le gomme, presa dai modelli 3D: Hypercar o LMGT3. Le LMGT3 senza modello proprio ora hanno la sagoma giusta anche nella Vettura 3D.','Correzioni: carico delle gomme al cursore sempre a 0, unità di sterzo e pressione freni. Le temperature gomme dei DuckDB sono dello strato di gomma, non della superficie: ora sono chiamate così e non si mescolano con quelle MoTeC.']},
 {v:'3.1.0',d:'25/12/2026',items:['Nuova Ferrari 499P nella Vettura 3D, rifatta su foto dell\'auto vera: parafanghi, abitacolo, presa sul tetto, pinna, ala, fari, prese laterali e cerchi.','Colori della 51: banda gialla, tondo sul muso, numero e sigle di categoria sulle fiancate. Vale per ogni 499P riconosciuta, anche se corri con un altro numero.','La livrea è solo disegno: altezze, temperature e calcoli non cambiano. Porsche e prototipo generico restano come prima.']},

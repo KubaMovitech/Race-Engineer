@@ -476,3 +476,7 @@ differenziale: `EN_FIX['os:usc']` in `engine.js` e `ui38.js` dicono il contrario
 
 **Verifiche** (Windows, 30/12/2026): `test_analysis.js` (215), `test_archive.js`, `test_channels.js`, `test_coachwork.js`, `check_overrides.py`, `go vet` e `go test`,
 `smoke.js` a 1366, 1920, 2560 e 3440 px, `smoke_desktop.js` (89), `smoke_muretto.js` (132), `smoke_vettura.js` (57), più tutti i 796 file MoTeC del PC aperti con il codice dell'app.
+
+**3.3.1** (30/12/2026): la Libreria non vedeva nessun MoTeC quando il percorso arrivava dal gioco con la barra finale. Trovato guardando l'app sul PC
+dopo la 3.3.0; prova nuova `bridge/userdata_test.go`. Inoltre i tagli pista del giro lasciato a metà annullavano l'ultimo giro buono (`lapOfEvent` in
+`app/core.js`): il gioco scrive i giri annullati senza tempo, quindi un giro con tempo ufficiale è valido.

@@ -2,7 +2,7 @@
    Desktop only (1024 px and up): a collapsible side menu with the eight sections, a thin top bar with the open
    session (car, track, session) and the link to the bridge, the pages of a section as a slim row of tabs on top
    of the page. Loaded after grafite.css; only looks change here. The Muretto page keeps its own frame. */
-html[data-look="pro"][data-pal="grafite"]{min-width:1024px}
+html[data-look="pro"][data-pal="grafite"]{min-width:1000px} /* a 1024 px window minus its scroll bar */
 html[data-look="pro"][data-pal="grafite"]:not([data-app="muretto"]){--pnw:212px}
 html[data-look="pro"][data-pal="grafite"].navmini:not([data-app="muretto"]){--pnw:56px}
 @media (max-width:1180px){html[data-look="pro"][data-pal="grafite"]:not([data-app="muretto"]){--pnw:56px}}
