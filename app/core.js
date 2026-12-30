@@ -10,6 +10,10 @@ function parseLD(buf){
   const str=(o,n)=>{if(o+n>L)return'';let e=o;while(e<o+n&&u8[e])e++;const b=u8.subarray(o,e);try{return utf.decode(b).trim();}catch(x){return dec.decode(b).trim();}};
   if(L<0x200) throw new Error('File .ld troppo piccolo');
   const meta={date:str(0x5e,16),time:str(0x7e,16),driver:str(0x9e,64),car:str(0xde,64),venue:str(0x15e,64)};
+  // LMU leaves that car field empty and writes class and car in the vehicle block (event → venue → vehicle). Kept apart from
+  // meta.car, which is part of the session's key
+  const u16=o=>o>0&&o+2<=L?dv.getUint16(o,true):0,ev=dv.getUint32(0x24,true),vn=ev&&ev+1154<=L?u16(ev+1152):0,ve=vn?u16(vn+1098):0;
+  if(ve>0x200&&ve+128<=L){const cls=str(ve,64),veh=str(ve+64,64),good=x=>x&&!/[\u0000-\u001f\ufffd]/.test(x);if(good(cls)&&good(veh)){meta.cls=cls;meta.veh=veh;if(!meta.car)meta.carTwin=veh;}}
   let p=dv.getUint32(8,true);const ch={};let guard=0;
   while(p&&p+124<=L&&guard++<4000){
     const next=dv.getUint32(p+4,true),dp=dv.getUint32(p+8,true),n=dv.getUint32(p+12,true);
@@ -194,6 +198,9 @@ function lapStats(S,lap){
 }
 
 // ---- balance (understeer/oversteer) indicators
+// «Grip Fract» is the grip the tyre has left (checked on 365 real runs: about 97 % on the straight, 5 % beyond 5° of slip), so what slides is
+// 100 − it. Front against rear it only tells which axle works more (the front in braking, the driven one on the throttle): the verdict comes
+// from the slip angles against the normal of the car (dev, engine.js)
 function balance(S,laps){
   const res={phases:{},counter:[],hasGrip:false,samples:0};
   const ph={entrata:{f:[],r:[],k:[]},centro:{f:[],r:[],k:[]},uscita:{f:[],r:[],k:[]}};
@@ -213,7 +220,7 @@ function balance(S,laps){
       const phase=br&&br[i]>5?'entrata':(th&&th[i]>=40?'uscita':'centro');
       const vv=v[i]/3.6,ay=Math.abs(gl[i])*9.81,k=Math.abs(st[i])/(ay/(vv*vv)); // steering per neutral-steer demand
       ph[phase].k.push(k);if(phase!=='entrata')kSp[v[i]<120?'lente':v[i]<180?'medie':'veloci'].push(k);
-      if(hasGrip){const f=(gff[0][i]+gff[1][i])/2,r=(gfr[0][i]+gfr[1][i])/2;ph[phase].f.push(f);ph[phase].r.push(r);const b=v[i]<140?'lente':'veloci';spd[b].f.push(f);spd[b].r.push(r);}
+      if(hasGrip){const f=(gff[0][i]+gff[1][i])/2,r=(gfr[0][i]+gfr[1][i])/2;ph[phase].f.push(100-f);ph[phase].r.push(100-r);const b=v[i]<140?'lente':'veloci';spd[b].f.push(100-f);spd[b].r.push(100-r);}
       res.samples++;
     }
     // countersteer events
@@ -228,6 +235,11 @@ function balance(S,laps){
   }
   const allK=[...ph.entrata.k,...ph.centro.k,...ph.uscita.k],kMed=median(allK);
   for(const [p,x] of Object.entries(ph)){res.phases[p]={n:x.k.length,steerIdx:x.k.length?median(x.k)/kMed:NaN,front:mean(x.f),rear:mean(x.r)};}
+  if(typeof enHandLap==='function'){const D={ing:[],cen:[],usc:[]},M={ing:[],cen:[],usc:[]},V={lenta:[],media:[],veloce:[]},VM={lenta:[],media:[],veloce:[]};
+    for(const lap of laps){let H=null;try{H=enHandLap(lapGrid(S,lap,1));}catch(e){}if(H?.unit==='deg')H.corners.forEach(c=>{for(const k in D)if(Number.isFinite(c.ph[k].us)){D[k].push(c.ph[k].us);M[k].push(c.ph[k].lim);if(k!=='ing'){V[c.cls].push(c.ph[k].us);VM[c.cls].push(c.ph[k].lim);}}});}
+    for(const [p,k] of [['entrata','ing'],['centro','cen'],['uscita','usc']])if(D[k].length>=3){res.phases[p].dev=median(D[k]);res.phases[p].lim=median(M[k])/2;   // the median of all the corners moves about half as much as one corner
+      res.hasDev=true;}
+    res.speedDev={};for(const [b,k] of [['lente','lenta'],['medie','media'],['veloci','veloce']])if(V[k].length>=4)res.speedDev[b]={n:V[k].length,dev:median(V[k]),lim:median(VM[k])/2};}
   res.speed={};for(const [b,x] of Object.entries(spd))res.speed[b]={front:mean(x.f),rear:mean(x.r),n:x.f.length};
   res.speedIdx={};for(const [b,x] of Object.entries(kSp))res.speedIdx[b]={n:x.length,idx:x.length>=40?median(x)/kMed:NaN};
   return res;

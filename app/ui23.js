@@ -37,7 +37,7 @@ function sessDebrief(S){const su=analysisSetup(S);const all=S.laps.filter(l=>l.c
   const m=avg_(pool.map(l=>l.time)),sd=pool.length>2?Math.sqrt(pool.reduce((s,l)=>s+(l.time-m)**2,0)/(pool.length-1)):NaN;
   let deg=NaN;if(pool.length>=5){const xs=pool.map(l=>l.num),ys=pool.map(l=>l.time);const xm=avg_(xs),ym=avg_(ys);let n=0,d=0;xs.forEach((x,i)=>{n+=(x-xm)*(ys[i]-ym);d+=(x-xm)**2;});deg=d?n/d:NaN;}
   const fuel=median(use.map(l=>{try{return lapStats(S,l).fuel;}catch(e){return NaN;}}).filter(v=>v>0&&v<20));
-  const fk=typeof ST_DEF!=='undefined'?ST_DEF.fuelK:0.03;const degT=Number.isFinite(deg)&&fuel>0?deg+fk*fuel:NaN;
+  const FE=calFuelOf(S,b.time),fk=FE.v;const degT=Number.isFinite(deg)&&fuel>0?deg+fk*fuel:NaN;
   out.stint={n:use.length,best:b.time,pace,sd,deg,degT,fk,fuel,wear:D?.raw?.wearAvg,inv:all.filter(l=>l.invalid).length};
   // ---- next run
   if(out.setup[0]){const f=out.setup[0].f[0];out.next.push(f?.label?`${f.label}: ${f.dir}${f.now?` (${tr('ora')} ${f.now})`:''} — ${tr('una sola modifica, poi 5 giri e confronta il passo')}`:`${out.setup[0].t}: ${f?.dir||''}`);}

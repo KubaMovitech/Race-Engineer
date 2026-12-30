@@ -12,7 +12,7 @@ function toast(m){const now=Date.now();if(m===toastLast&&now-toastAt<1500)return
   let s=$('#toastStack');if(!s){s=document.createElement('div');s.id='toastStack';s.setAttribute('role','status');s.setAttribute('aria-live','polite');document.body.appendChild(s);}
   const t=document.createElement('div');t.className='toast';t.textContent=m;s.appendChild(t);while(s.children.length>3)s.firstChild.remove();setTimeout(()=>t.remove(),3400);}
 const LS={get(k,d){try{const v=localStorage.getItem('pitwall:'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},// n counts the changes: backup.js copies them to the PC
-  n:0,set(k,v){try{localStorage.setItem('pitwall:'+k,JSON.stringify(v));this.n++;return true;}catch(e){saveFail(tr('Lo spazio del browser è pieno: l\'ultima modifica non è salvata. Togli qualche telemetria dai file.'));return false;}}};
+  n:0,set(k,v){try{const j=JSON.stringify(v);if(localStorage.getItem('pitwall:'+k)!==j){localStorage.setItem('pitwall:'+k,j);this.n++;}return true;}catch(e){saveFail(tr('Lo spazio del browser è pieno: l\'ultima modifica non è salvata. Togli qualche telemetria dai file.'));return false;}}};
 // a message that stays until it is closed: something was not saved, or needs a choice. The same text is shown once.
 function stickyToast(text,label,go){let s=$('#toastStack');if(!s){toast(text);s=$('#toastStack');s.lastChild.remove();}
   if([...s.children].some(x=>x.dataset.sticky===text))return;const t=document.createElement('div');t.className='toast sticky';t.dataset.sticky=text;t.innerHTML=`<span>${esc(text)}</span>${label?`<button type="button" class="btn" data-go>${esc(label)}</button>`:''}<button type="button" class="btn" data-x>${tr('Chiudi')}</button>`;
@@ -126,6 +126,8 @@ function renderLib(){
 async function handleFiles(files){
   for(const f of files){try{if(/\.duckdb(\.gz)?$/i.test(f.name))toast(`Apro ${f.name}…`);const it=await addFile(f.name,await f.arrayBuffer(),{persist:true});toast('Caricato: '+it.label);if(it.kind==='ld'){$('#gSess').dataset.want=it.id;if(typeof ARCH!=='undefined')ARCH.key='';}if(it.kind==='xml'){relink();if(!lds().some(S=>S.merged?.R===it))$('#gSess').dataset.want=it.id+'|0';}}catch(e){console.error(e);toast(`${f.name}: ${e.message}`);}}
   relink();learnPitLoss();lds().forEach(S=>{try{recordHistory(S);}catch(e){}});refreshAll();
+  // later, one at a time: what these runs say about the normal balance of their car (engine.js)
+  if(typeof enRecord==='function')(async()=>{for(const S of lds()){if(S.cal)continue;S.cal='wait';await savedIdle();try{if(enRecord(S))lds().forEach(o=>o.cache.delete('en:base'));}catch(e){console.error(e);}S.cal='done';}})();
 }
 
 // ---------- tabs + selects

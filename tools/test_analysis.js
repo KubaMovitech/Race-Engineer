@@ -12,8 +12,8 @@ const ctx={TextDecoder,TextEncoder,console,Float32Array,Float64Array,Int8Array,I
   LS:{get:(k,d)=>k in mem?JSON.parse(mem[k]):d,set:(k,v)=>{mem[k]=JSON.stringify(v);}}};
 ctx.window=ctx;vm.createContext(ctx);
 vm.runInContext("var tr=s=>s;var fx=(v,d=1,u='')=>Number.isFinite(v)?numIt(v,d)+(u?' '+u:''):'—';var esc=s=>String(s);var $=()=>null;var $$=()=>[];var cfg=()=>({rh:3});var store={items:[]};var byId=id=>store.items.find(x=>x.id===id);var lds=()=>store.items.filter(x=>x.kind==='ld'&&!x.dupOf);",ctx);
-for(const f of ['core.js','chq.js','duck.js','srcmatch.js','vdyn.js','engine.js','events.js','cause.js','sections.js','line.js','strat.js','ui51.js'])vm.runInContext(fs.readFileSync(path.join(A,f),'utf8'),ctx,{filename:f});
-vm.runInContext('this.ANA=ANA;this.VD_EV=VD_EV;this.EN_FIX=EN_FIX;this.EN_PROF_DEF=EN_PROF_DEF;this.EN_PH=EN_PH;this.ST_DEF=ST_DEF;',ctx);
+for(const f of ['core.js','chq.js','duck.js','srcmatch.js','vdyn.js','engine.js','events.js','cause.js','sections.js','line.js','strat.js','calib.js','ui51.js'])vm.runInContext(fs.readFileSync(path.join(A,f),'utf8'),ctx,{filename:f});
+vm.runInContext('this.ANA=ANA;this.VD_EV=VD_EV;this.EN_FIX=EN_FIX;this.EN_PROF_DEF=EN_PROF_DEF;this.EN_PH=EN_PH;this.EN_GRP=EN_GRP;try{this.EN_BAL=EN_BAL}catch(e){};this.ST_DEF=ST_DEF;',ctx);
 const C=ctx;let fails=0,n=0;
 const ok=(c,msg)=>{n++;if(!c){fails++;console.log('  ✗ '+msg);}else console.log('  ✓ '+msg);};
 const near=(a,b,tol)=>Math.abs(a-b)<=tol;
@@ -686,4 +686,50 @@ console.log('37. Muretto: bandiera, durata gomme, stint');
   ok(S.length===2&&S[0].laps.length===6&&!S[0].open&&S[1].open&&S[1].from===7&&S[1].drv.join()==='P2','stint divisi dalle soste');
   ok(near(S[0].avg,100,1e-9)&&S[0].n===3&&near(S[0].wear,4.2,1e-6)&&near(S[0].fuel,18,1e-9)&&near(S[1].avg,102,1e-9),'media senza primo giro, box, annullati e giri lenti; totali di benzina e gomme');
   ok(C.stStints([]).length===0&&C.stStints(null).length===0,'nessun giro: nessuno stint');}
-console.log(`\n${n-fails}/${n} controlli superati`);process.exit(fails?1:0);
+
+console.log('38. Taratura: sotto e sovrasterzo dagli angoli di deriva, aderenza, auto e classe nel MoTeC');
+{const W4=['FL','FR','RL','RR'];
+  // slip angles of a car: front − rear is «sl» degrees more than the normal one (Hypercar, corner by corner) in the exit of corner 1
+  const slip=(S,extra,o={})=>{const la=S.ch['G Force Lat'].v,sp=S.ch['Ground Speed'].v,f=S.ch['Ground Speed'].f;const mk=()=>new Float32Array(sp.length);const y={},x={};W4.forEach(w=>{y[w]=mk();x[w]=mk();});
+    S.laps.forEach(l=>{const g=C.lapGrid(S,l,1),cs=l.complete?C.enSegs(g).corners:[];let d=0;for(let i=Math.floor(l.t0*f);i<Math.min(sp.length,l.t1*f);i++){const v=sp[i]/3.6,q=Math.abs(la[i])>.05?Math.sign(la[i]):0;
+        while(d<g.n-1&&l.t0+g.t[d]<i/f)d+=1;let nm=1,ad=0;for(const c of cs)for(const [gk,L] of Object.entries(C.EN_GRP))for(const p of L)if(d>=c.ph[p][0]&&d<c.ph[p][1]){nm=C.EN_BAL.Hyper[gk][['lenta','media','veloce'].indexOf(c.cls)][0];if(c.k===1&&gk==='usc')ad=extra(l);}
+        const R=2*q*(o.flip||1),F=(2+nm+ad)*q*(o.flip||1);W4.forEach(w=>{const a=(w[0]==='F'?F:R)*Math.PI/180;y[w][i]=v*Math.sin(a);x[w][i]=v*Math.cos(a);});}});
+    W4.forEach(w=>{S.ch['Lat Ground Vel '+w]={f,u:'m/s',n:sp.length,v:y[w]};S.ch['Long Ground Vel '+w]={f,u:'m/s',n:sp.length,v:x[w]};});S.meta.cls='Hyper';S.cache.clear();return S;};
+  const run=(e,o)=>{const S=slip(circuit(()=>({})),e,o);const L=flying(S);return {S,L,H:C.enHandling(S,L,L[0])};};
+  const N=run(()=>0);ok(N.H.ok&&N.H.unit==='deg'&&!N.H.items.length,'angoli normali: nessun sintomo');
+  const O=run(()=>-1.6);const io=O.H.items.find(x=>x.k===1&&x.grp==='usc');ok(O.H.items.length===1&&io?.kind==='os'&&near(io.size,1.6,.15)&&io.freq===1&&io.unit==='deg','dietro scivola 1,6° più del normale in uscita di curva 1: sovrasterzo, solo lì');
+  const U=run(()=>1.6,{flip:-1});const iu=U.H.items.find(x=>x.k===1&&x.grp==='usc');ok(U.H.items.length===1&&iu?.kind==='us'&&near(iu.size,1.6,.15),'davanti scivola di più, con il segno del canale al contrario: sottosterzo');
+  ok(/tipic/.test(N.H.cal.t)&&N.H.cal.n===0,'il normale viene dai valori tipici della classe, e lo dice');
+  // the same car seen in eight other runs that all understeer 1.6° more: that is its normal
+  for(let i=0;i<8;i++){const Z=run(()=>1.6);Z.S.id='u'+i;Z.S.meta.carTwin='Prova Custom Team 2026 #3'+i;C.enRecord(Z.S);}
+  const K=slip(circuit(()=>({})),()=>1.6);K.id='ora';K.meta.carTwin='Prova Custom Team 2026 #99';const LK=flying(K);const HK=C.enHandling(K,LK,LK[0]);ok(HK.cal.n===8&&!HK.items.some(x=>x.k===1&&x.grp==='usc'),'dopo 8 uscite il normale è quello della tua auto');
+  const Q=slip(circuit(()=>({})),()=>1.6);Q.id='altra';Q.meta.carTwin='Altra Auto #1';ok(C.enBase(Q).n===0,'un’altra auto non usa quel normale');
+  const t=C.enTestNew({k:1,kind:'os',grp:'usc',dApex:1000,size:.3,freq:1,n:5,vals:[.3]},{id:'v',meta:{}},null);ok(C.enTestCheck(t,O.S,O.H,O.L,null).status==='inconcludente','una prova misurata col metodo vecchio non si confronta con i gradi');
+  // Grip Fract is the grip left: what slides is the rest
+  const G=O.S;W4.forEach(w=>{G.ch['Grip Fract '+w]={f:50,u:'%',n:G.ch['Ground Speed'].n,v:new Float32Array(G.ch['Ground Speed'].n).fill(w[0]==='F'?80:40)};});G.cache.clear();const B=C.balance(G,O.L.slice(0,3));
+  ok(near(B.phases.uscita.front,20,.5)&&near(B.phases.uscita.rear,60,.5),'aderenza rimasta 80% davanti e 40% dietro: scivola 20% davanti e 60% dietro');
+  ok(B.phases.uscita.dev<0&&Number.isFinite(B.phases.centro.dev)&&B.phases.uscita.lim>0,'il bilanciamento per fase dice quanto manca dal normale');
+  ok(['lente','medie','veloci'].some(k=>B.speedDev?.[k])&&Object.values(B.speedDev).every(x=>Number.isFinite(x.dev)&&x.lim>0),'lente contro veloci: dagli angoli di deriva, non dallo sterzo');
+  // countersteer free, steering that needs less angle at speed: with the channels of the wheels missing the index must not see understeer
+  const P=circuit(()=>({}));const st=P.ch['Steering'].v,la=P.ch['G Force Lat'].v,sp=P.ch['Ground Speed'].v;for(let i=0;i<st.length;i++){const v=sp[i]/3.6;st[i]=v>1?la[i]*9.81/(v*v)*(300+.12*v*v)*10:0;}P.cache.clear();const LP=flying(P);const HP=C.enHandling(P,LP,LP[0]);
+  ok(HP.ok&&HP.unit==='pct'&&!HP.items.some(x=>x.kind==='us'),'lo sterzo che cala con la velocità non è né sotto né sovrasterzo');
+  const h=C.parseLD(ldWrite([{name:'Ground Speed',f:10,v:[1,2,3]}]));ok(!h.meta.cls&&!h.meta.carTwin,'intestazione senza auto: vuota, non inventata');
+  const b=new Uint8Array(ldWrite([{name:'Ground Speed',f:10,v:new Array(3000).fill(1)}]));const dv=new DataView(b.buffer);const put=(o,s)=>{for(let i=0;i<s.length;i++)b[o+i]=s.charCodeAt(i);};const e=0x800,vn=e+1200,ve=vn+1110;dv.setUint32(0x24,e,true);dv.setUint16(e+1152,vn,true);dv.setUint16(vn+1098,ve,true);b.fill(0,ve,ve+192);put(ve,'GT3');put(ve+64,'296GT3 Custom Team 2026 #3');
+  const m=C.parseLD(b.buffer).meta;ok(m.cls==='GT3'&&m.carTwin==='296GT3 Custom Team 2026 #3'&&m.car==='','classe e auto lette dal blocco del veicolo; il campo «auto» resta come nel file');}
+let CALP;console.log('39. Benzina e gomme misurate sui giri dell’archivio (calib.js)');
+{const run=x=>vm.runInContext(x,ctx);let q=11;const U=()=>(q=(q*16807)%2147483647)/2147483647,N=()=>Math.sqrt(-2*Math.log(U()))*Math.cos(6.283*U());
+  // runs of 8–20 laps with a stop halfway: fuel added, new tyres one time out of two (only this tells the two apart); fuel at the start free, fk s per litre, deg s per lap on the tyres, noise between laps; 
+  const mk=(runs,fk,deg,noise,o={})=>Array.from({length:runs},(_,r)=>{const n=8+Math.floor(U()*12);let f=o.link?90:20+U()*80,age=o.link?1:1+Math.floor(U()*12);const b=100+N()*.3;f=Math.max(f,n*2.5+3);const l=[];
+    for(let i=0;i<n;i++){if(!o.link&&i===n>>1){f+=20+U()*40;if(U()<.5)age=1;}const t=b+fk*(f-1.25)+deg*(age-1)+N()*noise,w=age*1.2;l.push([i+1,i===5&&o.bad?0:t,f,f-2.5,w-1.2,w]);f-=2.5;age++;}return {car:'Prova Custom Team 2026 #'+(r+1),trk:'Pista Finta',l};});
+  ctx.R1=mk(40,.03,.05,.12);const A=run("calFit(R1,'Prova Custom Team 2026 #99','pista finta')");
+  ok(A.runs===40&&A.fuel.ok&&near(A.fuel.v,.03,.004)&&A.deg.ok,`soste con sola benzina o anche gomme: effetto della benzina misurato (${A.fuel.v} s/L, vero 0,03)`);
+  ok(near(A.deg.v,.05,.012),`e degrado misurato (${A.deg.v.toFixed(3)} s a giro, vero 0,05)`);
+  ctx.R2=mk(12,.03,.05,.4,{link:true});const B=run("calFit(R2,'Prova Custom Team 2026','Pista Finta')");
+  ok(!B.fuel.ok&&near(B.fuel.v,.0003*B.best,.001),'benzina e gomme che calano sempre insieme: non si separano, resta il valore tipico e lo dice');
+  ctx.R3=mk(30,.03,0,.5);const D=run("calFit(R3,'Prova Custom Team 2026','Pista Finta')");ok(!D.deg.ok,'gomme che non perdono niente: nessun degrado inventato');
+  const E=run("calFit(R1,'Altra Custom Team 2026 #1','Pista Finta')");ok(E.runs===0&&!E.fuel.ok&&!E.deg.ok,'un’altra auto non usa quelle misure');
+  ctx.R4=mk(40,.03,.05,.12,{bad:true});const G=run("calFit(R4,'Prova Custom Team 2026','Pista Finta')");ok(G.laps<ctx.R4.reduce((s,r)=>s+r.l.length,0)&&near(G.deg.v,.05,.012),'i giri che il gioco non conta restano fuori');
+  // who asks while the files are still being read gets the same answer, not an empty one
+  run("var isBridgeHost=()=>true;var fetch=async()=>({ok:true,json:async()=>({ok:true,runs:R1})});CAL.runs=null;CAL.at=0;var P1=calLoad(),P2=calLoad();");CALP=Promise.all([ctx.P1,ctx.P2]).then(([x,y])=>{ok(x===ctx.R1&&y===ctx.R1,'due richieste insieme: tutte e due ricevono i giri');run('CAL.runs=null;');
+  const T=run("calOf('Prova','Nessuna',220)");ok(near(T.fuel.v,.066,1e-6)&&!T.fuel.ok,'senza archivio: valore tipico proporzionato al giro (0,066 s/L a Le Mans)');});}
+CALP.then(()=>{console.log(`\n${n-fails}/${n} controlli superati`);process.exit(fails?1:0);}).catch(e=>{console.error(e);process.exit(1);});

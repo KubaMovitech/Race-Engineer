@@ -520,7 +520,7 @@ function labAskResult(D){const a=LAB.ask,z=D.Z[a.z??LAB.z],S=D.B.S,laps=labClean
   const vals=labRow('Velocità minima',P.vmin,Q.vmin,'km/h')+labRow('Sterzo max',P.steer,Q.steer,'',1)+labRow('Imbardata max',P.yaw,Q.yaw,'°/s')+labRow('Tempo del tratto',P.dt,Q.dt,'s',3);
   let cause;if(['kerb','vmax'].includes(a.sym))cause=a.sym==='kerb'?'Apri Sospensioni e Ammortizzatori su questa curva: corsa, carico gomma e velocità della sospensione dicono se l’auto assorbe o rimbalza.':'Confronta la velocità a fine rettilineo e il gas al 100%: la velocità di punta dipende anche da scia, ala e uscita dalla curva prima.';
   else if(!it)cause=`Causa indeterminata: nei ${laps.length} giri puliti nessun ${symL.toLowerCase()} supera la soglia in ${esc(z.n)} (${phL.toLowerCase()}). Niente lo attribuisce alla guida o all’assetto: ripeti tre passaggi comparabili e confronta frenata, linea e gas.`;
-  else cause=`${ENGD_K[it.kind]} in ${phL.toLowerCase()} in ${Math.round(it.freq*100)}% dei ${it.n} giri misurati (${Math.round(Math.abs(it.size)*100)}% oltre il riferimento). Esito del motore: <b>${esc(it.verdict)}</b>${it.why?' · '+esc(it.why):''}.`;
+  else cause=`${ENGD_K[it.kind]} in ${phL.toLowerCase()} in ${Math.round(it.freq*100)}% dei ${it.n} giri misurati (${enSz(it.size,it.unit)} oltre il ${it.unit==='deg'?'normale':'riferimento'}). Esito del motore: <b>${esc(it.verdict)}</b>${it.why?' · '+esc(it.why):''}.`;
   return `<div class="labcard"><div class="labline"><b>${esc(symL)} · ${esc(z.n)} · ${esc(phL)}</b><small>${z.s}–${z.h} m</small></div>
     <div class="labres">${labRow('Valori sul tratto','A · G'+D.A.l.num,'B · G'+D.B.l.num,'',0,'H')}${vals}</div>
     ${labTg('Cosa dicono i dati',cause)}

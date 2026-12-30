@@ -18,7 +18,9 @@ try{const files=[];let n=0;
     await p.goto(url);await p.waitForFunction(()=>typeof store!=='undefined'&&typeof BK!=='undefined'&&document.querySelector('#proNav .pn[data-n="tel"]'));
     await p.evaluate(()=>document.querySelectorAll('.modal').forEach(m=>m.hidden=true));return {ctx,p,errors};};
   // ---- a copy leaves after a change, not when nothing changed
-  const a=await open();await a.p.setInputFiles('#fileIn',fixture);await a.p.waitForFunction(()=>lds().length>0);
+  const a=await open();await a.p.setInputFiles('#fileIn',fixture);await a.p.waitForFunction(()=>lds().length>0&&lds().every(s=>s.cal==='done'));
+  // the page writes its own state (open tab, library) for a couple of seconds after a file: wait until it is quiet
+  await a.p.waitForFunction(()=>{const w=window;if(w.__n!==LS.n){w.__n=LS.n;w.__t=Date.now();}return Date.now()-w.__t>3000;},null,{polling:200});
   await a.p.evaluate(()=>LS.set('note:prova','frenare prima alla 3'));
   assert.equal(await a.p.evaluate(()=>bkSave()),true);assert.equal(files.length,1);checks++;
   assert.equal(await a.p.evaluate(()=>bkSave()),false);assert.equal(files.length,1);checks++;
