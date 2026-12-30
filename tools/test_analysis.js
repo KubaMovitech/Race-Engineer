@@ -12,7 +12,7 @@ const ctx={TextDecoder,TextEncoder,console,Float32Array,Float64Array,Int8Array,I
   LS:{get:(k,d)=>k in mem?JSON.parse(mem[k]):d,set:(k,v)=>{mem[k]=JSON.stringify(v);}}};
 ctx.window=ctx;vm.createContext(ctx);
 vm.runInContext("var tr=s=>s;var fx=(v,d=1,u='')=>Number.isFinite(v)?v.toFixed(d)+(u?' '+u:''):'—';var esc=s=>String(s);var $=()=>null;var $$=()=>[];var cfg=()=>({rh:3});var store={items:[]};var byId=id=>store.items.find(x=>x.id===id);var lds=()=>store.items.filter(x=>x.kind==='ld'&&!x.dupOf);",ctx);
-for(const f of ['core.js','chq.js','duck.js','srcmatch.js','vdyn.js','engine.js','events.js','strat.js','ui51.js'])vm.runInContext(fs.readFileSync(path.join(A,f),'utf8'),ctx,{filename:f});
+for(const f of ['core.js','chq.js','duck.js','srcmatch.js','vdyn.js','engine.js','events.js','cause.js','strat.js','ui51.js'])vm.runInContext(fs.readFileSync(path.join(A,f),'utf8'),ctx,{filename:f});
 vm.runInContext('this.ANA=ANA;this.VD_EV=VD_EV;this.EN_FIX=EN_FIX;this.EN_PROF_DEF=EN_PROF_DEF;this.EN_PH=EN_PH;this.ST_DEF=ST_DEF;',ctx);
 const C=ctx;let fails=0,n=0;
 const ok=(c,msg)=>{n++;if(!c){fails++;console.log('  ✗ '+msg);}else console.log('  ✓ '+msg);};
@@ -570,4 +570,24 @@ console.log('\n33. Eventi del giro: bloccaggi, pattinamenti, sbandate, TC, ABS, 
   const co=[.2,.3,.4,.5,.6,.7,.8],R7=co.map(x=>({coast:x,T:10+x*.5}));A=adv(fake(R7,{fitCoast:C.evFit(co,R7.map(r=>r.T))}));ok(A[0]?.ar==='ped'&&A[0].cost>.05&&A[0].cost<.2,'senza pedali che nei giri costa tempo → consiglio con il costo letto dai giri');
   // same numbers everywhere: the setup pages read these events
   S=mk({laps:2});for(const t of [5,65])S.at('Throttle Pos',t,t+1,0).at('Brake Pos',t,t+1,80).at('Long Patch Vel FL',t+.2,t+.5,-15);const Z=C.enEvents(S,S.laps[1]);ok(Z.L.filter(x=>x.k==='lock').length===1&&near(Z.L.find(x=>x.k==='lock').t0,5.2,.02),'secondo giro: tempi contati dall’inizio del suo giro');}
+console.log('34. Cause di sotto e sovrasterzo, rimedi per fase e velocità, regola del differenziale');
+{const run=x=>vm.runInContext(x,C),P=C.EN_PROF_DEF;const free=Object.fromEntries(Object.keys(P).map(k=>[k,'libero']));const fix=(kind,grp,o={})=>C.enFixes({kind,grp,...o},free);
+  const all=Object.values(C.EN_FIX).flat().concat(Object.values(run('EN_DIFF')));ok(all.every(f=>f[0]&&f[2]&&!/\d/.test(f[2])&&f[3]&&f[4]),'ogni rimedio ha direzione, beneficio e compromesso, mai un valore inventato');
+  ok(Object.keys(C.EN_FIX).every(k=>['lenta','media','veloce'].every(c=>{const W=C.hdWhy?.(...k.split(':'),c)||run('hdWhy')(...k.split(':'),c);return W.some(x=>x[1]==='guida')&&W.some(x=>x[1]==='setup');})),'per ogni fase e velocità ci sono cause di guida e di setup');
+  ok(fix('us','cen',{cls:'veloce'})[0].key==='RWSetting'&&!fix('us','cen',{cls:'lenta'}).some(f=>f.key==='RWSetting'),'ala nelle curve veloci, mai nelle lente');
+  ok(!fix('os','usc',{cls:'lenta'}).some(f=>f.key==='DiffPowerSetting')&&!fix('us','usc',{cls:'lenta'}).some(f=>f.key==='DiffPowerSetting'),'senza pattinamento misurato il differenziale in trazione non viene proposto');
+  const inn=fix('os','usc',{cls:'lenta',spin:'inner'}).find(f=>f.key==='DiffPowerSetting'),bo=fix('os','usc',{cls:'lenta',spin:'both'}).find(f=>f.key==='DiffPowerSetting');
+  ok(inn.dir==='più bloccato'&&bo.dir==='meno bloccato','pattina solo l’interna: più chiuso; tutte e due: più aperto');
+  const D=run('evDiff');ok(D({spin:1,inner:0.8,both:0.1}).k==='inner'&&D({spin:1,inner:0.1,both:0.8}).k==='both'&&D({spin:1,inner:0.3,both:0.3})===null&&D({spin:0.1,inner:1,both:0})===null&&D(null)===null,'regola unica del differenziale: solo con pattinamento chiaro');
+  // measured causes: the same symptom on every lap, with the rows of the corner given by hand
+  const keep=run('evCorners');const row=o=>({lockF:0,lockR:0,spin:0,sp:[],tc:0,coast:0,slide:0,soc:50,...o});
+  const mk=(rows,tc='mis')=>{const n=rows.length;C.__R={has:{tc},corners:[{dApex:500,n,rows,med:k=>run('evMed')(rows.map(r=>r[k])),hit:(k,m=0)=>rows.filter(r=>r[k]>m).length}]};run('evCorners=()=>__R');};
+  const H=(kind,grp,o={})=>{const h={items:[{kind,grp,cls:'lenta',dApex:510,freq:1,n:5,corr:NaN,...o}],classes:['lenta','lenta','veloce','veloce']};run('hdAttach')({},[],{},h);return h.items[0];};
+  mk(Array.from({length:5},()=>row({lockF:0.2,soc:100})));let i=H('us','ing');ok(i.causes.some(c=>/Bloccano le ruote davanti/.test(c.t)&&c.ev==='5 giri su 5')&&i.causes.some(c=>/batteria piena/.test(c.t)),'sottosterzo in ingresso: bloccaggi davanti e batteria piena letti dai giri');
+  ok(!H('os','ing').causes.some(c=>/Bloccano/.test(c.t)),'i bloccaggi davanti non spiegano un sovrasterzo');
+  mk(Array.from({length:5},()=>row({spin:0.3,sp:[{inner:true,both:0}]})));i=H('us','usc');ok(i.spin==='inner'&&i.causes.some(c=>/solo la ruota interna/.test(c.t)),'uscita: pattina solo la ruota interna');
+  mk(Array.from({length:5},()=>row({spin:0.3,sp:[{inner:null,both:0.9}]})));i=H('os','usc');ok(i.spin==='both'&&i.causes.some(c=>/tutte e due/.test(c.t))&&i.causes.some(c=>/TC non entra/.test(c.t)),'uscita: pattinano tutte e due e il TC non entra');
+  mk(Array.from({length:5},()=>row({spin:0.3,sp:[{inner:null,both:0}]})),'no');i=H('os','usc');ok(i.spin===null&&!i.causes.some(c=>/TC/.test(c.t)),'ruota scarica sconosciuta e TC non registrato: nessuna conclusione');
+  mk(Array.from({length:5},()=>row({})));i=H('os','cen',{cls:'veloce',corr:0.8});ok(i.causes.some(c=>/mai nelle lente/.test(c.t))&&i.causes.some(c=>c.who==='guida'&&/staccata/.test(c.t)),'solo nelle veloci: aerodinamica; e il legame con la guida si vede');
+  C.__k=keep;run('evCorners=__k');}
 console.log(`\n${n-fails}/${n} controlli superati`);process.exit(fails?1:0);

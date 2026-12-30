@@ -93,12 +93,10 @@ function evLicoCost(E,x,y){const sp=E.get('Ground Speed'),br=E.get('Brake Pos'),
 // the events on a grid (index of the first and last point); a new list, the lap's own is not touched
 function evOnGrid(g){if(g._c['ev:g'])return g._c['ev:g'];const none={has:{},L:[]};if(!g.S||!g.lap||!(g.lap.t1>g.lap.t0))return none;const e=enEvents(g.S,g.lap);const at=t=>{let a=0,b=g.n-1;while(a<b){const m=(a+b)>>1;if(g.t[m]<t)a=m+1;else b=m;}return a;};
   const r={has:e.has,lim:e.lim,L:e.L.map(x=>{const i0=at(x.t0);return {...x,i0,i1:Math.max(i0+1,at(x.t1))};})};return g._c['ev:g']=r;}
-// count and seconds of each type on a lap
-function evTotals(e){const o={};for(const k of EV_ORD){const l=e.L.filter(x=>x.k===k);o[k]={n:l.length,s:l.reduce((a,x)=>a+x.dur,0),has:e.has[k]};}return o;}
 // what the setup pages read: seconds per lap of locked front, locked rear and spinning wheels, and in which corner
-function evSlipSum(S,laps){const o={lockF:0,lockR:0,spin:0,inner:0,time:0,where:{}};let ok=false;for(const l of laps){const e=enEvents(S,l);if(!e.has.lock&&!e.has.spin)continue;ok=true;o.time+=l.time;const g=lapGrid(S,l,2),cs=detectCorners(g),x=evOnGrid(g);
-    x.L.forEach(z=>{if(z.k!=='lock'&&z.k!=='spin')return;const d=g.d[z.i0],c=cs.find(c=>d>=c.dS&&d<=c.dE),w=o.where[c?'T'+c.k:'rettilineo']??={lf:0,lr:0,sp:0};if(z.k==='spin'){o.spin+=z.dur;w.sp+=z.dur;if(z.inner)o.inner+=z.dur;}else if(z.ax==='F'){o.lockF+=z.dur;w.lf+=z.dur;}else{o.lockR+=z.dur;w.lr+=z.dur;}});}
-  if(!ok)return null;const n=laps.length;o.inner=o.spin?o.inner/o.spin:NaN;for(const k of ['lockF','lockR','spin'])o[k]/=n;for(const w of Object.values(o.where)){w.lf/=n;w.lr/=n;w.sp/=n;}return o;}
+function evSlipSum(S,laps){const o={lockF:0,lockR:0,spin:0,inner:0,both:0,time:0,where:{}};let ok=false;for(const l of laps){const e=enEvents(S,l);if(!e.has.lock&&!e.has.spin)continue;ok=true;o.time+=l.time;const g=lapGrid(S,l,2),cs=detectCorners(g),x=evOnGrid(g);
+    x.L.forEach(z=>{if(z.k!=='lock'&&z.k!=='spin')return;const d=g.d[z.i0],c=cs.find(c=>d>=c.dS&&d<=c.dE),w=o.where[c?'T'+c.k:'rettilineo']??={lf:0,lr:0,sp:0};if(z.k==='spin'){o.spin+=z.dur;w.sp+=z.dur;if(z.inner)o.inner+=z.dur;if(z.both>0.5)o.both+=z.dur;}else if(z.ax==='F'){o.lockF+=z.dur;w.lf+=z.dur;}else{o.lockR+=z.dur;w.lr+=z.dur;}});}
+  if(!ok)return null;const n=laps.length;o.inner=o.spin?o.inner/o.spin:NaN;o.both=o.spin?o.both/o.spin:NaN;for(const k of ['lockF','lockR','spin'])o[k]/=n;for(const w of Object.values(o.where)){w.lf/=n;w.lr/=n;w.sp/=n;}return o;}
 // one event in words
 function evSay(x){const s=labS2(x.dur)+' s',p=v=>Math.round(Math.abs(v)*100)+'%';
   switch(x.k){case 'lock':return `Bloccaggio ${x.wh.length===1?EV_WN[x.wh[0]]:x.ax==='F'?'anteriore':'posteriore'}${x.inner?' (interna)':''} · ${s} · slittamento ${p(x.pk)}`;

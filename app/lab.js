@@ -516,7 +516,7 @@ function labAskResult(D){const a=LAB.ask,z=D.Z[a.z??LAB.z],S=D.B.S,laps=labClean
   const map={us:['us',null],os:['os',null],brk:['os','ing'],trac:['os','usc']};const [kind,fph]=map[a.sym]||[null,null];const grp=a.ph||fph||'';
   let items=[];if(kind&&ref&&typeof enHandling==='function'&&laps.length){const H=enHandling(S,laps,ref);items=(H.items||[]).filter(i=>i.kind===kind&&(!grp||i.grp===grp)&&i.dApex>=z.s-40&&i.dApex<=z.h+40).sort((x,y)=>y.freq*Math.abs(y.size)-x.freq*Math.abs(x.size));}
   const it=items[0]||null;const prof={...EN_PROF_DEF};['rear','vmax','trac','front','long'].forEach(k=>{if(!a.keep.includes(k))prof[k]=null;});
-  const fx=kind?(enFixes({kind,grp:it?.grp||grp||'cen'},prof)):[];const first=fx.find(f=>!f.clash)||null;
+  const fx=kind?(enFixes({kind,grp:it?.grp||grp||'cen',cls:it?.cls,spin:it?.spin,tcOn:it?.tcOn},prof)):[];const first=fx.find(f=>!f.clash)||null;
   const R=typeof chqReliability==='function'?chqReliability(S,laps,a.sym==='kerb'?'kerb':'bal'):null;const P=labMet(D.A.S,D.A.l,z,D.len),Q=labMet(S,D.B.l,z,D.len);
   const symL=(LAB_SYM.find(s=>s[0]===a.sym)||[])[1]||'',phL=(LAB_PH.find(p=>p[0]===(it?.grp||grp))||[])[1]||'tutte le fasi';
   LAB.askRes={item:it,fix:it&&it.verdict!=='guida'?first:null,sym:a.sym,ph:it?.grp||grp,note:a.note,z};
@@ -535,7 +535,7 @@ function labAskResult(D){const a=LAB.ask,z=D.Z[a.z??LAB.z],S=D.B.S,laps=labClean
 
 // ---------- tests: saved in the same programme as the Race Engineer (LS 'eng:tests'), checked at the next run ----------
 function labTestSave(D,z,x){const S=D.B.S,rep=labRep(D,z),su=typeof analysisSetup==='function'?analysisSetup(S):null;const T=LS.get('eng:tests',[])||[];
-  const now=x?.fix&&su?setupVal(su,x.fix.key):null;
+  const now=x?.fix&&su?setupVal(su,x.fix.key,x.fix.sec):null;
   const t=x?.item&&typeof enTestNew==='function'?enTestNew(x.item,S,x.fix,now):{id:Date.now()+'-lab',at:Date.now(),car:S.meta?.car||'',trk:S.meta?.venue||'',sid:S.id,k:z.n,d:Math.round((z.s+z.h)/2),kind:'lab',grp:x?.ph||'',fix:x?.fix?{key:x.fix.key,label:x.fix.label,dir:x.fix.dir,cost:x.fix.cost,now}:null,before:{size:0,freq:0,n:rep.length,vals:[]},status:'da provare',res:null};
   t.lab={trk:LAB.trk,n:z.n,fs:z.s/D.len,fh:z.h/D.len,before:rep.map(o=>o.dt),laps:labClean(S).map(l=>l.time),drv:(S.meta?.driver||'').replace(/#\d+$/,''),phys:S.meta?.version||S.meta?.physics||'',cfg:su?svmHash(su.text||setupText(su)):'',note:x?.note||'',sym:x?.sym||''};
   t.title=`${z.n}${x?.sym?' · '+(LAB_SYM.find(s=>s[0]===x.sym)||[])[1]:''}${t.fix?' · '+t.fix.label+' '+t.fix.dir:' · prova di guida'}`;
