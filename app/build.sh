@@ -3,7 +3,7 @@ cd "$(dirname "$0")"
 {
 echo '<title>Data Engineer</title>'
 cat early.html
-echo '<style>'; cat fonts.css base.css style.css theme.css skin.css pro.css workspace.css grafite.css workstation.css wait.css paddock.css oro.css head.css; echo '</style>'
+echo '<style>'; cat fonts.css stile.css pagine.css; echo '</style>'
 echo '<script>'; cat logo.js; echo '</script>'
 cat body.html
 # modelli 3D (modelli/build.py): testo inerte, decodificato da car3d.js solo quando la vista 3D lo chiede. Mai nel Muretto.
@@ -19,7 +19,7 @@ MURETTO="core.js wait.js strat.js calib.js dlive.js charts.js depot.js ui1.js ui
 {
 echo '<title>Muretto · Data Engineer</title>'
 cat early.html
-echo '<style>'; grep -v "font-weight: 700" fonts.css; cat base.css style.css theme.css skin.css pro.css workspace.css grafite.css workstation.css wait.css paddock.css oro.css head.css; echo '</style>'
+echo '<style>'; grep -v "font-weight: 700" fonts.css; cat stile.css pagine.css; echo '</style>'
 echo '<script>'; cat logo.js; echo '</script>'
 cat body.html
 echo '<script>window.MURETTO_PAGE=true</script>'

@@ -152,7 +152,7 @@ function proDens(){const u=LS.get('ui',{});const old=LS.get('dens',null);if(old&
   const d={compact:'compatta',large:'comoda'}[LS.get('ui',{}).density];if(d)document.documentElement.dataset.dens=d;else delete document.documentElement.dataset.dens;
 }
 (function(){const au=window.applyUI;if(typeof au==='function')window.applyUI=applyUI=function(){au();proDens();};})();
-function proApply(){document.documentElement.dataset.look='pro';document.documentElement.dataset.pal='grafite';proBuild();proSync();proSyncChip();proFilter(false);proDens();
+function proApply(){proBuild();proSync();proSyncChip();proFilter(false);proDens();
   const n=$('#proNav');if(n)n.hidden=false;
   // 2.28: the pages of the section are a slim row of tabs on top of the page, next to the views of the page
   const st=$('#proSecTabs');if(st&&!$('main').contains(st))$('main').prepend(st);const sub=$('.tabs.subtabs');if(sub&&!$('main').contains(sub))$('main').prepend(sub);

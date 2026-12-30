@@ -99,12 +99,6 @@ function engCompareHTML(S){const H=LS.get('suhist',{});const cur=H[S.id];if(!cur
       H[S.id].open=F.filter(f=>f.s>0).map(f=>f.t);H[S.id].lm=engLapMode();LS.set('suhist',H);}
     el.querySelector('.ehead')?.insertAdjacentHTML('afterend',engCompareHTML(S));}catch(e){console.error(e);}};})();
 
-(function(){const st=document.createElement('style');st.textContent=`
-.ecmp{margin-bottom:14px}.ecv{margin:0 0 10px;font-size:var(--t4)}.ecg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px}.ecg h4{margin:0 0 6px;font:600 var(--t1) var(--f-body);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}.ecg ul{margin:0;padding-left:18px}.ecg li{margin:3px 0}
-.ecmp td.pos,.ecmp .pos{color:var(--good)}.ecmp td.neg,.ecmp .neg{color:var(--bad)}
-.ldpc{grid-column:1/-1}
-.ecw{border:1px solid rgba(255,159,67,.4);background:rgba(255,159,67,.08);border-radius:var(--r2);padding:8px 12px;margin:0 0 10px;font-size:var(--t3)}.ecw ul{margin:4px 0 0;padding-left:18px}.ecok{color:#4CC38A;margin:0 0 10px}
-@media (max-width:900px){.ecg{grid-template-columns:1fr}}`;document.head.appendChild(st);})();
 // the setup file menu was bound to the first version of RENDER.setup, before the other panels hooked in:
 // changing the .svm did not refresh the engineer, tyres, suspension and history. Always call the current one.
 setTimeout(()=>{const s=$('#suFile');if(s)s.onchange=()=>RENDER.setup();},50);

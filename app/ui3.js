@@ -71,4 +71,3 @@ function renderDoctor(){
       <ol style="margin:0;padding-left:20px;font-size:var(--t3);display:grid;gap:5px">${fixes.map(f=>{const v=setupVal(su,f.key,f.sec);return `<li><b>${esc(f.label)}</b>: ${esc(f.dir)}${v?` <span class="mono muted">(ora ${esc(v)})</span>`:''}<br><span class="muted small">${esc(f.why)}</span></li>`;}).join('')||'<li class="muted">Nessuno dei parametri classici è regolabile su questa auto</li>'}</ol></div>`;}).join('')}</div>
     <p class="muted small" style="margin-top:10px">Cambia una cosa alla volta, di 1–2 click, e rifai 3–5 giri prima di giudicare. ${su?'':'Carica il .svm per vedere i valori attuali e nascondere i parametri che la tua auto non ha.'}</p>`;
 }
-

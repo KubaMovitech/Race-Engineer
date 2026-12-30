@@ -61,16 +61,3 @@ function inviteFriend(){
 setTimeout(()=>{const nav=$('#proNav');if(nav&&!$('#proInvite')){const b=document.createElement('button');b.type='button';b.id='proInvite';b.className='pinv';b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M18 8v6M15 11h6"/></svg><span>${tr('Invita un compagno')}</span>`;b.onclick=inviteFriend;
     const before=nav.querySelector('#proLogo')||nav.querySelector('.pfoot');before?before.before(b):nav.append(b);}
   const row=$('#mSettings .lookrow');if(row&&!$('#setInvite')){row.insertAdjacentHTML('beforeend',`<button type="button" class="btn" id="setInvite">${tr('Invita un compagno')}</button>`);$('#setInvite').onclick=()=>{$('#mSettings').hidden=true;inviteFriend();};}},50);
-
-(function(){const st=document.createElement('style');st.textContent=`
-.adv-off{display:none!important}
-.advbar{display:flex;align-items:center;gap:12px;margin:4px 0 16px;padding:10px 0;border-top:1px dashed var(--line)}
-.advbar .btn{height:34px}
-.pinv{display:none}
-html[data-look="pro"] .pinv{display:flex;align-items:center;gap:10px;margin:10px 4px 0;padding:9px 12px;border:1px dashed var(--line);border-radius:var(--r3);background:transparent;color:var(--ink2);cursor:pointer;font:600 var(--t3) var(--f-body);text-align:left}
-html[data-look="pro"] .pinv:hover{border-color:var(--gold);color:var(--ink)}
-html[data-look="pro"] .pinv svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;flex:none}
-html[data-look="pro"] #proNav .pinv{margin-top:auto}html[data-look="pro"] #proNav .pinv+#proLogo{margin-top:12px}
-@media (max-width:1100px){html[data-look="pro"] .pinv span{display:none}html[data-look="pro"] .pinv{justify-content:center}}
-
-`;document.head.appendChild(st);})();

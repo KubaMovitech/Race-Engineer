@@ -43,14 +43,3 @@ function lvAddRace(){const b=$('#v-live .lvbtns');if(b&&!$('#btnRace')){b.insert
 
 // ---------- 5. live numbers that change flash once ----------
 (function(){const seen=new WeakMap();setInterval(()=>{if(curView()!=='live')return;$$('#lvKpi .kpi .v').forEach(v=>{const t=v.textContent;const p=seen.get(v);if(p!==undefined&&p!==t){const k=v.closest('.kpi');k.classList.remove('flash');void k.offsetWidth;k.classList.add('flash');}seen.set(v,t);});},1000);})();
-
-(function(){const st=document.createElement('style');st.textContent=`
-.wstats{margin:4px 0 16px}
-#raceMode{position:fixed;inset:0;z-index:95;background:radial-gradient(1000px 500px at 50% -10%,rgba(170,132,64,.12),transparent 60%),linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px) 0 0/100% 40px,#030405;display:flex;flex-direction:column;padding:18px 22px;gap:16px;overflow:auto}
-#raceMode .rmtop{display:flex;align-items:center;gap:18px;border-bottom:1px solid var(--line2);padding-bottom:12px}
-#raceMode #rmHead{flex:1;min-width:0}#raceMode #rmHead h2{font-family:var(--f-body);font-size:2.2rem;letter-spacing:.04em;text-transform:uppercase}
-#raceMode .rmclock{font-family:var(--f-mono);font-size:2.4rem;font-weight:700;color:var(--ink2)}
-#raceMode .rmgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;flex:1;align-content:start}
-#raceMode .kpi{min-height:150px;padding:18px 20px}#raceMode .kpi .l{font-size:1rem}#raceMode .kpi .v{font-size:clamp(2.4rem,4.6vw,4.2rem);margin-top:10px}#raceMode .kpi .s{font-size:1rem}
-#raceMode .rmalert:empty{display:none}#raceMode .rmalert{font-size:1.2rem}
-`;document.head.appendChild(st);})();

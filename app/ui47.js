@@ -41,29 +41,3 @@ function drepPlay(S,b){const d=dashData(S),svg=$('#dashMap');if(!d?.xy||!svg)ret
   DREP.raf=requestAnimationFrame(step);}
 (function(){const rs=RENDER.stint;RENDER.stint=()=>{drepStop();rs();const S=active()?.S;if(S&&proLook()&&$('#dashMap'))try{DREP.k=0;drepButton(S);}catch(e){console.error(e);}};})();
 (function(){const sv=showView;window.showView=showView=function(v){if(v!=='stint')drepStop();sv(v);};})();
-
-(function(){const st=document.createElement('style');st.textContent=`
-/* welcome: the track draws itself (the one long animation of the app: 1.2 s, then the 6 s lap) */
-html[data-look="pro"] .hero.welcome .wtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);grid-template-rows:auto auto;align-content:center;gap:6px 32px}
-html[data-look="pro"] .hero.welcome .wtop .ey{grid-column:1;align-self:end}html[data-look="pro"] .hero.welcome .wtop h1{grid-column:1;align-self:start}
-.whero{grid-column:2;grid-row:1/3}
-.whero{margin:0;display:grid;gap:6px;justify-items:end}
-.whero svg{width:100%;height:auto;overflow:visible}
-.whero .wh-bed{fill:none;stroke:var(--panel2);stroke-width:14;stroke-linejoin:round}
-.whero .wh-line{fill:none;stroke:var(--gold);stroke-width:2.5;stroke-linejoin:round;stroke-dasharray:1000;stroke-dashoffset:0}
-.whero.wh-go .wh-line{animation:whDraw 1.2s cubic-bezier(.16,1,.3,1) both}
-@keyframes whDraw{from{stroke-dashoffset:1000}to{stroke-dashoffset:0}}
-.whero .wh-dot{fill:#fff;stroke:var(--gold);stroke-width:3;opacity:0;transition:opacity 150ms ease-out}
-.whero.wh-go .wh-dot{opacity:1;transition-delay:1.1s}.whero.wh-done .wh-dot{opacity:1}
-.whero figcaption{font-size:var(--t3);color:var(--muted)}.whero figcaption b{color:var(--ink)}
-.whero .wh-again{height:30px}
-@media (max-width:900px){html[data-look="pro"] .hero.welcome .wtop{grid-template-columns:1fr}.whero{grid-column:1;grid-row:auto;justify-items:start}}
-/* dashboard: the lap on the map */
-.drep{position:absolute;right:222px;top:44px;display:flex;gap:6px;align-items:flex-end;flex-direction:column;z-index:1}
-.drep .btn{height:32px}.drep-r{font:600 var(--t2) var(--f-mono);color:var(--muted)}
-#dRep .dr-halo{fill:color-mix(in srgb,var(--gold) 25%,transparent)}#dRep .dr-dot{fill:#fff;stroke:var(--gold);stroke-width:3}
-#dRep.brk .dr-dot{stroke:#E5484D}#dRep.brk .dr-halo{fill:rgba(255,59,78,.25)}
-#dRep .dr-lbl{font:600 13px var(--f-mono);fill:#fff;paint-order:stroke;stroke:#000;stroke-width:4px}
-@media (max-width:1100px){.drep{position:static;margin:6px 8px 0}}
-@media (prefers-reduced-motion:reduce){.whero.wh-go .wh-line{animation:none}.whero .wh-dot{transition:none}}
-`;document.head.appendChild(st);})();

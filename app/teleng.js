@@ -65,17 +65,3 @@ function twLoss(D){const el=$('#twLoss');if(!el)return;
   el.querySelectorAll('.twli').forEach(b=>b.onclick=()=>{TW.lossSel=+b.dataset.i;const c=D.corners.find(z=>z.k===+b.dataset.k);twLoss(D);twZoomCorner(c);});
   // the Race Engineer opens on this corner (matched by distance), or says why it has no diagnosis for it
   el.querySelector('.twlgo').onclick=()=>{const c=top[sel];LS.set('eng:focus',{d:Math.round(c.dApex),k:c.k,ph:p.ph,at:Date.now()});$('#proNav .pn[data-n="eng"]')?.click();};}
-
-(function(){const st=document.createElement('style');st.textContent=`
-.teng .panel-h{flex-wrap:wrap;gap:8px 14px}
-.tew{overflow-x:auto}
-table.tet{width:100%;border-collapse:collapse;font:500 var(--t2) var(--f-mono)}
-table.tet th{font:600 var(--t1) var(--f-body);color:var(--muted);text-align:center;padding:4px 6px;border-bottom:1px solid var(--line);line-height:1.15}
-table.tet th.l,table.tet td.l{text-align:left}
-table.tet td{text-align:center;padding:5px 6px;border-bottom:1px solid var(--grid);white-space:nowrap}
-table.tet td.na{color:var(--faint)}
-table.tet td.tot{font-weight:700}
-table.tet td.up{color:var(--bad)}table.tet td.dn{color:var(--good)}
-table.tet tr[data-i0]{cursor:pointer}table.tet tr[data-i0]:hover td{outline:1px solid var(--line2);outline-offset:-1px}
-table.tes td.small{white-space:normal;min-width:220px;font-family:var(--f-body)}
-`;document.head.append(st);})();

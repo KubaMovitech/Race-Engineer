@@ -91,7 +91,7 @@ function liveNotify(kind,veh,d){const mode=LS.get('live:notif','class');if(mode=
 function lvBuild(){for(const f of [lvAddObs,lvAddBridgeTeam,lvAddPc,lvAddTv,lvAddFuel,lvAddForecast,lvAddBell,lvAddRace,lvAddBop,lvAddTeam])try{f();}catch(e){console.error(e);}}
 function liveSkeleton(){const v=$('#v-live');if(v.dataset.ok)return;v.dataset.ok=1;const sub=LS.get('live:sub','ops');
   v.innerHTML=`<div class="panel lvtop"><div class="panel-h lvhdr"><h2>Muretto</h2><span id="lvBadge" class="sesbadge"></span><span id="lvStat" class="lvstat"></span><span class="sp"></span>
-      <label class="f lvsel" style="min-width:180px">Sorgente<select id="lvSrc"></select></label><label class="f lvsel" style="min-width:230px">Nostra auto<select id="lvCar"></select></label>
+      <label class="f lvsel">Sorgente<select id="lvSrc"></select></label><label class="f lvsel">Nostra auto<select id="lvCar"></select></label>
       <div class="lvbtns"><button class="btn" type="button" id="lvDeb">Debrief</button><details class="menu"><summary class="btn">Squadra ▾</summary><div class="menu-list"><button type="button" id="lvNew">Crea squadra</button><button type="button" id="lvJoin">Entra con codice</button><button type="button" id="lvCode">Codice squadra</button><button type="button" id="lvSave">Salva dati</button>
         <label class="f">Avvisi a comparsa<select id="lvNotif"><option value="class">Noi e rivali (la classe nella campanella)</option><option value="all">Tutte le auto</option><option value="rivals">Solo rivali</option><option value="off">Spenti</option></select></label><div id="lvTeam" class="lvteam"></div></div></details></div></div>
     <div id="lvHelp"></div><div id="lvSess" class="lvsess"></div>
@@ -328,10 +328,6 @@ function lvFlip(host,key){const tb=host?.querySelector('tbody');if(!tb)return;co
   rows.forEach(r=>{const m=LV_MOVES[r.dataset.car];if(!m)return;if(m.until<now){delete LV_MOVES[r.dataset.car];return;}const td=r.querySelector('td.l');if(!td||td.querySelector('.lvmv'))return;
     const left=m.until-now;td.insertAdjacentHTML('afterbegin',`<span class="lvmv ${m.d>0?'gain':'lose'}${left<700?' out':''}" title="${esc(tr(m.d>0?'posizioni guadagnate negli ultimi secondi':'posizioni perse negli ultimi secondi'))}">${m.d>0?'▲':'▼'}${Math.abs(m.d)}</span>`);});
   LV_FLIP.set(host,cur);}
-(function(){const st=document.createElement('style');st.textContent=`
-.lvmv{display:inline-block;margin-right:6px;padding:0 5px;border-radius:var(--r1);font:600 var(--t2)/1.4 var(--f-mono);font-variant-numeric:tabular-nums;vertical-align:1px;transition:opacity .3s ease}
-.lvmv.gain{color:var(--good);background:color-mix(in srgb,var(--good) 16%,transparent)}.lvmv.lose{color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,transparent)}
-.lvmv.out{opacity:0}`;document.head.appendChild(st);})();
 
 // ---------- Auto ----------
 function lvCar(x){const {c,stt}=x;
