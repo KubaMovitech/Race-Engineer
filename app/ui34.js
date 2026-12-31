@@ -106,11 +106,3 @@ function lvBopPanel(x){const el=$('#lvBop');if(!el)return;const c=x.c;const trk=
   const B=BOPLIVE.buf.get(id)||[];const v=e?bopVerdict(e,F):null;
   el.innerHTML=(r?bopTable(car.cls,[[`${r.mfr} ${r.model}`,r,'x']],'x',tr('Auto')):'')+
    `<div class="lvrow" style="margin-top:8px"><span>${tr('Potenza misurata a gas pieno')}</span><b>${e?fx(e.kw,1)+' kW':B.length?`${tr('raccolta')} ${B.length}/40`:tr('serve un tratto a gas pieno')}</b></div>${v?`<div class="lvrow"><span>${tr('Controllo BOP')}</span><b class="bopv ${v.k}">${esc(v.t)}</b></div>`:''}`;}
-
-(function(){const st=document.createElement('style');st.textContent=`
-.bopbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin-bottom:12px}.bopbar .sp{flex:1}
-table.boptab td,table.boptab th{text-align:right;white-space:nowrap;padding:6px 8px}table.boptab td.l,table.boptab th:first-child{text-align:left}
-table.boptab tr.ours td{background:color-mix(in srgb,var(--gold) 16%,transparent)!important}table.boptab tr.ours td:first-child{box-shadow:inset 3px 0 var(--gold)}
-.bd{display:inline-block;font:600 var(--t1) var(--f-mono);padding:0 5px;margin-left:4px;border-radius:var(--r1)}.bd.up{color:var(--good);background:color-mix(in srgb,var(--good) 14%,transparent)}.bd.dn{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}.bd.nt{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
-.bopv{font-size:var(--t2)}.bopv.good{color:var(--good)}.bopv.bad{color:var(--bad);font-weight:700}.bopv.warn{color:var(--warn)}.bopv.info{color:var(--muted)}
-table.boptab select{min-width:200px}table.boptab td.wrap{white-space:normal;min-width:150px;max-width:300px;text-align:left}`;document.head.appendChild(st);})();

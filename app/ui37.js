@@ -9,7 +9,6 @@
 const WEB_URL='https://kubamovitech.github.io/Race-Engineer/';
 function engineerUrl(){const c=LS.get('live:team','');return c?WEB_URL+'Muretto.html#muretto&t='+encodeURIComponent(c):'';}
 function teamInviteUrl(){const c=LS.get('live:team','');return c?'http://localhost:8790/#join&t='+encodeURIComponent(c):'';}
-function teamInvite(){inviteFriend();}
 // opening an invite link
 (function(){const m=/^#(join|muretto)&t=(.+)$/.exec(location.hash);if(!m)return;let code='';try{code=decodeURIComponent(m[2]).trim();}catch(e){}if(m[1]==='muretto'&&!window.MURETTO_PAGE&&!isBridgeHost()&&/^https?:$/.test(location.protocol)){location.replace('Muretto.html'+location.hash);return;}
   history.replaceState(null,'',location.pathname);const eng=m[1]==='muretto';
@@ -22,13 +21,8 @@ function teamInvite(){inviteFriend();}
 // the page knows the team but the bridge of this PC does not (first start, reinstall): give it the same team, once
 (function(){if(!isBridgeHost())return;const c=LS.get('live:team','');if(!c||LS.get('team:synced','')===c)return;
   fetch('/team',{cache:'no-store'}).then(r=>r.json()).then(st=>{LS.set('team:synced',c);if(st&&!st.team)bridgeTeam(c).then(()=>toast(tr('Bridge collegato alla squadra'))).catch(()=>{});}).catch(()=>{});})();
-// the Squadra menu: shows the team instead of a generic label; simpler words
 function lvAddTeam(){
-  const t=teamParse(LS.get('live:team',''));const sum=$('#v-live details.menu>summary');if(sum){sum.innerHTML=t?`<span class="tmdot"></span>${esc(t.n||tr('Squadra'))} ▾`:`${tr('Collega squadra')} ▾`;sum.classList.toggle('on',!!t);}
-  const menu=$('#v-live details.menu');if(menu&&!$('#lvInviteLink')){const b=document.createElement('button');b.type='button';b.id='lvInviteLink';b.className='btn';b.textContent=tr('Invita con link');b.onclick=inviteFriend;menu.before(b);}
-  const j=$('#lvJoin');if(j)j.textContent=tr('Entra in una squadra');
-  const c=$('#lvCode');if(c){c.textContent=tr('Invita un compagno');c.onclick=teamInvite;}
-  const n=$('#lvNew');if(n&&t)n.textContent=tr('Crea un\'altra squadra');
+  $('#lvInviteLink').onclick=inviteFriend;if(teamParse(LS.get('live:team','')))$('#lvNew').textContent=tr('Crea un\'altra squadra');
   // the strip with every car on the lap, visible in every tab of the Muretto
   $('#lvSess')?.insertAdjacentHTML('afterend','<div id="lvStrip" class="lvstrip" aria-label="'+esc(tr('Posizioni sul giro'))+'"></div>');}
 
@@ -57,13 +51,3 @@ function lvBoardLast3(){const t=$('#lvStand table');if(!t||t.querySelector('th.l
     const c=l3.v.length?`<span class="l3v"><em>${l3.k}</em>${l3.v.map(v=>numIt(v,2)).join(' ')}</span>`:'<span class="muted">—</span>';
     const td=Number.isFinite(trd)&&Math.abs(trd)<20?`<b class="${trd<-0.05?'pos':trd>0.05?'neg':''}">${trd>0?'+':''}${numIt(trd,2)}</b>`:'<span class="muted">—</span>';
     const ni=inc[veh]||0;tr_.insertAdjacentHTML('beforeend',`<td class="l3">${c}</td><td>${td}</td><td>${ni?`<b class="${ni>=3?'neg':''}">${ni}</b>`:'<span class="muted">0</span>'}</td>`);});}
-
-(function(){const st=document.createElement('style');st.textContent=`
-.lvstrip:empty{display:none}.lvstrip{margin:10px 0 2px;padding:14px 10px 8px}
-.lsbar{position:relative;height:30px;border-top:2px solid rgba(255,255,255,.18);margin:0 10px}
-.lsbar .sf{position:absolute;left:0;top:-8px;width:3px;height:14px;background:repeating-linear-gradient(0deg,#fff 0 3px,#000 3px 6px)}
-.lsc{position:absolute;top:calc(-12px + var(--k,0) * 24px);transform:translateX(-50%);min-width:24px;height:22px;padding:0 4px;border-radius:var(--r3);background:var(--bg);border:2px solid var(--c);color:var(--ink);font:600 var(--t1)/18px var(--f-mono);text-align:center;opacity:.55}
-.lsc.cl{opacity:1}.lsc.rv{opacity:1;box-shadow:0 0 0 2px #F2C230}.lsc.pit{top:6px;opacity:.7}
-.lsc.us{opacity:1;z-index:2;background:var(--c);color:#0e0c09;transform:translateX(-50%) scale(1.2);box-shadow:0 0 0 2px #0e0c09,0 0 0 3px var(--c)}
-td.l3{white-space:nowrap}.l3v{font:var(--t1) var(--f-mono)}.l3v em{font-style:normal;font-size:var(--t1);color:var(--muted);margin-right:5px}
-details.menu>summary.on{color:var(--ink)}.tmdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-right:7px;box-shadow:0 0 8px var(--good);vertical-align:1px}`;document.head.appendChild(st);})();

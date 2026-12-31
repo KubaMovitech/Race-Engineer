@@ -84,7 +84,7 @@ function drawGG(gm,g0,same){
   const mx=Math.max(2,pct(la.map(Math.abs),0.995),pct(lo.map(Math.abs),0.995),pct(ra.map(Math.abs),0.995))*1.1;const cx=w/2,cy=h/2,sc=(Math.min(w,h)/2-18)/mx;
   c.strokeStyle=tok('grid');c.lineWidth=1;for(let r=0.5;r<=mx;r+=0.5){c.beginPath();c.arc(cx,cy,r*sc,0,7);c.stroke();}
   c.strokeStyle=tok('line');c.beginPath();c.moveTo(cx,10);c.lineTo(cx,h-10);c.moveTo(10,cy);c.lineTo(w-10,cy);c.stroke();
-  c.fillStyle=tok('faint');c.font='11px "IBM Plex Mono",monospace';c.textAlign='center';c.fillText('frenata',cx,14);c.fillText('trazione',cx,h-6);c.textAlign='left';c.fillText('1 G',cx+sc+3,cy-4);
+  c.fillStyle=tok('faint');c.font='11px "Titillium Web",sans-serif';c.textAlign='center';c.fillText('frenata',cx,14);c.fillText('trazione',cx,h-6);c.textAlign='left';c.fillText('1 G',cx+sc+3,cy-4);
   c.fillStyle=tok('lapA');c.globalAlpha=.25;for(let i=0;i<la.length;i+=2){c.fillRect(cx+la[i]*sc-1,cy-lo[i]*sc-1,2,2);}c.globalAlpha=1;
   const env=(E,col,dash)=>{c.strokeStyle=col;c.lineWidth=2;c.setLineDash(dash?[5,4]:[]);c.beginPath();let st=false;for(let k=0;k<=36;k++){const b=k%36,r=E[b];if(!Number.isFinite(r)){st=false;continue;}const a=(b+0.5)/36*2*Math.PI-Math.PI;const x=cx+Math.cos(a)*r*sc,y=cy-Math.sin(a)*r*sc;st?c.lineTo(x,y):c.moveTo(x,y);st=true;}c.stroke();c.setLineDash([]);};
   const Em=envelope(la,lo),Er=envelope(ra,ro);env(Er,tok('lapB'),true);env(Em,tok('lapA'),false);
@@ -132,7 +132,7 @@ function diaryRow(S,prev,suOpts){
     const diff=su&&psu&&su!==psu?svmDiff(psu,su):null;
     const dB=r.best&&p.best?r.best.time-p.best.time:NaN,dP=r.pace-p.pace;
     let seg='';if(r.best&&p.best){const g0=lapGrid(prev,p.best,2),segs=refSegments(g0),g1=lapGrid(S,r.best,2,g0.len);const ds=segs.map(s=>({n:s.name,d:(g1.t[s.e]-g1.t[s.s])-(g0.t[s.e]-g0.t[s.s])})).sort((a,b)=>a.d-b.d);const gain=ds.filter(x=>x.d<-0.02).slice(0,3),loss=ds.filter(x=>x.d>0.02).slice(-3).reverse();seg=`${gain.length?'Guadagni: '+gain.map(x=>`${x.n} <span class="pos mono">${fsign(x.d,2)}</span>`).join(', '):''}${loss.length?`${gain.length?' · ':''}Perdite: `+loss.map(x=>`${x.n} <span class="neg mono">${fsign(x.d,2)}</span>`).join(', '):''}`;}
-    changes=`<div class="fix" style="background:var(--panel2);border-radius:var(--r2);padding:9px 11px;font-size:var(--t3)"><b style="font-family:var(--f-body);letter-spacing:.05em;text-transform:uppercase;font-size:var(--t1);color:var(--gold)">Rispetto alla prova precedente</b><br>
+    changes=`<div class="fix" style="background:var(--panel2);padding:9px 11px;font-size:var(--t3)"><b style="font-family:var(--f-body);font-size:var(--t1);color:var(--gold)">Rispetto alla prova precedente</b><br>
       ${diff?(diff.length?'Setup cambiato: '+diff.slice(0,6).map(d=>`${esc(d.label)} <span class="mono">${esc(d.a)}→${esc(d.b)}</span>`).join(', ')+(diff.length>6?` e altri ${diff.length-6}`:''):'Setup identico.'):(su&&psu?'Stesso file setup.':'Indica il setup delle due prove per vedere cosa è cambiato.')}<br>
       Best <b class="mono ${dB<0?'pos':'neg'}">${fsign(dB,3)} s</b> · passo <b class="mono ${dP<0?'pos':'neg'}">${fsign(dP,3)} s</b> · gomme ant. ${fsign(r.tf-p.tf,1)} °C, post. ${fsign(r.tr-p.tr,1)} °C · pista ${fsign(r.track-p.track,1)} °C${r.SL&&p.SL?` · pattinamento ${fsign(r.SL.spin-p.SL.spin,2)} s`:''}<br>${seg}</div>`;}
   return `<div class="card"><span class="st"><span class="dot ${r.best?'good':''}"></span>${esc(S.meta.date)} ${esc((S.meta.time||'').slice(0,5))} · ${esc((S.meta.driver||'').replace(/#\d+$/,''))}<em>${esc(S.file)}</em></span>

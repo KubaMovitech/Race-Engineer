@@ -94,4 +94,4 @@ function openPcPanel(){let m=$('#mPc');if(!m){m=document.createElement('div');m.
       <div>${s.team?row(tr('Squadra'),esc(s.teamName||tr('collegata')))+row(tr('Server'),(s.relay?'Data Engineer':'MQTT pubblico')+' · '+(s.up?`<span class="pos">${tr('online')}</span>`:`<span class="neg">${tr('riconnessione…')}</span>`))+row(tr('Dati inviati'),Math.round((s.sent||0)/1024)+' KB')+(s.err&&!s.up?row(tr('Ultimo errore'),esc(s.err),'neg'):''):row(tr('Squadra'),tr('nessuna: il Muretto funziona solo su questo PC'),'muted')}</div></div>`;
     $('#pcLog').textContent=(s.log||[]).join('\n');};
   const t=setInterval(tick,2000);tick();openModal('#mPc');}
-function lvAddPc(){if(!isBridgeHost())return;const d=$('#lvDeb');if(!d||$('#lvPc'))return;const b=document.createElement('button');b.className='btn';b.type='button';b.id='lvPc';b.textContent=tr('Questo PC');b.onclick=openPcPanel;d.before(b);}
+function lvAddPc(){if(!isBridgeHost())return;const d=$('#lvDeb');if(!d||$('#lvPc'))return;const b=document.createElement('button');b.className='popi';b.type='button';b.id='lvPc';b.textContent=tr('Questo PC');b.onclick=openPcPanel;d.before(b);}

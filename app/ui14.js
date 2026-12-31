@@ -1,5 +1,5 @@
 // ================= MURETTO: vista a schede (Panoramica, Classifica, Auto, Strategia, Rivali, Meteo, Eventi) =================
-const LV_SUBS=[['ops','Postazione'],['ov','Panoramica'],['lb','Classifica'],['car','Auto'],['str','Strategia'],['riv','Rivali'],['wx','Meteo'],['ev','Eventi'],['tv','Regia TV']];
+const LV_SUBS=[['ops','Postazione'],['ov','Panoramica'],['lb','Classifica'],['car','Auto'],['str','Strategia'],['riv','Rivali'],['wx','Meteo'],['ev','Eventi'],['tv','Regia TV']],LV_MAIN=5;
 const sesKind=I=>I&&I.ses>=10?'race':I&&I.ses>=5&&I.ses<=8?'qual':I&&I.ses===9?'warm':'prac';
 const SES_BADGE={race:'Gara',qual:'Qualifica',prac:'Prove',warm:'Warmup'};
 const COMP_COL={S:'#F4F4F4',M:'#F5C518',H:'#FF3B3B',W:'#35B6FF','?':'#68635e'};
@@ -89,13 +89,18 @@ function liveNotify(kind,veh,d){const mode=LS.get('live:notif','class');if(mode=
 // The parts other files add to the page, once, right after it is built. The order matters: some look for the panel of an
 // earlier one. A new part goes here, and what it draws in LV_DRAW below: no file wraps another's function in the Muretto.
 function lvBuild(){for(const f of [lvAddObs,lvAddBridgeTeam,lvAddPc,lvAddTv,lvAddFuel,lvAddForecast,lvAddBell,lvAddRace,lvAddBop,lvAddTeam])try{f();}catch(e){console.error(e);}}
+// «Altro» shows the name of the tab chosen inside it
+function lvMore(sub){const i=LV_SUBS.findIndex(x=>x[0]===sub),b=$('#lvMore');if(!b)return;b.textContent=i>=LV_MAIN?LV_SUBS[i][1]:tr('Altro');b.classList.toggle('on',i>=LV_MAIN);}
 function liveSkeleton(){const v=$('#v-live');if(v.dataset.ok)return;v.dataset.ok=1;const sub=LS.get('live:sub','ops');
-  v.innerHTML=`<div class="panel lvtop"><div class="panel-h lvhdr"><h2>Muretto</h2><span id="lvBadge" class="sesbadge"></span><span id="lvStat" class="lvstat"></span><span class="sp"></span>
-      <label class="f lvsel" style="min-width:180px">Sorgente<select id="lvSrc"></select></label><label class="f lvsel" style="min-width:230px">Nostra auto<select id="lvCar"></select></label>
-      <div class="lvbtns"><button class="btn" type="button" id="lvDeb">Debrief</button><details class="menu"><summary class="btn">Squadra ▾</summary><div class="menu-list"><button type="button" id="lvNew">Crea squadra</button><button type="button" id="lvJoin">Entra con codice</button><button type="button" id="lvCode">Codice squadra</button><button type="button" id="lvSave">Salva dati</button>
-        <label class="f">Avvisi a comparsa<select id="lvNotif"><option value="class">Noi e rivali (la classe nella campanella)</option><option value="all">Tutte le auto</option><option value="rivals">Solo rivali</option><option value="off">Spenti</option></select></label><div id="lvTeam" class="lvteam"></div></div></details></div></div>
-    <div id="lvHelp"></div><div id="lvSess" class="lvsess"></div>
-    <nav class="lvtabs" role="tablist">${LV_SUBS.map(([k,l])=>`<button type="button" role="tab" data-sub="${k}" aria-selected="${k===sub}">${l}</button>`).join('')}</nav></div>
+  const tab=(k,l,c='')=>`<button type="button" role="tab"${c} data-sub="${k}" aria-selected="${k===sub}">${l}</button>`,pick=(id,l)=>`<label class="selb lvsel"><select id="${id}" aria-label="${l}" title="${l}"></select></label>`;
+  // one line: the tabs (the less used ones under «Altro»), what is followed, the options of the page in one menu
+  v.innerHTML=`<h1 class="vh">Muretto</h1><div class="lvtop"><nav class="lvtabs" role="tablist" aria-label="Muretto">${LV_SUBS.slice(0,LV_MAIN).map(([k,l])=>tab(k,l)).join('')}<button type="button" id="lvMore" class="lvmore">Altro</button><div id="lvMoreM">${LV_SUBS.slice(LV_MAIN).map(([k,l])=>tab(k,l,' class="popi"')).join('')}</div></nav>
+      <div class="lvbtns">${pick('lvSrc','Sorgente dei dati')}${pick('lvCar','Auto seguita')}<button class="btn" type="button" id="lvMenuB">Opzioni</button></div>
+      <div id="lvMenu"><section><h4>Disposizione della Postazione</h4><div id="opTool"></div></section>
+        <section><h4>Squadra</h4><div id="lvStat" class="lvstat"></div><div id="lvTeam" class="lvteam"></div><button type="button" class="popi" id="lvInviteLink">Invita un compagno</button><button type="button" class="popi" id="lvJoin">Entra in una squadra</button><button type="button" class="popi" id="lvNew">Crea squadra</button></section>
+        <section><h4>Avvisi a comparsa</h4><label class="selb"><select id="lvNotif" aria-label="Avvisi a comparsa"><option value="class">Noi e rivali</option><option value="all">Tutte le auto</option><option value="rivals">Solo rivali</option><option value="off">Spenti</option></select></label></section>
+        <section><button class="popi" type="button" id="lvDeb">Debrief</button><button type="button" class="popi" id="lvSave">Salva i dati ricevuti</button></section></div>
+      <div id="lvHelp"></div><div id="lvSess" class="lvsess"></div></div>
   <div id="lvRace"></div><div id="lvAlerts"></div>
   <div class="lvsub" data-p="ops"${sub!=='ops'?' hidden':''}><div id="lvOps" class="lvops"></div></div>
   <div class="lvsub" data-p="ov"${sub!=='ov'?' hidden':''}>
@@ -142,7 +147,8 @@ function liveSkeleton(){const v=$('#v-live');if(v.dataset.ok)return;v.dataset.ok
   <div class="lvsub" data-p="ev"${sub!=='ev'?' hidden':''}>
     <div class="panel"><div class="panel-h"><h3>Eventi</h3><span class="seg" id="lvEvF"><button type="button" data-f="us">Nostra auto</button><button type="button" data-f="cls">Classe</button><button type="button" data-f="riv">Rivali</button><button type="button" data-f="all">Tutti</button></span></div>
       <div class="row" id="lvEvT" style="margin-bottom:8px"></div><div id="lvEv" class="lvev" style="max-height:none"></div></div></div>`;
-  $$('#v-live .lvtabs button').forEach(b=>b.onclick=()=>{LS.set('live:sub',b.dataset.sub);$$('#v-live .lvtabs button').forEach(x=>x.setAttribute('aria-selected',x===b));$$('#v-live .lvsub').forEach(p=>p.hidden=p.dataset.p!==b.dataset.sub);renderLive(true);});
+  popMenu($('#lvMore'),$('#lvMoreM'));popMenu($('#lvMenuB'),$('#lvMenu'));lvMore(sub);
+  $$('#v-live .lvtabs [data-sub]').forEach(b=>b.onclick=()=>{LS.set('live:sub',b.dataset.sub);$$('#v-live .lvtabs [data-sub]').forEach(x=>x.setAttribute('aria-selected',x===b));lvMore(b.dataset.sub);$$('#v-live .lvsub').forEach(p=>p.hidden=p.dataset.p!==b.dataset.sub);renderLive(true);});
   $('#lvCar').onchange=e=>{LIVE.focus=e.target.value;LS.set('live:focus',LIVE.focus);renderLive(true);};
   $('#lvCls').onchange=e=>{LIVE.cls=e.target.value;LS.set('live:cls',LIVE.cls);renderLive(true);};
   const seg=(id,key,def,attr)=>{const cur=LS.get(key,def);$$('#'+id+' button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset[attr]===cur);b.onclick=()=>{LS.set(key,b.dataset[attr]);$$('#'+id+' button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderLive(true);};});};
@@ -150,8 +156,6 @@ function liveSkeleton(){const v=$('#v-live');if(v.dataset.ok)return;v.dataset.ok
   $('#lvNotif').value=LS.get('live:notif','class');$('#lvNotif').onchange=e=>LS.set('live:notif',e.target.value);
   $('#lvNew').onclick=liveNewTeam;$('#lvDeb').onclick=()=>openDebrief();
   $('#lvJoin').onclick=()=>openCode({title:tr('Entra con codice'),help:tr('Incolla il codice squadra che ti ha mandato l\'ingegnere (inizia con DE1-).'),text:'',onOk:txt=>{if(!teamParse(txt))throw new Error(tr('codice squadra non valido'));LS.set('live:team',txt.trim());liveStart();toast(tr('Collegato alla squadra'));}});
-  $('#lvCode').onclick=()=>{const c=LS.get('live:team','');if(!c){toast(tr('Nessuna squadra: creane una o entra con un codice'));return;}
-    openCode({title:tr('Codice squadra'),help:tr('Mandalo ai piloti: lo incollano nel bridge alla prima apertura (o avviandolo con -setup). Chi ha il codice vede i dati: non pubblicarlo.'),text:c});};
   $('#lvSave').onclick=()=>{const F=LIVE.field;const data={de:'live',v:1,saved:new Date().toISOString(),started:new Date().toISOString(),sc:LIVE.sc,car:LIVE.focus,drivers:[],laps:liveCarState(LIVE.focus).laps,events:liveCarState(LIVE.focus).evs,
       field:{ses:F.ses,cars:Object.fromEntries(Object.entries(F.cars).map(([k,c])=>[k,{name:c.name,cls:c.cls,drivers:c.drivers,laps:[...c.laps.values()],pits:c.pits,swaps:c.swaps}]))},wx:LIVE.wxh,forecast:LIVE.wx};
     const n=new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'_'+(LIVE.sc?.i?.trk||'sessione').replace(/\W+/g,'-')+'.de.json';
@@ -179,7 +183,7 @@ function liveDraw(force){
   if(team)st.push(`<span class="pill ${S.team==='on'?'on':S.team==='blocked'||S.team==='refused'?'bad':''}">${S.team==='on'?'● Squadra online':S.team==='refused'?'Server: accesso rifiutato':S.team==='blocked'?'Server non raggiungibile':`<span class="waitnow">${spinHTML()}Connessione al server…</span>`}${team.n?' · '+esc(team.n):''}</span>`);
   if(!team&&!local)st.push(`<span class="pill">Nessuna squadra</span>`);st.push(liveBridgeChips());$('#lvStat').innerHTML=st.join(' ');
   let help='';const hosted=!local&&location.protocol!=='file:';
-  if(!team&&!local&&!rec)help=`<p class="muted small" style="margin:6px 0 0">Il Muretto mostra in diretta telemetria, gomme, danni, meteo e classifica. Ogni pilota avvia <b>Data Engineer Bridge</b> sul PC con cui corre; l'ingegnere crea la squadra (menu «Squadra») e manda il codice ai piloti.</p>`;
+  if(!team&&!local&&!rec)help=`<p class="muted small" style="margin:6px 0 0">Il Muretto mostra in diretta telemetria, gomme, danni, meteo e classifica. Ogni pilota avvia <b>Data Engineer Bridge</b> sul PC con cui corre; l'ingegnere crea la squadra (menu «Opzioni») e manda il codice ai piloti.</p>`;
   if(hosted&&team&&LIVE.blocked>=2)help+=`<div class="warnbar" style="margin-top:8px">Questa pagina ospitata non può collegarsi a server esterni. Apri il file <b>Data_Engineer.html</b> sul PC (o <b>http://localhost:8790</b> se hai il bridge acceso) e incolla lì il codice squadra.</div>`;
   if(LIVE.err)help+=`<div class="warnbar" style="margin-top:8px">${esc(LIVE.err)}</div>`;
   const age=LIVE.L.sc&&!rec?Math.round((now-LIVE.L.scAt)/60000):0;
@@ -187,9 +191,8 @@ function liveDraw(force){
   // the guided state of the Muretto (ui52.js) on top, then the messages; rewritten only when they change
   const lh=$('#lvHelp'),hh=(typeof muGuideHTML==='function'?muGuideHTML():'')+help;if(lh._h!==hh){lh.innerHTML=hh;lh._h=hh;}if(typeof muBind==='function')muBind();const clr=$('#lvClear');if(clr)clr.onclick=liveClear;
   const cars=liveCars(),names=Object.keys(cars);if(!names.includes(LIVE.focus)){const drv=names.find(n=>cars[n].some(D=>D.car&&now-D.carAt<8000));LIVE.focus=drv||names[0]||'';}
-  const sel=$('#lvCar');const lbl=n=>{const rr=(LIVE.sc?.v||[]).find(z=>z[2]===n);return rr?R(rr).label:n;};const opts=names.map(n=>`<option value="${esc(n)}"${n===LIVE.focus?' selected':''}>${esc(lbl(n))}</option>`).join('')||`<option>${esc(tr('— nessuna auto —'))}</option>`;if(sel.dataset.o!==opts){sel.innerHTML=opts;sel.dataset.o=opts;}
+  const sel=$('#lvCar');const lbl=n=>{const rr=(LIVE.sc?.v||[]).find(z=>z[2]===n);if(!rr)return n;const l=R(rr).label,m=/#\s*\d+/.exec(l);return m?`${m[0].replace(/\s/g,'')} ${l.split('·').pop().trim().replace(m[0],'')}`.trim():l;};const opts=names.map(n=>`<option value="${esc(n)}"${n===LIVE.focus?' selected':''}>${esc(lbl(n))}</option>`).join('')||`<option>${esc(tr('— nessuna auto —'))}</option>`;if(sel.dataset.o!==opts){sel.innerHTML=opts;sel.dataset.o=opts;}
   const sc=LIVE.sc,I=sc?.i||{};const kind=sesKind(I);const stt=liveCarState(LIVE.focus),c=stt.c;const rows=liveRows(sc);const me=rows.find(r=>r.veh===LIVE.focus);
-  $('#lvBadge').innerHTML=sc?`<span class="sb ${kind}">${tr(SES_BADGE[kind])}</span>`:'';
   const ago=sc?Math.round((now-LIVE.scAt)/1000):null;
   $('#lvSess').innerHTML=sc?[['Pista',esc(I.trk),'d1'],['Sessione',SESN(I.ses)+(I.srv?' · '+esc(I.srv):''),I.srv?'':'d1'],[kind==='race'&&I.maxLaps>0&&I.maxLaps<99999?'Giri':'Tempo rimasto',kind==='race'&&I.maxLaps>0&&I.maxLaps<99999?`${me?me.laps:'—'}/${I.maxLaps}`:hms(I.rem),kind==='race'&&I.maxLaps>0&&I.maxLaps<99999?'':'d1'],['Ora in pista',hms(I.tod)],
     ['Aria',fx(I.air,1)+' °C','d2'],['Asfalto',fx(I.tt,1)+' °C','d2'],['Pioggia',Math.round((I.rain||0)*100)+'%'],['Pista bagnata',Math.round((I.wavg||0)*100)+'%'],['Grip',['verde','basso','medio','alto','gommata'][I.grip]||'—'],
@@ -328,10 +331,6 @@ function lvFlip(host,key){const tb=host?.querySelector('tbody');if(!tb)return;co
   rows.forEach(r=>{const m=LV_MOVES[r.dataset.car];if(!m)return;if(m.until<now){delete LV_MOVES[r.dataset.car];return;}const td=r.querySelector('td.l');if(!td||td.querySelector('.lvmv'))return;
     const left=m.until-now;td.insertAdjacentHTML('afterbegin',`<span class="lvmv ${m.d>0?'gain':'lose'}${left<700?' out':''}" title="${esc(tr(m.d>0?'posizioni guadagnate negli ultimi secondi':'posizioni perse negli ultimi secondi'))}">${m.d>0?'▲':'▼'}${Math.abs(m.d)}</span>`);});
   LV_FLIP.set(host,cur);}
-(function(){const st=document.createElement('style');st.textContent=`
-.lvmv{display:inline-block;margin-right:6px;padding:0 5px;border-radius:var(--r1);font:600 var(--t2)/1.4 var(--f-mono);font-variant-numeric:tabular-nums;vertical-align:1px;transition:opacity .3s ease}
-.lvmv.gain{color:var(--good);background:color-mix(in srgb,var(--good) 16%,transparent)}.lvmv.lose{color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,transparent)}
-.lvmv.out{opacity:0}`;document.head.appendChild(st);})();
 
 // ---------- Auto ----------
 function lvCar(x){const {c,stt}=x;
@@ -428,7 +427,7 @@ function lvWeather(x){const {I}=x;const wx=LIVE.wx;try{lvNow(x);}catch(e){consol
     $('#lvWx').innerHTML=`<div class="lvwx">${wx.nodes.map((n,i)=>{const fr=i/(nn-1),t=end*fr;const sky=Math.round(n.sky);const rc=n.rain>1?n.rain:n.rain*100;
       return `<div class="lvwn${Number.isFinite(I.et)&&Number.isFinite(t)&&I.et>=t&&(i===nn-1||I.et<end*(i+1)/(nn-1))?' cur':''}"><div class="t">${i===0?'inizio':i===nn-1?'fine':Math.round(fr*100)+'%'}${Number.isFinite(t)?`<small>${hms(t)}${Number.isFinite(tod0)?' · '+hhmm((tod0+t)/60):''}</small>`:''}</div>
         <div class="i">${SKYI[sky]||'·'}</div><div class="s">${esc(tr(SKY[sky]||''))}</div><div class="v">${fx(n.temp,0)} °C</div><div class="rb"><i style="width:${Math.min(100,rc||0)}%"></i></div><div class="s">pioggia ${fx(rc,0)}%</div>${n.hum>0&&n.hum<=100?`<div class="s">${tr('umidità')} ${fx(n.hum,0)}%</div>`:''}</div>`;}).join('')}</div>`;}
-  const H=LIVE.wxh||[];const cv=$('#lvWxC');if(!cv)return;const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(!r.width)return;cv.width=r.width*dpr;cv.height=r.height*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);c.font='11px "JetBrains Mono",monospace';
+  const H=LIVE.wxh||[];const cv=$('#lvWxC');if(!cv)return;const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(!r.width)return;cv.width=r.width*dpr;cv.height=r.height*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);c.font='11px "Titillium Web"';
   if(H.length<2){c.fillStyle=tok('muted');c.fillText(tr('Il grafico si riempie durante la sessione (un punto ogni 30 s)'),8,18);$('#lvWxNote').textContent='';return;}
   const L=40,Rr=40,T=12,B=22,W=r.width-L-Rr,Hh=r.height-T-B;const x0=H[0][0],x1=H[H.length-1][0];const X=t=>L+(t-x0)/((x1-x0)||1)*W;
   const temps=H.flatMap(h=>[h[1],h[2]]).filter(Number.isFinite);let t0=Math.floor(Math.min(...temps)-1),t1=Math.ceil(Math.max(...temps)+1);const Yt=v=>T+(1-(v-t0)/(t1-t0))*Hh,Yp=v=>T+(1-v)*Hh;
@@ -480,7 +479,7 @@ function carModalDraw(veh){let m=$('#mCar');if(!m){m=document.createElement('div
     <div style="margin-top:14px"><h3>Contatti e limiti</h3><div class="lvev" style="max-height:260px">${inc||`<p class="muted small">${tr('Nessun evento')}</p>`}</div></div></div>`;
   openModal('#mCar');
   // lap chart
-  const cv=$('#mCarC');const rr=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(!rr.width)return;cv.width=rr.width*dpr;cv.height=rr.height*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);g.font='11px "JetBrains Mono",monospace';
+  const cv=$('#mCarC');const rr=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(!rr.width)return;cv.width=rr.width*dpr;cv.height=rr.height*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);g.font='11px "Titillium Web"';
   const P=L.filter(l=>l[1]>0&&l[1]<best*1.15);if(P.length<2){g.fillStyle=tok('muted');g.fillText(tr('Servono almeno due giri'),8,18);return;}
   const x0=P[0][0],x1=P[P.length-1][0],y0=best*0.995,y1=Math.max(...P.map(l=>l[1]));const Lp=54,W=rr.width-Lp-10,H=rr.height-24;const X=n=>Lp+(n-x0)/((x1-x0)||1)*W,Y=t=>6+(1-(t-y0)/((y1-y0)||1))*H;
   g.strokeStyle=tok('grid');g.fillStyle=tok('faint');g.textAlign='right';niceTicks(y0,y1,4).forEach(t=>{const y=Y(t);g.beginPath();g.moveTo(Lp,y);g.lineTo(Lp+W,y);g.stroke();g.fillText(fmtLap(t).replace(/^0:/,''),Lp-4,y+3);});
@@ -496,16 +495,7 @@ function liveMapGhost(sc){const v=LIVE.ghost&&(sc?.v||[]).find(r=>r[2]===LIVE.gh
   const pad=16,s=Math.min((r.width-2*pad)/((x1-x0)||1),(r.height-2*pad)/((z1-z0)||1));const ox=(r.width-(x1-x0)*s)/2,oz=(r.height-(z1-z0)*s)/2;const a=ox+(v[21]-x0)*s,b=r.height-(oz+(v[22]-z0)*s);
   const c=cv.getContext('2d');c.save();c.setLineDash([3,3]);c.strokeStyle=tok('warn');c.lineWidth=2;c.beginPath();c.arc(a,b,12,0,7);c.stroke();c.restore();}
 
-// ---------- two-level main navigation ----------
-(function(){const GROUPS=[['ana','Analisi',['stint','tele','lap','cmp','coach']],['set','Setup',['setup','diary','bop']],['prog','Progressi',['prog']],['live','Muretto',['live']]];
-  const SUBL={str:'Solo',team:'Endurance'};const nav=$('.tabs');if(!nav||$('.mtabs'))return;
-  const main=document.createElement('nav');main.className='mtabs';main.setAttribute('role','tablist');main.innerHTML=GROUPS.map(([g,l])=>`<button type="button" class="mtab" data-group="${g}">${g==='live'?'<span class="livedot"></span>':''}${l}</button>`).join('');
-  nav.before(main);nav.classList.add('subtabs');
-  $$('.tabs .tab').forEach(t=>{if(SUBL[t.dataset.view])t.textContent=SUBL[t.dataset.view];});
-  const groupOf=v=>GROUPS.find(g=>g[2].includes(v))||GROUPS[0];
-  const sync=v=>{const g=groupOf(v);$$('.mtab').forEach(b=>b.setAttribute('aria-selected',b.dataset.group===g[0]));$$('.tabs .tab').forEach(t=>t.hidden=!g[2].includes(t.dataset.view));nav.hidden=g[2].length<2;};
-  $$('.mtab').forEach(b=>b.onclick=()=>{const g=GROUPS.find(x=>x[0]===b.dataset.group);const last=LS.get('grp:'+g[0],g[2][0]);showView(g[2].includes(last)?last:g[2][0]);});
-  const os=showView;window.showView=showView=function(v){os(v);LS.set('grp:'+groupOf(v)[0],v);sync(v);};
-  sync(LS.get('tab','stint'));})();
+// the tabs of the page groups (Telemetria, Giro, Confronto…): shown beside the title (head.js)
+(function(){const nav=$('.tabs');if(!nav)return;nav.classList.add('subtabs');const n={str:'Solo',team:'Endurance'};$$('.tabs .tab').forEach(t=>{if(n[t.dataset.view])t.textContent=n[t.dataset.view];});})();
 
 function liveClear(){const L=LIVE.L;L.drivers={};L.sc=null;L.scAt=0;L.buf={};L.field={ses:'',cars:{},stream:[],streamSet:new Set()};L.wx=null;L.wxh=[];L.rst=null;NOTIF.length=0;LIVE.dirty=true;renderLive(true);}

@@ -155,7 +155,7 @@ function archiveOpen(S,page){
   if(TW.SA!==S||!S.laps.some(l=>l.i===TW.a&&l.complete))archiveFocus(S);
   if(page==='lab'||page==='sources'){LAB.tab=page==='lab'?0:2;LAB.mode=0;LAB.garage=false;proGo('lab');}
   else if(page==='ref')archiveUseRef(S);
-  else if(page==='tel'){LS.set('pgrp:tel','tele');proGo('tel');}
+  else if(page==='tel')teleGo();
   else proGo('dash');
 }
 // The user's own session to lay a reference on: the one in use, else the latest on the same track.
@@ -163,7 +163,7 @@ const archiveMine=R=>[active()?.S,...lds().slice().sort((a,b)=>srcAbs(b)-srcAbs(
 function archiveUseRef(R){
   const S=archiveMine(R),lap=R.best||R.laps.find(l=>l.complete);if(!S||!lap)return;
   $('#gSess').value=S.id;LS.set('sess',S.id);archiveFocus(S);LAB.D=null;
-  Object.assign(TW,{SA:S,a:S.best.i,SB:R,b:lap.i,auto:false});LS.set('pgrp:tel','tele');proGo('tel');
+  Object.assign(TW,{SA:S,a:S.best.i,SB:R,b:lap.i,auto:false});teleGo();
 }
 // Read the ticked files, then open the session. Nothing else is read.
 async function archiveLoad(row,btn,take){

@@ -52,7 +52,7 @@ try{for(const lang of ['it'])for(const [width,height] of [[1366,768],[1920,1080]
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);checks++;
   if(screens)await p.screenshot({path:path.join(screens,`${lang}-${width}-telemetry.png`)});
   // map coloured by balance (same thresholds as the Race Engineer): the mode exists and draws without errors
-  assert.equal(await p.evaluate(()=>{const b=document.querySelector('#twMode [data-m="bal"]');if(!b)return false;b.click();const ok=TW.map.mode==='bal';document.querySelector('#twMode [data-m="line"]').click();return ok;}),true);checks++;
+  assert.equal(await p.evaluate(()=>{const s=document.querySelector('#twMode'),set=v=>{s.value=v;s.dispatchEvent(new Event('change',{bubbles:true}));return TW.map.mode===v;};return set('bal')&&set('line');}),true);checks++;
   // «Apri diagnosi» on the second corner of the list opens the Race Engineer on that corner (it opened the next one)
   const fo=await p.evaluate(async()=>{LS.set('tw:side','loss');const L=TW.SA.laps.filter(l=>l.complete).sort((a,b)=>a.time-b.time);TW.SB=TW.SA;TW.a=L[L.length-1].i;TW.b=L[0].i;TW.auto=false;RENDER.tele();
     await new Promise(r=>setTimeout(r,600));const it=document.querySelectorAll('#twLoss .twli');if(it.length<2)return {skip:true};it[1].click();await new Promise(r=>setTimeout(r,300));
@@ -84,7 +84,7 @@ try{for(const lang of ['it'])for(const [width,height] of [[1366,768],[1920,1080]
   // waits (wait.js): the start screen is gone; a busy button keeps its size, shows the spinner, ignores a second press
   // and comes back as it was; a connection being made reads «in corso», not «non risponde»
   assert.equal(await p.evaluate(()=>!!document.getElementById('boot')),false);checks++;
-  const bz=await p.evaluate(async()=>{const b=document.querySelector('#btnFiles');const html=b.innerHTML,w=b.getBoundingClientRect().width;let mid;
+  const bz=await p.evaluate(async()=>{const b=document.querySelector('#btnLoad');const html=b.innerHTML,w=b.getBoundingClientRect().width;let mid;
     await withBusy(b,()=>new Promise(r=>setTimeout(()=>{mid={aria:b.getAttribute('aria-busy'),spin:!!b.querySelector('.spin'),w:b.getBoundingClientRect().width,again:withBusy(b,()=>1)};r();},300)));
     return {aria:mid.aria,spin:mid.spin,dw:Math.abs(mid.w-w),again:await mid.again,same:b.innerHTML===html,busy:b.classList.contains('is-busy')};});
   assert.deepEqual(bz,{aria:'true',spin:true,dw:0,again:undefined,same:true,busy:false});checks++;
@@ -95,13 +95,14 @@ try{for(const lang of ['it'])for(const [width,height] of [[1366,768],[1920,1080]
   if(width===1366){const o=await ctx.newPage();o.on('pageerror',e=>errors.push('#ov: '+e.message));
     await o.addInitScript(()=>document.addEventListener('DOMContentLoaded',()=>{window.__dcl={boot:!!document.getElementById('boot'),ov:document.documentElement.classList.contains('ovmode')};}));
     await o.goto(url+'#ov');await o.waitForFunction(()=>window.__dcl);assert.deepEqual(await o.evaluate(()=>window.__dcl),{boot:false,ov:true});checks++;await o.close();}
-  await p.evaluate(n=>proGo(n),'live');await p.waitForSelector('#lvInviteLink');
-  await p.locator('#lvInviteLink').click();await p.waitForSelector('#mInvite:not([hidden])');
+  await p.evaluate(n=>proGo(n),'live');await p.waitForSelector('#lvMenuB');
+  // the invitation is in «Opzioni», with the other things of the team
+  const invite=async()=>{await p.locator('#lvMenuB').click();await p.locator('#lvInviteLink').click();await p.waitForSelector('#mInvite:not([hidden])');};await invite();
   assert.equal(await p.locator('#inviteUrl').count(),0);checks++;
   await p.locator('#mInvite [data-close]').click();
   // A browser-only team fixture. No real team is created and liveStart is never called with this code.
   await p.evaluate(()=>{LS.set('live:team',teamMake({name:'Desktop Test',host:'example.invalid',wp:443,tp:8883}));});
-  await p.locator('#lvInviteLink').click();
+  await invite();
   const link=await p.locator('#inviteUrl').inputValue();assert.match(link,/^http:\/\/localhost:8790\/#join&t=DE1-/);checks++;
   assert((await p.locator('#inviteMessage').inputValue()).includes(link));checks++;
   await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.__copied=text;}}}));

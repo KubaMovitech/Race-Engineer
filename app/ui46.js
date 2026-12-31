@@ -1,5 +1,5 @@
 // ================= MOTION: scroll reveal, loading skeleton, toast kinds =================
-// Only transform and opacity move, 100–300 ms (one exception: the lap drawing of ui47), and with prefers-reduced-motion only short fades remain (see pro.css «motion»). Changing page is instant (2.24).
+// Only transform and opacity move, 100–300 ms (one exception: the lap drawing of ui47), and with prefers-reduced-motion only short fades remain (see componenti.css). Changing page is instant (2.24).
 // The Muretto refreshes every second: it never gets entry animations, so live numbers do not flicker.
 const MOTION_OK=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches;
 

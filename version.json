@@ -1,19 +1,22 @@
 {
  "app": {
   "file": "Data_Engineer.html",
-  "sha256": "dd93b33f519f443730e61b07175d4e468d9fa1e3fe170991295aef8b976f2c94"
+  "sha256": "6b102dfc1f2b72218ce9df5d73fdf17de3dd29d7edb34c15747e5436bded9a2c"
  },
  "bridge": {
   "file": "DataEngineerBridge.exe",
-  "sha256": "2c1630ed510904c2c34731600c90794c3ebff1d3891871393d4979829f79227a"
+  "sha256": "a4e98e7ff1a28ee26f4ac1b1333d190a6a352001b036bffcb31520b08eb1a2ea"
  },
  "date": "2026-12-31",
  "notes": [
-  "Telemetrie senza doppioni: Data Engineer le legge dalle cartelle di LMU e non ne tiene più una seconda copia nel browser. Le copie vecchie si tolgono da sole, una alla volta, solo dopo aver controllato che il file sul PC sia identico.\r",
-  "I file che importi da altrove e i giri di riferimento ★ li tiene Data Engineer in una sua cartella: restano anche se pulisci LMU.\r",
-  "Se cancelli una telemetria dalle cartelle di LMU non si riapre più, e la Libreria lo dice. Storico, tempi e giri migliori restano.\r",
-  "Due finestre aperte insieme non si cancellano più a vicenda le ultime uscite nello storico.\r"
+  "Telemetria: i grafici si vedono subito, senza scorrere. I due giri si scelgono in alto e la curva dove perdi di più è già pronta da aprire.\r",
+  "Panoramica: una mappa sola che dice dove perdi e dove guadagni, i tempi per settore e le gomme. La curva peggiore è la stessa della Telemetria.\r",
+  "Muretto: in alto una sola fascia con la decisione e quattro numeri. Dopo il primo giro trovi già una stima della prima sosta, scritta come stima. La stella per segnare un rivale compare passando sulla sua riga.\r",
+  "Race Engineer: in vista restano solo i problemi, i controlli a posto si aprono con un clic.\r",
+  "L'oro ora indica solo la tua auto, il tuo giro e il pulsante principale della pagina. Pista e auto si leggono una volta sola, in alto.\r",
+  "Sui grafici della Telemetria la rotella scorre la pagina; per ingrandire tieni premuto Ctrl e gira la rotella.\r",
+  "Corretto: «Apri in Telemetria» a volte apriva il confronto invece dei grafici. Corretti i testi dell'overlay che non si leggevano e i titoli dei riquadri del Muretto che si coprivano a gara avanzata.\r"
  ],
- "sig": "1mMNoBDbxYdYb11inbDzRTx1Zs09MCR6QaMmIaYAlRHfSrWTmMdBTfIDFdXolr/nOkYdkUoXjHQ0taGW6Dz+AA==",
- "version": "3.10.0"
+ "sig": "E6SiBs1ozkSBGddQP5vBl24OgkTjhoSa5JEoyWrV31r8PbpWw3/wGUr6ZlYFUaXvbbn5rsEC9WzmzQkqnRsPDA==",
+ "version": "4.0.0"
 }

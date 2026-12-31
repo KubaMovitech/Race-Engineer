@@ -20,8 +20,8 @@ function proCornerCards(D){return `<div class="pcc">${D.corners.map(c=>{const b=
     <div class="pcv"><span>${tr('Vel. min')}<b>${fx(c.vMin,0)} <small>km/h</small></b></span><span>${tr('Frenata')}<b>${c.brake!=null?Math.round(c.dApex-c.brake)+' <small>m</small>':'—'}</b></span></div>
     ${hint?`<div class="pcn"><i></i>${esc(hint)}</div>`:`<div class="pcn n">${tr('Marcia')} ${fx(c.gear,0)} · ${tr('uscita')} ${fx(c.vExit,0)} km/h</div>`}</button>`;}).join('')}</div>`;}
 
-(function(){const rt=RENDER.tele;RENDER.tele=()=>{rt();const D=TW.D;const body=$('#twBody');if(!D||!body||!proLook())return;
-  try{const tr_=body.querySelector('.twtr');if(!tr_)return;
+(function(){const rt=RENDER.tele;RENDER.tele=()=>{rt();const D=TW.D;const body=$('#twBody');if(!D||!body)return;
+  try{const tr_=body.querySelector('.twtop');if(!tr_)return;
     tr_.insertAdjacentHTML('afterend',`<div class="panel pevp"><div class="panel-h"><h3>${tr('Eventi curva per curva')}</h3><span class="muted small">${D.gB?tr('secondi: il tuo giro B, accanto il riferimento A · clic per zoomare'):tr('secondi nel giro · clic per zoomare')}</span></div>${evTable(D)}</div>
       <div class="panel" id="twLn"></div>
       <div class="panel" id="twSx"></div>
@@ -31,19 +31,3 @@ function proCornerCards(D){return `<div class="pcc">${D.corners.map(c=>{const b=
     body.querySelectorAll('.evt tr[data-c]').forEach(b=>b.onkeydown=e=>{if(e.key==='Enter')b.click();});
     body.querySelectorAll('.pcard[data-c],.pai2 .pfr[data-c],.evt tr[data-c]').forEach(b=>b.onclick=()=>{twZoomCorner(D.corners.find(c=>c.k===+b.dataset.c));$('.twmapp')?.scrollIntoView({behavior:'smooth',block:'start'});});
   }catch(e){console.error(e);}};})();
-
-(function(){const st=document.createElement('style');st.textContent=`
-.pcmpr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:16px 0}
-.psec td,.psec th{text-align:right}.psec .l{text-align:left}.psec b.up{color:#EE6B6F}.psec b.dn{color:#4CC38A}.psec .ptot td{border-top:1px solid var(--line);font-weight:600}
-.pai2 .psp{color:var(--gold2)}.pai2 .pfr{cursor:pointer}.pai2 .pfr:hover{border-color:var(--line2)}
-.pcc{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(170px,1fr);gap:10px;overflow-x:auto;padding-bottom:4px}
-.pcard{text-align:left;border:1px solid var(--line);border-radius:var(--r3);background:rgba(255,255,255,.02);color:inherit;padding:10px 12px;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:8px}
-.pcard:hover{border-color:var(--line2);background:rgba(255,255,255,.04)}
-.pch{display:flex;justify-content:space-between;align-items:center}.pch b{font:600 var(--t4) var(--f-body);color:var(--ink)}.pch em{font:600 var(--t3) var(--f-mono);font-style:normal}
-.pcard.hi .pch em{color:#EE6B6F}.pcard.ok .pch em{color:#4CC38A}.pcard.eq .pch em{color:var(--ink2)}.pch em.n{color:var(--ink2)}
-.pcv{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pcv span{font-size:var(--t2);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}.pcv b{display:block;font:600 var(--t4) var(--f-mono);color:var(--ink);text-transform:none;letter-spacing:0}.pcv small{font-size:var(--t1);color:var(--muted)}
-.pcn{font-size:var(--t2);color:var(--muted);display:flex;gap:6px;align-items:flex-start;line-height:1.3}.pcn i{width:8px;height:8px;border-radius:50%;flex:none;margin-top:4px;background:var(--ink2)}
-.pcard.hi .pcn i{background:#E5484D}.pcard.ok .pcn i{background:#4CC38A}.pcn.n{color:var(--muted)}
-.pccp{margin-bottom:16px}
-@media (max-width:900px){.pcmpr{grid-template-columns:1fr}}
-`;document.head.appendChild(st);})();

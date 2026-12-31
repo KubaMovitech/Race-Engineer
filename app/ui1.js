@@ -327,8 +327,8 @@ function drawCmp(SA,la,SB,lb){
   const tot=la.complete&&lb.complete?lb.time-la.time:gb.t[gb.n-1]-ga.t[ga.n-1];   // complete laps: from the lap times (exact), not from the last point of the 2 m grid
   const worst=[...rows].sort((a,b)=>Math.abs(b.dt)-Math.abs(a.dt)).slice(0,3);
   $('#cmpHead').innerHTML=`
-    <div class="kpi ${la.invalid?'inv':''}"><div class="l" style="color:var(--lapB)">A · riferimento · ${esc((SA.meta.driver||'').replace(/#\d+$/,''))}</div><div class="v">${fmtLap(la.time)}</div><div class="s">giro ${la.num}${la.invalid?' · non valido':''} · ${esc(SA.label)}</div></div>
-    <div class="kpi ${lb.invalid?'inv':''}"><div class="l" style="color:var(--lapA)">B · il tuo giro · ${esc((SB.meta.driver||'').replace(/#\d+$/,''))}</div><div class="v">${fmtLap(lb.time)}</div><div class="s">giro ${lb.num}${lb.invalid?' · non valido':''} · ${esc(SB.label)}</div></div>
+    <div class="kpi ${la.invalid?'inv':''}"><div class="l">A · riferimento · ${esc((SA.meta.driver||'').replace(/#\d+$/,''))}</div><div class="v">${fmtLap(la.time)}</div><div class="s">giro ${la.num}${la.invalid?' · non valido':''} · ${esc(SA.label)}</div></div>
+    <div class="kpi ${lb.invalid?'inv':''}"><div class="l">B · il tuo giro · ${esc((SB.meta.driver||'').replace(/#\d+$/,''))}</div><div class="v">${fmtLap(lb.time)}</div><div class="s">giro ${lb.num}${lb.invalid?' · non valido':''} · ${esc(SB.label)}</div></div>
     <div class="kpi"><div class="l">Distacco B − A</div><div class="v" style="color:${tot>0?'var(--bad)':'var(--good)'}">${fsign(tot,3)} s</div><div class="s">${tot>0?'B perde (più lento di A)':'B guadagna (più veloce di A)'}</div></div>
     <div class="kpi"><div class="l">Tratti decisivi</div><div class="v txt" style="font-size:var(--t4)">${worst.map(r=>`T${r.k} <span class="mono" style="color:${r.dt>0?'var(--bad)':'var(--good)'}">${fsign(r.dt,2)}</span>`).join(' · ')}</div></div>`;
   $('#cmpLegend').innerHTML=`<span><i style="background:var(--good)"></i>B guadagna</span><span><i style="background:var(--bad)"></i>B perde</span>`;

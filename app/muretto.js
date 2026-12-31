@@ -3,7 +3,7 @@
 // published as Muretto.html next to the app and the engineer's invite link opens it. The driver keeps the full app,
 // Muretto included, on the bridge. Here the page always stays on the Muretto: showView opens it whatever is asked,
 // the engineer profile is the default and the app chrome (sessions, files, menu, version) is hidden by the
-// «MURETTO PAGE» section of grafite.css, keyed on html[data-app="muretto"].
+// «MURETTO PAGE» section of pagine.css, keyed on html[data-app="muretto"].
 // Not in tools/overrides.txt: that map covers the full app only; this file wraps showView in this page alone.
 document.documentElement.dataset.app='muretto';
 (function(){

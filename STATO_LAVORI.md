@@ -558,3 +558,15 @@ migliore corrisponde un tempo migliore a Silverstone (correlazione 0,74 su 99 pa
 - Archivio: due finestre che aggiungono allo storico nello stesso momento non si cancellano più l'aggiunta. Il programma se ne accorge e l'app unisce le due (nella 3.9.0 vinceva l'ultima).
 - Un file aperto mentre l'app si avvia non resta più a metà.
 - Prova nuova `tools/smoke_file.js` (26 controlli); con tre guasti messi apposta fallisce.
+
+## 4.0.0 · grafica nuova (31/12/2026)
+
+- Telemetria: grafici nella prima schermata, un solo posto per i due giri, curva peggiore già scelta. Panoramica: una mappa sola con la stessa curva peggiore.
+- Muretto: una fascia con la decisione e quattro numeri; stime sulla prima sosta già dopo un giro, scritte come stime.
+- Race Engineer: in vista solo i problemi, i controlli a posto sono in un riquadro chiuso.
+- Stili: da 13 file a 4, da oltre 300 colori scritti a mano a 40, 16 forzature. Confrontate 354 schermate prima e dopo la pulizia.
+- Corretto: «Apri in Telemetria» apriva l'ultima scheda usata invece dei grafici. Corretto: nell'overlay le intestazioni avevano testo grigio su oro.
+- La prova grafica ripetuta per 7 minuti di gara ha trovato quello che una passata sola non vede: 47 comandi nel Muretto a 1920 px, titoli dei riquadri coperti e testi dell'overlay
+  poco leggibili. Corretti; ora la prova guarda anche questi.
+- Le prove `smoke_dati`, `smoke_fonti`, `smoke_vivo` e `smoke_desktop` sono scritte per il programma senza archivio (`-demo` senza `-data`), com'è online.
+- Non provato: Muretto e Modalità gara durante una gara vera; la prova usa il programma con i dati simulati.

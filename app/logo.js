@@ -34,6 +34,6 @@ function deLogo(kind='mono',ink='oro'){
     tile:[1024,1024,0,at(154.5,200.809,2.59434,M)]}[kind];
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${ink==='oro'?DE_ORO:''}${kind==='tile'?'<rect width="1024" height="1024" rx="211" fill="#080808"/>':''}<g fill-rule="evenodd" fill="${ink==='oro'?'url(#oro)':ink}" transform="translate(${pad} ${pad})">${body}</g></svg>`;}
 const deLogoURL=(kind,ink)=>'data:image/svg+xml,'+encodeURIComponent(deLogo(kind,ink));
-// .delogo shows --de-mark (monogram), .delogo.bar and .delogo.full the versions with the lettering (workstation.css)
+// .delogo shows --de-mark (monogram), .delogo.bar and .delogo.full the versions with the lettering (componenti.css)
 function deMarks(){const r=document.documentElement.style;for(const [k,n] of [['mono','--de-mark'],['bar','--de-bar'],['full','--de-full']])r.setProperty(n,`url("${deLogoURL(k)}")`);}
 deMarks();

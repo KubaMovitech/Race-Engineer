@@ -31,7 +31,7 @@ function liveLapsLoss(stt){ // measured pit losses for our car: pit laps − pac
   return res;}
 
 function drawGap(series){const cv=$('#lvGap');if(!cv)return;const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(!r.width)return;cv.width=r.width*dpr;cv.height=r.height*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);
-  const S=series.map(s=>({...s,gs:s.gs.slice(-40)})).filter(s=>s.gs.length>1);c.font='11px "JetBrains Mono",monospace';
+  const S=series.map(s=>({...s,gs:s.gs.slice(-40)})).filter(s=>s.gs.length>1);c.font='11px "Titillium Web"';
   if(!S.length){c.fillStyle=tok('muted');c.fillText(tr('Il grafico dei distacchi compare dopo qualche giro'),8,18);return;}
   const xs=S.flatMap(s=>s.gs.map(g=>g[0])),ys=S.flatMap(s=>s.gs.map(g=>g[1]));const x0=Math.min(...xs),x1=Math.max(...xs);let y0=Math.min(0,...ys),y1=Math.max(0,...ys);const pad=(y1-y0)*0.1||1;y0-=pad;y1+=pad;
   const L=44,R=10,T=10,B=22,W=r.width-L-R,H=r.height-T-B;const X=x=>L+(x-x0)/((x1-x0)||1)*W,Y=y=>T+(1-(y-y0)/(y1-y0))*H;

@@ -29,9 +29,9 @@ function compPanelHTML(){const SA=TW.SA,lA=SA?.laps.find(l=>l.i===TW.a);if(!lA)r
   return `<div class="pcomp pcline">${now?(now.length?`<span class="pcw2" title="${esc(tr('Le differenze di tempo possono venire da qui e non dalla guida'))}"><b>⚠ ${tr('A e B non sono nelle stesse condizioni')}:</b> ${now.map(d=>`<span>${d.t}</span>`).join('')}</span>`
       :`<span class="pcok">✓ ${tr('A e B confrontabili')}</span>`):`<span class="muted small">${tr('Scegli un riferimento A')}</span>`}
     ${sug.length&&(!now||now.length)?`<span class="psug"><span class="muted small">${tr('Riferimenti più simili')}:</span>${sug.map(x=>`<button type="button" class="btn psb${SB===x.S&&TW.b===x.l.i?' on':''}" data-s="${esc(x.S.id)}" data-l="${x.l.i}" title="${esc(x.D.length?x.D.map(d=>d.t).join(' · '):tr('stesse condizioni'))}">${lapTxt(x.S,x.l)}</button>`).join('')}</span>`:''}</div>`;}
-(function(){const rt=RENDER.tele;RENDER.tele=()=>{rt();const head=$('#twBody .twhead .twmeta');if(!head||!TW.SA)return;
+(function(){const rt=RENDER.tele;RENDER.tele=()=>{rt();const head=$('#twPopA .twmeta');if(!head||!TW.SA)return;
   try{head.insertAdjacentHTML('beforeend',compPanelHTML());
-    $$('#twBody .psb').forEach(b=>b.onclick=()=>{const S=byId(b.dataset.s);if(!S)return;TW.SB=S;TW.b=+b.dataset.l;TW.auto=false;RENDER.tele();});}catch(e){console.error(e);}};})();
+    $('#twPA')?.classList.toggle('odd',!!$('#twPopA .pcw2'));$$('#twPopA .psb').forEach(b=>b.onclick=()=>{const S=byId(b.dataset.s);if(!S)return;TW.SB=S;TW.b=+b.dataset.l;TW.auto=false;RENDER.tele();});}catch(e){console.error(e);}};})();
 
 // ---------- 2. guided setup test: hypothesis, one change, what to measure, result ----------
 // which measured number answers each kind of problem (the same table as «Il cambio ha funzionato?»)
@@ -142,23 +142,3 @@ function adviceShape(card,f){if(card.dataset.shaped)return;card.dataset.shaped=1
         if(a==='drop'&&!t._last){ptSave(L.filter(y=>y.id!==t.id));}else{x.closed=a;x.res=t._last||null;ptSave(L);}renderEng();});}
     const hh=ptHistHTML(S);if(hh)(el.querySelector('.pplan')||host)?.insertAdjacentHTML('beforeend',hh);
   }catch(e){console.error(e);}};})();
-
-(function(){const st=document.createElement('style');st.textContent=`
-.pcomp{margin-bottom:16px}.pcw2{border:1px solid rgba(255,159,67,.4);background:rgba(255,159,67,.08);border-radius:var(--r2);padding:8px 12px;font-size:var(--t3)}.pcw2 span{display:inline-block;margin:0 10px 0 4px;color:var(--ink)}.pcw2 small{display:block;color:var(--muted);margin-top:4px}
-.pcok{color:#4CC38A;font-size:var(--t3)}
-.psug{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.psb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;height:auto!important;padding:6px 12px;text-align:left}
-.psb b{font:600 var(--t3) var(--f-mono)}.psb small{font-size:var(--t1);color:var(--muted);text-transform:none;letter-spacing:0}.psb.on{border-color:var(--gold)}
-.ptest2{margin-bottom:16px;border-color:var(--gold)!important}
-.pthyp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;margin-bottom:12px}.pthyp>div{display:flex;flex-direction:column;gap:2px;min-width:0}
-.pthyp span{font-size:var(--t1);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}.pthyp b{color:var(--ink)}.pthyp div:first-child{grid-column:1/-1}.pthyp input{width:100%}
-.ptwait{border:1px dashed var(--line);border-radius:var(--r2);padding:10px 12px;color:var(--ink2);margin:0}
-.ptres{font-size:var(--t4);margin:4px 0 10px}.ptres b{font-size:var(--t5)}.ptres span{font-size:var(--t3);color:var(--muted)}
-.ptt{max-width:520px;margin-bottom:10px}
-.pthist{margin-top:12px}.pthist summary{cursor:pointer;color:var(--muted)}.pth{font-size:var(--t3);padding:4px 0;border-bottom:1px solid var(--line)}
-.ef .eh{font:600 var(--t1) var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:10px 0 4px}
-.ef .echk{font-size:var(--t3);color:var(--ink2);border-left:2px solid #4CC38A;padding:2px 0 2px 8px}
-.ef .ewhy{margin-top:8px}.ef .ewhy summary{cursor:pointer;color:var(--muted);font-size:var(--t2)}.ef .ewhy p{margin:6px 0 0}
-.ef .ppb{margin-top:10px}
-.ppl .ptgo,.ppl .ppd{grid-column:3}.ppl .ptgo{align-self:end}.ppl .ppd{align-self:start}.ppl>span.ppn{grid-row:span 2}.ppl>div{grid-row:span 2}
-
-`;document.head.appendChild(st);})();

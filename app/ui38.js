@@ -105,21 +105,18 @@ function engFindings(D,S,su,laps){const F=[];const add=(a,s,t,ev,why,fx=[],o={})
 
 // ---------- the report ----------
 function engPlan(F){const used=new Set();const out=[];[...F].filter(f=>f.s>0&&f.fx.some(x=>!x.conflict)).sort((a,b)=>b.s-a.s||ENG_ORDER.indexOf(a.a)-ENG_ORDER.indexOf(b.a)).forEach(f=>{if(out.length>=3||used.has(f.a))return;used.add(f.a);out.push(f);});return out;}
-function engHTML(D,S,su,laps,mismatch){const F=engFindings(D,S,su,laps);const P=engPlan(F);const nb=F.filter(f=>f.s===2).length,nw=F.filter(f=>f.s===1).length;
-  const RL=chqReliability(S,laps,'bal',{});const conf=`<span title="${esc(RL.why.join(' · '))}">${tr(RL.label)}</span>`;
+// the checks that are fine are one closed line: a page full of «OK» hides the rows that need work
+function engOk(ok){return `<details class="eok"><summary>${ok.length} ${ok.length===1?tr('controllo a posto'):tr('controlli a posto')}</summary>${ok.map(f=>`<div class="eokr"><b>${esc(f.t)}</b><span>${esc(f.ev.join(' · '))}</span>${f.why?`<small>${esc(f.why)}</small>`:''}</div>`).join('')}</details>`;}
+function engHTML(D,S,su,laps,mismatch){const F=engFindings(D,S,su,laps);const P=engPlan(F);
   const fxRow=x=>`<div class="efx"><span class="kv"><span>${esc(tr(x.label))}</span></span><b>${esc(x.dir)}</b>${x.now?`<span class="enow">${tr('ora')} <span class="mono">${esc(x.now)}</span></span>`:''}${x.why?`<small>${esc(x.why)}</small>`:''}${x.conflict?`<small class="ecf">⚠ ${tr('in contrasto con')} «${esc(x.conflict)}»: ${tr('risolvi prima quello più importante')}</small>`:''}</div>`;
   const card=f=>`<div class="ef s${f.s}"><div class="eft"><i></i><b>${esc(f.t)}</b>${f.d!=null?`<button class="btn icon etl" type="button" data-d="${Math.round(f.d)}" title="${esc(tr('Apri il punto in Telemetria'))}">⌖</button>`:''}${f.card?`<button class="btn etech" type="button" data-card="${esc(f.card.id)}" title="${esc(tr('Apri la scheda in Analisi tecnica'))}">${tr('Analisi')} →</button>`:''}</div>
     ${f.ev.length?`<div class="eev">${f.ev.map(e=>`<span>${esc(e)}</span>`).join('')}</div>`:''}${f.why?`<p>${esc(f.why)}</p>`:''}${f.fx.length?`<div class="efxs">${f.fx.map(fxRow).join('')}</div>`:''}</div>`;
   const areas=ENG_AREAS.map(([k,l,ic])=>{const L=F.filter(f=>f.a===k).sort((a,b)=>b.s-a.s);const worst=L.reduce((m,f)=>Math.max(m,f.s),-1);
     return `<div class="panel ea s${Math.max(0,worst)}"><div class="eah"><span class="eic">${ic}</span><h3>${tr(l)}</h3><span class="ebadge s${Math.max(0,worst)}">${worst<=0?tr('a posto'):worst===1?tr('da controllare'):tr('importante')}</span></div>
-      ${L.filter(f=>f.s>0).map(card).join('')}${(()=>{const ok=L.filter(f=>f.s===0);if(!ok.length)return L.length?'':`<p class="muted small">${tr('Nessun dato per questa area in questa telemetria')}</p>`;
-        return `<details class="eok"${L.some(f=>f.s>0)?'':' open'}><summary>✓ ${ok.length} ${ok.length===1?tr('controllo a posto'):tr('controlli a posto')}</summary>${ok.map(f=>`<div class="eokr"><b>${esc(f.t)}</b><span>${esc(f.ev.join(' · '))}</span>${f.why?`<small>${esc(f.why)}</small>`:''}</div>`).join('')}</details>`;})()}</div>`;}).join('');
+      ${L.filter(f=>f.s>0).map(card).join('')}${(()=>{const ok=L.filter(f=>f.s===0);return ok.length?engOk(ok):L.length?'':`<p class="muted small">${tr('Nessun dato per questa area in questa telemetria')}</p>`;})()}</div>`;}).join('');
   const T=D.raw?.T||{};const tyreMini=['FL','FR','RL','RR'].map(w=>{const t=T[w];if(!t)return '';const col=x=>!Number.isFinite(x)?'#333':x<70?'#5B8DEF':x<78?'#4FB3C8':x<92?'#4CC38A':x<102?'#F2C230':'#E5484D';const o=w.endsWith('L')?[t.O,t.C,t.I]:[t.I,t.C,t.O];
     return `<div class="etm"><b>${w}</b><div>${o.map(v=>`<i class="tchip" style="--c:${col(v)}">${fx(v,0)}</i>`).join('')}</div><small>${fx(t.p,1)} kPa · ${fx(t.carc,0)}°</small></div>`;}).join('');
-  const nAll=S.laps.filter(l=>l.complete&&!l.invalid).length;
-  return `<div class="panel pfacts">${[[tr('Giri letti'),`${laps.length} ${tr('su')} ${nAll}`,`${tr('affidabilità')} ${conf}`],[tr('Setup'),esc(su?su.name:tr('nessuno')),su?'':tr('indicazioni senza i valori attuali')],
-      [tr('Importanti'),nb,'',nb?'bad':''],[tr('Da controllare'),nw,'',nw?'warn':'']].map(([l,v,s,c])=>`<div class="${c||''}"><span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`).join('')}</div>
-   <div class="panel ehead">
+  return `<div class="panel ehead">
      ${mismatch?`<div class="warnbar">${tr('Il setup scelto non sembra della stessa auto della telemetria: i valori attuali potrebbero non corrispondere.')}</div>`:''}
      <div class="etyres">${tyreMini}</div>
      <div class="eplan"><h4>${tr('Piano di lavoro')}</h4>${P.length?`<ol>${P.map(f=>`<li><b>${esc(f.t)}</b> → ${f.fx.filter(x=>!x.conflict).slice(0,1).map(x=>`<span class="ep">${esc(tr(x.label))}: ${esc(x.dir)}${x.now?` (${tr('ora')} <span class="mono">${esc(x.now)}</span>)`:''}</span>`).join('')}<div class="muted small">${esc(f.why||f.ev[0]||'')}</div></li>`).join('')}</ol>
@@ -156,22 +153,3 @@ setTimeout(()=>{const v=$('#v-setup');if(v&&!$('#suEngP')){const top=v.querySele
     // the AI engineer goes with the track engineer
     const ai=$('#suAI');if(ai)$('#suEngP').after(ai);}
   const base=RENDER.setup;RENDER.setup=()=>{base();try{renderEng();}catch(e){console.error(e);}try{renderTech();}catch(e){console.error(e);}suTabsApply();};if(curView()==='setup')RENDER.setup();},0);
-
-(function(){const st=document.createElement('style');st.textContent=`
-.sutab-off{display:none!important}
-.sutabs{display:flex;gap:2px;flex-wrap:wrap;margin:0 0 14px}.sutabs button{border:0;cursor:pointer;padding:10px 20px;background:rgba(255,255,255,.05);color:var(--muted);font:600 var(--t2) var(--f-body);letter-spacing:.2em;text-transform:uppercase;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
-.sutabs button:hover{color:var(--ink);background:rgba(255,255,255,.09)}.sutabs button[aria-selected="true"]{background:#f8f3ee;color:#0e0c09}
-.suengp{display:block}
-.ehead{margin-bottom:14px}.eh1{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}.eh1 .ey{font:600 var(--t1) var(--f-body);letter-spacing:.3em;color:var(--gold);text-transform:uppercase}.eh1 h2{margin:2px 0;font:700 var(--t6) var(--f-body);text-transform:uppercase}
-.ecount{margin-left:auto;display:flex;gap:10px}.ecount span{display:flex;flex-direction:column;align-items:center;padding:8px 16px;background:rgba(255,255,255,.04);font:600 var(--t1) var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}.ecount b{font:700 var(--t6) var(--f-body);color:var(--ink)}.ecount .s2 b{color:var(--bad)}.ecount .s1 b{color:var(--warn)}
-.etyres{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}.etm{background:rgba(255,255,255,.035);padding:8px 10px}.etm b{font:700 var(--t3) var(--f-body)}.etm div{display:flex;gap:2px;margin:5px 0}.etm i{flex:1;font-style:normal;text-align:center;color:#0e0c09;font:700 var(--t1) var(--f-mono);padding:4px 0}.etm small{color:var(--muted);font-family:var(--f-mono)}
-.eplan{border-left:3px solid var(--gold);padding:6px 0 4px 14px}.eplan h4{margin:0 0 6px;font:600 var(--t2) var(--f-body);letter-spacing:.24em;text-transform:uppercase}.eplan ol{margin:0;padding-left:20px}.eplan li{margin:6px 0}.eplan .ep{color:var(--good)}
-.egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:14px;align-items:start}
-.ea .eah{display:flex;align-items:center;gap:10px;margin-bottom:10px}.ea .eah h3{margin:0;font:600 var(--t3) var(--f-body);letter-spacing:.2em;text-transform:uppercase}.eic{width:28px;height:28px;display:grid;place-items:center;background:rgba(255,255,255,.06);font-size:var(--t4)}
-.ebadge{margin-left:auto;font:600 var(--t1) var(--f-body);letter-spacing:.16em;text-transform:uppercase;padding:3px 9px}.ebadge.s0{color:var(--good);background:color-mix(in srgb,var(--good) 12%,transparent)}.ebadge.s1{color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent)}.ebadge.s2{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
-.ef{border-top:1px solid var(--line);padding:10px 0}.eft{display:flex;align-items:center;gap:8px}.eft i{width:8px;height:8px;flex:none;transform:skewX(-12deg)}.ef.s0 .eft i{background:var(--good)}.ef.s1 .eft i{background:var(--warn)}.ef.s2 .eft i{background:var(--bad)}.eft b{font-size:var(--t4)}.etl{margin-left:auto}.etech{height:28px;font-size:var(--t2)}.etl+.etech{margin-left:6px}.eft .etech:first-of-type{margin-left:auto}
-.eev{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.eev span{font:var(--t1) var(--f-mono);background:rgba(255,255,255,.05);padding:2px 8px;color:var(--ink2)}
-.ef p{margin:4px 0;color:var(--muted);font-size:var(--t3)}.efxs{display:flex;flex-direction:column;gap:4px;margin-top:6px}
-.efx{display:grid;grid-template-columns:minmax(120px,auto) 1fr auto;gap:2px 10px;align-items:baseline;background:rgba(255,255,255,.03);padding:6px 9px;border-left:2px solid var(--gold)}.efx .kv{display:contents}.efx .kv span{color:var(--ink);font-weight:600;font-size:var(--t3)}.efx b{color:var(--good);font-weight:600;font-size:var(--t3)}.enow{font:var(--t1) var(--f-mono);color:var(--muted);white-space:nowrap}.efx small{grid-column:1/-1;color:var(--muted);font-size:var(--t1)}.efx small.ecf{color:var(--warn)}.ef.s0{padding:6px 0}.ef.s0 p:empty{display:none}
-.eok{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}.eok summary{cursor:pointer;color:var(--good);font:600 var(--t2) var(--f-body);letter-spacing:.1em}.eokr{display:flex;flex-wrap:wrap;gap:2px 10px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:var(--t2)}.eokr b{font-weight:600}.eokr span{font:var(--t1) var(--f-mono);color:var(--muted)}.eokr small{flex-basis:100%;color:var(--muted);font-size:var(--t1)}
-`;document.head.appendChild(st);})();

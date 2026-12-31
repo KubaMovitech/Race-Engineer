@@ -29,16 +29,5 @@ function coPedals(S,R){const el=$('#coPed');if(!el)return;const n0=t=>el.innerHT
     ${cards.length?`<div class="cpg">${cards.slice(0,N).map(card).join('')}</div>${cards.length>N?`<details class="cpm"><summary>${tr('Altre curve')} (${cards.length-N})</summary><div class="cpg">${cards.slice(N).map(card).join('')}</div></details>`:''}`:`<div class="note">${tr('Freni, TC e pedali in ordine in tutte le curve: nessun consiglio che si ripeta nei tuoi giri.')}</div>`}
     <div class="tw"><table class="cptb"><thead><tr>${cols.map(([h,,l,t])=>`<th class="${l||''}"${t?` title="${esc(t)}"`:''}>${h}</th>`).join('')}</tr></thead><tbody>${X.corners.map(c=>`<tr data-go="${c.dApex}" tabindex="0">${cols.map(([,q,l])=>`<td class="${l||''}">${q(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
     <p class="muted small">${laps.length} ${tr('giri confrontabili, valori mediani. Il costo compare solo quando si vede: dalla differenza tra i tuoi giri (almeno 6, legame chiaro) o dalla fisica della frenata.')}</p>`;
-  const go=d=>{TW.SA=S;TW.a=base.i;TW.auto=true;TW.SB=null;proGo('tel');const D=TW.D,c=D&&D.corners.reduce((b,x)=>!b||Math.abs(x.dApex-d)<Math.abs(b.dApex-d)?x:b,null);if(c){twZoomCorner(c);$('#twEvs')?.scrollIntoView({block:'start'});}};
+  const go=d=>{TW.SA=S;TW.a=base.i;TW.auto=true;TW.SB=null;teleGo();const D=TW.D,c=D&&D.corners.reduce((b,x)=>!b||Math.abs(x.dApex-d)<Math.abs(b.dApex-d)?x:b,null);if(c){twZoomCorner(c);$('.twtr')?.scrollIntoView({block:'start'});}};
   el.querySelectorAll('[data-go]').forEach(b=>{b.onclick=()=>go(+b.dataset.go);if(b.tagName==='TR')b.onkeydown=e=>{if(e.key==='Enter')b.click();};});}
-
-(function(){const st=document.createElement('style');st.textContent=`
-.cps{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.cps span{padding:6px 12px;border:1px solid var(--line);border-radius:var(--r2);font-size:var(--t3);background:rgba(255,255,255,.02)}
-.cpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px;margin-bottom:14px}.cpc{border:1px solid var(--line);border-radius:var(--r3);padding:12px 14px;background:rgba(255,255,255,.02)}
-.cpc header{display:flex;align-items:center;gap:10px;margin-bottom:8px}.cpc header>b{font-size:var(--t4);color:var(--gold)}.cpc header>span{color:var(--muted);font-size:var(--t3)}.cpc header .btn{margin-left:auto}
-.cpc ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}.cpa{display:flex;align-items:flex-start;gap:8px;line-height:1.35}.cpa b{font-weight:600;font-size:var(--t3);flex:1}.cpa em{font:600 var(--t2) var(--f-mono);font-style:normal;color:var(--bad);white-space:nowrap}
-.cpt{flex:none;font-size:var(--t1);padding:1px 8px;border-radius:var(--r2);border:1px solid var(--line);color:var(--muted);margin-top:1px}.lv2 .cpt{border-color:var(--warn);color:var(--warn)}.cpc small{display:block;color:var(--muted);font-size:var(--t2);line-height:1.4;margin-top:3px}
-.cpm{margin-bottom:14px}.cpm summary{cursor:pointer;margin-bottom:10px}
-.cptb td,.cptb th{text-align:right;white-space:nowrap}.cptb th{white-space:normal;vertical-align:bottom}.cptb .l{text-align:left}.cptb td small{color:var(--muted);margin-left:6px}.cptb tr[data-go]{cursor:pointer}.cptb tr[data-go]:is(:hover,:focus-visible) td{background:rgba(237,195,124,.07)}
-.cptb .w1{color:var(--warn)}.cptb .w2{color:var(--bad)}
-`;document.head.appendChild(st);})();

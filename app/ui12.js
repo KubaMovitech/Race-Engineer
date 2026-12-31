@@ -256,7 +256,7 @@ function liveMapPaint(cv,sc,ours,o={}){if(!cv)return null;const r=cv.getBounding
 function drawLiveInputs(B){const cv=$('#lvIn');if(!cv)return;const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(!r.width)return;cv.width=r.width*dpr;cv.height=r.height*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);
   if(B.length<2){c.fillStyle=tok('muted');c.font='12px "Titillium Web",sans-serif';c.fillText(tr('Nessun dato: l\'auto non è in pista.'),10,20);return;}
   const t1=B[B.length-1][0],t0=t1-60,L=34,W=r.width-L-6,H=r.height;const X=t=>L+(t-t0)/60*W;const h1=H*0.58,h2=H-h1-14;
-  c.strokeStyle=tok('grid');c.fillStyle=tok('faint');c.font='10px "JetBrains Mono",monospace';c.textAlign='right';
+  c.strokeStyle=tok('grid');c.fillStyle=tok('faint');c.font='10px "Titillium Web"';c.textAlign='right';
   [0,100,200,300].forEach(v=>{const y=h1-(v/340)*h1+4;c.beginPath();c.moveTo(L,y);c.lineTo(L+W,y);c.stroke();c.fillText(v,L-4,y+3);});
   const line=(i,y0,hh,max,col)=>{c.beginPath();c.strokeStyle=col;c.lineWidth=1.6;let st=false;B.forEach(s=>{if(s[0]<t0)return;const x=X(s[0]),y=y0+hh-(s[i]/max)*hh;st?c.lineTo(x,y):(c.moveTo(x,y),st=true);});c.stroke();};
   line(1,4,h1-4,340,tok('lapA'));const y2=h1+12;c.fillText('100%',L-4,y2+6);c.fillText('0',L-4,y2+h2);

@@ -60,7 +60,7 @@ function lnShow(){const el=$('#twLn'),box=el?.querySelector('.lnb');if(!box)retu
     <p class="muted small">${tr('Misurati: posizione, bordi della pista, velocità e tempi. Stimati: linea ideale, velocità minima possibile e secondi. La pista è disegnata piana: nel file la quota non c’è.')}</p>`;
   box.querySelectorAll('tr[data-k]').forEach(r=>{const go=()=>{LNV.k=+r.dataset.k;box.querySelectorAll('tr[data-k]').forEach(x=>x.setAttribute('aria-selected',x===r));lnStop();LNV.tau=0;lnCorner();};r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}};});
   box.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{LNV.view=b.dataset.v;box.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));lnDraw();});
-  $('#lnGo').onclick=()=>{const c=D.corners.find(c=>c.k===LNV.k);const b=$('#twMode [data-m="ln"]');b?.click();twZoomCorner(c);$('.twmapp')?.scrollIntoView({behavior:lnRM()?'auto':'smooth',block:'start'});};
+  $('#lnGo').onclick=()=>{const c=D.corners.find(c=>c.k===LNV.k);const m=$('#twMode');if(m){m.value='ln';m.onchange({target:m});}twZoomCorner(c);$('.twmapp')?.scrollIntoView({behavior:lnRM()?'auto':'smooth',block:'start'});};
   $('#lnT').oninput=e=>{lnStop();LNV.tau=e.target.value/1000*LNV.W.len;lnDraw();};$('#lnPlay').onclick=()=>LNV.play?lnStop():lnPlay();
   const rate=()=>{$('#lnRate').textContent=LNV.rate===1?'1×':'½×';};rate();$('#lnRate').onclick=()=>{LNV.rate=LNV.rate===1?.5:1;rate();};
   if(window.ResizeObserver){LNV.ro?.disconnect();LNV.ro=new ResizeObserver(()=>lnDraw());LNV.ro.observe($('#lnCv'));}
@@ -108,7 +108,7 @@ function lnPlan(c,w,h,st){const {R,X}=LNV,T=R.T,{a,m,W}=LNV.W,rel=(p,i)=>[T.x[i]
   const q=LNV.W.c;const put=[];c.font='600 12px "Titillium Web",sans-serif';for(const [nm,j,jd,v] of [['ingresso',q.a,q.a,q.entry],['corda',q.ia,q.da,q.apex],['uscita',q.b,q.b,q.exit]]){if(j<a||j>a+m-1)continue;const i=W(j),[x,y]=P(...rel(R.p[i],i)),[u,z]=P(...rel(X.p[W(jd)],W(jd)));c.fillStyle='#fff';c.beginPath();c.arc(x,y,4,0,7);c.fill();c.fillStyle=tok('lapA');c.beginPath();c.arc(u,z,4,0,7);c.fill();
     const t=tr(nm)+(Math.abs(v)>=.3?' '+lnM(v):''),out=q.sg>0?1:-1,o=P(...rel((out>0?T.wr[i]:-T.wl[i])+out*(8/best.s+1),i)),tw=c.measureText(t).width;let lx=o[0]>=x?o[0]:o[0]-tw,ly=o[1]>=y?o[1]+12:o[1];lx=Math.max(6,Math.min(w-tw-6,lx));ly=Math.max(44,Math.min(h-8,ly));for(let z=0;z<4&&put.some(r=>Math.abs(r[1]-ly)<18&&lx<r[0]+r[2]+8&&r[0]<lx+tw+8);z++)ly+=ly>h/2?-19:19;put.push([lx,ly,tw]);c.fillStyle='rgba(20,17,13,.82)';c.fillRect(lx-4,ly-12,tw+8,17);c.fillStyle='#e9e2d8';c.fillText(t,lx,ly);}
   const car=(s,col,fill)=>{const [x,y]=P(s.x,s.y);c.beginPath();c.arc(x,y,6.5,0,7);if(fill){c.fillStyle=col;c.fill();}c.strokeStyle=fill?'#14110d':col;c.lineWidth=2;c.stroke();};car(st.I,'#fff',false);car(st.B,tok('lapA'),true);
-  let bar=10;while(bar*best.s<50)bar*=bar===20?2.5:2;c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=2;c.beginPath();c.moveTo(14,h-14);c.lineTo(14+bar*best.s,h-14);c.stroke();c.fillStyle='rgba(255,255,255,.7)';c.font='11px "JetBrains Mono",monospace';c.fillText(bar+' m',14,h-20);}
+  let bar=10;while(bar*best.s<50)bar*=bar===20?2.5:2;c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=2;c.beginPath();c.moveTo(14,h-14);c.lineTo(14+bar*best.s,h-14);c.stroke();c.fillStyle='rgba(255,255,255,.7)';c.font='11px "Titillium Web"';c.fillText(bar+' m',14,h-20);}
 
 // ---------- 3D ----------
 // world: x east, y up, z = −north (right-handed). The road is drawn on the canvas, your car over it with the renderer of car3d.js
@@ -151,18 +151,3 @@ function lnLegend(){const s=LNV.R;if(!s)return `<span class="muted">${tr('Calcol
 function lnDrawMap(M,c,lw){const D=M.D;if(LNV.D!==D||!LNV.R?.ok||!LNV.X||!D.A?.o)return;const {R,X}=LNV,T=R.T,n=T.n,W=i=>((i%n)+n)%n,k=Math.cos(T.o.lat*Math.PI/180)*111320,dx=(T.o.lon-D.A.o.lon)*k,dy=(T.o.lat-D.A.o.lat)*110574;
   const seg=(p,a,b,col,wd)=>{c.beginPath();for(let j=a;j<=b;j++){const i=W(j),q=M.P(T.x[i]-p[i]*T.nx[i]+dx,T.y[i]-p[i]*T.ny[i]+dy);j===a?c.moveTo(...q):c.lineTo(...q);}c.strokeStyle=col;c.lineWidth=wd;c.lineJoin='round';c.stroke();};
   for(const q of X.cs)if(q.cost>=.05)seg(X.p,q.a-4,q.b+4,`rgba(238,107,111,${Math.min(.6,.22+q.cost).toFixed(2)})`,lw*3.2);seg(X.p,0,n-1,tok('lapA'),lw*.9);seg(R.p,0,n,'#fff',Math.max(1.6,lw*.6));}
-
-(function(){const st=document.createElement('style');st.textContent=`
-#twLn{margin:16px 0;container-type:inline-size}#twLn .warnc{color:var(--warn)}.lnwarn{margin:10px 0 0;color:var(--warn);font-size:var(--t3)}#twLn .panel-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.lnb{padding:12px 14px}.lnw{min-height:60px}
-#twLn b.up{color:#EE6B6F}#twLn b.dn{color:#4CC38A}
-.lna{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:16px;align-items:start}.lna>*{min-width:0}
-.lnt td,.lnt th{padding:7px 8px;font-size:var(--t2)}.lnt td:not(.l){font-size:var(--t2)}.lnt td small{color:var(--muted);font-family:var(--f-body)}.lnt tbody tr[aria-selected=true] td{background:rgba(237,195,124,.1)}.lnt tbody tr[aria-selected=true] td:first-child{box-shadow:inset 3px 0 #edc37c}
-.lnt .lnn{margin-left:6px;padding:1px 7px;border:1px solid rgba(232,193,90,.5);border-radius:var(--r2);color:#e8c15a}
-.lnbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px}
-.lnst{position:relative;height:clamp(300px,42vh,520px);border:1px solid var(--line);border-radius:var(--r3);overflow:hidden;background:var(--band)}.lnst canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#lnGl{pointer-events:none}
-.lnhud{position:absolute;left:10px;top:10px;display:flex;gap:14px;flex-wrap:wrap;padding:5px 10px;border-radius:var(--r2);background:rgba(14,12,9,.82);font-size:var(--t2)}.lnhud b{font-family:var(--f-mono)}.lnhud i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--lapA)}.lnhud i.i{background:#fff}
-.lnpl{display:flex;align-items:center;gap:10px;margin-top:8px}.lnpl input{flex:1;min-width:0;accent-color:#edc37c;min-height:32px}.lnpl .btn{min-width:44px}
-.lntx{margin-top:10px;font-size:var(--t3);line-height:1.45}.lntx ul{margin:4px 0 8px;padding-left:20px}.lntx li:first-child{font-weight:600}.lntx p{margin:6px 0}.lnwarn{color:#e8c15a}
-@container (max-width:1250px){.lnt .sxl{display:none}.lnt td,.lnt th{padding:7px 5px;font-size:var(--t2)}.lnt td:not(.l){font-size:var(--t1)}}
-@container (max-width:1040px){.lna{grid-template-columns:1fr}}
-`;document.head.appendChild(st);})();

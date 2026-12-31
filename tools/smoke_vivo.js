@@ -115,8 +115,8 @@ try{
 
   // ---------- the bar on top in the Muretto, and the way a track is turned ----------
   const bar=async()=>{const {ctx,p,errors}=await open();await p.waitForFunction(()=>typeof store!=='undefined'&&!document.getElementById('boot')&&typeof proGo==='function');await hush(p);
-    const tools=()=>p.evaluate(()=>['.top .psel','#btnFiles','#btnLoad'].map(q=>!!document.querySelector(q)?.checkVisibility()));
-    await p.evaluate(()=>proGo('dash'));eq(await tools(),[true,true,true]);await p.evaluate(()=>proGo('live'));await p.waitForSelector('#wsCtx .wlap',{timeout:30000});eq(await tools(),[false,false,false]);
+    const tools=()=>p.evaluate(()=>['.top .psel','#btnLoad','#topMore'].map(q=>!!document.querySelector(q)?.checkVisibility()));
+    await p.evaluate(()=>proGo('dash'));eq(await tools(),[true,true,true]);await p.evaluate(()=>proGo('live'));await p.waitForSelector('#wsCtx .wlap',{timeout:30000});eq(await tools(),[false,false,true]);
     for(const [w,h] of [[1366,768],[1600,900],[1920,1080]]){await p.setViewportSize({width:w,height:h});await p.waitForTimeout(350);
       const r=await p.evaluate(()=>{const E=[...document.querySelectorAll('#wsCtx span')].filter(e=>e.checkVisibility()),x=document.querySelector('#wsCtx');return {cut:E.filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.className+' '+e.textContent.trim()),out:x.scrollWidth-x.clientWidth,seen:E.map(e=>e.className)};});
       await shot(p,'barra-'+w,'header.top');eq(r.cut,[],w+'px');ok(r.out<=1,w+'px: '+r.out);for(const c of ['w0','wcar','wlap','wtime'])ok(r.seen.includes(c),w+'px senza '+c);}

@@ -1,9 +1,9 @@
 // ================= THEME / SETTINGS =================
-// one look, gold on warm black (3.3): the colours are in grafite.css and paddock.css; here only the density of the tables
+// one look, gold on warm black (3.3): the colours are in base.css; here only the density of the tables
 function applyUI(){const u=LS.get('ui',{});
   document.body.classList.remove('d-compact','d-large');if(u.density&&u.density!=='normal')document.body.classList.add('d-'+u.density);}
 // Every window opens here: the same head (monogram, title, ✕), the focus goes inside and comes back to where it was,
-// Esc and a click outside close it. Closing takes 130 ms (oro.css .closing), none with reduced motion.
+// Esc and a click outside close it. Closing takes 130 ms (componenti.css .closing), none with reduced motion.
 function closeModal(m){if(m.hidden||m._out)return;const end=()=>{m._out=0;m.hidden=true;m.classList.remove('closing');const f=m._from;m._from=null;if(f&&f.isConnected&&f.offsetParent)f.focus({preventScroll:true});};
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return end();m.classList.add('closing');m._out=setTimeout(end,130);}
 function openModal(id){const m=$(id),box=m.querySelector('.mbox'),h=m.querySelector('.panel-h');

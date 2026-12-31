@@ -15,10 +15,10 @@ async function one(browser,w,h){const p=await (await browser.newContext({viewpor
   await p.evaluate(()=>{proGo('tel');const S=active().S,L=S.laps.filter(l=>l.complete).sort((a,b)=>a.time-b.time);TW.SA=TW.SB=S;TW.b=L[0].i;TW.a=L[L.length-1].i;TW.auto=false;RENDER.tele();});
   await p.waitForSelector('#twMap');await p.waitForTimeout(700);
   // map: events and ideal line are modes like the others
-  for(const m of ['ev','ln','line']){await p.locator(`#twMode [data-m="${m}"]`).click();await p.waitForTimeout(250);eq(await p.evaluate(()=>TW.map.mode),m,`${tag}: modo mappa ${m}`);}
+  for(const m of ['ev','ln','line']){await p.selectOption('#twMode',m);await p.waitForTimeout(250);eq(await p.evaluate(()=>TW.map.mode),m,`${tag}: modo mappa ${m}`);}
   // min/max/average next to the graphs
-  const a0=await p.evaluate(()=>document.querySelector('#twMma').getAttribute('aria-pressed'));await p.locator('#twMma').click();await p.waitForTimeout(200);
-  ok(await p.evaluate(a=>document.querySelector('#twMma').getAttribute('aria-pressed')!==a,a0),`${tag}: minimo massimo media non si accende`);await p.locator('#twMma').click();
+  const a0=await p.evaluate(()=>document.querySelector('#twMma').getAttribute('aria-pressed'));await p.locator('#twTrB').click();await p.locator('#twMma').click();await p.waitForTimeout(200);
+  ok(await p.evaluate(a=>document.querySelector('#twMma').getAttribute('aria-pressed')!==a,a0),`${tag}: minimo massimo media non si accende`);await p.locator('#twMma').click();await p.keyboard.press('Escape');eq(await p.locator('#twMma').isVisible(),false,`${tag}: Esc non chiude il menu dei grafici`);
   // section times, accelerations, brakings
   await p.locator('.twdk [data-k="sx"]').click();await p.locator('#twSx').scrollIntoViewIfNeeded();const tabs=await p.evaluate(()=>[...document.querySelectorAll('#twSx [data-sx]')].map(b=>b.dataset.sx));ok(tabs.length>=2,`${tag}: schede dei tratti`);
   for(const t of tabs){await p.locator(`#twSx [data-sx="${t}"]`).click();await p.waitForTimeout(150);ok(await p.evaluate(()=>document.querySelectorAll('#twSx tbody tr').length)>0,`${tag}: scheda ${t} vuota`);

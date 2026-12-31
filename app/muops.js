@@ -46,13 +46,13 @@ function lvOps(x){const host=$('#lvOps');if(!host)return;
     host.innerHTML=`<div class="op-dec" id="opDec"></div>
     <section class="opb op-lb" data-pid="lb">${hd('lb','Classifica',`<span class="muted small" id="opLbC"></span><span class="sp"></span><button type="button" class="btn sm opscope" id="opScope" title="${esc(tr('Classifica della nostra classe o assoluta'))}"></button>
       <details class="menu opcols"><summary class="btn sm opicon" title="${esc(tr('Colonne'))}" aria-label="${esc(tr('Colonne'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM9.3 5v14M14.7 5v14"/></svg></summary><div class="menu-list" id="opColsL"></div></details>`)}<div class="opsc" id="opLb"></div><footer class="opme" id="opMe"></footer>${grip}</section>
-    <section class="opb op-trf" data-pid="trf">${hd('trf','Traffico',`<span class="muted small" id="opTrfN"></span><span class="sp"></span><span class="seg ophz" id="opTrfH">${[30,60,90].map(h=>`<button type="button" data-hz="${h}">${h} s</button>`).join('')}</span>`)}<div class="opsc" id="opTrfL"></div>${grip}</section>
+    <section class="opb op-trf" data-pid="trf">${hd('trf','Traffico',`<span class="sp"></span><span class="seg ophz" id="opTrfH">${[30,60,90].map(h=>`<button type="button" data-hz="${h}">${h} s <b></b></button>`).join('')}</span>`)}<div class="opsc" id="opTrfL"></div>${grip}</section>
     <section class="opb op-riv" data-pid="riv">${hd('riv','Rivali',`<span class="muted small">${tr('☆ in classifica per scegliere i rivali')}</span><span class="sp"></span>`)}<div class="opsc" id="opRiv"></div>${grip}</section>
     <section class="opb op-ev" data-pid="ev">${hd('ev','Eventi','<span class="sp"></span>')}<div class="opsc" id="opEv"></div>${grip}</section>
     <section class="opb op-drv" data-pid="drv">${hd('drv','Piloti','<span class="sp"></span>')}<div class="opsc" id="opDrv"></div>${grip}</section>
-    <section class="opb op-map" data-pid="map">${hd('map','Posizioni in pista','<span id="opTrf" class="optrf"></span><span id="opMapF" class="opchips"></span>')}<canvas id="opMap"></canvas><div class="opgap" id="opGap"></div><div id="opWx"></div><h3 id="opWxT" hidden></h3>${grip}</section>
+    <section class="opb op-map" data-pid="map">${hd('map','Posizioni in pista','<span id="opTrf" class="optrf fitn"></span><span id="opMapF" class="opchips"></span>')}<canvas id="opMap"></canvas><div class="opgap" id="opGap"></div><div id="opWx"></div><h3 id="opWxT" hidden></h3>${grip}</section>
     <section class="opb op-aut" data-pid="aut">${hd('aut','Autonomia','<span class="sp"></span><span id="opBox"></span>')}<div id="opCar"></div><header class="opsub"><h3>${tr('Gomme')}</h3><span class="sp"></span><span class="muted small" id="opTyT"></span></header><div id="opTy" class="opty"></div>${grip}</section>
-    <section class="opb op-str" data-pid="str">${hd('str','Piani di sosta','<span class="sp"></span><span class="muted small" id="opLoss"></span><button type="button" class="btn sm" id="opSetB">'+tr('Impostazioni')+'</button>')}<div class="opsc" id="opStr"></div>${grip}</section>
+    <section class="opb op-str" data-pid="str">${hd('str','Piani di sosta','<span class="muted small fitn r" id="opLoss"></span><button type="button" class="btn sm" id="opSetB">'+tr('Impostazioni')+'</button>')}<div class="opsc" id="opStr"></div>${grip}</section>
     <section class="opb op-stp" data-pid="stp">${hd('stp','Confronto soste','<span class="muted small" id="opStpN"></span><span class="sp"></span>')}<div class="opsc" id="opStp"></div>${grip}</section>
     <section class="opb op-res" data-pid="res">${hd('res','Risorse','<span class="muted small" id="opResN"></span><span class="sp"></span>')}<div class="opsc" id="opRes"></div>${grip}</section>
     <section class="opb op-fin" data-pid="fin">${hd('fin','Arrivo','<span class="muted small" id="opFinN"></span><span class="sp"></span>')}<div class="opsc" id="opFin"></div>${grip}</section>
@@ -107,7 +107,10 @@ function opsData(x){const {sc,I,kind,stt,c,S2,rows,me,now,rec}=x;const lead=rows
   const need=Number.isFinite(fl)?Math.max(0,fl-lapDone):NaN;
   const stops=enough&&Number.isFinite(need)&&Number.isFinite(S2.left)?(S2.left>=need?0:Math.ceil((need-S2.left)/(S2.stint>0?S2.stint:Infinity))):NaN;
   const conn=rec?'on':(LIVE.status?.local==='on'||LIVE.status?.team==='on')?'on':'off';const age=rec||!sc?0:(now-(LIVE.scAt||now))/1000;
-  return {lead,lt,G,cars,meC,cs,fl,loss,paceOf,enough,conn,age,L,lapDone,need,stops};}
+  // one or two clean laps measured: a first estimate, always said as such (the consumption within 5% of what was measured)
+  const est=!enough&&S2&&S2.n>0&&S2.fpl>0&&Number.isFinite(S2.left)?{n:S2.n,lo:Math.floor(S2.left*.95),hi:Math.max(1,Math.floor(S2.left*1.05)),stops:k=>!Number.isFinite(need)||!Number.isFinite(S2.stint)?NaN:S2.left*k>=need?0:Math.ceil((need-S2.left*k)/((S2.stint||Infinity)*k))}:null;
+  return {lead,lt,G,cars,meC,cs,fl,loss,paceOf,enough,est,conn,age,L,lapDone,need,stops};}
+const opsFrom=(a,b)=>a===b?String(a):`${a}–${b}`,opsLapsN=n=>`${n} ${n===1?tr('giro'):tr('giri')}`;
 
 // ---------- 1. the next decision ----------
 function opsDecision(x,D){const {c,S2,me,kind,stt,I}=x;const out={conn:D.conn,age:D.age,extra:[]};const cfg=opsCfg();
@@ -142,9 +145,10 @@ function opsDecision(x,D){const {c,S2,me,kind,stt,I}=x;const out={conn:D.conn,ag
   else if(reach){H.lvl='ok';H.eb=`${tr('Nessuna sosta necessaria')}${pc?.notNeeded?` · ${tr('piano')} ${esc(tr(plan.label))}`:''}`;H.t=tr('Arrivi alla bandiera');
     H.sub=`${tr('margine')} ${fx(S2.left-D.need,1).replace('.',',')} ${tr('giri')} · ${lim}${pc?.notNeeded?` · ${tr('la sosta del giro')} ${pc.next.lap} ${tr('non serve più')}`:''}`;}
   else if(pc?.next){H.lvl='ok';H.eb=`${tr('Piano')} ${esc(tr(plan.label))} · ${tr('tra')} ${pc.next.lap-me.laps} ${tr('giri')}`;H.t=`${tr('Box al giro')} ${pc.next.lap}`;H.sub=esc(tr(pc.txt||''));}
-  else if(Number.isFinite(nx)){H.lvl='ok';H.eb=`${tr('Nessuna decisione urgente')} · ${tr('tra')} ${Math.max(0,nx-me.laps)} ${tr('giri')}`;H.t=`${tr('Box entro il giro')} ${nx}`;H.sub=lim;}
-  else{H.lvl='ok';H.eb=kind==='race'&&me?tr('Nessuna decisione urgente'):`${tr('Muretto')} · ${esc(tr(SESN(x.I?.ses)))}`;H.t=kind==='race'&&me?tr('In attesa dei consumi'):tr('Nessuna decisione urgente');
-    H.sub=kind==='race'&&me?`${tr('servono 3 giri senza soste per le previsioni')} (${tr('ora')} ${S2?.n||0})`:me?'':tr('in attesa dei dati della gara');}
+  else if(Number.isFinite(nx)){H.lvl='ok';H.t=`${tr('Box entro il giro')} ${nx}`;H.sub=`${tr('Tra')} ${opsLapsN(Math.max(0,nx-me.laps))}, ${S2.lim==='ve'?tr('poi finisce l\'energia'):tr('poi finisce il carburante')}`;}
+  else if(kind==='race'&&me&&D.est){const E=D.est,end=Number.isFinite(D.need)&&E.lo>=D.need;H.lvl=!end&&E.hi<=3?'warn':'ok';H.t=end?tr('Con questo consumo arrivi alla bandiera'):`${E.hi<=3?tr('Prima sosta'):tr('Resta fuori, prima sosta')} ${tr('tra')} ${opsFrom(E.lo,E.hi)} ${tr('giri')}`;H.sub=`${tr('Stima da')} ${opsLapsN(E.n)}: ${tr('diventa precisa dopo 3 giri senza soste')}`;}
+  else{H.lvl='';H.t=kind==='race'&&me?tr('Aspetto il primo giro completo'):me?tr('Nessuna decisione da prendere'):tr('Aspetto i dati della gara');
+    H.sub=kind==='race'&&me?tr('Poi arriva una prima stima di consumi e soste, precisa dopo 3 giri senza soste'):'';}
   if(!top&&alt)H.sub=(H.sub?H.sub+' · ':'')+`<span class="dhalt">${alt}</span>`;
   opsSet('opDec',deHero(H));}
 // the alternative: the best stop option other than the one the decision implies, or the second plan by time
@@ -153,16 +157,16 @@ function opsAltTxt(x,D,top){if(x.kind!=='race'||!x.me)return '';const O=(opsStop
     if(o2)return `${tr('Alternativa')}: ${esc(opsStopTxt(o2))}, P${o2.pic}, ${fs(o2.total)} s`;}
   const A=(OPS.alt?.alts||[]).filter(a=>a.ok).sort((a,c)=>(a.dt||0)-(c.dt||0));if(A.length>1)return `${tr('Alternativa')}: ${tr('piano')} ${esc(tr(OPS_PLAN_S[A[1].id]||A[1].label))} +${fs(A[1].dt)} s`;return '';}
 // the key numbers beside the decision: position, fuel or energy margin, where we rejoin after a stop, laps to the flag
-function opsKpi(x,D,pc){const {kind,me,S2,rows,I}=x;const fxc=(v,d)=>fx(v,d).replace('.',',');if(!me)return [{l:tr('Posizione'),v:'—'}];
-  const ncl=rows.filter(r=>r.cls===me.cls).length;const K=[{l:tr('Posizione'),v:`P${me.pic}`,u:`/ ${ncl}`,s:`P${me.pos} ${tr('assoluta')} · ${esc(me.cls)}`}];
-  if(kind!=='race'){K.push({l:tr('Miglior giro'),v:fmtLap(me.best)},{l:tr('Ultimo'),v:fmtLap(me.last)},{l:tr('Tempo rimasto'),v:hms(I.rem)});return K;}
-  const left=D.enough&&Number.isFinite(S2.left)?S2.left:NaN;const lim=S2?.lim==='ve'?tr('limite: energia'):tr('limite: carburante');
-  if(pc?.next&&!pc.notNeeded&&Number.isFinite(left)){const m=left-(pc.next.lap-me.laps);K.push({l:tr('Margine al box'),v:fxc(m,2),u:tr('giri'),s:`${tr('sosta al giro')} ${pc.next.lap} · ${lim}`,cls:m<0?'bad':m<0.5?'warn':''});}
-  else{const reach=Number.isFinite(left)&&Number.isFinite(D.need)&&left>=D.need;
-    K.push({l:tr('Autonomia'),v:Number.isFinite(left)?fxc(left,1):'—',u:Number.isFinite(left)?tr('giri'):'',s:Number.isFinite(left)?(reach?`${tr('ne servono')} ${fxc(D.need,1)} · ${lim}`:lim):tr('consumo non ancora misurato'),cls:reach?(left-D.need<0.3?'warn':''):left<2.2?'bad':''});}
+function opsKpi(x,D,pc){const {kind,me,S2,rows,I}=x;const fxc=(v,d)=>fx(v,d).replace('.',',');if(!me)return [{l:tr('posizione'),v:'—'}];
+  const ncl=rows.filter(r=>r.cls===me.cls).length;const K=[{v:`P${me.pic}`,l:`${tr('di')} ${ncl} ${tr('in classe')}`,title:`P${me.pos} ${tr('assoluta')}, ${me.cls}`}];
+  if(kind!=='race'){K.push({v:fmtLap(me.best),l:tr('miglior giro')},{v:fmtLap(me.last),l:tr('ultimo giro')},{v:hms(I.rem),l:tr('tempo rimasto')});return K;}
+  const left=D.enough&&Number.isFinite(S2.left)?S2.left:NaN,lim=S2?.lim==='ve'?tr('energia'):tr('carburante');
+  if(pc?.next&&!pc.notNeeded&&Number.isFinite(left)){const m=left-(pc.next.lap-me.laps);K.push({v:fxc(m,1),u:tr('giri'),l:`${tr('di margine, sosta al')} ${pc.next.lap}`,title:`${tr('Finisce prima')}: ${lim}`,cls:m<0?'bad':m<0.5?'warn':''});}
+  else{const reach=Number.isFinite(left)&&Number.isFinite(D.need)&&left>=D.need,E=D.est;
+    K.push({v:Number.isFinite(left)?fxc(left,1):E?'≈ '+fxc(S2.left,0):'—',u:Number.isFinite(left)||E?tr('giri'):'',l:reach?`${tr('autonomia, ne servono')} ${fxc(D.need,1)}`:Number.isFinite(left)||E?`${tr('autonomia')} (${lim})`:tr('autonomia, da misurare'),cls:reach?(left-D.need<0.3?'warn':''):left<2.2?'bad':''});}
   const rj=D.meC&&D.loss>0?stRejoin(D.cars,D.meC,D.loss,2):null;
-  K.push({l:tr('Rientro stimato'),v:rj?`P${rj.pic}`:'—',u:rj?tr('di classe'):'',s:rj?(rj.ahead?`${tr('dietro a')} ${esc(rj.ahead.r.drv)} (${numIt(Math.abs(rj.ahead.dg),1)} s)`:tr('in testa alla classe')):tr('sosta non ancora misurata'),title:tr('Posizione di classe se ti fermi ora, con la perdita ai box misurata')});
-  K.push({l:tr('Alla bandiera'),v:Number.isFinite(D.fl)?'≈ '+D.fl:'—',u:Number.isFinite(D.fl)?tr('giri'):'',s:Number.isFinite(D.stops)?(D.stops?`${D.stops} ${D.stops===1?tr('sosta'):tr('soste')} ${tr('ancora')}`:tr('nessuna sosta')):''});
+  K.push({v:rj?`P${rj.pic}`:'—',l:rj?tr('se ti fermi ora'):tr('se ti fermi ora, da misurare'),title:rj?(rj.ahead?`${tr('dietro a')} ${rj.ahead.r.drv} (${numIt(Math.abs(rj.ahead.dg),1)} s)`:tr('in testa alla classe')):tr('Posizione di classe se ti fermi ora, con la perdita ai box misurata')});
+  K.push({v:Number.isFinite(D.fl)?'≈ '+D.fl:'—',l:tr('giri alla bandiera')+(Number.isFinite(D.stops)?`, ${D.stops?`${D.stops} ${D.stops===1?tr('sosta'):tr('soste')}`:tr('nessuna sosta')}`:'')});
   return K;}
 // minutes to the next driver change: the driving limits set in Impostazioni (per driver and per stint)
 function opsDriverIn(x){const cfg=opsDrvCfg();const st=x.stt;const c=x.c;if(!c||!st?.laps?.length||!(cfg.max>0||cfg.stint>0))return {min:NaN};
@@ -245,7 +249,7 @@ function opsCar(x,D){const {c,S2,me,kind,stt,rows,I}=x;const fxc=(v,d)=>fx(v,d).
   // Gomme: the car seen from above with temperature (centre of the tread) and pressure at each corner
   opsSet('opTyT',`${esc([...new Set([me?.cf,me?.cr].filter(Boolean))].map(k=>tr(COMP_N[k]||k)).join(' / ')||'')}${cs?` · ${cs.stintLaps} ${tr('giri')}`:''}`);
   const W=c&&c.w&&c.w.length===4?c.w:null;
-  const corner=i=>{const w=W[i];const t=Array.isArray(w.i)&&w.i.length?w.i[1]:w.c;return `<div class="optc t${i}${w.flat?' bad':''}" title="${esc(tr(WN[i]))}"><b style="color:${tHeat(t)}">${fx(t,0)}°</b><small>${w.flat?`<span class="neg">${tr('forata')}</span>`:fx(w.p,0)+' kPa'}</small></div>`;};
+  const corner=i=>{const w=W[i];const t=Array.isArray(w.i)&&w.i.length?w.i[1]:w.c;return `<div class="optc t${i}${w.flat?' bad':''}" title="${esc(tr(WN[i]))}"><b${w.flat?'':` style="color:${tHeat(t)}"`}>${fx(t,0)}°</b><small>${w.flat?`<span class="neg">${tr('forata')}</span>`:fx(w.p,0)+' kPa'}</small></div>`;};
   opsSet('opTy',W?`${[0,1].map(corner).join('')}${carTopSVG({cls:'opcarv',model:carTopModel(c?.car||me?.veh,me?.cls),wheelFill:k=>{const w=W[['FL','FR','RL','RR'].indexOf(k)];return w?Array.isArray(w.i)&&w.i.length===3?w.i.map(tHeat):tHeat(w.c):null;}})}${[2,3].map(corner).join('')}`
     :`<div class="muted small">${compHTML(me?.comp,me?.cf,me?.cr)} ${tr('Temperature e pressioni arrivano dal bridge della nostra auto.')}</div>`);}
 
@@ -266,7 +270,11 @@ function opsScBox(x,D){const I=x.I||{};if(!(I.yel>0)||!x.me||x.me.inPit)return n
 function opsStrategy(x,D){const {kind,me,S2,I}=x;
   if(kind!=='race'){opsSet('opStr',`<div class="muted small">${tr('La strategia si calcola in gara.')}</div>`);opsSet('opLoss','');return;}
   const {cfg,auto}=opsCfgLive(x);const st=opsStInput(x,D);
-  if(!st){opsSet('opStr',`<div class="muted small">${!me?tr('Nessuna auto seguita.'):!D.enough?`${tr('Servono almeno 3 giri senza soste per misurare i consumi')} (${tr('ora')} ${S2?.n||0}).`:tr('Giri alla bandiera non ancora noti.')}</div>`);return;}
+  // before three clean laps the panel says what is known so far instead of only waiting
+  if(!st&&me&&!D.enough){const E=D.est,row=(t,s,v)=>`<div class="oprow"><b>${t}</b><span>${s}</span><strong>${v}</strong></div>`,n=S2?.n||0;
+    opsSet('opStr',(E?row(tr('Prima sosta'),`${tr('finisce prima')} ${S2.lim==='ve'?tr('l\'energia'):tr('il carburante')}`,`${tr('giro')} ${opsFrom(me.laps+E.lo,me.laps+E.hi)}`)+(Number.isFinite(E.stops(1))?row(tr('Soste fino alla bandiera'),tr('con questo consumo'),opsFrom(E.stops(1.05),E.stops(.95))):''):'')
+      +row(tr('Consumo'),`${opsLapsN(n)} ${n===1?tr('misurato'):tr('misurati')} ${tr('su 3')}`,E?`${fx(S2.fpl,2).replace('.',',')} L${S2.vpl>0?` ${tr('e')} ${fx(S2.vpl*100,2).replace('.',',')}%`:''} ${tr('a giro')}`:'—')+`<p class="opnote">${tr('I piani di sosta arrivano dopo 3 giri senza soste.')}</p>`);opsSet('opLoss','');return;}
+  if(!st){opsSet('opStr',`<div class="muted small">${!me?tr('Nessuna auto seguita.'):tr('Giri alla bandiera non ancora noti.')}</div>`);return;}
   const A=opsAlts(cfg,st);const plan=LS.get(opsPlanKey(),null);
   if(!A.ok){opsSet('opStr',`<div class="muted small">${esc((A.why||[]).map(w=>tr(w)).join(' · '))}</div>`);return;}
   const notes=[...auto];if(!(cfg.deg>0))notes.push(tr('degrado gomme non impostato: i doppi stint non costano tempo'));
@@ -281,7 +289,7 @@ function opsStrategy(x,D){const {kind,me,S2,I}=x;
       :`<div class="opcard off" title="${esc(tr(a.label))}"><span class="opcl">${L}</span><b class="opcn">${esc(tr(OPS_PLAN_S[a.id]||a.label))}</b><small>${esc((a.why||[]).map(w=>tr(w)).join(' · '))}</small></div>`;};
   const pc=plan?stPlanCheck(plan,{lap:me.laps,nextPit:S2.lastLap,left:S2.left,need:D.need}):null;
   const note=`${tr('Bandiera')}: ${st.laps} ${tr('giri')} ${tr('(dal passo del leader)')} · ${tr('corsia box')} ${cfg.pitLane} s + ${tr('servizi')} · ${cfg.simult?tr('servizi in contemporanea'):tr('servizi in sequenza')}${degT}${notes.length?' · '+notes.join(' · '):''}`;
-  opsSet('opLoss',`<span title="${esc(note)}">`+(Number.isFinite(D.loss)?`${tr('Perdita ai box stimata')} <b>${fxc(D.loss,1)} s</b>`:`${tr('Corsia box')} <b>${cfg.pitLane} s</b> + ${tr('servizi')}`)+(notes.length?' <b class="warnc">⚠</b>':'')+'</span>');
+  opsSet('opLoss',`<span title="${esc(note)}">`+(Number.isFinite(D.loss)?`${tr('Perdita ai box')} <b>${fxc(D.loss,1)} s</b>`:`${tr('Corsia box')} <b>${cfg.pitLane} s</b> + ${tr('servizi')}`)+(notes.length?' <b class="warnc">⚠</b>':'')+'</span>');
   opsSet('opStr',`<div class="opcards">${A.alts.map(card).join('')}</div>
     ${plan?(()=>{const up=plan.stops.filter(s=>s.lap>=me.laps);const all=plan.stops.map(s=>`${tr('giro')} ${s.lap}${s.tyres?' '+tr('gomme'):''}${s.addF>0?' +'+Math.round(s.addF)+' L':''}`).join(' · ');
       return `<div class="opplan" title="${esc(tr('Piano bloccato')+': '+tr(plan.label)+' · '+(all||tr('nessuna sosta')))}"><b>${tr('Piano')}: ${esc(tr(OPS_PLAN_S[plan.id]||plan.label))}</b><span class="oppl">${up.length?up.slice(0,3).map(s=>`G${s.lap}${s.tyres?' ●':''}`).join(' · ')+(up.length>3?` · +${up.length-3}`:''):tr('nessuna sosta da fare')}</span>
@@ -448,18 +456,16 @@ function opsPtrDown(e){const host=$('#lvOps');if(!host||LS.get('ops:lock',false)
     else{const A=C[ci],B=C[ti];[A.p,B.p]=[B.p,A.p];[A.a,B.a]=[B.a,A.a];}
     opsSaveLay(C);};
   addEventListener('pointermove',mv);addEventListener('pointerup',up);if(!ptab)e.preventDefault();}
-// the bar in the Muretto header: profile, hidden panels, lock, restore
-function opsToolbar(){let t=$('#opTool');const top=$('#v-live .lvtop');if(!top)return;if(!t){t=document.createElement('div');t.id='opTool';const sel=top.querySelector('.lvsel');sel?sel.before(t):top.append(t);
+// the layout of the desk, in the menu «Opzioni»: profile, lock, restore, hidden panels
+function opsToolbar(){const t=$('#opTool');if(!t)return;if(!t.dataset.ok){t.dataset.ok=1;
     t.addEventListener('change',e=>{if(e.target.id==='opProf'){LS.set('ops:prof',e.target.value);OPS.max='';opsApply();OPS.h={};renderLive(true);}});
     t.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
       if(b.id==='opLockB'){LS.set('ops:lock',!LS.get('ops:lock',false));opsApply();}
       else if(b.id==='opReset'){if(confirm(tr('Ripristinare la disposizione predefinita di questo profilo?'))){LS.set('ops:lay:'+opsProf(),null);OPS.max='';opsApply();OPS.h={};renderLive(true);}}
-      else if(b.dataset.show){b.closest('details')?.removeAttribute('open');opsShow(b.dataset.show);}});}
+      else if(b.dataset.show)opsShow(b.dataset.show);});}
   const lock=!!LS.get('ops:lock',false),pr=opsProf(),hid=Object.keys(OPS_PANELS).filter(id=>!(OPS.lay||[]).some(c=>c.p.includes(id)));
-  const h=`<select id="opProf" aria-label="${esc(tr('Profilo'))}" title="${esc(tr('Profilo: ogni profilo ricorda la sua disposizione'))}">${OPS_PROFS.map(([k,l])=>`<option value="${k}"${k===pr?' selected':''}>${l}</option>`).join('')}</select>
-    <details class="menu"><summary class="btn sm opicon" title="${esc(tr('Pannelli nascosti'))}" aria-label="${esc(tr('Pannelli nascosti'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM16.5 13v7M13 16.5h7"/></svg>${hid.length?`<b class="opbadge">${hid.length}</b>`:''}</summary><div class="menu-list">${hid.length?hid.map(id=>`<button type="button" class="btn sm" data-show="${id}">${tr('Mostra')} ${tr(OPS_PANELS[id])}</button>`).join(''):`<span class="muted small">${tr('Tutti i pannelli sono visibili')}</span>`}</div></details>
-    <button type="button" class="btn sm opicon" id="opLockB" aria-pressed="${lock}" title="${esc(tr(lock?'Disposizione bloccata: clic per sbloccare':'Blocca la disposizione'))}" aria-label="${esc(tr(lock?'Sblocca la disposizione':'Blocca la disposizione'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0${lock?'v3':''}"/></svg></button>
-    <button type="button" class="btn sm opicon" id="opReset" title="${esc(tr('Ripristina la disposizione predefinita del profilo'))}" aria-label="${esc(tr('Ripristina la disposizione'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button>`;
+  const h=`<label class="selb"><select id="opProf" aria-label="${esc(tr('Profilo: ogni profilo ricorda la sua disposizione'))}">${OPS_PROFS.map(([k,l])=>`<option value="${k}"${k===pr?' selected':''}>${l}</option>`).join('')}</select></label>
+    <button type="button" class="popi" id="opLockB" aria-pressed="${lock}">${tr(lock?'Sblocca i pannelli':'Blocca i pannelli')}</button><button type="button" class="popi" id="opReset">${tr('Ripristina la disposizione')}</button>${hid.map(id=>`<button type="button" class="popi" data-show="${id}">${tr('Mostra')} ${tr(OPS_PANELS[id])}</button>`).join('')}`;
   if(OPS.toolH!==h){t.innerHTML=h;OPS.toolH=h;}}
 
 // ---------- 10. traffic in time (30/60/90 s), both ways, with the corner where we meet ----------
@@ -484,12 +490,11 @@ function opsTrf(x,D){const {sc,rows}=x;const k=(LIVE.scAt||0)+'|'+(D.meC?.veh||'
 function opsTraffic(x){const {sc,rows,me}=x;const L=sc?.i?.lapDist;
   if(!me||!(L>0)||me.inPit||me.gar){opsSet('opTrf','');return;}const v=Math.max(15,me.spd||0);
   const near=rows.filter(r=>r!==me&&!r.inPit&&!r.gar&&r.fin===0).map(r=>{let d=(r.ld-me.ld)%L;if(d>L/2)d-=L;if(d<-L/2)d+=L;return {r,t:d/v};}).filter(o=>Math.abs(o.t)<=1);
-  opsSet('opTrf',near.length?`<span class="warnc" title="${esc(near.map(o=>`${o.r.drv} ${o.r.cls} ${o.t>0?tr('davanti'):tr('dietro')} ${numIt(Math.abs(o.t),1)} s`).join(' · '))}">● ${near.length} ${tr('auto entro 1 s')}</span>`
+  opsSet('opTrf',near.length?`<span class="warnc" title="${esc(near.map(o=>`${o.r.drv} ${o.r.cls} ${o.t>0?tr('davanti'):tr('dietro')} ${numIt(Math.abs(o.t),1)} s`).join(' · '))}">● ${near.length} ${tr('entro 1 s')}</span>`
     :`<span class="goodc">● ${tr('Pista libera')}</span>`);}
 function opsTrafficList(x,D){const T=opsTrf(x,D);const hz=[30,60,90].includes(LS.get('ops:trfh',90))?LS.get('ops:trfh',90):90;
-  $$('#opTrfH [data-hz]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.hz===hz)));
-  if(!T){opsSet('opTrfN','');opsSet('opTrfL',`<div class="muted small">${!x.me?tr('Nessuna auto seguita.'):!(D.L>0)?tr('Lunghezza della pista non ancora nota.'):x.me.inPit?tr('La nostra auto è ai box.'):tr('Passo non ancora misurato.')}</div>`);return;}
-  opsSet('opTrfN',`30 s <b>${T.n[30]}</b> · 60 s <b>${T.n[60]}</b> · 90 s <b>${T.n[90]}</b>`);
+  $$('#opTrfH [data-hz]').forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.hz===hz));const n=T?String(T.n[+b.dataset.hz]):'';if(b.lastElementChild.textContent!==n)b.lastElementChild.textContent=n;});
+  if(!T){opsSet('opTrfL',`<div class="muted small">${!x.me?tr('Nessuna auto seguita.'):!(D.L>0)?tr('Lunghezza della pista non ancora nota.'):x.me.inPit?tr('La nostra auto è ai box.'):tr('Passo non ancora misurato.')}</div>`);return;}
   const E=T.list.filter(e=>e.t<=hz),fs=n=>fx(n,1).replace('.',',');const anySec=T.list.some(e=>e.sec);
   opsSet('opTrfL',(E.length?`<table class="optab"><thead><tr><th>${tr('Tra')}</th><th class="l">${tr('Incontro')}</th><th class="l">${tr('Auto')}</th><th class="l">${tr('Dove')}</th><th title="${esc(tr('Differenza di passo sul giro'))}">${tr('Δ passo')}</th></tr></thead><tbody>
     ${E.map(e=>`<tr data-car="${esc(e.r.veh)}"><td>${fs(e.t)} s <small class="muted">±${fs(e.sd)}${e.est?' '+tr('stima'):''}</small></td><td class="l">${e.dir==='ahead'?`<span class="opup">▲</span> ${tr('la raggiungi')}`:`<span class="opdn">▼</span> ${tr('ti raggiunge')}`}</td>
@@ -551,153 +556,3 @@ function opsMapOver(x,D){const me=D.meC,L=D.L;if(!me||!(L>0)||!Number.isFinite(m
       if(lab){c.font='600 10px "Titillium Web",sans-serif';c.fillStyle=col;c.fillText(lab,a+r+3,b-r);}};
     (T?.list||[]).filter(e=>e.t<=60).forEach(e=>dot(e.at,LV_CLS(e.r.cls),3.5,Math.round(e.t)+' s',true));
     if(sel&&sel.ok&&mp>0)dot(me.ld/L-sel.total/mp,tok('gold')||'#bb9450',8,tr('rientro'),false);};}
-
-(function(){const st=document.createElement('style');st.textContent=`
-html[data-lvsub="ops"] #lvRace,html[data-lvsub="ops"] #lvAlerts{display:none}
-.lvtop.lvok #lvHelp{display:none}
-html[data-lvsub="ops"] .lvtop.lvok #lvSess,html[data-lvsub="ops"] .lvtop.lvok #lvStrip{display:none!important}
-html[data-lvsub="ops"] .lvtop.lvok{padding-top:6px;padding-bottom:0;margin-bottom:8px}
-html[data-lvsub="ops"] body,html[data-lvsub="ops"] main{padding-bottom:0!important}
-html[data-lvsub="ops"] .lvtabs button{padding-top:8px;padding-bottom:8px}
-html[data-lvsub="ops"] .lvtop.lvok .lvhdr{min-height:0;padding-bottom:4px;row-gap:6px}
-.opcols{margin-left:auto}.opcols .menu-list{right:0;left:auto;max-height:320px;overflow:auto}
-table.optab{width:100%;border-collapse:collapse;font-size:var(--t2)}
-table.optab th{position:sticky;top:0;background:var(--panel);font:600 var(--t1) var(--f-body);color:var(--muted);padding:4px 5px;text-align:right;white-space:nowrap;z-index:1}
-table.optab td{padding:3px 5px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--grid);font-family:var(--f-mono)}
-table.optab .l{text-align:left;font-family:var(--f-body)}table.optab td.sxc{padding:2px 1px}
-:is(#opRiv,#opDrv) table.optab td small{display:block;font-size:var(--t1);line-height:1.2}.optc small{white-space:nowrap}
-table.optab tr[data-car]{cursor:pointer}table.optab tr:hover td{background:rgba(249,244,239,.03)}
-table.optab tr.ours td{background:rgba(99,72,18,.28)}table.optab tr.ours td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
-table.optab tr.team td{background:rgba(200,194,186,.07)}table.optab tr.team td:first-child{box-shadow:inset 3px 0 0 var(--lapB)}
-table.optab tr.riv td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
-table.optab .dn{color:var(--good)}table.optab .up{color:var(--bad)}.warnc{color:var(--warn)}
-table.optab tr.best td{color:var(--ink)}table.optab tr.best td:first-child b{color:var(--good)}table.optab tr.locked td{background:rgba(99,72,18,.2)}
-.r-basso{color:var(--good)}.r-medio{color:var(--warn)}.r-alto,.r-impossibile{color:var(--bad)}
-.rvst{border:0;background:none;color:var(--faint);cursor:pointer;padding:0 4px 0 0;font-size:var(--t3)}.rvst[aria-pressed="true"]{color:var(--warn)}
-.clsdot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:middle}
-.opchips{display:flex;gap:4px;flex-wrap:nowrap;margin-left:auto;overflow:hidden;min-width:0}.opchip{flex:none}
-.opchip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border:1px solid var(--line);border-radius:var(--r1);background:none;color:var(--muted);font-size:var(--t1);cursor:pointer}
-.lvpn{margin:0 0 8px;font-size:var(--t2);color:var(--muted)}.lvpn b{color:var(--ink)}
-.lvman{display:flex;align-items:flex-end;gap:8px;margin-top:10px}.lvman .f{flex:1}.lvmanr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font-size:var(--t2)}
-.opchip i{width:7px;height:7px;border-radius:50%}.opchip[aria-pressed="true"]{color:var(--ink);border-color:var(--line2)}
-.optab .sx{min-width:40px;font-size:var(--t1);padding:2px 3px}
-.oppen{font-size:var(--t1);color:var(--bad);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-table.optab.ops td.l{white-space:normal;line-height:1.2}
-.oprow{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:5px 10px;border-bottom:1px solid var(--grid);font-size:var(--t2)}.oprow span{color:var(--muted)}.oprow small{grid-column:1/-1;color:var(--muted)}
-
-.opwx{display:flex;flex-wrap:wrap;gap:2px 12px;padding:5px 10px;border-top:1px solid var(--line);font-size:var(--t1);color:var(--muted)}.opwx b{font:600 var(--t2) var(--f-mono);color:var(--ink)}
-#opEv .lvevi,#opEv>div{font-size:var(--t1)}
-/* 2.33: Traffico, Confronto soste, Risorse, decision groups */
-.ophz button{padding:2px 8px;font-size:var(--t1)}.ophz button[aria-pressed="true"]{color:var(--ink);border-color:var(--gold)}
-.opup{color:var(--muted)}.opdn{color:var(--warn)}#opTrfN b{font:600 var(--t2) var(--f-mono);color:var(--ink)}
-table.optab.opsot{table-layout:fixed}table.optab.opsot th{text-align:center}table.optab.opsot th.l{text-align:left;width:22%}table.optab.opsot td{padding:1px 3px;text-align:center;border-bottom:0}table.optab.opsot thead th{padding:2px 4px}
-table.optab.opsot tbody th{position:static;background:none;font:600 var(--t2) var(--f-body);color:var(--ink)}
-.opso{width:100%;display:flex;align-items:baseline;justify-content:center;gap:6px;padding:2px 6px;min-height:22px;border:1px solid var(--line);border-radius:var(--r2);background:var(--panel2);color:var(--ink);font:inherit;cursor:pointer}
-.opso b{font:600 var(--t2) var(--f-mono)}.opso small{font-size:var(--t1);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.opso:hover{border-color:var(--line2)}.opso.sel{border-color:var(--gold);background:rgba(99,72,18,.32)}.opso.best b{color:var(--good)}.opso.off{opacity:.8}.opso.plan{box-shadow:inset 0 -2px 0 var(--lapB)}
-.opsod{padding:6px 4px 2px;font-size:var(--t1);line-height:1.45;color:var(--ink)}.opsod b{font-weight:600}
-table.optab tr.oplim td{background:rgba(247,215,116,.06)}table.optab td small.pos,table.optab td small.neg,table.optab td small.muted{display:inline;margin-left:4px}
-.oplc{padding:6px 10px;font-size:var(--t1);border-top:1px solid var(--grid)}.oplc ol{margin:4px 0 0;padding-left:18px}.oplc li{margin:1px 0}
-tr.opold td{color:var(--muted)}tr.opold td small.warnc{display:inline;margin-left:6px}
-.dhg{display:inline-block;margin-right:10px;white-space:nowrap}.dhg em{font-style:normal;font-weight:700;margin-right:4px}.dhg.bad em{color:#FFC2BE}.dhg.warn em{color:#F7D774}.dhg.info em{color:var(--ink)}
-.dhalt{color:var(--ink)}
-#opTrfL,#opStp,#opRes{font-size:var(--t2)}#opTrfL .opnote,#opStp .opnote{padding:4px 10px;white-space:normal}
-.opset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:10px 0 14px}
-
-/* ---------- the Postazione (2.29): hero band, Classifica, Posizioni in pista, Autonomia and Gomme, Piani di sosta ---------- */
-/* the Postazione as a dock (2.33): 12 columns × 6 rows under the decision band; each cell holds one or more panels
-   (tabs), sized in grid units; the profile's default tiles the area exactly */
-.lvops{position:relative;display:grid;gap:10px;min-height:0;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto repeat(6,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);grid-auto-flow:row dense}
-.op-dec{grid-column:1/-1;grid-row:1;order:0;min-width:0}
-.opb[hidden]{display:none!important}
-.opb:not(.optab1) .optabs,.opb.optab1 .opt1,.opb.optab1 #opLbC{display:none}
-.opctl{flex:none;margin-left:2px}.opctl>summary{list-style:none;opacity:.85}.opctl>summary::-webkit-details-marker{display:none}.opb>header:hover .opctl>summary,.opctl[open]>summary{opacity:1}.opctl .menu-list{right:0;left:auto;min-width:190px;z-index:40}.opctl .menu-list .btn{display:block;width:100%;text-align:left}
-.opcb{width:24px;height:24px;display:inline-grid;place-items:center;border:1px solid transparent;border-radius:var(--r1);background:none;color:var(--muted);cursor:pointer;padding:0}.opcb:hover{color:var(--ink);border-color:var(--line)}
-.opcb svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.opb:not(.optab1) [data-pact="undock"],.lvops[data-dlock="1"] :is([data-pact="undock"],[data-pact="hide"]){display:none!important}
-.opb>header .optabs{flex:0 1 auto;overflow-x:auto;scrollbar-width:none}.opb>header .optabs::-webkit-scrollbar{display:none}.optab1>header .optabs button{padding:4px 5px 3px;font-size:var(--t3)}
-.opb{position:relative}.opgrip{position:absolute;right:2px;bottom:2px;width:12px;height:12px;cursor:nwse-resize;z-index:3;opacity:.45;background:linear-gradient(135deg,transparent 50%,var(--line2) 50%,var(--line2) 60%,transparent 60%,transparent 72%,var(--line2) 72%,var(--line2) 82%,transparent 82%)}
-.opgrip:hover{opacity:1}.lvops[data-dlock="1"] .opgrip,.opb.opx .opgrip{display:none}
-.lvops:not([data-dlock="1"]) .opb>header{cursor:grab}.lvops.opdrag{cursor:grabbing;user-select:none}.lvops.opdrag .opb.opmov{opacity:.55}
-.opb.opdrop{outline:2px dashed var(--gold);outline-offset:-2px}.opb.opdrop-h>header{background:rgba(99,72,18,.35)}
-.opb.opx{position:absolute;inset:0;z-index:30;box-shadow:0 0 0 1px var(--line2),0 18px 40px rgba(0,0,0,.6)}
-#opTool{display:flex;align-items:center;gap:4px;order:8;flex:none;margin:0 6px}html:not([data-lvsub="ops"]) #opTool{display:none}
-#opTool select{height:30px;font-size:var(--t2);width:178px}#opTool .btn{height:30px;font-size:var(--t2)}#opTool .opicon{width:30px;position:relative}.opbadge{position:absolute;top:-5px;right:-5px;min-width:15px;height:15px;border-radius:var(--r2);background:var(--gold);color:#17140f;font:700 var(--t1)/15px var(--f-body);text-align:center}#opTool .btn[aria-pressed="true"]{border-color:var(--gold);color:var(--ink)}
-#opTool .menu-list{right:0;left:auto;min-width:200px}#opTool .menu-list button{display:block;width:100%;text-align:left}
-.op-dec .dhero{height:100%;min-height:88px}.op-dec .dht{font-size:var(--t7)}
-.dhs b.bad{color:#FFC2BE}.dhs b.warn{color:#F7D774}.dhs b.info{color:var(--ink)}
-.opb{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r3);overflow:hidden}
-.opb>header{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line);min-height:42px;background:none}
-.opb>header .muted{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.opb>header h3{margin:0;font:700 var(--t4) var(--f-body);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.opb .sp{flex:1}
-.opb>header .seg button{padding:2px 8px;font-size:var(--t1)}.opb .btn.sm{height:26px;padding:0 9px;font-size:var(--t2)}
-.opsc{overflow:auto;min-height:0;flex:1}
-.optabs{display:flex;gap:0;min-width:0}.optabs button{border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);font:600 var(--t3) var(--f-body);padding:4px 6px 3px;cursor:pointer;white-space:nowrap}
-.opscope span{color:var(--muted)}.opicon{width:28px;padding:0!important;display:inline-grid;place-items:center}.opicon svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7}.opcols summary::-webkit-details-marker{display:none}
-.optabs button:hover{color:var(--ink)}.optabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--gold)}
-.opsc>.muted,#opCar>.muted,#opTy>.muted{display:block;padding:8px 12px}
-/* standings: italic positions, car-number badges, our car in gold */
-table.optab td.opp{font:italic 700 var(--t4) var(--f-body);color:var(--ink);text-align:center;width:28px}
-.opn{display:inline-block;min-width:24px;margin-right:8px;padding:1px 4px;border-radius:var(--r1);background:var(--panel2);border-left:2px solid var(--cc);font:600 var(--t1)/1.35 var(--f-mono);color:var(--ink);text-align:center;vertical-align:1px}
-table.optab tr.ours .opn{background:var(--gold);border-left-color:var(--gold);color:#17140f}
-.op-lb table.optab td{padding:5px 6px}.op-lb table.optab{font-size:var(--t2)}
-.opme{flex:none;border-top:1px solid var(--line);padding:6px 14px 7px;font-size:var(--t2)}
-.opme1{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap}.opme1 svg{width:16px;height:16px;fill:none;stroke:var(--gold);stroke-width:1.8;flex:none}
-.opme1 .bigst{transform:none;font-size:var(--t1);padding:1px 7px;min-height:0;height:auto}.opme1>.muted{font-size:var(--t2)}
-.opme2{display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap;margin-top:3px;color:var(--muted);font-size:var(--t1)}.opme2 b{font:600 var(--t2) var(--f-mono);color:var(--ink)}.opme2 b.neg{color:var(--bad)}
-.opme2 .sxmini{display:flex;gap:2px}.opme2 .sx{font-size:var(--t1);padding:0 3px}
-/* Posizioni in pista */
-.op-map canvas{flex:1;width:100%;min-height:70px}
-.op-map .opwx{flex-wrap:nowrap;overflow:hidden;white-space:nowrap;padding:4px 14px}.op-map .opwx span{flex:none}
-.optrf{font-size:var(--t2);white-space:nowrap}.goodc{color:var(--good)}
-.opgap{flex:none;display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
-.opgx{display:grid;grid-template-columns:auto minmax(40px,1fr);grid-template-rows:auto auto;align-items:end;column-gap:12px;padding:7px 14px;min-width:0}
-.opgx+.opgx{border-left:1px solid var(--line)}
-.opgx>span{grid-column:1/-1;font:600 var(--t1) var(--f-body);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.opgx>b{font:700 var(--t6)/1.05 var(--f-body);color:var(--ink);white-space:nowrap}.opgx>b small{margin-left:3px;font:400 var(--t2) var(--f-body);color:var(--muted)}
-.opspk{width:100%;height:26px;align-self:center}.opspk polyline{fill:none;stroke:var(--muted);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
-.opspk.good polyline{stroke:var(--good)}.opspk.bad polyline{stroke:var(--bad)}.opgx>small,.opgx>em{align-self:center;font-size:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* Autonomia and Gomme */
-#opCar{flex:none;padding:4px 14px 6px}
-.opaut{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:auto auto;column-gap:16px;align-items:center;padding:5px 0 3px}
-.opaut+.opaut{border-top:1px solid var(--grid)}
-.opal{display:flex;align-items:center;gap:8px;font:600 var(--t3) var(--f-body);color:var(--ink);min-width:0;white-space:nowrap}.opal svg{width:17px;height:17px;fill:none;stroke:var(--muted);stroke-width:1.7;stroke-linejoin:round;flex:none}
-.opaut>b{font:600 var(--t4) var(--f-mono);color:var(--ink);white-space:nowrap;text-align:right}.opaut.lim .opag{color:var(--warn)}.opaut.lim .opal svg{stroke:var(--warn)}
-.opbar{grid-column:1/-1;display:block;height:4px;margin:5px 0 2px;border-radius:var(--r1);background:var(--line);overflow:hidden}.opbar>i{display:block;height:100%;background:var(--ink2);border-radius:var(--r1)}.opbar.lim>i{background:var(--warn)}
-.opaut>small{grid-column:1/-1;font-size:var(--t1);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.opflag svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.7;vertical-align:-2px;margin-right:2px}.opflag{padding:4px 0 0;border-top:1px solid var(--grid);font-size:var(--t2);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opflag b{font:600 var(--t3) var(--f-mono);color:var(--ink)}
-.opb>header.opsub{border-top:1px solid var(--line);min-height:32px;padding:4px 14px}
-.opty{flex:1;min-height:96px;display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:1fr 1fr;align-items:center;justify-items:center;padding:6px 10px}
-.opty>.muted{grid-column:1/-1;grid-row:1/-1}
-.opcarv{grid-column:2;grid-row:1/3;height:100%;max-height:340px;min-height:80px;width:auto}
-.optc.t0,.optc.t2{justify-self:end}.optc.t1,.optc.t3{justify-self:start}.opty{column-gap:clamp(14px,3vw,56px)}.lvops[data-w="w"] .optc b{font-size:var(--t6)}
-.optc{display:flex;flex-direction:column;align-items:center}.optc.t0{grid-column:1;grid-row:1}.optc.t1{grid-column:3;grid-row:1}.optc.t2{grid-column:1;grid-row:2}.optc.t3{grid-column:3;grid-row:2}
-.optc b{font:700 var(--t6)/1 var(--f-body)}.optc small{font:500 var(--t1) var(--f-mono);color:var(--muted);margin-top:2px}.optc.bad b{color:var(--bad)!important}
-/* Piani di sosta: one card per plan */
-.op-str .opsc{padding:10px 12px 8px;display:flex;flex-direction:column;gap:6px}
-.opcards{display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin}.opcard{flex:1 1 0}.opcard.off{flex:.75 1 0}
-.opcard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;column-gap:8px;row-gap:3px;padding:7px 10px;border:1px solid var(--line);border-radius:var(--r2);background:var(--panel2);color:var(--ink);text-align:left;font:inherit;cursor:pointer;min-width:138px}
-.opcard:hover{border-color:var(--line2)}.opcard.best{border-color:#403c37}
-.opcard.locked{background:linear-gradient(100deg,rgba(99,72,18,.55),rgba(62,44,9,.35));border-color:var(--gold)}
-.opcard.off{cursor:default;opacity:.82}
-.opcl{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:var(--r1);background:var(--line);font:italic 700 var(--t4) var(--f-body);color:var(--ink)}.opcard.locked .opcl{background:var(--gold)}
-.opcn{font:600 var(--t4) var(--f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opcg{font:700 var(--t5) var(--f-body);color:var(--ink);white-space:nowrap}
-.oprk{width:8px;height:8px;border-radius:50%;background:currentColor}.opc2{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;min-width:0}.opc2 small{flex:1;min-width:0}.opcard small{font-size:var(--t1);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opcard small b{font:700 var(--t3) var(--f-body);color:var(--ink)}.opct{font:600 var(--t3) var(--f-mono);white-space:nowrap;text-align:right}.opct.good{color:var(--good);font-family:var(--f-body)}
-.opcard.off small{grid-column:1/-1;white-space:normal;line-height:1.2}
-.opnote{margin:0;font-size:var(--t1);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* the locked plan: one line (next 3 stops), the whole plan in the tooltip; it never pushes the blocks above */
-.opplan{display:flex;align-items:center;gap:8px;min-width:0;flex:none;white-space:nowrap;overflow:hidden;padding:2px 0 0;font-size:var(--t2)}.opplan b,.opplan .btn{flex:none}.opplan .oppl{font-family:var(--f-mono);min-width:0;overflow:hidden;text-overflow:ellipsis}.opplan small{color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis}.opplan .btn{margin-left:auto}
-#opBox>*{font-size:var(--t2)}
-@media (max-height:820px){.op-dec .dhero{min-height:78px}.op-dec .dht{font-size:var(--t6)}.op-dec .dhk>b{font-size:var(--t6)}.op-dec .dhl{padding-top:8px;padding-bottom:8px}.opgx>b{font-size:var(--t5)}.optc b{font-size:var(--t5)}
-  .opb>header{min-height:38px;padding-top:5px;padding-bottom:5px}.opcard{padding:6px 10px}.opaut{padding:3px 0}.opnote{display:none}.opty{min-height:56px;padding:2px 8px}.optc{flex-direction:row;align-items:baseline;gap:6px}.optc b{font-size:var(--t5)}.optc small{font-size:var(--t1)}.opcarv{max-height:100%;min-height:0}.opty{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}}
-/* the Muretto header in two rows: title, state and actions; the views and the two choices (source, our car) */
-.lvtop.lvok{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;row-gap:0;padding:8px 14px 0!important}
-.lvtop.lvok>.lvhdr{display:contents}
-.lvtop.lvok>.lvhdr>h2{order:1;margin:0}.lvtop.lvok #lvBadge{order:2}.lvtop.lvok #lvStat{order:3}.lvtop.lvok>.lvhdr>.sp{order:4;flex:1}.lvtop.lvok .lvbtns{order:5}
-.lvtop.lvok::after{content:"";order:6;flex-basis:100%;height:6px}
-.lvtop.lvok>.lvtabs{order:7;flex:1 1 0;min-width:0;border:0;overflow-x:auto;scrollbar-width:none}
-#v-live .lvtop.lvok .lvsel{order:8;flex:0 1 230px!important;min-width:0!important;gap:0;font-size:0!important;margin:0}#v-live .lvtop.lvok .lvsel select{font-size:var(--t3)!important;height:34px}
-.lvtop.lvok>:is(#lvHelp,#lvSess,#lvStrip){order:9;flex:1 0 100%}
-.lvtop.lvok .lvbtns .btn,.lvtop.lvok .lvbtns summary.btn{height:32px;padding:0 12px;font-size:var(--t3)}
-@media (max-width:1500px){#v-live .lvtop.lvok .lvsel{flex-basis:180px!important}#v-live .lvtop.lvok .lvtabs button{padding-left:10px!important;padding-right:10px!important}}
-`;document.head.append(st);})();

@@ -10,7 +10,7 @@ const LAB={tab:0,mode:0,z:0,wh:0,d:null,lock:false,view:null,rot:0,follow:false,
 const LAB_MODES=['Pedali','Traiettoria','Sospensioni','Ammortizzatori','Elettronica','Altezze','Bilanciamento'];
 const LAB_W=['FL','FR','RL','RR'],LAB_WN=['Ant. sx','Ant. dx','Post. sx','Post. dx'];
 const LAB_NAMES={monza:[[.166,'Prima variante'],[.377,'Roggia'],[.44,'Lesmo 1'],[.493,'Lesmo 2'],[.692,'Ascari'],[.895,'Parabolica']]};
-const LAB_C={a:'#D8E2EE',b:'#EDC37C',g:'#70DBB1',grid:'#24221f',mono:'"JetBrains Mono",Consolas,"Liberation Mono",monospace',sans:'"Titillium Web","Segoe UI",Arial,sans-serif'};
+const LAB_C={a:'#D8E2EE',b:'#EDC37C',g:'#70DBB1',grid:'#24221f',mono:'"Titillium Web",system-ui,sans-serif',sans:'"Titillium Web","Segoe UI",Arial,sans-serif'};
 const labF=(x,n=1)=>Number.isFinite(x)?Number(x).toFixed(n).replace('.',','):'—';
 const labSg=(x,n=3)=>{if(!Number.isFinite(x))return '—';const r=+x.toFixed(n);return (r>0?'+':r<0?'−':'±')+labF(Math.abs(r),n);};
 const labCl=x=>!Number.isFinite(x)?'mut':x>.0005?'bad':x<-.0005?'good':'mut';

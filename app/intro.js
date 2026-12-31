@@ -36,18 +36,3 @@
 (function(){if(typeof welTrack!=='function')return;const keep=()=>{try{const {P,S}=welTrack();if(S&&P&&P.length>20){const step=Math.max(1,Math.floor(P.length/160));
   const o={p:P.filter((_,i)=>i%step===0).map(q=>[Math.round(q[0]*10)/10,Math.round(q[1]*10)/10]),v:S.meta?.venue||''};const j=JSON.stringify(o);if(j!==keep.last){keep.last=j;LS.set('intro:trk',o);}}}catch(e){}};
   const rh=renderHero;window.renderHero=renderHero=function(){rh();keep();};})();
-(function(){const st=document.createElement('style');st.textContent=`
-#intro{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
-  background:var(--bg);cursor:default}
-#intro .in-trk{position:relative;width:min(560px,82vw);height:auto;overflow:visible}
-#intro .in-bed{fill:none;stroke:#201e1b;stroke-width:12;stroke-linejoin:round}
-#intro .in-line{fill:none;stroke:#8b6a2f;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1000;stroke-dashoffset:1000;
-  animation:inDraw 900ms cubic-bezier(0.77,0,0.175,1) forwards}
-#intro .in-name{position:relative;opacity:0;transform:translateY(8px);animation:inRise 300ms cubic-bezier(0.23,1,0.32,1) 480ms forwards}
-#intro .in-cap{position:relative;font:400 var(--t4) var(--f-body,system-ui);color:var(--muted);opacity:0;transform:translateY(8px);animation:inRise 300ms cubic-bezier(0.23,1,0.32,1) 540ms forwards}
-#intro.in-out{animation:inOut 300ms cubic-bezier(0.23,1,0.32,1) forwards}
-#intro.in-skip{animation:inOut 160ms cubic-bezier(0.23,1,0.32,1) forwards}
-@keyframes inDraw{to{stroke-dashoffset:0}}
-@keyframes inRise{to{opacity:1;transform:none}}
-/* the exit blurs a little, so the drawn track and the page under it never show as two pictures */
-@keyframes inOut{to{opacity:0;filter:blur(6px);visibility:hidden}}`;document.head.appendChild(st);})();

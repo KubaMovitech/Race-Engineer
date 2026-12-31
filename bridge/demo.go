@@ -420,6 +420,7 @@ func startDemo() []byte {
 				m[o+T_mTrackLimitsSteps] = byte(lap % 4)
 				for w := 0; w < 4; w++ {
 					wo := o + T_mWheels + w*W_SIZE
+					m[wo+W_mCompoundType] = byte(strings.IndexByte(compLetters, 'M'))
 					pf64(m, wo+W_mBrakeTemp, brk[w]+273.15)
 					pf64(m, wo+W_mPressure, 152+carc[w]/40)
 					for k := 0; k < 3; k++ {

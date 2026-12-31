@@ -23,7 +23,7 @@ function teStraightsHTML(D){const R=D.gB,M=D.gA;const S=enSegs(R).straights;cons
   return `<table class="tet tes"><thead><tr><th class="l">${tr('Rettilineo')}</th><th>${tr('Lungo')}</th><th title="${esc(tr('distacco che arriva dalla velocità di uscita della curva prima'))}">${tr('Uscita')}</th><th>${tr('Cambiate')}</th><th>${tr('Accelerazione')}</th><th>${tr('Velocità max')}</th><th>${tr('Totale')}</th><th>${tr('V. max A / B')}</th><th class="l">${tr('Causa dai dati')}</th></tr></thead><tbody>
     ${L.map(({st,r})=>`<tr data-i0="${r.i0}" data-i1="${r.i1}"><td class="l"><b>${esc(tr(st.name))}</b></td><td>${Math.round(r.len)} m</td>${z(r.dz.exit)}${z(r.dz.shift)}${z(r.dz.acc)}${z(r.dz.top)}<td class="tot ${r.dt>0.005?'up':r.dt<-0.005?'dn':''}"><b>${fsign(r.dt,3)}</b></td>
       <td class="mono">${Math.round(r.A.vmax)} / ${Math.round(r.B.vmax)}</td><td class="l small">${esc(tr(r.cause?.txt||''))}</td></tr>`).join('')}</tbody></table>`;}
-function twEngine(D){const host=$('#twBody .twtr');if(!host)return;$('#twEng')?.remove();
+function twEngine(D){const host=$('#twBody .twtop');if(!host)return;$('#twEng')?.remove();
   const box=document.createElement('div');box.id='twEng';box.className='panel teng';
   if(!D.gB){box.innerHTML=`<div class="panel-h"><h3>${tr('Dove nasce il distacco')}</h3></div><p class="muted small">${tr('Scegli un riferimento A in alto: le tabelle dicono in quale fase di curva e in quale zona di rettilineo B perde o guadagna.')}</p>`;host.after(box);return;}
   let C='',S='';try{C=teCornersHTML(D);}catch(e){console.error(e);C=`<p class="muted small">${tr('Analisi delle curve non disponibile per questi giri')}</p>`;}
@@ -65,17 +65,3 @@ function twLoss(D){const el=$('#twLoss');if(!el)return;
   el.querySelectorAll('.twli').forEach(b=>b.onclick=()=>{TW.lossSel=+b.dataset.i;const c=D.corners.find(z=>z.k===+b.dataset.k);twLoss(D);twZoomCorner(c);});
   // the Race Engineer opens on this corner (matched by distance), or says why it has no diagnosis for it
   el.querySelector('.twlgo').onclick=()=>{const c=top[sel];LS.set('eng:focus',{d:Math.round(c.dApex),k:c.k,ph:p.ph,at:Date.now()});$('#proNav .pn[data-n="eng"]')?.click();};}
-
-(function(){const st=document.createElement('style');st.textContent=`
-.teng .panel-h{flex-wrap:wrap;gap:8px 14px}
-.tew{overflow-x:auto}
-table.tet{width:100%;border-collapse:collapse;font:500 var(--t2) var(--f-mono)}
-table.tet th{font:600 var(--t1) var(--f-body);color:var(--muted);text-align:center;padding:4px 6px;border-bottom:1px solid var(--line);line-height:1.15}
-table.tet th.l,table.tet td.l{text-align:left}
-table.tet td{text-align:center;padding:5px 6px;border-bottom:1px solid var(--grid);white-space:nowrap}
-table.tet td.na{color:var(--faint)}
-table.tet td.tot{font-weight:700}
-table.tet td.up{color:var(--bad)}table.tet td.dn{color:var(--good)}
-table.tet tr[data-i0]{cursor:pointer}table.tet tr[data-i0]:hover td{outline:1px solid var(--line2);outline-offset:-1px}
-table.tes td.small{white-space:normal;min-width:220px;font-family:var(--f-body)}
-`;document.head.append(st);})();

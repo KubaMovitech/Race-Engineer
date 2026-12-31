@@ -140,7 +140,7 @@ function liveMapRefs(sc){const cv=$('#lvMap');const leg=$('#lvMapLeg');if(!cv)re
   const rows=liveRows(sc);const me=rows.find(r=>r.veh===LIVE.focus);const kind=sesKind(sc?.i);const M=mapRefs({rows,me,kind});if(!M){if(leg)leg.innerHTML='';return;}
   const T=mapXform(cv,sc);if(!T)return;const c=cv.getContext('2d');c.save();
   [M.lead,M.ahead,M.behind].filter(Boolean).forEach(m=>{const o=m.o;if(!(o.x||o.z))return;const [a,b]=T(o.x,o.z);const col=tok(MAPC[m.role]);
-    c.beginPath();c.arc(a,b,9,0,7);c.lineWidth=2.5;c.strokeStyle=col;c.stroke();const t=mapRefTxt(m,kind);c.font='700 11px "JetBrains Mono",monospace';const w=c.measureText(t).width+10;
+    c.beginPath();c.arc(a,b,9,0,7);c.lineWidth=2.5;c.strokeStyle=col;c.stroke();const t=mapRefTxt(m,kind);c.font='700 11px "Titillium Web"';const w=c.measureText(t).width+10;
     const W=cv.getBoundingClientRect().width;const lx=Math.max(2,Math.min(W-w-2,m.role==='behind'?a-w-12:a+12)),ly=m.role==='behind'?b+8:b-26;c.fillStyle=col;c.beginPath();c.roundRect?c.roundRect(lx,ly,w,17,3):c.rect(lx,ly,w,17);c.fill();c.fillStyle='#0A0B0D';c.fillText(t,lx+5,ly+12.5);});
   // where we would rejoin now (race)
   if(kind==='race'&&!LS.get('live:sub','ov').startsWith('str')){const loss=liveLoss(liveCarState(LIVE.focus));if(Number.isFinite(loss)){const w=rejoin({rows,me,I:sc.i},loss,0);LIVE.ghost=w&&(w.aC||w.ah)?(w.aC||w.ah).o.veh:null;}}
@@ -249,7 +249,7 @@ function openOverlay(){let m=$('#mObs');if(!m){m=document.createElement('div');m
     $$('#obUrls [data-cp]').forEach(b=>b.onclick=()=>{navigator.clipboard?.writeText(b.dataset.cp).then(()=>toast(tr('Copiato')),()=>{});});};
   $('#obLay').value=o.lay;$$('#mObs input,#mObs select').forEach(i=>i.oninput=i.onchange=save);urls(o);openModal('#mObs');
   const prev=$('#obPrev');const tick=()=>{if(m.hidden){clearInterval(t);return;}ovRender(prev,ovCfg());};const t=setInterval(tick,400);tick();}
-function lvAddObs(){const d=$('#lvDeb');if(!d||$('#lvObs'))return;const b=document.createElement('button');b.className='btn';b.type='button';b.id='lvObs';b.textContent=tr('Overlay OBS');b.onclick=openOverlay;d.after(b);}
+function lvAddObs(){const d=$('#lvDeb');if(!d||$('#lvObs'))return;const b=document.createElement('button');b.className='popi';b.type='button';b.id='lvObs';b.textContent=tr('Overlay OBS');b.onclick=openOverlay;d.after(b);}
 
 // ================= CONFRONTO SETUP (Setup) =================
 // effect of raising each parameter by one step: bal + = more understeer, top = top speed, df = downforce, brk = braking stability,
