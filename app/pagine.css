@@ -277,10 +277,13 @@
 #rcBar{font:400 var(--t3) var(--f-body)}
 #rcBar .rcl{background:none;border-right:1px solid var(--line);font-weight:600;color:var(--ink)}
 .opb:not(.optab1) .optabs{display:none}
+/* la stella dei rivali compare passando sulla riga; dove non c'è il mouse resta sempre */
+@media (hover:hover){.op-lb .rvst:not([aria-pressed="true"]){opacity:0}.op-lb tr:hover .rvst,.op-lb .rvst:focus-visible{opacity:1}}
+#opTrfH b{font-weight:600;color:var(--ink)}
 .sxmini{display:flex;gap:3px;margin-top:4px}
 .opme2 .sxmini{margin-top:0}
 #rcBar .rcl{display:flex;align-items:center;padding:0 14px}
-@media (max-width:1500px){.opb.optab1>header .optabs button{padding:0 6px}.opb.optab1>header .optabs button::after{inset:auto 6px 0}}
+@media (max-width:1500px){.opb.optab1>header .optabs button{padding:0 4px}.opb.optab1>header .optabs button::after{inset:auto 4px 0}}
 /* un numero con la sua etichetta */
 .kpi .v:not(.txt){font:600 var(--t6)/1.4 var(--f-body)}
 #raceMode .kpi .v{font-size:min(4.6rem,18cqi)}

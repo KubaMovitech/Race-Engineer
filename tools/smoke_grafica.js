@@ -20,6 +20,8 @@ const measure=()=>{
   const name=e=>{const p=e.closest('[id]');return (p&&p!==e?'#'+p.id+' ':'')+e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(typeof e.className==='string'&&e.className?'.'+e.className.trim().split(/\s+/).slice(0,3).join('.'):'')+' «'+(e.textContent||'').trim().replace(/\s+/g,' ').slice(0,38)+'»';};
   const R={size:{},font:{},rad:{},cut:[],low:[],gold:[],h:document.documentElement.scrollHeight},add=(o,k,e)=>{(o[k]=o[k]||{n:0,ex:[]}).n++;if(o[k].ex.length<4)o[k].ex.push(name(e));};
   const probe=document.createElement('i');document.body.append(probe);R.scale=[1,2,3,4,5,6,7].map(i=>{probe.style.fontSize=`var(--t${i})`;return getComputedStyle(probe).fontSize;});probe.remove();
+  // tabs and small choices in the title of a panel: all of them in sight, none half covered
+  for(const e of document.querySelectorAll('.opb>header :is(.optabs,.opchips,.seg)'))if(vis(e)&&e.scrollWidth>e.clientWidth+1)R.cut.push(name(e));
   for(const e of document.body.querySelectorAll('*')){if(e.closest('svg,.modal[hidden],script,style,canvas,#toast,.toast'))continue;const s=getComputedStyle(e);
     if(s.borderTopLeftRadius!=='0px'&&vis(e)&&(s.borderTopWidth!=='0px'||s.backgroundColor!=='rgba(0, 0, 0, 0)'||s.backgroundImage!=='none')){const r=s.borderTopLeftRadius,b=e.getBoundingClientRect();if(!/%/.test(r)&&parseFloat(r)<Math.min(b.width,b.height)/2-.5)add(R.rad,r,e);}
     if(e.matches('button,a,.btn,label')&&vis(e)&&/gradient/.test(s.backgroundImage)){const c=rgb((s.backgroundImage.match(/rgba?\([^)]+\)|color\(srgb [^)]+\)/)||[''])[0]);if(c&&c[3]>.9&&c[0]>190&&c[0]-c[2]>50&&lum(c)>.4)R.gold.push(name(e));}

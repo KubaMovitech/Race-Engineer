@@ -566,5 +566,7 @@ migliore corrisponde un tempo migliore a Silverstone (correlazione 0,74 su 99 pa
 - Race Engineer: in vista solo i problemi, i controlli a posto sono in un riquadro chiuso.
 - Stili: da 13 file a 4, da oltre 300 colori scritti a mano a 40, 16 forzature. Confrontate 354 schermate prima e dopo la pulizia.
 - Corretto: «Apri in Telemetria» apriva l'ultima scheda usata invece dei grafici. Corretto: nell'overlay le intestazioni avevano testo grigio su oro.
+- La prova grafica ripetuta per 7 minuti di gara ha trovato quello che una passata sola non vede: 47 comandi nel Muretto a 1920 px, titoli dei riquadri coperti e testi dell'overlay
+  poco leggibili. Corretti; ora la prova guarda anche questi.
 - Le prove `smoke_dati`, `smoke_fonti`, `smoke_vivo` e `smoke_desktop` sono scritte per il programma senza archivio (`-demo` senza `-data`), com'è online.
 - Non provato: Muretto e Modalità gara durante una gara vera; la prova usa il programma con i dati simulati.

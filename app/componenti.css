@@ -1798,7 +1798,7 @@
 :where(.ovr .g){font-family:var(--f-mono);text-align:right;min-width:4.6em;grid-column:5}
 :where(.ovr .tagp){grid-column:4;font-size:.62em;background:var(--warn);color:var(--gold-ink);padding:.12em .4em;border-radius:.2em;font-weight:700}
 :where(.ovr.me){background:color-mix(in srgb,var(--gold) 45%,transparent)}
-:where(.ovr.pit){opacity:.6}
+:where(.ovr.pit>:not(.tagp)){opacity:.6}
 :where(.ovr.sep){display:block;text-align:center;padding:0;opacity:.5;line-height:1}
 :where(.ovd .lb){font-size:.66em;color:var(--faint)}
 :where(.ovd .p){font-family:var(--f-mono);font-weight:700}
@@ -2424,7 +2424,7 @@
 :where(.ovr.up .n){color:var(--bad)}
 :where(.ovr.dn .n){color:var(--faint)}
 :where(.ovd .tr.ok){background:var(--good);color:#000}
-:where(.ovd .tr.ko){background:var(--bad);color:#fff}
+:where(.ovd .tr.ko){background:var(--bad);color:#000}
 :where(.suc.d-bal.up){border-left-color:var(--lapB)}
 :where(.suc.d-bal.dn){border-left-color:var(--best)}
 :where(.tvroot[data-side="r"] .tvtower){left:auto;right:40px}
@@ -2756,9 +2756,7 @@
 :where(#suSheetQ){width:220px;height:32px}
 :where(#setDash){flex-basis:100%}
 :where(#pgBody,#suEng){display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
-:where(#opTrfN){white-space:nowrap}
 :where(#opEv>div){font-size:var(--t1)}
-:where(#opTrfN b){font:600 var(--t2) var(--f-mono);color:var(--ink)}
 :where(#v-lab button,#v-lab select){cursor:pointer;color:inherit;background:transparent;font:inherit;border:0;border-radius:var(--r2);padding:7px 12px;transition:background .12s,border-color .12s}
 :where(#v-lab option,#v-lab optgroup){color:var(--lt);background:var(--ls)}
 :where(#v-lab h1,#v-lab h2,#v-lab h3,#v-lab p){margin:0}
@@ -3319,17 +3317,13 @@
   :where(#v-lab *,#libBody *){transition:none;animation:none}
 }
 :where(#boot,#intro){background:radial-gradient(700px 420px at 50% 42%,color-mix(in srgb,var(--gold) 7.5%,transparent),transparent 72%),var(--bg)}
-:where(#opTrfN){overflow:visible}
 :where(#labZ small){opacity:1}
 :where(#v-lab .labsel){padding:10px 16px}
 @media(max-height:840px),(max-width:1430px){
   :where(#v-lab .labsel){padding:6px 10px}
 }
 @media (min-width:1281px){
-  :where(#opWx .d1){display:none}
-}
-@media (min-width:1501px){
-  :where(#opWx .d2){display:none}
+  :where(#opWx .d1,#opWx .d2){display:none}
 }
 :where(:root.no-live #t-live,:root.brhost #btnSync){display:none}
 :where(:root.ovmode body>*:not(#ovRoot)){display:none!important}
@@ -3496,6 +3490,11 @@ header.top{position:sticky;top:0;z-index:30;margin-left:var(--pnw);border-bottom
 /* ================= PEZZI COMUNI ================= */
 .sp{flex:1}
 /* schede dentro un pannello */
+/* una nota nell'intestazione che c'è tutta o non c'è: se non sta nella riga va a capo, dove non si vede */
+.fitn{flex:1 1 0;min-width:0;height:1.5em;line-height:1.5;display:flex;flex-wrap:wrap;overflow:hidden}
+.fitn::before{content:"";width:0;height:100%}
+.fitn.r{justify-content:flex-end}
+.opb>header .opchips{flex:none}
 .ptabs,.twdk,.optabs{display:flex;gap:2px;min-width:0}
 .ptabs button,.twdk button,.optabs button{position:relative;height:32px;padding:0 9px;border:0;background:none;color:var(--muted);font:500 var(--t3) var(--f-body);white-space:nowrap;cursor:pointer}
 .ptabs button::after,.twdk button::after,.optabs button::after{content:"";position:absolute;inset:auto 9px 0;height:2px;background:var(--ink);transform:scaleX(0);transition:transform .2s var(--ease-out)}
