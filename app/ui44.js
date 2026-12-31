@@ -25,7 +25,7 @@ function proTestChart(S,P){const B=S.best,PB=P?.best;if(!B||!PB)return '';const 
     <svg viewBox="0 0 ${W} ${H}"><g class="pg">${[0,.5,1].map(f=>`<line x1="34" x2="${W-6}" y1="${8+f*(H-28)}" y2="${8+f*(H-28)}"/><text x="30" y="${12+f*(H-28)}" text-anchor="end">${Math.round(hi*(1-f))}</text>`).join('')}</g>${pl(a,'var(--lapB)',typeof bDash==='function'&&bDash())}${pl(b,'var(--lapA)')}</svg></div>`;}
 
 function proEngHTML(S,D,laps){const F=engFindings(D,S,D.su||null,laps);const P=engPlan(F);const done=LS.get('pdone',{});
-  const diag=[...F].sort((a,b)=>b.s-a.s||ENG_ORDER.indexOf(a.a)-ENG_ORDER.indexOf(b.a)).filter((f,i)=>f.s>0||i<4).slice(0,6);
+  const diag=F.filter(f=>f.s>0).sort((a,b)=>b.s-a.s||ENG_ORDER.indexOf(a.a)-ENG_ORDER.indexOf(b.a)).slice(0,6),fine=F.filter(f=>f.s===0);
   const area=k=>{const a=ENG_AREAS.find(x=>x[0]===k);return a?tr(a[1]):'';};
   const sev=s=>`<em class="${['ok','mid','hi'][s]}">${tr(['OK','Media','Alta'][s])}</em>`;
   // 2.28: the same data-quality rule as the engineer header (chq.js): «alta» only with 5+ comparable laps and repeatable results
@@ -33,8 +33,9 @@ function proEngHTML(S,D,laps){const F=engFindings(D,S,D.su||null,laps);const P=e
   return `<div class="pre1"><div class="panel pact"><div class="panel-h"><h3>${tr('Azioni rapide')}</h3><span class="muted small">${tr('cosa vuoi dalla macchina')}</span></div>
       <div class="pactg">${PRO_ACT.map(([id,l,,c])=>`<button type="button" class="pab" data-a="${id}" style="--c:${c}"><svg viewBox="0 0 24 24" aria-hidden="true">${PRO_ACT_IC[id]}</svg><span>${tr(l)}</span></button>`).join('')}</div><div id="pActBox"></div></div>
     <div class="panel pdiag"><div class="panel-h"><h3>${tr('Diagnosi attuale')}</h3><span class="pdlm"><span class="muted small">${esc(engLapsText(laps))} · ${tr('affidabilità')} ${conf}</span><span class="seg" role="group" aria-label="${esc(tr('Giri da analizzare'))}"><button type="button" data-lm="best" aria-pressed="${engLapMode()==='best'}" title="${esc(tr('I giri puliti: il quadro più affidabile del setup'))}">${tr('Più veloci')}</button><button type="button" data-lm="last" aria-pressed="${engLapMode()==='last'}" title="${esc(tr('Dopo una modifica al setup: guarda solo come va adesso'))}">${tr('Ultimi')}</button></span></span></div>
-      <table class="lbt pdt"><thead><tr><th class="l">${tr('Problema')}</th><th class="l">${tr('Area')}</th><th>${tr('Gravità')}</th><th class="l">${tr('Dati')}</th></tr></thead><tbody>
-      ${diag.map(f=>`<tr class="s${f.s}"><td class="l"><span class="pdi">${f.s===2?'!':f.s===1?'⚠':'✓'}</span><b>${esc(f.t)}</b></td><td class="l muted">${area(f.a)}</td><td>${sev(f.s)}</td><td class="l small">${esc(f.ev.slice(0,2).join(' · '))}</td></tr>`).join('')}</tbody></table></div></div>
+      ${diag.length?`<table class="lbt pdt"><thead><tr><th class="l">${tr('Problema')}</th><th class="l">${tr('Area')}</th><th>${tr('Gravità')}</th><th class="l">${tr('Dati')}</th></tr></thead><tbody>
+      ${diag.map(f=>`<tr class="s${f.s}"><td class="l"><span class="pdi">${f.s===2?'!':f.s===1?'⚠':'✓'}</span><b>${esc(f.t)}</b></td><td class="l muted">${area(f.a)}</td><td>${sev(f.s)}</td><td class="l small">${esc(f.ev.slice(0,2).join(' · '))}</td></tr>`).join('')}</tbody></table>`:`<p class="pdok">${tr('Nessun problema misurato su questi giri.')}</p>`}
+      ${fine.length?engOk(fine):''}</div></div>
    <div class="pre2"><div class="panel pplan"><div class="panel-h"><h3>${tr('Piano d\'azione')}</h3><span class="muted small">${tr('una modifica alla volta · 3–5 giri per prova')}</span></div>
       ${P.length?P.map((f,i)=>{const x=f.fx.find(x=>!x.conflict)||{};const k=S.id+'|'+f.t;const ok=!!done[k];return `<div class="ppl${ok?' done':''}"><span class="ppn">${i+1}</span><div><b>${esc(tr(x.label||''))}: ${esc(x.dir||'')}</b>${x.now?` <span class="muted small">(${tr('ora')} <span class="mono">${esc(x.now)}</span>)</span>`:''}<small>${esc(f.t)} — ${esc(f.why||f.ev[0]||'')}</small></div>
         <button type="button" class="btn ppd" data-k="${esc(k)}" aria-pressed="${ok}">${ok?'✓ '+tr('Fatto'):tr('Segna come fatto')}</button></div>`;}).join('')+

@@ -233,4 +233,4 @@ function lvAddTv(){const v=$('#v-live');if($('#lvTv'))return;
     const sub=LS.get('live:sub','ov');const d=document.createElement('div');d.className='lvsub';d.dataset.p='tv';d.hidden=sub!=='tv';d.innerHTML='<div id="lvTv"></div>';v.appendChild(d);}
 
 // keyboard: 1…8 switch the Muretto tabs (not while typing)
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||''))return;if(curView()!=='live')return;const i=+e.key;if(!(i>=1&&i<=LV_SUBS.length))return;const b=$$('#v-live .lvtabs button')[i-1];if(b){b.click();e.preventDefault();}});
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||''))return;if(curView()!=='live')return;const i=+e.key;if(!(i>=1&&i<=LV_SUBS.length))return;const b=$$('#v-live .lvtabs [data-sub]')[i-1];if(b){b.click();e.preventDefault();}});

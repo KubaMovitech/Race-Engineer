@@ -105,21 +105,18 @@ function engFindings(D,S,su,laps){const F=[];const add=(a,s,t,ev,why,fx=[],o={})
 
 // ---------- the report ----------
 function engPlan(F){const used=new Set();const out=[];[...F].filter(f=>f.s>0&&f.fx.some(x=>!x.conflict)).sort((a,b)=>b.s-a.s||ENG_ORDER.indexOf(a.a)-ENG_ORDER.indexOf(b.a)).forEach(f=>{if(out.length>=3||used.has(f.a))return;used.add(f.a);out.push(f);});return out;}
-function engHTML(D,S,su,laps,mismatch){const F=engFindings(D,S,su,laps);const P=engPlan(F);const nb=F.filter(f=>f.s===2).length,nw=F.filter(f=>f.s===1).length;
-  const RL=chqReliability(S,laps,'bal',{});const conf=`<span title="${esc(RL.why.join(' · '))}">${tr(RL.label)}</span>`;
+// the checks that are fine are one closed line: a page full of «OK» hides the rows that need work
+function engOk(ok){return `<details class="eok"><summary>${ok.length} ${ok.length===1?tr('controllo a posto'):tr('controlli a posto')}</summary>${ok.map(f=>`<div class="eokr"><b>${esc(f.t)}</b><span>${esc(f.ev.join(' · '))}</span>${f.why?`<small>${esc(f.why)}</small>`:''}</div>`).join('')}</details>`;}
+function engHTML(D,S,su,laps,mismatch){const F=engFindings(D,S,su,laps);const P=engPlan(F);
   const fxRow=x=>`<div class="efx"><span class="kv"><span>${esc(tr(x.label))}</span></span><b>${esc(x.dir)}</b>${x.now?`<span class="enow">${tr('ora')} <span class="mono">${esc(x.now)}</span></span>`:''}${x.why?`<small>${esc(x.why)}</small>`:''}${x.conflict?`<small class="ecf">⚠ ${tr('in contrasto con')} «${esc(x.conflict)}»: ${tr('risolvi prima quello più importante')}</small>`:''}</div>`;
   const card=f=>`<div class="ef s${f.s}"><div class="eft"><i></i><b>${esc(f.t)}</b>${f.d!=null?`<button class="btn icon etl" type="button" data-d="${Math.round(f.d)}" title="${esc(tr('Apri il punto in Telemetria'))}">⌖</button>`:''}${f.card?`<button class="btn etech" type="button" data-card="${esc(f.card.id)}" title="${esc(tr('Apri la scheda in Analisi tecnica'))}">${tr('Analisi')} →</button>`:''}</div>
     ${f.ev.length?`<div class="eev">${f.ev.map(e=>`<span>${esc(e)}</span>`).join('')}</div>`:''}${f.why?`<p>${esc(f.why)}</p>`:''}${f.fx.length?`<div class="efxs">${f.fx.map(fxRow).join('')}</div>`:''}</div>`;
   const areas=ENG_AREAS.map(([k,l,ic])=>{const L=F.filter(f=>f.a===k).sort((a,b)=>b.s-a.s);const worst=L.reduce((m,f)=>Math.max(m,f.s),-1);
     return `<div class="panel ea s${Math.max(0,worst)}"><div class="eah"><span class="eic">${ic}</span><h3>${tr(l)}</h3><span class="ebadge s${Math.max(0,worst)}">${worst<=0?tr('a posto'):worst===1?tr('da controllare'):tr('importante')}</span></div>
-      ${L.filter(f=>f.s>0).map(card).join('')}${(()=>{const ok=L.filter(f=>f.s===0);if(!ok.length)return L.length?'':`<p class="muted small">${tr('Nessun dato per questa area in questa telemetria')}</p>`;
-        return `<details class="eok"${L.some(f=>f.s>0)?'':' open'}><summary>✓ ${ok.length} ${ok.length===1?tr('controllo a posto'):tr('controlli a posto')}</summary>${ok.map(f=>`<div class="eokr"><b>${esc(f.t)}</b><span>${esc(f.ev.join(' · '))}</span>${f.why?`<small>${esc(f.why)}</small>`:''}</div>`).join('')}</details>`;})()}</div>`;}).join('');
+      ${L.filter(f=>f.s>0).map(card).join('')}${(()=>{const ok=L.filter(f=>f.s===0);return ok.length?engOk(ok):L.length?'':`<p class="muted small">${tr('Nessun dato per questa area in questa telemetria')}</p>`;})()}</div>`;}).join('');
   const T=D.raw?.T||{};const tyreMini=['FL','FR','RL','RR'].map(w=>{const t=T[w];if(!t)return '';const col=x=>!Number.isFinite(x)?'#333':x<70?'#5B8DEF':x<78?'#4FB3C8':x<92?'#4CC38A':x<102?'#F2C230':'#E5484D';const o=w.endsWith('L')?[t.O,t.C,t.I]:[t.I,t.C,t.O];
     return `<div class="etm"><b>${w}</b><div>${o.map(v=>`<i class="tchip" style="--c:${col(v)}">${fx(v,0)}</i>`).join('')}</div><small>${fx(t.p,1)} kPa · ${fx(t.carc,0)}°</small></div>`;}).join('');
-  const nAll=S.laps.filter(l=>l.complete&&!l.invalid).length;
-  return `<div class="panel pfacts">${[[tr('Giri letti'),`${laps.length} ${tr('su')} ${nAll}`,`${tr('affidabilità')} ${conf}`],[tr('Setup'),esc(su?su.name:tr('nessuno')),su?'':tr('indicazioni senza i valori attuali')],
-      [tr('Importanti'),nb,'',nb?'bad':''],[tr('Da controllare'),nw,'',nw?'warn':'']].map(([l,v,s,c])=>`<div class="${c||''}"><span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`).join('')}</div>
-   <div class="panel ehead">
+  return `<div class="panel ehead">
      ${mismatch?`<div class="warnbar">${tr('Il setup scelto non sembra della stessa auto della telemetria: i valori attuali potrebbero non corrispondere.')}</div>`:''}
      <div class="etyres">${tyreMini}</div>
      <div class="eplan"><h4>${tr('Piano di lavoro')}</h4>${P.length?`<ol>${P.map(f=>`<li><b>${esc(f.t)}</b> → ${f.fx.filter(x=>!x.conflict).slice(0,1).map(x=>`<span class="ep">${esc(tr(x.label))}: ${esc(x.dir)}${x.now?` (${tr('ora')} <span class="mono">${esc(x.now)}</span>)`:''}</span>`).join('')}<div class="muted small">${esc(f.why||f.ev[0]||'')}</div></li>`).join('')}</ol>

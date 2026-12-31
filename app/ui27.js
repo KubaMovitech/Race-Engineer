@@ -4,13 +4,12 @@
 function bellList(){const l=$('#lvBellList');if(!l)return;const ago=t=>{const s=Math.round((Date.now()-t)/1000);return s<60?`${s} s`:`${Math.round(s/60)} min`;};
   l.innerHTML=NOTIF.length?NOTIF.map(n=>`<div class="bl ${n.k||''}"${n.veh?` data-car="${esc(n.veh)}"`:''}><div class="blh"><b>${n.t}</b><span>${ago(n.at)}</span></div><div>${n.s}</div></div>`).join(''):`<div class="muted small">${tr('Nessun avviso per ora')}</div>`;
   l.querySelectorAll('[data-car]').forEach(e=>e.onclick=()=>openCarModal(e.dataset.car));}
-function bellUpdate(){const b=$('#lvBell');if(!b)return;const n=NOTIF.filter(x=>x.at>(LIVE.bellSeen||0)).length;b.querySelector('i').textContent=n||'';b.classList.toggle('on',n>0);if(!$('#lvBellList')?.hidden)bellList();}
+function bellUpdate(){const b=$('#lvBell');if(!b)return;const n=NOTIF.filter(x=>x.at>(LIVE.bellSeen||0)).length;b.querySelector('i').textContent=n||'';b.classList.toggle('on',n>0);if($('#lvBell')?.getAttribute('aria-expanded')==='true')bellList();}
 window.bellUpdate=bellUpdate;
-document.addEventListener('click',e=>{const l=$('#lvBellList');if(l&&!l.hidden&&!e.target.closest('.bellw'))l.hidden=true;});
 
 function lvAddBell(){const v=$('#v-live');
-    const btns=v.querySelector('.lvbtns');if(btns&&!$('#lvBell')){btns.insertAdjacentHTML('afterbegin',`<div class="bellw"><button class="btn" type="button" id="lvBell" title="${esc(tr('Avvisi della sessione'))}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><i></i></button><div id="lvBellList" class="belllist" hidden></div></div>`);
-      $('#lvBell').onclick=()=>{const l=$('#lvBellList');l.hidden=!l.hidden;if(!l.hidden){bellList();LIVE.bellSeen=Date.now();bellUpdate();}};}
+    const btns=v.querySelector('.lvbtns');if(btns&&!$('#lvBell')){btns.insertAdjacentHTML('afterbegin',`<button class="btn more" type="button" id="lvBell" title="${esc(tr('Avvisi della sessione'))}" aria-label="${esc(tr('Avvisi della sessione'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><i></i></button><div id="lvBellList" class="belllist"></div>`);popMenu($('#lvBell'),$('#lvBellList'));
+      $('#lvBell').addEventListener('click',()=>{bellList();LIVE.bellSeen=Date.now();bellUpdate();});}
     // ---------- 2. Panoramica: the essentials first (car, gaps, pace, map), the detail panels after them ----------
     // one screen: tyres, fuel and energy in the middle under the car, traffic on the right with the other short panels
     const ov=v.querySelector('.lvsub[data-p="ov"]');const gw=$('#lvGwOv')?.closest('.panel'),tf=$('#lvTraf')?.closest('.panel');

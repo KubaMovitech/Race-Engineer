@@ -172,9 +172,9 @@ function wsCtx(){const el=$('#wsCtx');if(!el)return;let h='';
 // the bridge says whether it runs on simulated data
 setTimeout(()=>{if(!/^https?:/.test(location.protocol))return;fetch('/status',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.demo)return;
   document.documentElement.dataset.demo='1';const t=$('.top-in');if(t&&!$('#wsDemo')){const d=document.createElement('span');d.id='wsDemo';d.className='wsdemo';d.textContent=tr('Dati simulati');(t.querySelector('.hdr-tools')||t).before(d);}}).catch(()=>{});},0);
-// the hero band at the top of a page: black and gold block (small label, big title) and the key numbers beside it
-function deHero(o){const k=(o.kpi||[]).filter(Boolean).map(x=>`<div class="dhk${x.cls?' '+x.cls:''}"${x.title?` title="${esc(x.title)}"`:''}><span>${x.l}</span><b>${x.v}${x.u?`<small>${x.u}</small>`:''}</b>${x.s?`<em>${x.s}</em>`:''}</div>`).join('');
-  return `<div class="dhero${o.lvl?' '+o.lvl:''}${o.cls?' '+o.cls:''}"><div class="dhl"><span class="dhe">${o.eb||''}</span><b class="dht${String(o.t||'').replace(/<[^>]+>/g,'').length>32?' long':''}">${o.t||''}</b>${o.sub?`<small class="dhs">${o.sub}</small>`:''}</div><i class="dhx" aria-hidden="true"></i><div class="dhr">${k}</div></div>`;}
+// the decision of the desk: its state, one sentence, why; beside it the numbers it rests on
+function deHero(o){const n=String(o.t||'').replace(/<[^>]+>/g,'').length,k=(o.kpi||[]).filter(Boolean).map(x=>`<div class="dhk${x.cls?' '+x.cls:''}"${x.title?` title="${esc(x.title)}"`:''}><b>${x.v}${x.u?` <small>${x.u}</small>`:''}</b><span>${x.l}</span></div>`).join('');
+  return `<div class="dhero${o.lvl?' '+o.lvl:''}"><i class="phk ${o.lvl||''}"></i><div class="dhl"><b class="dht${n>32?' long':''}">${o.t||''}</b>${o.eb||o.sub?`<small class="dhs">${o.eb?`<span class="dhe">${o.eb}</span> `:''}${o.sub||''}</small>`:''}</div><div class="dhr">${k}</div></div>`;}
 setTimeout(()=>{proApply();renderHero();setInterval(()=>{proSyncChip();wsCtx();},1000);},0);
 
 // ---------- Personalizza: the row where later files add their switches (live on/off, invite) ----------
@@ -186,5 +186,5 @@ setTimeout(()=>{const h=$('#mSettings .mbox>.panel-h');if(h&&!$('#mSettings .loo
   setTimeout(()=>applyTeamLogo(),0);})();
 
 // ---------- data states: an empty value says «manca» in its own style, not a grey dash that looks like a number ----------
-function proMissing(root){(root||document).querySelectorAll('.kpi .v,.pinfo b,.pcw b,.pcb b').forEach(e=>{if(e.children.length)return;const t=e.textContent.trim();if(t==='—'||t==='-'||t==='–'){e.innerHTML=`<span class="dmiss" title="${esc(tr('Il dato non c\'è in questi file'))}">${tr('manca')}</span>`;}});}
+function proMissing(root){(root||document).querySelectorAll('.view:not(#v-live) .kpi .v,.pcw b,.pcb b').forEach(e=>{if(e.children.length)return;const t=e.textContent.trim();if(t==='—'||t==='-'||t==='–'){e.innerHTML=`<span class="dmiss" title="${esc(tr('Il dato non c\'è in questi file'))}">${tr('manca')}</span>`;}});}
 setTimeout(()=>{const m=$('main');if(!m)return;let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;proMissing(m);});}).observe(m,{childList:true,subtree:true});proMissing(m);},0);

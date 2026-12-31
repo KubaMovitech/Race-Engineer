@@ -249,7 +249,7 @@ function openOverlay(){let m=$('#mObs');if(!m){m=document.createElement('div');m
     $$('#obUrls [data-cp]').forEach(b=>b.onclick=()=>{navigator.clipboard?.writeText(b.dataset.cp).then(()=>toast(tr('Copiato')),()=>{});});};
   $('#obLay').value=o.lay;$$('#mObs input,#mObs select').forEach(i=>i.oninput=i.onchange=save);urls(o);openModal('#mObs');
   const prev=$('#obPrev');const tick=()=>{if(m.hidden){clearInterval(t);return;}ovRender(prev,ovCfg());};const t=setInterval(tick,400);tick();}
-function lvAddObs(){const d=$('#lvDeb');if(!d||$('#lvObs'))return;const b=document.createElement('button');b.className='btn';b.type='button';b.id='lvObs';b.textContent=tr('Overlay OBS');b.onclick=openOverlay;d.after(b);}
+function lvAddObs(){const d=$('#lvDeb');if(!d||$('#lvObs'))return;const b=document.createElement('button');b.className='popi';b.type='button';b.id='lvObs';b.textContent=tr('Overlay OBS');b.onclick=openOverlay;d.after(b);}
 
 // ================= CONFRONTO SETUP (Setup) =================
 // effect of raising each parameter by one step: bal + = more understeer, top = top speed, df = downforce, brk = braking stability,

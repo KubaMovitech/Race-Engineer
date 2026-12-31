@@ -9,7 +9,6 @@
 const WEB_URL='https://kubamovitech.github.io/Race-Engineer/';
 function engineerUrl(){const c=LS.get('live:team','');return c?WEB_URL+'Muretto.html#muretto&t='+encodeURIComponent(c):'';}
 function teamInviteUrl(){const c=LS.get('live:team','');return c?'http://localhost:8790/#join&t='+encodeURIComponent(c):'';}
-function teamInvite(){inviteFriend();}
 // opening an invite link
 (function(){const m=/^#(join|muretto)&t=(.+)$/.exec(location.hash);if(!m)return;let code='';try{code=decodeURIComponent(m[2]).trim();}catch(e){}if(m[1]==='muretto'&&!window.MURETTO_PAGE&&!isBridgeHost()&&/^https?:$/.test(location.protocol)){location.replace('Muretto.html'+location.hash);return;}
   history.replaceState(null,'',location.pathname);const eng=m[1]==='muretto';
@@ -22,13 +21,8 @@ function teamInvite(){inviteFriend();}
 // the page knows the team but the bridge of this PC does not (first start, reinstall): give it the same team, once
 (function(){if(!isBridgeHost())return;const c=LS.get('live:team','');if(!c||LS.get('team:synced','')===c)return;
   fetch('/team',{cache:'no-store'}).then(r=>r.json()).then(st=>{LS.set('team:synced',c);if(st&&!st.team)bridgeTeam(c).then(()=>toast(tr('Bridge collegato alla squadra'))).catch(()=>{});}).catch(()=>{});})();
-// the Squadra menu: shows the team instead of a generic label; simpler words
 function lvAddTeam(){
-  const t=teamParse(LS.get('live:team',''));const sum=$('#v-live details.menu>summary');if(sum){sum.innerHTML=t?`<span class="tmdot"></span>${esc(t.n||tr('Squadra'))} ▾`:`${tr('Collega squadra')} ▾`;sum.classList.toggle('on',!!t);}
-  const menu=$('#v-live details.menu');if(menu&&!$('#lvInviteLink')){const b=document.createElement('button');b.type='button';b.id='lvInviteLink';b.className='btn';b.textContent=tr('Invita con link');b.onclick=inviteFriend;menu.before(b);}
-  const j=$('#lvJoin');if(j)j.textContent=tr('Entra in una squadra');
-  const c=$('#lvCode');if(c){c.textContent=tr('Invita un compagno');c.onclick=teamInvite;}
-  const n=$('#lvNew');if(n&&t)n.textContent=tr('Crea un\'altra squadra');
+  $('#lvInviteLink').onclick=inviteFriend;if(teamParse(LS.get('live:team','')))$('#lvNew').textContent=tr('Crea un\'altra squadra');
   // the strip with every car on the lap, visible in every tab of the Muretto
   $('#lvSess')?.insertAdjacentHTML('afterend','<div id="lvStrip" class="lvstrip" aria-label="'+esc(tr('Posizioni sul giro'))+'"></div>');}
 
