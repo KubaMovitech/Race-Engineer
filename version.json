@@ -1,11 +1,11 @@
 {
  "app": {
   "file": "Data_Engineer.html",
-  "sha256": "04492918b1169edeb9064ff6c3a57612541771ce38dca16875ff03aabdcb5cf4"
+  "sha256": "2848245e7b4cd51faa928fd80248736411fa305ed1b670c5d8c394b176198ff3"
  },
  "bridge": {
   "file": "DataEngineerBridge.exe",
-  "sha256": "48228ac950ecbe92f6457785bbd569583d7a5c2e6b8ba5bc2cd6cad61500a24f"
+  "sha256": "79f18a8d36ea1bd4f3c9dc39ddc31d8fd7dcf312d165466c5b04b26cd7130a2e"
  },
  "date": "2026-12-31",
  "notes": [
@@ -14,9 +14,9 @@
   "Muretto: in alto una sola fascia con la decisione e quattro numeri. Dopo il primo giro trovi già una stima della prima sosta, scritta come stima.\r",
   "Race Engineer: in vista restano solo i problemi, i controlli a posto si aprono con un clic.\r",
   "L'oro ora indica solo la tua auto, il tuo giro e il pulsante principale della pagina. Pista e auto si leggono una volta sola, in alto.\r",
-  "Sui grafici la rotella scorre la pagina; per ingrandire tieni premuto Ctrl e gira la rotella.\r",
+  "Sui grafici della Telemetria la rotella scorre la pagina; per ingrandire tieni premuto Ctrl e gira la rotella.\r",
   "Corretto: «Apri in Telemetria» a volte apriva il confronto invece dei grafici. Corrette le intestazioni dell'overlay, che non si leggevano.\r"
  ],
- "sig": "in7jk3nAU71Zab4vYtY9pt/ZsZYiAHsiDxDh8CQj+v23BBUEBOXenEnVz/9NUNKkCAyaf56xQ2SRfKLVH4YKCA==",
+ "sig": "xpbuUxtOIU5/AIg+IDLQI/FMKUHYJw6c81FEJg1ZxXzMYuqSMyu3j3GDhjpdDmKBmASQReNhFdS7QOWQ2Mj/Ag==",
  "version": "4.0.0"
 }
