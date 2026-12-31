@@ -425,7 +425,7 @@ header.top{position:sticky;top:0;z-index:30;margin-left:var(--pnw);border-bottom
 #rcBar .rcl{display:flex;align-items:center;padding:0 14px}
 @media (max-width:1500px){.opb.optab1>header .optabs button{padding:0 6px}.opb.optab1>header .optabs button::after{inset:auto 6px 0}}
 /* un numero con la sua etichetta */
-.kpi .v:not(.txt){font:600 var(--t6)/1.25 var(--f-body)}
+.kpi .v:not(.txt){font:600 var(--t6)/1.4 var(--f-body)}
 #raceMode .kpi .v{font-size:min(4.6rem,18cqi)}
 .dmiss{font-weight:400;font-size:var(--t4);color:var(--muted)}
 

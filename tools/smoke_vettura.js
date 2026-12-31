@@ -108,8 +108,8 @@ const spy=()=>{const P=WebGLRenderingContext.prototype;window.GLN={bufferData:0,
     await p.evaluate(()=>document.querySelector('#uiReset').click());await p.evaluate(()=>labDraw());await paint(p);same(await ink(),gold);
 
     // ---------- back from Telemetria on the same point (inside a corner; from a straight it goes to the nearest one) ----------
-    await p.evaluate(()=>proGo('tel'));await p.waitForSelector('.deJump');
-    const want=await p.evaluate(()=>{const i=TW.D.gA.d.findIndex(d=>d>=1501);TW.cur=i;return TW.D.gA.d[i];});await p.click('.deJump');await p.waitForSelector('.labchips [data-z]');await paint(p);
+    await p.evaluate(()=>proGo('tel'));await p.waitForSelector('#twTrB');
+    const want=await p.evaluate(()=>{const i=TW.D.gA.d.findIndex(d=>d>=1501);TW.cur=i;return TW.D.gA.d[i];});await p.click('#twTrB');await p.click('.deJump');await p.waitForSelector('.labchips [data-z]');await paint(p);
     const got=await p.evaluate(()=>LAB.d);ok(Math.abs(got-want)<=2,`Analizza curva: ${want} m in Telemetria, ${got} m nel confronto`);
     if(await p.evaluate(()=>!LAB.garage))await p.click('.labtabs [data-tab="3"]');await p.waitForSelector('#garDist');await paint(p);ok(Math.abs(parseFloat(await p.locator('#garDist').textContent())-want)<=2);
 

@@ -1,10 +1,12 @@
-// The look of every screen, measured in a real browser: node tools/smoke_grafica.js <app url> <fixture.ld> <muretto page file> [--misura]
+// The look of every screen, measured in a real browser: node tools/smoke_grafica.js <app url> <fixture.ld> <muretto page file> [file with different laps] [--misura]
 // At 1920×1080 and 1366×768, on every page of the menu with its tabs and on every tab of the Muretto:
 //   the text sizes are the steps of the scale (--t1…--t7), two typefaces, three corner radii (plus round ones);
 //   no text cut by its box (ellipsis or clipping), contrast of at least 4.5 (3 for large text), one filled gold button at most.
+// On 1366×768, 1600×900 and 1920×1080, what a person sees without scrolling: at least 300 px of the graphs of Telemetria,
+//   not too many controls besides the side menu, and the corner named by Panoramica is the first one of Telemetria (needs a file whose laps differ).
 // --misura prints the totals of each page and never fails.
 const {chromium}=require('playwright'),fs=require('fs');
-const [url,ld,mur]=process.argv.slice(2),only=process.argv.includes('--misura'),show=process.argv.find(a=>a.startsWith('--pagina='))?.slice(9);
+const [url,ld,mur,vary]=process.argv.slice(2).filter(a=>!a.startsWith('--')),only=process.argv.includes('--misura'),show=process.argv.find(a=>a.startsWith('--pagina='))?.slice(9);
 const measure=()=>{
   const lum=c=>{const f=x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4;};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2]);};
   const rgb=s=>{const k=/color\(srgb ([^)]+)\)/.exec(s);if(k){const a=k[1].split(/[ /]+/).filter(Boolean).map(Number);return [a[0]*255,a[1]*255,a[2]*255,a[3]??1];}const m=/rgba?\(([^)]+)\)/.exec(s);if(!m)return null;const a=m[1].split(/[ ,/]+/).filter(Boolean).map(Number);return [a[0],a[1],a[2],a[3]??1];};
@@ -58,7 +60,20 @@ const measure=()=>{
     await p.goto(url+'muretto.html');await p.waitForTimeout(2500);
     for(const s of ['ops','ov','lb','car','str','riv','wx','ev']){await p.evaluate(s=>document.querySelector(`#v-live .lvtabs [data-sub="${s}"]`)?.click(),s);await p.waitForTimeout(1100);judge(`${w} muretto ${s}`,await p.evaluate(measure));}
     await p.close();};
-  await Promise.all([[1920,1080],[1366,768]].flatMap(([w,h])=>[app(w,h,0),app(w,h,1),wall(w,h)]));await b.close();
+  const first=()=>{const r=q=>document.querySelector(q)?.getBoundingClientRect(),t=r('#twTr');return {n:[...document.querySelectorAll('button,a,select,input,summary')].filter(e=>{if(e.closest('#proNav')||!e.checkVisibility({opacityProperty:true,visibilityProperty:true}))return false;const b=e.getBoundingClientRect();return b.width>1&&b.height>1&&b.top<innerHeight&&b.bottom>0&&b.left<innerWidth&&b.right>0;}).length,
+    graph:t?Math.round(Math.min(t.bottom,innerHeight)-t.top):0,wide:document.documentElement.scrollWidth-innerWidth};};
+  const fold=async(w,h)=>{const p=await (await b.newContext({viewport:{width:w,height:h}})).newPage(),say=(t,x)=>{if(only)console.log(`${w} ${t}`);if(x)bad.push(`${w} ${t}`);};p.on('pageerror',e=>bad.push('errore: '+e.message));
+    await p.addInitScript(()=>{try{localStorage.setItem('pitwall:seenVer',JSON.stringify('9.9.9'));}catch(e){}});await p.goto(url);await p.waitForFunction(()=>typeof store!=='undefined'&&!document.getElementById('boot'));
+    await p.setInputFiles('#fileIn',[vary||ld]);await p.waitForFunction(()=>lds().some(S=>!S.sample&&S.laps.some(l=>l.complete)));await p.waitForTimeout(900);
+    await p.evaluate(()=>{document.querySelectorAll('.modal').forEach(m=>m.hidden=true);document.querySelectorAll('.toast,#toast').forEach(t=>t.remove());proGo('dash');});await p.waitForTimeout(500);
+    const d=await p.evaluate(()=>{const X=dashLoss(active().S);return {k:X&&X.top?X.top.k:null,dt:X&&X.top?X.top.dt:0,head:document.querySelector('.phero,#pgHead,.pghead')?.textContent||document.querySelector('main')?.textContent||''};});
+    if(vary&&d.k===null)say('panoramica: nessuna curva persa con giri diversi',true);
+    // the button opens the graphs also when the last tab of Telemetria was another one
+    await p.evaluate(k=>{LS.set('pgrp:tel',k===null?'tele':'cmp');if(k===null)proGo('tel');else dashOpen(active().S,k);},d.k);await p.waitForSelector('#twTr');await p.waitForTimeout(700);
+    const t=await p.evaluate(first);say(`telemetria: ${t.graph}px di grafici, ${t.n} comandi`,t.graph<300||t.n>35||t.wide>1);
+    if(d.k!==null){const T=await p.evaluate(()=>{const e=document.querySelector('#twLoss .twli');return e?+e.dataset.k:null;});say(`curva peggiore: ${d.k} in Panoramica, ${T} in Telemetria`,T!==d.k||!new RegExp('T'+d.k+'\\b').test(d.head));}
+    await p.evaluate(()=>{LS.set('live:sub','ops');proGo('live');});await p.waitForSelector('#opDec .dht',{timeout:30000});await p.waitForTimeout(600);const m=await p.evaluate(first);say(`muretto: ${m.n} comandi`,m.n>45||m.wide>1);n+=2;await p.close();};
+  await Promise.all([[1920,1080],[1366,768]].flatMap(([w,h])=>[app(w,h,0),app(w,h,1),wall(w,h)]));await Promise.all([[1366,768],[1600,900],[1920,1080]].map(([w,h])=>fold(w,h)));await b.close();
   console.log(`misure ${[...tot.size].map(Number).sort((a,b)=>a-b).join(' ')} · caratteri ${[...tot.font].join(', ')} · angoli ${[...tot.rad].join(' ')}`);
   if(bad.length&&!only){console.log(bad.join('\n'));
     // the online log needs a GitHub login, the notes of a check do not: the reason goes there too

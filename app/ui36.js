@@ -13,7 +13,7 @@ function dashLoss(S){const own=TW.SA===S&&TW.SB,mine=own?S.laps.find(l=>l.i===TW
   const gA=lapGrid(S,B,1),gB=lapGrid(SR,A,1,gA.len),C=twCorners(gA,gB).filter(c=>c.B&&Number.isFinite(c.dt));if(!C.length)return null;
   const up=C.filter(c=>c.dt>.005),top=C.reduce((a,c)=>c.dt>a.dt?c:a),r={A,B,SR,C,top:top.dt>.005?top:null,lost:up.reduce((s,c)=>s+c.dt,0),d:B.time-A.time,len:gA.d[gA.n-1]||1};S.cache.set(k,r);return r;}
 // the same two laps in Telemetria, on that corner
-function dashOpen(S,k){const X=dashLoss(S);if(X){TW.SA=S;TW.a=X.B.i;TW.SB=X.SR;TW.b=X.A.i;TW.auto=false;}proGo('tel');const c=TW.D?.corners.find(c=>c.k===k);if(c)twZoomCorner(c);}
+function dashOpen(S,k){const X=dashLoss(S);if(X){TW.SA=S;TW.a=X.B.i;TW.SB=X.SR;TW.b=X.A.i;TW.auto=false;}teleGo();const c=TW.D?.corners.find(c=>c.k===k);if(c)twZoomCorner(c);}
 function dashFit(xy,w,h,pad){const xs=xy.map(p=>p[0]),ys=xy.map(p=>p[1]);let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
   const rot=(x1-x0)<(y1-y0)*0.8&&w>h;const P=rot?xy.map(([x,y])=>[y,x]):xy.map(([x,y])=>[x,-y]);
   const X=P.map(p=>p[0]),Y=P.map(p=>p[1]);x0=Math.min(...X);x1=Math.max(...X);y0=Math.min(...Y);y1=Math.max(...Y);const k=Math.min((w-2*pad)/(x1-x0),(h-2*pad)/(y1-y0));const ox=(w-(x1-x0)*k)/2,oy=(h-(y1-y0)*k)/2;

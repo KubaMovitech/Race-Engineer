@@ -7,7 +7,7 @@ const PG_ANS={
     const d=R?P.t-R.t:NaN,how=R?.k==='ref'?'dal riferimento':R?.k==='pb'?'dal tuo record qui':'dal tuo miglior giro';
     const X=F==='ok'&&typeof dashLoss==='function'?dashLoss(S):null,w=X?.top;
     if(w){const p=twLossPick(w);return {k:'bad',t:w.dt>.6*X.lost?`Perdi quasi tutto in T${w.k}`:`Il punto peggiore è T${w.k}`,s:`+${numIt(w.dt,3)} s: ${p.t[0].toLowerCase()+p.t.slice(1)}. La macchina è a posto.`,b:[`Apri T${w.k} in Telemetria`,()=>dashOpen(S,w.k)]};}
-    if(F==='ok')return {k:'ok',t:'La macchina è a posto: il tempo è nella guida',s:Number.isFinite(d)?`Il tuo passo è a ${numIt(Math.max(0,d),3)} s ${how}.`:'',b:['Vedi dove perdi tempo',()=>proGo('tel')]};
+    if(F==='ok')return {k:'ok',t:'La macchina è a posto: il tempo è nella guida',s:Number.isFinite(d)?`Il tuo passo è a ${numIt(Math.max(0,d),3)} s ${how}.`:'',b:['Vedi dove perdi tempo',teleGo]};
     return F?{k:F.s>1?'bad':'warn',t:F.t,s:F.ev[0]||F.why||'',b:['Apri la diagnosi',()=>proGo('eng')]}:null;},
   ses(S){const L=lds().filter(x=>!x.sample&&x.meta?.venue===S.meta?.venue&&proCarOf(x)===proCarOf(S)&&x.best).sort((a,b)=>sessDate(a)-sessDate(b)),i=L.indexOf(S),P=L[i-1];
     if(i<0)return null;if(!P)return {k:'info',t:L.length>1?'È la prima delle tue prove aperte qui':'Una prova sola su questa pista',s:'Apri un\'altra uscita con la stessa auto: qui vedi cosa hai cambiato e quanto ha reso.'};

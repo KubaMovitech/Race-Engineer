@@ -12,8 +12,6 @@ applyUI
     ui41.js    wrap
 compHTML
     ui16.js    replace
-dashDraw
-    ui42.js    wrap
 drawLap
     ui31.js    wrap
 extOf
@@ -54,7 +52,6 @@ sessDebrief
     ui24.js    wrap
 showView
     ui12.js    wrap
-    ui14.js    wrap
     ui19.js    wrap
     ui33.js    wrap
     ui41.js    wrap
@@ -106,7 +103,6 @@ RENDER.stint
     ui27.js    wrap
     ui30.js    wrap
     ui36.js    wrap
-    ui42.js    wrap
     ui47.js    wrap
 RENDER.tele
     ui35.js    define

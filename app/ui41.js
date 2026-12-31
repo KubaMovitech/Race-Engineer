@@ -35,6 +35,8 @@ const PRO_SEC=[['libr','Libreria','Sessioni e file',['libr']],
   ['live','Muretto','Gara live con la squadra',['live']]];
 const proSecOf=id=>PRO_SEC.find(s=>s[3].includes(id))||PRO_SEC.find(s=>s[0]==='dash')||PRO_SEC[0];
 // open a page by its id (dash, tel, eng, tech, setb, live, libr …)
+// the graphs of Telemetria, whatever tab of that section was open last
+function teleGo(){LS.set('pgrp:tel','tele');proGo('tel');}
 function proGo(id){const b=$(`#proNav .pn[data-n="${id}"]`);if(b)b.click();}
 function proNavOf(v){if(v==='setup'){const t=LS.get('su:tab','eng');return t==='eng'?'eng':t==='dyn'?'tech':'setb';}return (PRO_NAV.find(n=>n[3].includes(v))||PRO_NAV[0])[0];}
 function proSync(){const v=curView(),id=proNavOf(v);const g=PRO_NAV.find(n=>n[0]===id);
