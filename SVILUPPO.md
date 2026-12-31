@@ -510,3 +510,20 @@ con la nuova, deve dare lo stesso HTML in ogni scheda.
 - **Pulizia** (`teleTidy`): 20 secondi dopo l'avvio, una telemetria alla volta, mai durante una sessione dal vivo, in una sola finestra (`navigator.locks`). La copia nel browser
   si toglie solo dopo averla riletta dal PC e confrontata byte per byte.
 - **Prove**: `tools/own_program.js` avvia un programma con cartelle sue; lo usano `smoke_archivio.js` e `smoke_file.js`.
+
+## 4.0.0: grafica nuova e stili in quattro fogli
+
+Questa sezione vale più delle precedenti: dove sopra si parla di `grafite.css`, `oro.css`, `pro.css`, `workstation.css`, `head.css`, `wait.css`, `data-look`,
+`data-pal` o `data-skin`, quei file e quei nomi non esistono più.
+
+- **Quattro fogli**, in quest'ordine in `build.sh`: `caratteri.css` (i font), `base.css` (la tavolozza e gli elementi senza classe), `componenti.css` (pannelli,
+  tabelle, pulsanti, menu e barra), `pagine.css` (Telemetria, Panoramica, Muretto, Race Engineer).
+- **Forza dei selettori**: in `base.css` e in quasi tutto `componenti.css` i selettori stanno in `:where(...)`, che vale zero: conta solo l'ordine nel file.
+  Una regola normale (in fondo a `componenti.css` e in `pagine.css`) vince sempre: per cambiare qualcosa non serve mai `!important`.
+- **Colori**: solo nomi della tavolozza. Le trasparenze si scrivono `color-mix(in srgb,var(--gold) 20%,transparent)`. La grafica TV ha i suoi nomi `--tv-…`.
+- `node tools/test_stili.js` si ferma oltre 40 colori o 20 forzature, con un colore scritto a mano in `pagine.css` o con un nome mai definito.
+- **Significato dell'oro**: la tua auto, il tuo giro e il pulsante principale della pagina. Una scelta attiva è bianca; pista e auto si scrivono una volta sola, in alto.
+- **Pagina aperta**: `html[data-pnav]` (`live` nel Muretto). Per aprire i grafici da un'altra pagina si usa `teleGo()` in `ui41.js`: `proGo('tel')` riapre l'ultima scheda usata.
+- **Controlli a posto**: `engOk(ok)` in `ui38.js` li mette in un riquadro chiuso; in vista restano solo i problemi.
+- **Misure controllate da** `tools/smoke_grafica.js` a 1366, 1600 e 1920: grafici di Telemetria alti almeno 300 px nella prima schermata, al massimo 35 comandi in
+  Telemetria e 45 nel Muretto (menu di lato escluso), curva peggiore uguale in Panoramica e Telemetria.

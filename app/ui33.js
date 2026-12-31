@@ -1,8 +1,6 @@
-// ================= SKINS: workstation for the analysis, timing wall for the Muretto =================
-// The look follows the section (data-skin in stile.css); nothing is moved or hidden, so every number stays where it was.
-function applySkin(){const v=curView();document.documentElement.dataset.skin=v==='live'?'wall':'ws';rcBar();}
-(function(){const sv=showView;window.showView=showView=function(v){document.documentElement.dataset.skin=v==='live'?'wall':'ws';sv(v);rcBar();};})();
-setTimeout(applySkin,0);
+// ================= MURETTO: race control bar =================
+(function(){const sv=showView;window.showView=showView=function(v){sv(v);rcBar();};})();
+setTimeout(()=>rcBar(),0);
 
 // ---------- race control: the last events of the Muretto along the bottom (newest first, no scrolling) ----------
 const strip=h=>{const d=document.createElement('div');d.innerHTML=String(h).replace(/<(div|br)\b[^>]*>/gi,' · ');return d.textContent.replace(/\s+/g,' ').replace(/^( · )+|( · )+$/g,'').replace(/( · )+/g,' · ').trim();};

@@ -30,7 +30,7 @@ jobs:
       - name: Analisi della telemetria su segnali sintetici
         run: node tools/test_analysis.js
       - name: Libreria e vetture 3D
-        run: node tools/test_archive.js && node tools/test_channels.js && node tools/test_coachwork.js
+        run: node tools/test_archive.js && node tools/test_channels.js && node tools/test_coachwork.js && node tools/test_stili.js
       - name: Server della squadra (scadenza e limiti)
         run: node tools/test_server.mjs
       # the app built from the sources, not the published one, on a demo bridge that stays on for the steps below

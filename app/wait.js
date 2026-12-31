@@ -1,4 +1,4 @@
-// ================= WAITS: start screen, spinner, busy controls (styles in wait.css) =================
+// ================= WAITS: start screen, spinner, busy controls (styles in componenti.css) =================
 // Only real waits get feedback, and only when they last: under 100 ms nothing appears (loaders: no flash for fast
 // work, feedback on the control that started the wait, never a page-wide spinner for content).
 // The work that makes us wait is often the reading of a .ld, which blocks the page until it is done. So the feedback
