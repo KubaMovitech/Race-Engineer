@@ -1839,7 +1839,7 @@
 :where(.ovr .g){font-family:var(--f-mono);text-align:right;min-width:4.6em;grid-column:5}
 :where(.ovr .tagp){grid-column:4;font-size:.62em;background:var(--warn);color:var(--gold-ink);padding:.12em .4em;border-radius:.2em;font-weight:700}
 :where(.ovr.me){background:color-mix(in srgb,var(--gold) 45%,transparent)}
-:where(.ovr.pit){opacity:.6}
+:where(.ovr.pit>:not(.tagp)){opacity:.6}
 :where(.ovr.sep){display:block;text-align:center;padding:0;opacity:.5;line-height:1}
 :where(.ovd .lb){font-size:.66em;color:var(--faint)}
 :where(.ovd .p){font-family:var(--f-mono);font-weight:700}
@@ -2465,7 +2465,7 @@
 :where(.ovr.up .n){color:var(--bad)}
 :where(.ovr.dn .n){color:var(--faint)}
 :where(.ovd .tr.ok){background:var(--good);color:#000}
-:where(.ovd .tr.ko){background:var(--bad);color:#fff}
+:where(.ovd .tr.ko){background:var(--bad);color:#000}
 :where(.suc.d-bal.up){border-left-color:var(--lapB)}
 :where(.suc.d-bal.dn){border-left-color:var(--best)}
 :where(.tvroot[data-side="r"] .tvtower){left:auto;right:40px}
@@ -2797,9 +2797,7 @@
 :where(#suSheetQ){width:220px;height:32px}
 :where(#setDash){flex-basis:100%}
 :where(#pgBody,#suEng){display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
-:where(#opTrfN){white-space:nowrap}
 :where(#opEv>div){font-size:var(--t1)}
-:where(#opTrfN b){font:600 var(--t2) var(--f-mono);color:var(--ink)}
 :where(#v-lab button,#v-lab select){cursor:pointer;color:inherit;background:transparent;font:inherit;border:0;border-radius:var(--r2);padding:7px 12px;transition:background .12s,border-color .12s}
 :where(#v-lab option,#v-lab optgroup){color:var(--lt);background:var(--ls)}
 :where(#v-lab h1,#v-lab h2,#v-lab h3,#v-lab p){margin:0}
@@ -3360,17 +3358,13 @@
   :where(#v-lab *,#libBody *){transition:none;animation:none}
 }
 :where(#boot,#intro){background:radial-gradient(700px 420px at 50% 42%,color-mix(in srgb,var(--gold) 7.5%,transparent),transparent 72%),var(--bg)}
-:where(#opTrfN){overflow:visible}
 :where(#labZ small){opacity:1}
 :where(#v-lab .labsel){padding:10px 16px}
 @media(max-height:840px),(max-width:1430px){
   :where(#v-lab .labsel){padding:6px 10px}
 }
 @media (min-width:1281px){
-  :where(#opWx .d1){display:none}
-}
-@media (min-width:1501px){
-  :where(#opWx .d2){display:none}
+  :where(#opWx .d1,#opWx .d2){display:none}
 }
 :where(:root.no-live #t-live,:root.brhost #btnSync){display:none}
 :where(:root.ovmode body>*:not(#ovRoot)){display:none!important}
@@ -3537,6 +3531,11 @@ header.top{position:sticky;top:0;z-index:30;margin-left:var(--pnw);border-bottom
 /* ================= PEZZI COMUNI ================= */
 .sp{flex:1}
 /* schede dentro un pannello */
+/* una nota nell'intestazione che c'è tutta o non c'è: se non sta nella riga va a capo, dove non si vede */
+.fitn{flex:1 1 0;min-width:0;height:1.5em;line-height:1.5;display:flex;flex-wrap:wrap;overflow:hidden}
+.fitn::before{content:"";width:0;height:100%}
+.fitn.r{justify-content:flex-end}
+.opb>header .opchips{flex:none}
 .ptabs,.twdk,.optabs{display:flex;gap:2px;min-width:0}
 .ptabs button,.twdk button,.optabs button{position:relative;height:32px;padding:0 9px;border:0;background:none;color:var(--muted);font:500 var(--t3) var(--f-body);white-space:nowrap;cursor:pointer}
 .ptabs button::after,.twdk button::after,.optabs button::after{content:"";position:absolute;inset:auto 9px 0;height:2px;background:var(--ink);transform:scaleX(0);transition:transform .2s var(--ease-out)}
@@ -3831,10 +3830,13 @@ header.top{position:sticky;top:0;z-index:30;margin-left:var(--pnw);border-bottom
 #rcBar{font:400 var(--t3) var(--f-body)}
 #rcBar .rcl{background:none;border-right:1px solid var(--line);font-weight:600;color:var(--ink)}
 .opb:not(.optab1) .optabs{display:none}
+/* la stella dei rivali compare passando sulla riga; dove non c'è il mouse resta sempre */
+@media (hover:hover){.op-lb .rvst:not([aria-pressed="true"]){opacity:0}.op-lb tr:hover .rvst,.op-lb .rvst:focus-visible{opacity:1}}
+#opTrfH b{font-weight:600;color:var(--ink)}
 .sxmini{display:flex;gap:3px;margin-top:4px}
 .opme2 .sxmini{margin-top:0}
 #rcBar .rcl{display:flex;align-items:center;padding:0 14px}
-@media (max-width:1500px){.opb.optab1>header .optabs button{padding:0 6px}.opb.optab1>header .optabs button::after{inset:auto 6px 0}}
+@media (max-width:1500px){.opb.optab1>header .optabs button{padding:0 4px}.opb.optab1>header .optabs button::after{inset:auto 4px 0}}
 /* un numero con la sua etichetta */
 .kpi .v:not(.txt){font:600 var(--t6)/1.4 var(--f-body)}
 #raceMode .kpi .v{font-size:min(4.6rem,18cqi)}
@@ -7219,7 +7221,7 @@ const AI_LANG=()=>'';
 const APP_VERSION='4.0.0';
 const DEFAULT_UPD='https://raw.githubusercontent.com/KubaMovitech/Race-Engineer/main/';   // update channel (folder with version.json), set when the team repository exists
 const CHANGELOG=[
-{v:'4.0.0',d:'31/12/2026',items:['Telemetria: i grafici si vedono subito, senza scorrere. I due giri si scelgono in alto e la curva dove perdi di più è già pronta da aprire.','Panoramica: una mappa sola che dice dove perdi e dove guadagni, i tempi per settore e le gomme. La curva peggiore è la stessa della Telemetria.','Muretto: in alto una sola fascia con la decisione e quattro numeri. Dopo il primo giro trovi già una stima della prima sosta, scritta come stima.','Race Engineer: in vista restano solo i problemi, i controlli a posto si aprono con un clic.','L\'oro ora indica solo la tua auto, il tuo giro e il pulsante principale della pagina. Pista e auto si leggono una volta sola, in alto.','Sui grafici della Telemetria la rotella scorre la pagina; per ingrandire tieni premuto Ctrl e gira la rotella.','Corretto: «Apri in Telemetria» a volte apriva il confronto invece dei grafici. Corrette le intestazioni dell\'overlay, che non si leggevano.']},
+{v:'4.0.0',d:'31/12/2026',items:['Telemetria: i grafici si vedono subito, senza scorrere. I due giri si scelgono in alto e la curva dove perdi di più è già pronta da aprire.','Panoramica: una mappa sola che dice dove perdi e dove guadagni, i tempi per settore e le gomme. La curva peggiore è la stessa della Telemetria.','Muretto: in alto una sola fascia con la decisione e quattro numeri. Dopo il primo giro trovi già una stima della prima sosta, scritta come stima. La stella per segnare un rivale compare passando sulla sua riga.','Race Engineer: in vista restano solo i problemi, i controlli a posto si aprono con un clic.','L\'oro ora indica solo la tua auto, il tuo giro e il pulsante principale della pagina. Pista e auto si leggono una volta sola, in alto.','Sui grafici della Telemetria la rotella scorre la pagina; per ingrandire tieni premuto Ctrl e gira la rotella.','Corretto: «Apri in Telemetria» a volte apriva il confronto invece dei grafici. Corretti i testi dell\'overlay che non si leggevano e i titoli dei riquadri del Muretto che si coprivano a gara avanzata.']},
 {v:'3.10.0',d:'31/12/2026',items:['Telemetrie senza doppioni: Data Engineer le legge dalle cartelle di LMU e non ne tiene più una seconda copia nel browser. Le copie vecchie si tolgono da sole, una alla volta, solo dopo aver controllato che il file sul PC sia identico.','I file che importi da altrove e i giri di riferimento ★ li tiene Data Engineer in una sua cartella: restano anche se pulisci LMU.','Se cancelli una telemetria dalle cartelle di LMU non si riapre più, e la Libreria lo dice. Storico, tempi e giri migliori restano.','Due finestre aperte insieme non si cancellano più a vicenda le ultime uscite nello storico.']},
 {v:'3.9.0',d:'31/12/2026',items:['I tuoi dati stanno sul PC: storico, note, prove e impostazioni ora sono in una cartella di Data Engineer e non più nella memoria del browser. Il passaggio è automatico, al primo avvio, e quello che c\'era resta anche nel browser finché non è tutto controllato.','Se Data Engineer si chiude mentre lavori, le ultime modifiche aspettano e si salvano appena lo riapri. Un avviso te lo dice.','Due finestre aperte insieme mostrano sempre gli stessi dati.','Copie di sicurezza: le fa il programma da solo, anche quando si chiude. Le copie di prima si ripristinano ancora da Personalizza.','Un file aperto mentre l\'app si avvia ora si carica fino in fondo: a volte mancavano i dati per il distacco dal vivo.']},
 {v:'3.8.3',d:'31/12/2026',items:['Muretto: la barra in alto mostra per intero pista, auto, giro e tempo su ogni schermo. I comandi dei file lì non servivano e non ci sono più.','Mappe: se giri un tracciato, l\'orientamento entra nella copia di sicurezza.']},
@@ -9144,13 +9146,13 @@ function lvOps(x){const host=$('#lvOps');if(!host)return;
     host.innerHTML=`<div class="op-dec" id="opDec"></div>
     <section class="opb op-lb" data-pid="lb">${hd('lb','Classifica',`<span class="muted small" id="opLbC"></span><span class="sp"></span><button type="button" class="btn sm opscope" id="opScope" title="${esc(tr('Classifica della nostra classe o assoluta'))}"></button>
       <details class="menu opcols"><summary class="btn sm opicon" title="${esc(tr('Colonne'))}" aria-label="${esc(tr('Colonne'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM9.3 5v14M14.7 5v14"/></svg></summary><div class="menu-list" id="opColsL"></div></details>`)}<div class="opsc" id="opLb"></div><footer class="opme" id="opMe"></footer>${grip}</section>
-    <section class="opb op-trf" data-pid="trf">${hd('trf','Traffico',`<span class="muted small" id="opTrfN"></span><span class="sp"></span><span class="seg ophz" id="opTrfH">${[30,60,90].map(h=>`<button type="button" data-hz="${h}">${h} s</button>`).join('')}</span>`)}<div class="opsc" id="opTrfL"></div>${grip}</section>
+    <section class="opb op-trf" data-pid="trf">${hd('trf','Traffico',`<span class="sp"></span><span class="seg ophz" id="opTrfH">${[30,60,90].map(h=>`<button type="button" data-hz="${h}">${h} s <b></b></button>`).join('')}</span>`)}<div class="opsc" id="opTrfL"></div>${grip}</section>
     <section class="opb op-riv" data-pid="riv">${hd('riv','Rivali',`<span class="muted small">${tr('☆ in classifica per scegliere i rivali')}</span><span class="sp"></span>`)}<div class="opsc" id="opRiv"></div>${grip}</section>
     <section class="opb op-ev" data-pid="ev">${hd('ev','Eventi','<span class="sp"></span>')}<div class="opsc" id="opEv"></div>${grip}</section>
     <section class="opb op-drv" data-pid="drv">${hd('drv','Piloti','<span class="sp"></span>')}<div class="opsc" id="opDrv"></div>${grip}</section>
-    <section class="opb op-map" data-pid="map">${hd('map','Posizioni in pista','<span id="opTrf" class="optrf"></span><span id="opMapF" class="opchips"></span>')}<canvas id="opMap"></canvas><div class="opgap" id="opGap"></div><div id="opWx"></div><h3 id="opWxT" hidden></h3>${grip}</section>
+    <section class="opb op-map" data-pid="map">${hd('map','Posizioni in pista','<span id="opTrf" class="optrf fitn"></span><span id="opMapF" class="opchips"></span>')}<canvas id="opMap"></canvas><div class="opgap" id="opGap"></div><div id="opWx"></div><h3 id="opWxT" hidden></h3>${grip}</section>
     <section class="opb op-aut" data-pid="aut">${hd('aut','Autonomia','<span class="sp"></span><span id="opBox"></span>')}<div id="opCar"></div><header class="opsub"><h3>${tr('Gomme')}</h3><span class="sp"></span><span class="muted small" id="opTyT"></span></header><div id="opTy" class="opty"></div>${grip}</section>
-    <section class="opb op-str" data-pid="str">${hd('str','Piani di sosta','<span class="sp"></span><span class="muted small" id="opLoss"></span><button type="button" class="btn sm" id="opSetB">'+tr('Impostazioni')+'</button>')}<div class="opsc" id="opStr"></div>${grip}</section>
+    <section class="opb op-str" data-pid="str">${hd('str','Piani di sosta','<span class="muted small fitn r" id="opLoss"></span><button type="button" class="btn sm" id="opSetB">'+tr('Impostazioni')+'</button>')}<div class="opsc" id="opStr"></div>${grip}</section>
     <section class="opb op-stp" data-pid="stp">${hd('stp','Confronto soste','<span class="muted small" id="opStpN"></span><span class="sp"></span>')}<div class="opsc" id="opStp"></div>${grip}</section>
     <section class="opb op-res" data-pid="res">${hd('res','Risorse','<span class="muted small" id="opResN"></span><span class="sp"></span>')}<div class="opsc" id="opRes"></div>${grip}</section>
     <section class="opb op-fin" data-pid="fin">${hd('fin','Arrivo','<span class="muted small" id="opFinN"></span><span class="sp"></span>')}<div class="opsc" id="opFin"></div>${grip}</section>
@@ -9387,7 +9389,7 @@ function opsStrategy(x,D){const {kind,me,S2,I}=x;
       :`<div class="opcard off" title="${esc(tr(a.label))}"><span class="opcl">${L}</span><b class="opcn">${esc(tr(OPS_PLAN_S[a.id]||a.label))}</b><small>${esc((a.why||[]).map(w=>tr(w)).join(' · '))}</small></div>`;};
   const pc=plan?stPlanCheck(plan,{lap:me.laps,nextPit:S2.lastLap,left:S2.left,need:D.need}):null;
   const note=`${tr('Bandiera')}: ${st.laps} ${tr('giri')} ${tr('(dal passo del leader)')} · ${tr('corsia box')} ${cfg.pitLane} s + ${tr('servizi')} · ${cfg.simult?tr('servizi in contemporanea'):tr('servizi in sequenza')}${degT}${notes.length?' · '+notes.join(' · '):''}`;
-  opsSet('opLoss',`<span title="${esc(note)}">`+(Number.isFinite(D.loss)?`${tr('Perdita ai box stimata')} <b>${fxc(D.loss,1)} s</b>`:`${tr('Corsia box')} <b>${cfg.pitLane} s</b> + ${tr('servizi')}`)+(notes.length?' <b class="warnc">⚠</b>':'')+'</span>');
+  opsSet('opLoss',`<span title="${esc(note)}">`+(Number.isFinite(D.loss)?`${tr('Perdita ai box')} <b>${fxc(D.loss,1)} s</b>`:`${tr('Corsia box')} <b>${cfg.pitLane} s</b> + ${tr('servizi')}`)+(notes.length?' <b class="warnc">⚠</b>':'')+'</span>');
   opsSet('opStr',`<div class="opcards">${A.alts.map(card).join('')}</div>
     ${plan?(()=>{const up=plan.stops.filter(s=>s.lap>=me.laps);const all=plan.stops.map(s=>`${tr('giro')} ${s.lap}${s.tyres?' '+tr('gomme'):''}${s.addF>0?' +'+Math.round(s.addF)+' L':''}`).join(' · ');
       return `<div class="opplan" title="${esc(tr('Piano bloccato')+': '+tr(plan.label)+' · '+(all||tr('nessuna sosta')))}"><b>${tr('Piano')}: ${esc(tr(OPS_PLAN_S[plan.id]||plan.label))}</b><span class="oppl">${up.length?up.slice(0,3).map(s=>`G${s.lap}${s.tyres?' ●':''}`).join(' · ')+(up.length>3?` · +${up.length-3}`:''):tr('nessuna sosta da fare')}</span>
@@ -9588,12 +9590,11 @@ function opsTrf(x,D){const {sc,rows}=x;const k=(LIVE.scAt||0)+'|'+(D.meC?.veh||'
 function opsTraffic(x){const {sc,rows,me}=x;const L=sc?.i?.lapDist;
   if(!me||!(L>0)||me.inPit||me.gar){opsSet('opTrf','');return;}const v=Math.max(15,me.spd||0);
   const near=rows.filter(r=>r!==me&&!r.inPit&&!r.gar&&r.fin===0).map(r=>{let d=(r.ld-me.ld)%L;if(d>L/2)d-=L;if(d<-L/2)d+=L;return {r,t:d/v};}).filter(o=>Math.abs(o.t)<=1);
-  opsSet('opTrf',near.length?`<span class="warnc" title="${esc(near.map(o=>`${o.r.drv} ${o.r.cls} ${o.t>0?tr('davanti'):tr('dietro')} ${numIt(Math.abs(o.t),1)} s`).join(' · '))}">● ${near.length} ${tr('auto entro 1 s')}</span>`
+  opsSet('opTrf',near.length?`<span class="warnc" title="${esc(near.map(o=>`${o.r.drv} ${o.r.cls} ${o.t>0?tr('davanti'):tr('dietro')} ${numIt(Math.abs(o.t),1)} s`).join(' · '))}">● ${near.length} ${tr('entro 1 s')}</span>`
     :`<span class="goodc">● ${tr('Pista libera')}</span>`);}
 function opsTrafficList(x,D){const T=opsTrf(x,D);const hz=[30,60,90].includes(LS.get('ops:trfh',90))?LS.get('ops:trfh',90):90;
-  $$('#opTrfH [data-hz]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.hz===hz)));
-  if(!T){opsSet('opTrfN','');opsSet('opTrfL',`<div class="muted small">${!x.me?tr('Nessuna auto seguita.'):!(D.L>0)?tr('Lunghezza della pista non ancora nota.'):x.me.inPit?tr('La nostra auto è ai box.'):tr('Passo non ancora misurato.')}</div>`);return;}
-  opsSet('opTrfN',`30 s <b>${T.n[30]}</b> · 60 s <b>${T.n[60]}</b> · 90 s <b>${T.n[90]}</b>`);
+  $$('#opTrfH [data-hz]').forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.hz===hz));const n=T?String(T.n[+b.dataset.hz]):'';if(b.lastElementChild.textContent!==n)b.lastElementChild.textContent=n;});
+  if(!T){opsSet('opTrfL',`<div class="muted small">${!x.me?tr('Nessuna auto seguita.'):!(D.L>0)?tr('Lunghezza della pista non ancora nota.'):x.me.inPit?tr('La nostra auto è ai box.'):tr('Passo non ancora misurato.')}</div>`);return;}
   const E=T.list.filter(e=>e.t<=hz),fs=n=>fx(n,1).replace('.',',');const anySec=T.list.some(e=>e.sec);
   opsSet('opTrfL',(E.length?`<table class="optab"><thead><tr><th>${tr('Tra')}</th><th class="l">${tr('Incontro')}</th><th class="l">${tr('Auto')}</th><th class="l">${tr('Dove')}</th><th title="${esc(tr('Differenza di passo sul giro'))}">${tr('Δ passo')}</th></tr></thead><tbody>
     ${E.map(e=>`<tr data-car="${esc(e.r.veh)}"><td>${fs(e.t)} s <small class="muted">±${fs(e.sd)}${e.est?' '+tr('stima'):''}</small></td><td class="l">${e.dir==='ahead'?`<span class="opup">▲</span> ${tr('la raggiungi')}`:`<span class="opdn">▼</span> ${tr('ti raggiunge')}`}</td>

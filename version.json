@@ -1,22 +1,22 @@
 {
  "app": {
   "file": "Data_Engineer.html",
-  "sha256": "2848245e7b4cd51faa928fd80248736411fa305ed1b670c5d8c394b176198ff3"
+  "sha256": "6b102dfc1f2b72218ce9df5d73fdf17de3dd29d7edb34c15747e5436bded9a2c"
  },
  "bridge": {
   "file": "DataEngineerBridge.exe",
-  "sha256": "79f18a8d36ea1bd4f3c9dc39ddc31d8fd7dcf312d165466c5b04b26cd7130a2e"
+  "sha256": "a4e98e7ff1a28ee26f4ac1b1333d190a6a352001b036bffcb31520b08eb1a2ea"
  },
  "date": "2026-12-31",
  "notes": [
   "Telemetria: i grafici si vedono subito, senza scorrere. I due giri si scelgono in alto e la curva dove perdi di più è già pronta da aprire.\r",
   "Panoramica: una mappa sola che dice dove perdi e dove guadagni, i tempi per settore e le gomme. La curva peggiore è la stessa della Telemetria.\r",
-  "Muretto: in alto una sola fascia con la decisione e quattro numeri. Dopo il primo giro trovi già una stima della prima sosta, scritta come stima.\r",
+  "Muretto: in alto una sola fascia con la decisione e quattro numeri. Dopo il primo giro trovi già una stima della prima sosta, scritta come stima. La stella per segnare un rivale compare passando sulla sua riga.\r",
   "Race Engineer: in vista restano solo i problemi, i controlli a posto si aprono con un clic.\r",
   "L'oro ora indica solo la tua auto, il tuo giro e il pulsante principale della pagina. Pista e auto si leggono una volta sola, in alto.\r",
   "Sui grafici della Telemetria la rotella scorre la pagina; per ingrandire tieni premuto Ctrl e gira la rotella.\r",
-  "Corretto: «Apri in Telemetria» a volte apriva il confronto invece dei grafici. Corrette le intestazioni dell'overlay, che non si leggevano.\r"
+  "Corretto: «Apri in Telemetria» a volte apriva il confronto invece dei grafici. Corretti i testi dell'overlay che non si leggevano e i titoli dei riquadri del Muretto che si coprivano a gara avanzata.\r"
  ],
- "sig": "xpbuUxtOIU5/AIg+IDLQI/FMKUHYJw6c81FEJg1ZxXzMYuqSMyu3j3GDhjpdDmKBmASQReNhFdS7QOWQ2Mj/Ag==",
+ "sig": "E6SiBs1ozkSBGddQP5vBl24OgkTjhoSa5JEoyWrV31r8PbpWw3/wGUr6ZlYFUaXvbbn5rsEC9WzmzQkqnRsPDA==",
  "version": "4.0.0"
 }
